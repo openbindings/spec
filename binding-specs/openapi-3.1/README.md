@@ -13,9 +13,11 @@ requirements.
 | 3. Source data and its presence or absence | §5.1 |
 | 4. Composition and bases | §5.1, §5.4 |
 | 5. Target and binding data | §6 |
-| 6. Interaction, cardinality and lifecycle | §7.1, §7.8, §8.5 |
-| 7. Value correspondence, success, failure and runtime choices | §7.2 to §7.7, §8, §9, §10 |
+| 6. Interaction, cardinality and lifecycle | §7, §9.8 |
+| 7. Value correspondence, success, failure and runtime choices | §8, §9, §10, §11 |
 
-Exclusions and limits are in §11, security considerations in §12, and the numbered rules
-in §14. §13 describes, informatively, how the kind is realized through the project's
-binding invoker, kind descriptor and source puller.
+Value adaptation, the JSONata evaluation boundary among it, is §8. Exclusions and limits
+are §12 and security considerations §13. §14 describes, informatively, how the kind is
+realized through the project's binding invoker and kind descriptor, and which targets a
+source offers. §15 lists every rule with its label. The informative
+[conformance corpus](conformance/README.md) sits beside the document.
