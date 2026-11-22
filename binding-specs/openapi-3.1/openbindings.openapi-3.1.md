@@ -665,8 +665,8 @@ of three forms:
   `body` names holds the value read, and is omitted without content; `"*"` places the
   members of an object value in it. Each `header` member holds that field's `$headers`
   value (§10.3), and is omitted when the field is absent. A value that is not an object
-  under `"*"`, or a spread member sharing a `header` member's name, completes with
-  `openbindings.openapi.response`.
+  under `"*"`, or a spread member named like a `header` member, whether or not that field
+  is present, completes with `openbindings.openapi.response`.
 - **A string.** Its result is the output value; an undefined result is success with no
   value.
 
@@ -1391,8 +1391,10 @@ never reaches `failure`, when both of these hold:
 
 - the target's effective security has an alternative, usable at the destination origin,
   that needs credentials and no `mutualTLS`; and
-- the 401 answers the invocation's only transmission: its first request, with no redirect
-  followed and no resend but one the protocol showed unprocessed (OA31-039).
+- the implementation can establish that the 401 answers the invocation's only
+  transmission: its first request, with no redirect followed and no resend but one the
+  protocol showed unprocessed (OA31-039). A host that may resend without reporting whether
+  it did leaves this unestablished.
 
 **OA31-125 [pin]** The context this requires describes only the security election and credentials
 for the destination origin, and nothing from the response (no content, no

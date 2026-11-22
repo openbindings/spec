@@ -7,7 +7,7 @@ document differ, the document governs, and the difference is a defect in one of 
 | File | Holds |
 | --- | --- |
 | [`requests.json`](requests.json) | 285 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
-| [`responses.json`](responses.json) | 95 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
+| [`responses.json`](responses.json) | 97 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
 A request vector's expected requests are compared under the document's request equality
@@ -75,13 +75,13 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-037 | convention | Q031, S010, S060 |
 | OA31-038 | pin | None |
 | OA31-039 | incorporated | None |
-| OA31-040 | convention | S011 to S019, S023, S026, S029, S034 to S037, S044 to S046, S055 to S060, S067, S071, S072, S076, S078, S086, S087, S089, S091, S093, S094 |
+| OA31-040 | convention | S011 to S019, S023, S026, S029, S034 to S037, S044 to S046, S055 to S060, S067, S071, S072, S076, S078, S086, S087, S089, S091, S093, S094, S097 |
 | OA31-041 | convention | Q001, Q042 to Q045, Q047, Q140, Q168, Q169, Q186, Q225, Q275 |
 | OA31-042 | convention | Q033, Q193 |
 | OA31-043 | convention | Q039 to Q041, Q142, Q193, Q236 to Q241, S076 to S079, S090 to S092, S094, S095 |
 | OA31-044 | convention | Q040, Q041, Q236, Q237 |
-| OA31-045 | convention | S001, S031 to S035, S037, S038, S064, S066, S068, S082 to S088 |
-| OA31-046 | convention | S027 to S030, S036, S039 to S044, S047 to S053, S063, S065, S069, S070, S074, S076 to S081, S089 to S091, S094, S095 |
+| OA31-045 | convention | S001, S031 to S035, S037, S038, S064, S066, S068, S082 to S088, S097 |
+| OA31-046 | convention | S027 to S030, S036, S039 to S044, S047 to S053, S063, S065, S069, S070, S074, S076 to S081, S089 to S091, S094 to S096 |
 | OA31-047 | pin | Q225 |
 | OA31-048 | convention | Q042 to Q045, Q047, Q140, Q168, Q169, Q186, Q225, Q275, S031 to S035, S037, S038, S064, S066, S068, S082, S083 |
 | OA31-049 | pin | Q169, S033, S035 |
@@ -152,14 +152,14 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-114 | pin | Q128 to Q134, Q136, Q137, Q273, S054 |
 | OA31-115 | pin | Q130, Q133 to Q135, Q137, Q154, Q170, Q182, Q183, Q208, Q209 |
 | OA31-116 | convention | Q040, Q055, Q057, Q065 to Q067, Q074, Q168, Q179, Q193, Q194, Q220, Q238, Q242, Q263, Q275, Q284 |
-| OA31-117 | convention | S001 to S095 |
+| OA31-117 | convention | S001 to S097 |
 | OA31-118 | convention | S025 |
 | OA31-119 | pin | S020 to S024, S032, S062, S073, S079, S088 |
 | OA31-120 | pin | S019, S061, S062, S068 |
 | OA31-121 | pin | S001, S002, S005 to S010, S014 to S018, S025, S054, S072, S075, S077, S090, S092, S093 |
 | OA31-122 | pin | S003, S004, S011 to S013, S076, S094 |
-| OA31-123 | pin | S030, S032, S038, S047 to S053, S064, S066, S068 to S070, S080 to S085, S087, S089, S095 |
-| OA31-124 | pin | S039 to S043, S045, S046, S063, S074 |
+| OA31-123 | pin | S030, S032, S038, S047 to S053, S064, S066, S068 to S070, S080 to S085, S087, S089, S095, S097 |
+| OA31-124 | pin | S039 to S043, S045, S046, S063, S074, S096 |
 | OA31-125 | pin | S039, S040, S074 |
 | OA31-126 | convention | Q035, Q280 |
 | OA31-127 | convention | Q090, Q108, Q109, Q202, Q276 to Q278 |
