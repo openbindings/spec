@@ -228,6 +228,26 @@
       ]
     },
     {
+      "id": "rfc9113",
+      "family": "openapi-3.1",
+      "name": "RFC 9113: HTTP/2",
+      "kind": "url",
+      "url": "https://www.rfc-editor.org/rfc/rfc9113.txt",
+      "citedUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9113"
+      ],
+      "sha256": "a00ef91b64e111a282e77ec66980f5242e77c0bb5e33e0927e3b6757080506de",
+      "bytes": 191811,
+      "retrievedAt": "2026-11-22T23:59:00Z",
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
+      "matchTokens": [
+        "rfc9113",
+        "RFC 9113"
+      ]
+    },
+    {
       "id": "rfc7617",
       "families": [
         "openapi-3.1",
@@ -855,13 +875,13 @@
       "sha256": "fb868a2d946c25b621ee8afaa1cbf0e4d609ffc26f88bcd188f9684e9be7152c",
       "bytes": 146904,
       "retrievedAt": "2026-08-20T17:06:56Z",
-      "citedBy": [],
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
       "matchTokens": [
         "rfc1866",
         "RFC 1866"
-      ],
-      "status": "reference-only",
-      "reason": "Historical authority bytes retained; the reduced OpenAPI candidates no longer directly cite this resource."
+      ]
     },
     {
       "id": "rfc1738",
@@ -911,26 +931,6 @@
       "matchTokens": [
         "rfc6750",
         "RFC 6750"
-      ]
-    },
-    {
-      "id": "rfc8252",
-      "family": "openapi-3.1",
-      "name": "RFC 8252: OAuth 2.0 for Native Apps",
-      "kind": "url",
-      "url": "https://www.rfc-editor.org/rfc/rfc8252.txt",
-      "citedUrls": [
-        "https://www.rfc-editor.org/rfc/rfc8252"
-      ],
-      "sha256": "4233c0650ec7e7918c20e0fde2dc565f85e2aa2d4c18123e3cd834295c2f68d0",
-      "bytes": 49680,
-      "retrievedAt": "2026-11-22T22:40:00Z",
-      "citedBy": [
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
-      ],
-      "matchTokens": [
-        "rfc8252",
-        "RFC 8252"
       ]
     },
     {
