@@ -48,7 +48,8 @@
         "binding-specs/connect/openbindings.connect.md",
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/operation-graph/openbindings.operation-graph.md",
-        "binding-specs/README.md"
+        "binding-specs/README.md",
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "rfc2119",
@@ -75,7 +76,8 @@
         "binding-specs/connect/openbindings.connect.md",
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/operation-graph/openbindings.operation-graph.md",
-        "binding-specs/README.md"
+        "binding-specs/README.md",
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "rfc8174",
@@ -183,6 +185,26 @@
       "matchTokens": [
         "rfc9110",
         "RFC 9110"
+      ]
+    },
+    {
+      "id": "rfc9111",
+      "family": "openapi-3.1",
+      "name": "RFC 9111: HTTP Caching",
+      "kind": "url",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.txt",
+      "citedUrls": [
+        "https://www.rfc-editor.org/rfc/rfc9111"
+      ],
+      "sha256": "aeb52adb3279d5f23dae34f68af11bd5cef0a0aff7ffcd014c9ca93c5302cf3e",
+      "bytes": 84477,
+      "retrievedAt": "2026-11-22T20:58:46Z",
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
+      "matchTokens": [
+        "rfc9111",
+        "RFC 9111"
       ]
     },
     {
@@ -303,7 +325,8 @@
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
         "binding-specs/operation-graph/openbindings.operation-graph.md",
-        "binding-specs/graphql/openbindings.graphql.md"
+        "binding-specs/graphql/openbindings.graphql.md",
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "json-schema-validation",
@@ -326,7 +349,8 @@
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
         "binding-specs/operation-graph/openbindings.operation-graph.md",
-        "binding-specs/graphql/openbindings.graphql.md"
+        "binding-specs/graphql/openbindings.graphql.md",
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "json-schema-core",
@@ -538,13 +562,13 @@
       "sha256": "647f32dfff64949d5020a28ecd1af4ffeffb1e9c695f861a52255a8004e07460",
       "bytes": 1027,
       "retrievedAt": "2026-08-21T23:11:57Z",
-      "citedBy": [
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
-      ],
+      "citedBy": [],
       "matchTokens": [
         "spec.openapis.org/oas/3.1/dialect/base",
         "spec.openapis.org/oas/3.1/dialect/2024-11-10"
-      ]
+      ],
+      "status": "reference-only",
+      "reason": "Historical authority bytes retained; the OpenAPI 3.1 kind candidate reads no Schema Object as a schema and no longer cites the dialect."
     },
     {
       "id": "oas-3.2.0",
@@ -1223,6 +1247,26 @@
       ]
     },
     {
+      "id": "rfc6454",
+      "family": "openapi-3.1",
+      "name": "RFC 6454: The Web Origin Concept",
+      "kind": "url",
+      "url": "https://www.rfc-editor.org/rfc/rfc6454.txt",
+      "citedUrls": [
+        "https://www.rfc-editor.org/rfc/rfc6454"
+      ],
+      "sha256": "6a42d01bf407e87255e3bd8d870fda0f473e09f3272592ba438b57c983bc5399",
+      "bytes": 41363,
+      "retrievedAt": "2026-11-22T20:58:46Z",
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
+      "matchTokens": [
+        "rfc6454",
+        "RFC 6454"
+      ]
+    },
+    {
       "id": "rfc6749",
       "families": [
         "openapi-3.0",
@@ -1445,7 +1489,8 @@
       "id": "whatwg-url",
       "families": [
         "openapi-3.2",
-        "graphql"
+        "graphql",
+        "openapi-3.1"
       ],
       "name": "WHATWG URL Standard Review Draft, 18 August 2026",
       "edition": "Review Draft — 18 August 2026",
@@ -1457,7 +1502,8 @@
       "retrievedAt": "2026-08-26T13:52:31Z",
       "citedBy": [
         "binding-specs/graphql/openbindings.graphql.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md",
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "url.spec.whatwg.org/review-drafts/2026-08/"
@@ -2159,7 +2205,6 @@
         "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.0/openbindings.openapi-3.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
@@ -2169,8 +2214,30 @@
         "operation-graph",
         "openapi-2.0",
         "openapi-3.0",
-        "openapi-3.1",
         "openapi-3.2"
+      ]
+    },
+    {
+      "id": "jsonata-js-2.2.2-docs",
+      "family": "openapi-3.1",
+      "name": "JSONata documentation source at jsonata-js 2.2.2",
+      "edition": "jsonata-js 2.2.2 documentation",
+      "kind": "git-tree",
+      "repo": "jsonata-js/jsonata",
+      "tag": "v2.2.2",
+      "commit": "6c7e95fdbf4405a1e741852a7cd8cd985b4305bb",
+      "path": "docs",
+      "probe": {
+        "path": "docs/overview.md",
+        "sha256": "e03a5a4fceda7ca2b16fdd1a04449ab405983b931d723c046929023e844c1470",
+        "bytes": 2443
+      },
+      "retrievedAt": "2026-11-22T20:58:46Z",
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
+      "matchTokens": [
+        "6c7e95fdbf4405a1e741852a7cd8cd985b4305bb"
       ]
     },
     {
@@ -2399,7 +2466,6 @@
       "families": [
         "openapi-2.0",
         "openapi-3.0",
-        "openapi-3.1",
         "openapi-3.2"
       ],
       "name": "OpenAPI Specification 3.2.1",
@@ -2413,7 +2479,6 @@
       "citedBy": [
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.0/openbindings.openapi-3.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
