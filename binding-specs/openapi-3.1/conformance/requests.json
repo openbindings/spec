@@ -3,9 +3,9 @@
   "id": "Q001",
   "case": "Empty native request after input closes",
   "rules": [
-   "OA31-049",
-   "OA31-064",
-   "OA31-119"
+   "OA31-041",
+   "OA31-053",
+   "OA31-106"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -90,9 +90,9 @@
   "id": "Q002",
   "case": "Path simple, explode False, input [\"a/b\",\"é~\"]",
   "rules": [
-   "OA31-069",
-   "OA31-071",
-   "OA31-075"
+   "OA31-058",
+   "OA31-060",
+   "OA31-064"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -190,8 +190,8 @@
   "id": "Q003",
   "case": "Path simple, explode True, object members sort by name",
   "rules": [
-   "OA31-069",
-   "OA31-073"
+   "OA31-058",
+   "OA31-062"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -289,7 +289,7 @@
   "id": "Q004",
   "case": "Path label, explode False, input [\"red\",\"blue\"]",
   "rules": [
-   "OA31-069"
+   "OA31-058"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -387,8 +387,8 @@
   "id": "Q005",
   "case": "Path label, explode True, object members sort by name",
   "rules": [
-   "OA31-069",
-   "OA31-073"
+   "OA31-058",
+   "OA31-062"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -486,8 +486,8 @@
   "id": "Q006",
   "case": "Path matrix, explode False, object members sort by name",
   "rules": [
-   "OA31-069",
-   "OA31-073"
+   "OA31-058",
+   "OA31-062"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -585,7 +585,7 @@
   "id": "Q007",
   "case": "Path matrix, explode True, input [\"a\",\"b\"]",
   "rules": [
-   "OA31-069"
+   "OA31-058"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -683,8 +683,8 @@
   "id": "Q008",
   "case": "Path matrix, explode True, object members sort by name",
   "rules": [
-   "OA31-069",
-   "OA31-073"
+   "OA31-058",
+   "OA31-062"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -782,8 +782,9 @@
   "id": "Q009",
   "case": "Path matrix, null is undefined: an empty path expansion cannot be sent",
   "rules": [
-   "OA31-072",
-   "OA31-079"
+   "OA31-055",
+   "OA31-061",
+   "OA31-068"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -866,8 +867,9 @@
   "id": "Q010",
   "case": "Path label, [] is undefined: an empty path expansion cannot be sent",
   "rules": [
-   "OA31-072",
-   "OA31-079"
+   "OA31-055",
+   "OA31-061",
+   "OA31-068"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -950,8 +952,9 @@
   "id": "Q011",
   "case": "Path simple, {} is undefined: an empty path expansion cannot be sent",
   "rules": [
-   "OA31-072",
-   "OA31-079"
+   "OA31-055",
+   "OA31-061",
+   "OA31-068"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1034,8 +1037,8 @@
   "id": "Q012",
   "case": "Query form, explode True, ~ stays unencoded in a query",
   "rules": [
-   "OA31-069",
-   "OA31-075"
+   "OA31-058",
+   "OA31-064"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1132,9 +1135,9 @@
   "id": "Q013",
   "case": "Query form, explode False, input {\"x\":1,\"y\":false}",
   "rules": [
-   "OA31-069",
-   "OA31-071",
-   "OA31-073"
+   "OA31-058",
+   "OA31-060",
+   "OA31-062"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1231,8 +1234,8 @@
   "id": "Q014",
   "case": "Query form, explode True, object pairs sort by member name",
   "rules": [
-   "OA31-069",
-   "OA31-073"
+   "OA31-058",
+   "OA31-062"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1329,7 +1332,7 @@
   "id": "Q015",
   "case": "Query form, null is undefined and contributes nothing",
   "rules": [
-   "OA31-072"
+   "OA31-061"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1426,8 +1429,8 @@
   "id": "Q016",
   "case": "Query spaceDelimited, explode False, input [\"a\",\"b\"]",
   "rules": [
-   "OA31-069",
-   "OA31-075"
+   "OA31-058",
+   "OA31-064"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1524,8 +1527,9 @@
   "id": "Q017",
   "case": "Query pipeDelimited, explode False, object members sort by name",
   "rules": [
-   "OA31-069",
-   "OA31-073"
+   "OA31-058",
+   "OA31-062",
+   "OA31-064"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1622,8 +1626,9 @@
   "id": "Q018",
   "case": "Query deepObject, explode True, input {\"a b\":false,\"c\":2}",
   "rules": [
-   "OA31-069",
-   "OA31-075"
+   "OA31-058",
+   "OA31-062",
+   "OA31-064"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1720,9 +1725,9 @@
   "id": "Q019",
   "case": "Reserved expansion preserves slash and a valid escape, protects pair and fragment boundaries",
   "rules": [
-   "OA31-075",
-   "OA31-076",
-   "OA31-077"
+   "OA31-064",
+   "OA31-065",
+   "OA31-066"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1818,8 +1823,8 @@
   "id": "Q020",
   "case": "Default deepObject explode is the undefined false combination",
   "rules": [
-   "OA31-069",
-   "OA31-070"
+   "OA31-058",
+   "OA31-059"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1900,7 +1905,7 @@
   "id": "Q021",
   "case": "Nested value in style-based query",
   "rules": [
-   "OA31-070"
+   "OA31-059"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1980,10 +1985,12 @@
   "id": "Q022",
   "case": "Simple header serializes raw punctuation, operation overrides path header ignoring case",
   "rules": [
-   "OA31-010",
-   "OA31-036",
-   "OA31-037",
-   "OA31-081"
+   "OA31-007",
+   "OA31-029",
+   "OA31-030",
+   "OA31-053",
+   "OA31-062",
+   "OA31-070"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2091,7 +2098,7 @@
   "id": "Q023",
   "case": "Case-folded duplicate native header slots",
   "rules": [
-   "OA31-064"
+   "OA31-053"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2171,7 +2178,7 @@
   "id": "Q024",
   "case": "Header with leading horizontal whitespace",
   "rules": [
-   "OA31-082"
+   "OA31-071"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2251,7 +2258,7 @@
   "id": "Q025",
   "case": "Required forbidden Proxy field",
   "rules": [
-   "OA31-121"
+   "OA31-108"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2329,8 +2336,8 @@
   "id": "Q026",
   "case": "Supplied Authorization parameter has no effective declaration",
   "rules": [
-   "OA31-039",
-   "OA31-064"
+   "OA31-032",
+   "OA31-053"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2410,8 +2417,8 @@
   "id": "Q027",
   "case": "Cookie schema encodes path-style, content cookie stays literal",
   "rules": [
-   "OA31-074",
-   "OA31-083"
+   "OA31-063",
+   "OA31-072"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2517,7 +2524,7 @@
   "id": "Q028",
   "case": "Exploded multi-item cookie array",
   "rules": [
-   "OA31-083"
+   "OA31-072"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2597,8 +2604,8 @@
   "id": "Q029",
   "case": "Raw content cookie cannot contain a space",
   "rules": [
-   "OA31-074",
-   "OA31-083"
+   "OA31-063",
+   "OA31-072"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2680,7 +2687,7 @@
   "id": "Q030",
   "case": "Path input forming dot segment",
   "rules": [
-   "OA31-079"
+   "OA31-068"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2761,7 +2768,7 @@
   "id": "Q031",
   "case": "Second input even when values agree",
   "rules": [
-   "OA31-044"
+   "OA31-037"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2837,7 +2844,7 @@
   "id": "Q032",
   "case": "Missing required path slot after close",
   "rules": [
-   "OA31-066"
+   "OA31-055"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2915,7 +2922,8 @@
   "id": "Q033",
   "case": "Input is one array value, not a native object",
   "rules": [
-   "OA31-050"
+   "OA31-042",
+   "OA31-053"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2988,7 +2996,7 @@
   "id": "Q034",
   "case": "A native top-level x- member has no slot",
   "rules": [
-   "OA31-064"
+   "OA31-053"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3061,8 +3069,9 @@
   "id": "Q035",
   "case": "Binding and source extension members have no effect",
   "rules": [
-   "OA31-015",
-   "OA31-030"
+   "OA31-010",
+   "OA31-024",
+   "OA31-126"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3155,8 +3164,7 @@
   "id": "Q036",
   "case": "Unknown source member",
   "rules": [
-   "OA31-015",
-   "OA31-016"
+   "OA31-010"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3227,8 +3235,7 @@
   "id": "Q037",
   "case": "Unknown binding member",
   "rules": [
-   "OA31-030",
-   "OA31-031"
+   "OA31-024"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3299,8 +3306,7 @@
   "id": "Q038",
   "case": "Extension inside member map is outside its closed shape",
   "rules": [
-   "OA31-031",
-   "OA31-051"
+   "OA31-024"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3373,8 +3379,8 @@
   "id": "Q039",
   "case": "Undeclared mapped slot invalid even if input member is absent",
   "rules": [
-   "OA31-051",
-   "OA31-065"
+   "OA31-043",
+   "OA31-054"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3449,12 +3455,10 @@
   "id": "Q040",
   "case": "Member map reads only named properties and preserves null",
   "rules": [
-   "OA31-051",
-   "OA31-052",
-   "OA31-053",
-   "OA31-085",
-   "OA31-087",
-   "OA31-128"
+   "OA31-043",
+   "OA31-044",
+   "OA31-073",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3568,8 +3572,8 @@
   "id": "Q041",
   "case": "Nonobject under member map has no fields",
   "rules": [
-   "OA31-051",
-   "OA31-052"
+   "OA31-043",
+   "OA31-044"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3669,8 +3673,8 @@
   "id": "Q042",
   "case": "Undefined JSONata result with no input is empty",
   "rules": [
-   "OA31-049",
-   "OA31-058"
+   "OA31-041",
+   "OA31-048"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3756,8 +3760,8 @@
   "id": "Q043",
   "case": "String input evaluated on operation input only",
   "rules": [
-   "OA31-049",
-   "OA31-058"
+   "OA31-041",
+   "OA31-048"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3859,9 +3863,9 @@
   "id": "Q044",
   "case": "Binary64 computation rendered without exponent",
   "rules": [
-   "OA31-049",
-   "OA31-058",
-   "OA31-060"
+   "OA31-041",
+   "OA31-048",
+   "OA31-050"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3957,9 +3961,9 @@
   "id": "Q045",
   "case": "Exact untouched large integer through JSONata",
   "rules": [
-   "OA31-049",
-   "OA31-058",
-   "OA31-060"
+   "OA31-041",
+   "OA31-048",
+   "OA31-050"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4055,7 +4059,7 @@
   "id": "Q046",
   "case": "Exact scalar text for a number written with an exponent",
   "rules": [
-   "OA31-071"
+   "OA31-060"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4150,9 +4154,9 @@
   "id": "Q047",
   "case": "Failed input expression",
   "rules": [
-   "OA31-049",
-   "OA31-058",
-   "OA31-062"
+   "OA31-041",
+   "OA31-048",
+   "OA31-052"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4226,8 +4230,7 @@
   "id": "Q048",
   "case": "Invalid failure syntax makes the binding data not valid; nothing is sent",
   "rules": [
-   "OA31-031",
-   "OA31-055"
+   "OA31-024"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4298,8 +4301,8 @@
   "id": "Q049",
   "case": "Accept lists normalized media ranges in ascending order, not declaration order",
   "rules": [
-   "OA31-018",
-   "OA31-118"
+   "OA31-012",
+   "OA31-105"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4366,7 +4369,7 @@
   "id": "Q050",
   "case": "Exact target lookup does not interpolate a concrete path",
   "rules": [
-   "OA31-033"
+   "OA31-026"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4444,7 +4447,7 @@
   "id": "Q051",
   "case": "Unrelated defective path and provider description do not change the request",
   "rules": [
-   "OA31-029"
+   "OA31-023"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4532,7 +4535,8 @@
   "id": "Q052",
   "case": "One YAML document with a plain status key and a quoted version",
   "rules": [
-   "OA31-018"
+   "OA31-012",
+   "OA31-013"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4595,7 +4599,7 @@
   "id": "Q053",
   "case": "Duplicate YAML mapping key",
   "rules": [
-   "OA31-018"
+   "OA31-012"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4643,9 +4647,8 @@
   "id": "Q054",
   "case": "Other OpenAPI minor line",
   "rules": [
-   "OA31-018",
-   "OA31-019",
-   "OA31-145"
+   "OA31-012",
+   "OA31-132"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4715,9 +4718,9 @@
   "id": "Q055",
   "case": "GET may send a declared JSON body",
   "rules": [
-   "OA31-085",
-   "OA31-088",
-   "OA31-128"
+   "OA31-073",
+   "OA31-075",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4818,7 +4821,7 @@
   "id": "Q056",
   "case": "HEAD may send a declared body",
   "rules": [
-   "OA31-088"
+   "OA31-075"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4919,10 +4922,9 @@
   "id": "Q057",
   "case": "DELETE may send declared JSON null",
   "rules": [
-   "OA31-085",
-   "OA31-087",
-   "OA31-088",
-   "OA31-128"
+   "OA31-073",
+   "OA31-075",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5023,8 +5025,8 @@
   "id": "Q058",
   "case": "Text with UTF-8 charset",
   "rules": [
-   "OA31-085",
-   "OA31-086"
+   "OA31-073",
+   "OA31-074"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5125,7 +5127,7 @@
   "id": "Q059",
   "case": "US-ASCII body with zero octets",
   "rules": [
-   "OA31-086"
+   "OA31-074"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5226,7 +5228,7 @@
   "id": "Q060",
   "case": "Canonical padded Base64",
   "rules": [
-   "OA31-085"
+   "OA31-073"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5327,7 +5329,7 @@
   "id": "Q061",
   "case": "Invalid Base64 pad bits",
   "rules": [
-   "OA31-085"
+   "OA31-073"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5405,7 +5407,7 @@
   "id": "Q062",
   "case": "Non-ASCII value under us-ascii",
   "rules": [
-   "OA31-086"
+   "OA31-074"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5483,7 +5485,7 @@
   "id": "Q063",
   "case": "Required body absent",
   "rules": [
-   "OA31-066"
+   "OA31-055"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5559,8 +5561,8 @@
   "id": "Q064",
   "case": "Optional absent body skips media election",
   "rules": [
-   "OA31-040",
-   "OA31-066"
+   "OA31-033",
+   "OA31-055"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5650,9 +5652,9 @@
   "id": "Q065",
   "case": "Sole application range elects JSON",
   "rules": [
-   "OA31-040",
-   "OA31-085",
-   "OA31-128"
+   "OA31-033",
+   "OA31-073",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5753,9 +5755,9 @@
   "id": "Q066",
   "case": "Sole catch-all elects JSON",
   "rules": [
-   "OA31-040",
-   "OA31-085",
-   "OA31-128"
+   "OA31-033",
+   "OA31-073",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5856,9 +5858,9 @@
   "id": "Q067",
   "case": "One concrete JSON among several declared keys",
   "rules": [
-   "OA31-040",
-   "OA31-085",
-   "OA31-128"
+   "OA31-033",
+   "OA31-073",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5961,7 +5963,7 @@
   "id": "Q068",
   "case": "Ambiguous text and catch-all require binding media",
   "rules": [
-   "OA31-040"
+   "OA31-033"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6040,8 +6042,8 @@
   "id": "Q069",
   "case": "Explicit media matched to range, spelling retained",
   "rules": [
-   "OA31-040",
-   "OA31-043"
+   "OA31-033",
+   "OA31-036"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6144,8 +6146,8 @@
   "id": "Q070",
   "case": "Two concrete text keys differing in a parameter are distinct and need media",
   "rules": [
-   "OA31-040",
-   "OA31-042"
+   "OA31-033",
+   "OA31-035"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6222,9 +6224,10 @@
  },
  {
   "id": "Q071",
-  "case": "Unsupported multipart subtype",
+  "case": "A multipart subtype other than form-data is excluded, though its schema is declared",
   "rules": [
-   "OA31-145"
+   "OA31-073",
+   "OA31-132"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6259,7 +6262,16 @@
           },
           "requestBody": {
            "content": {
-            "multipart/mixed": {}
+            "multipart/mixed": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "part": {
+                "type": "string"
+               }
+              }
+             }
+            }
            }
           }
          }
@@ -6282,7 +6294,7 @@
   },
   "inputEvents": [
    {
-    "valueJson": "{\"body\":\"AA==\"}"
+    "valueJson": "{\"body\":{\"part\":\"x\"}}"
    },
    {
     "close": true
@@ -6302,9 +6314,9 @@
   "id": "Q072",
   "case": "Form fields sort by name, array repeats, null omitted, number as text",
   "rules": [
-   "OA31-091",
-   "OA31-092",
-   "OA31-093"
+   "OA31-078",
+   "OA31-080",
+   "OA31-081"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6426,9 +6438,9 @@
   "id": "Q073",
   "case": "Form encoding object selects pipe style",
   "rules": [
-   "OA31-089",
-   "OA31-090",
-   "OA31-093"
+   "OA31-076",
+   "OA31-077",
+   "OA31-081"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6547,10 +6559,11 @@
   "id": "Q074",
   "case": "Multipart parts sort by name, array items are separate parts, a binary part carries filename blob, null omitted",
   "rules": [
-   "OA31-091",
-   "OA31-092",
-   "OA31-094",
-   "OA31-128"
+   "OA31-078",
+   "OA31-080",
+   "OA31-081",
+   "OA31-082",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6677,7 +6690,7 @@
   "id": "Q075",
   "case": "Multipart string property has forbidden contentEncoding",
   "rules": [
-   "OA31-097"
+   "OA31-084"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6765,8 +6778,8 @@
   "id": "Q076",
   "case": "URL-encoded string with contentEncoding stays text",
   "rules": [
-   "OA31-093",
-   "OA31-098"
+   "OA31-081",
+   "OA31-085"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6875,9 +6888,9 @@
  },
  {
   "id": "Q077",
-  "case": "Multipart name contains quote",
+  "case": "A declared multipart part name holding a quote cannot be sent",
   "rules": [
-   "OA31-094"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6912,7 +6925,16 @@
           },
           "requestBody": {
            "content": {
-            "multipart/form-data": {}
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "bad\"name": {
+                "type": "string"
+               }
+              }
+             }
+            }
            }
           }
          }
@@ -6955,7 +6977,7 @@
   "id": "Q078",
   "case": "Multipart part declares media range",
   "rules": [
-   "OA31-145"
+   "OA31-132"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7047,8 +7069,8 @@
   "id": "Q079",
   "case": "Parameter content under text/plain; charset=utf-8 is its UTF-8 text, percent-encoded once",
   "rules": [
-   "OA31-074",
-   "OA31-086"
+   "OA31-063",
+   "OA31-074"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7145,7 +7167,7 @@
   "id": "Q080",
   "case": "Named server variables override defaults and are case-sensitive",
   "rules": [
-   "OA31-102"
+   "OA31-089"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7245,9 +7267,9 @@
   "id": "Q081",
   "case": "Default variable and one trailing slash removed",
   "rules": [
-   "OA31-101",
-   "OA31-102",
-   "OA31-104"
+   "OA31-088",
+   "OA31-089",
+   "OA31-091"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7337,7 +7359,7 @@
   "id": "Q082",
   "case": "Operation server overrides path and document",
   "rules": [
-   "OA31-099"
+   "OA31-086"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7432,7 +7454,8 @@
   "id": "Q083",
   "case": "An empty Operation servers list defers to the document servers",
   "rules": [
-   "OA31-100"
+   "OA31-011",
+   "OA31-087"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7520,8 +7543,8 @@
   "id": "Q084",
   "case": "Multiple servers need election before credentials",
   "rules": [
-   "OA31-068",
-   "OA31-143"
+   "OA31-057",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7617,8 +7640,8 @@
   "id": "Q085",
   "case": "Selected name no longer declared",
   "rules": [
-   "OA31-101",
-   "OA31-143"
+   "OA31-088",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7700,7 +7723,7 @@
   "id": "Q086",
   "case": "Server enum mismatch",
   "rules": [
-   "OA31-102"
+   "OA31-089"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7785,7 +7808,7 @@
   "id": "Q087",
   "case": "Unrecognized server variable",
   "rules": [
-   "OA31-102"
+   "OA31-089"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7861,9 +7884,9 @@
   "id": "Q088",
   "case": "Embedded relative server needs caller base",
   "rules": [
-   "OA31-017",
-   "OA31-103",
-   "OA31-143"
+   "OA31-011",
+   "OA31-090",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7934,8 +7957,8 @@
   "id": "Q089",
   "case": "Caller base substitutes for relative server",
   "rules": [
-   "OA31-101",
-   "OA31-103"
+   "OA31-088",
+   "OA31-090"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8020,7 +8043,7 @@
   "id": "Q090",
   "case": "baseUrl is exclusive",
   "rules": [
-   "OA31-140"
+   "OA31-127"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8095,8 +8118,8 @@
   "id": "Q091",
   "case": "Server host in capitals is normalized",
   "rules": [
-   "OA31-010",
-   "OA31-104"
+   "OA31-007",
+   "OA31-091"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8181,7 +8204,7 @@
   "id": "Q092",
   "case": "Explicit default port is normalized away",
   "rules": [
-   "OA31-104"
+   "OA31-091"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8266,7 +8289,7 @@
   "id": "Q093",
   "case": "Server URL with userinfo cannot be sent",
   "rules": [
-   "OA31-106"
+   "OA31-093"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8336,7 +8359,7 @@
   "id": "Q094",
   "case": "Server URL with a query makes the Server Object unusable",
   "rules": [
-   "OA31-103"
+   "OA31-090"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8406,7 +8429,7 @@
   "id": "Q095",
   "case": "Server URL with a fragment makes the Server Object unusable",
   "rules": [
-   "OA31-103"
+   "OA31-090"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8476,7 +8499,7 @@
   "id": "Q096",
   "case": "Server URL with a scheme other than http or https cannot be sent",
   "rules": [
-   "OA31-106"
+   "OA31-093"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8546,11 +8569,12 @@
   "id": "Q097",
   "case": "Redirected retrieval moves the base, so a relative server reaching the new origin needs baseUrl",
   "rules": [
-   "OA31-020",
-   "OA31-021",
-   "OA31-024",
-   "OA31-107",
-   "OA31-143"
+   "OA31-014",
+   "OA31-015",
+   "OA31-018",
+   "OA31-090",
+   "OA31-094",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8638,10 +8662,10 @@
   "id": "Q098",
   "case": "Live document points outside its retrieval origin",
   "rules": [
-   "OA31-020",
-   "OA31-021",
-   "OA31-107",
-   "OA31-143"
+   "OA31-014",
+   "OA31-015",
+   "OA31-094",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8712,10 +8736,10 @@
   "id": "Q099",
   "case": "Explicit server confirms live cross-origin destination",
   "rules": [
-   "OA31-020",
-   "OA31-021",
-   "OA31-101",
-   "OA31-107"
+   "OA31-014",
+   "OA31-015",
+   "OA31-088",
+   "OA31-094"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8797,10 +8821,11 @@
   "id": "Q100",
   "case": "Relative server in external Path Item uses that file; security name uses entry components",
   "rules": [
-   "OA31-021",
-   "OA31-028",
-   "OA31-103",
-   "OA31-108"
+   "OA31-015",
+   "OA31-019",
+   "OA31-022",
+   "OA31-090",
+   "OA31-095"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8914,7 +8939,7 @@
   "id": "Q101",
   "case": "Unique satisfied alternative beats anonymous",
   "rules": [
-   "OA31-113"
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -9031,8 +9056,8 @@
   "id": "Q102",
   "case": "Both credentials require a choice",
   "rules": [
-   "OA31-113",
-   "OA31-143"
+   "OA31-100",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -9143,7 +9168,7 @@
   "id": "Q103",
   "case": "Explicit anonymous suppresses supplied credentials",
   "rules": [
-   "OA31-113"
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -9258,7 +9283,7 @@
   "id": "Q104",
   "case": "Neither alternative satisfied, anonymous applies",
   "rules": [
-   "OA31-113"
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -9365,8 +9390,8 @@
   "id": "Q105",
   "case": "Explicit bearer suppresses other alternatives",
   "rules": [
-   "OA31-110",
-   "OA31-113"
+   "OA31-097",
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -9487,9 +9512,9 @@
   "id": "Q106",
   "case": "Explicit missing secret requires it for this origin",
   "rules": [
-   "OA31-113",
-   "OA31-143",
-   "OA31-144"
+   "OA31-100",
+   "OA31-130",
+   "OA31-131"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -9594,7 +9619,7 @@
   "id": "Q107",
   "case": "Invalid bearer grammar",
   "rules": [
-   "OA31-114"
+   "OA31-101"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -9686,7 +9711,7 @@
   "id": "Q108",
   "case": "A credential not in its scheme form is refused, not ignored",
   "rules": [
-   "OA31-140"
+   "OA31-127"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -9779,8 +9804,8 @@
   "id": "Q109",
   "case": "A credentials key that is not a canonical origin is refused",
   "rules": [
-   "OA31-140",
-   "OA31-142"
+   "OA31-127",
+   "OA31-129"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -9873,10 +9898,10 @@
   "id": "Q110",
   "case": "A-label look-alike is a different origin",
   "rules": [
-   "OA31-141",
-   "OA31-142",
-   "OA31-143",
-   "OA31-144"
+   "OA31-128",
+   "OA31-129",
+   "OA31-130",
+   "OA31-131"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -9978,9 +10003,9 @@
   "id": "Q111",
   "case": "Conjunctive alternative puts all three API keys in their locations",
   "rules": [
-   "OA31-083",
-   "OA31-110",
-   "OA31-114"
+   "OA31-072",
+   "OA31-097",
+   "OA31-101"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -10107,7 +10132,7 @@
   "id": "Q112",
   "case": "Cleartext basic allowed, NFC before UTF-8 and Base64",
   "rules": [
-   "OA31-114"
+   "OA31-101"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -10218,7 +10243,7 @@
   "id": "Q113",
   "case": "Colon in basic username",
   "rules": [
-   "OA31-114"
+   "OA31-101"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -10313,7 +10338,7 @@
   "id": "Q114",
   "case": "HTTP bearer on loopback http://localhost",
   "rules": [
-   "OA31-115"
+   "OA31-102"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -10421,7 +10446,7 @@
   "id": "Q115",
   "case": "HTTP bearer on loopback http://127.9.8.7",
   "rules": [
-   "OA31-115"
+   "OA31-102"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -10529,7 +10554,7 @@
   "id": "Q116",
   "case": "HTTP bearer on loopback http://[::1]",
   "rules": [
-   "OA31-115"
+   "OA31-102"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -10637,8 +10662,9 @@
   "id": "Q117",
   "case": "HTTP bearer outside loopback excluded, anonymous remains",
   "rules": [
-   "OA31-111",
-   "OA31-115"
+   "OA31-098",
+   "OA31-100",
+   "OA31-102"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -10743,7 +10769,7 @@
   "id": "Q118",
   "case": "OIDC token contributes bearer authorization",
   "rules": [
-   "OA31-114"
+   "OA31-101"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -10852,7 +10878,7 @@
   "id": "Q119",
   "case": "OAuth same set with different scopes collapses, no token acquisition",
   "rules": [
-   "OA31-110"
+   "OA31-097"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -10976,8 +11002,8 @@
   "id": "Q120",
   "case": "Explicit mTLS with host-held certificate",
   "rules": [
-   "OA31-113",
-   "OA31-114"
+   "OA31-100",
+   "OA31-101"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -11086,8 +11112,8 @@
   "id": "Q121",
   "case": "mTLS with no host certificate is unusable; the explicit election names no usable alternative and none exists",
   "rules": [
-   "OA31-111",
-   "OA31-113"
+   "OA31-098",
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -11173,7 +11199,8 @@
   "id": "Q122",
   "case": "Two case-equivalent key headers make one alternative unusable",
   "rules": [
-   "OA31-111"
+   "OA31-098",
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -11286,7 +11313,8 @@
   "id": "Q123",
   "case": "Parameter and credential collide case-insensitively",
   "rules": [
-   "OA31-111"
+   "OA31-098",
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -11406,8 +11434,9 @@
   "id": "Q124",
   "case": "Forbidden header API key cannot displace host",
   "rules": [
-   "OA31-111",
-   "OA31-121"
+   "OA31-098",
+   "OA31-100",
+   "OA31-108"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -11513,7 +11542,8 @@
   "id": "Q125",
   "case": "Empty operation security overrides root security",
   "rules": [
-   "OA31-109"
+   "OA31-096",
+   "OA31-097"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -11619,7 +11649,7 @@
   "id": "Q126",
   "case": "Same-origin credential follows binding to a different path and method",
   "rules": [
-   "OA31-141"
+   "OA31-128"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -11728,10 +11758,10 @@
   "id": "Q127",
   "case": "Live description can move the same scheme to a query at its own origin",
   "rules": [
-   "OA31-020",
-   "OA31-021",
-   "OA31-107",
-   "OA31-141"
+   "OA31-014",
+   "OA31-015",
+   "OA31-094",
+   "OA31-128"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -11815,8 +11845,8 @@
   "id": "Q128",
   "case": "301 after POST follows relative Location and strips fragment",
   "rules": [
-   "OA31-125",
-   "OA31-126"
+   "OA31-113",
+   "OA31-114"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -11948,8 +11978,8 @@
   "id": "Q129",
   "case": "302 after POST follows relative Location and strips fragment",
   "rules": [
-   "OA31-125",
-   "OA31-126"
+   "OA31-113",
+   "OA31-114"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -12081,7 +12111,9 @@
   "id": "Q130",
   "case": "302 after PATCH follows relative Location and strips fragment",
   "rules": [
-   "OA31-125"
+   "OA31-113",
+   "OA31-114",
+   "OA31-115"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -12221,7 +12253,8 @@
   "id": "Q131",
   "case": "303 after PUT follows relative Location and strips fragment",
   "rules": [
-   "OA31-125"
+   "OA31-113",
+   "OA31-114"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -12353,7 +12386,8 @@
   "id": "Q132",
   "case": "303 after HEAD follows relative Location and strips fragment",
   "rules": [
-   "OA31-125"
+   "OA31-113",
+   "OA31-114"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -12469,7 +12503,9 @@
   "id": "Q133",
   "case": "307 after POST follows relative Location and strips fragment",
   "rules": [
-   "OA31-125"
+   "OA31-113",
+   "OA31-114",
+   "OA31-115"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -12609,7 +12645,9 @@
   "id": "Q134",
   "case": "308 after DELETE follows relative Location and strips fragment",
   "rules": [
-   "OA31-125"
+   "OA31-113",
+   "OA31-114",
+   "OA31-115"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -12749,9 +12787,9 @@
   "id": "Q135",
   "case": "Cross-origin 307 repeats body and ordinary fields, strips keys and both cookie kinds",
   "rules": [
-   "OA31-083",
-   "OA31-125",
-   "OA31-127"
+   "OA31-072",
+   "OA31-113",
+   "OA31-115"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -12973,8 +13011,8 @@
   "id": "Q136",
   "case": "Server that repeats a query value in Location supplies the entire next query",
   "rules": [
-   "OA31-125",
-   "OA31-126"
+   "OA31-113",
+   "OA31-114"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13110,9 +13148,9 @@
   "id": "Q137",
   "case": "Same-origin redirect adds no query key to Location",
   "rules": [
-   "OA31-125",
-   "OA31-126",
-   "OA31-127"
+   "OA31-113",
+   "OA31-114",
+   "OA31-115"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13248,7 +13286,7 @@
   "id": "Q138",
   "case": "Host destination policy refuses the first operation request",
   "rules": [
-   "OA31-124"
+   "OA31-112"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13323,10 +13361,9 @@
   "id": "Q139",
   "case": "Host destination policy denies retrieval, before operation effect",
   "rules": [
-   "OA31-020",
-   "OA31-021",
-   "OA31-107",
-   "OA31-124"
+   "OA31-014",
+   "OA31-017",
+   "OA31-112"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13392,9 +13429,9 @@
   "id": "Q140",
   "case": "Host expression limit reached before an operation effect",
   "rules": [
-   "OA31-049",
-   "OA31-058",
-   "OA31-062"
+   "OA31-041",
+   "OA31-048",
+   "OA31-052"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13466,9 +13503,9 @@
  },
  {
   "id": "Q141",
-  "case": "Multipart CR in name is refused",
+  "case": "A declared multipart part name holding CR cannot be sent",
   "rules": [
-   "OA31-094"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13503,7 +13540,16 @@
           },
           "requestBody": {
            "content": {
-            "multipart/form-data": {}
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "a\rb": {
+                "type": "string"
+               }
+              }
+             }
+            }
            }
           }
          }
@@ -13546,9 +13592,8 @@
   "id": "Q142",
   "case": "One-level form in a normal query; own name constructor remains data",
   "rules": [
-   "OA31-051",
-   "OA31-069",
-   "OA31-073"
+   "OA31-043",
+   "OA31-058"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13648,7 +13693,7 @@
   "id": "Q143",
   "case": "OpenAPI TRACE with sensitive header cannot satisfy RFC 9110 section 9.3.8",
   "rules": [
-   "OA31-084"
+   "OA31-109"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13740,7 +13785,7 @@
   "id": "Q144",
   "case": "TRACE cannot send request content under RFC 9110 section 9.3.8",
   "rules": [
-   "OA31-084"
+   "OA31-109"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13818,8 +13863,8 @@
   "id": "Q145",
   "case": "Embedded document with a base can send input to its declared origin",
   "rules": [
-   "OA31-017",
-   "OA31-108"
+   "OA31-011",
+   "OA31-095"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13922,7 +13967,7 @@
   "id": "Q146",
   "case": "A declared User-Agent is compared as a parameter",
   "rules": [
-   "OA31-123"
+   "OA31-111"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -14017,7 +14062,7 @@
   "id": "Q147",
   "case": "A one-edge conflict between Path Items",
   "rules": [
-   "OA31-035"
+   "OA31-028"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -14101,7 +14146,7 @@
   "id": "Q148",
   "case": "Cyclic Path Item reference",
   "rules": [
-   "OA31-035"
+   "OA31-028"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -14165,7 +14210,7 @@
   "id": "Q149",
   "case": "Header value containing line break",
   "rules": [
-   "OA31-082"
+   "OA31-071"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -14245,8 +14290,8 @@
   "id": "Q150",
   "case": "Cookie API key goes unchanged and must contain only cookie-octets",
   "rules": [
-   "OA31-083",
-   "OA31-114"
+   "OA31-072",
+   "OA31-101"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -14339,8 +14384,8 @@
   "id": "Q151",
   "case": "Unsafe relative reference with no base",
   "rules": [
-   "OA31-017",
-   "OA31-026"
+   "OA31-011",
+   "OA31-020"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -14404,8 +14449,7 @@
   "id": "Q152",
   "case": "Configured size ceiling refuses an otherwise usable description",
   "rules": [
-   "OA31-018",
-   "OA31-124"
+   "OA31-112"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -14456,7 +14500,7 @@
   "id": "Q153",
   "case": "Provider instructions in description and extensions do not elect a server",
   "rules": [
-   "OA31-101"
+   "OA31-088"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -14543,8 +14587,8 @@
   "id": "Q154",
   "case": "Cross-origin 301 after PUT repeats content",
   "rules": [
-   "OA31-125",
-   "OA31-127"
+   "OA31-113",
+   "OA31-115"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -14684,7 +14728,7 @@
   "id": "Q155",
   "case": "Unexpected body on a target without a request body",
   "rules": [
-   "OA31-066"
+   "OA31-055"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -14757,9 +14801,10 @@
   "id": "Q156",
   "case": "Explicit selection of unusable nonloopback bearer asks for a usable alternative",
   "rules": [
-   "OA31-113",
-   "OA31-115",
-   "OA31-143"
+   "OA31-098",
+   "OA31-100",
+   "OA31-102",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -14858,8 +14903,8 @@
   "id": "Q157",
   "case": "Single header media parameter receives raw text",
   "rules": [
-   "OA31-074",
-   "OA31-082"
+   "OA31-063",
+   "OA31-071"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -14960,9 +15005,10 @@
   "id": "Q158",
   "case": "Most specific form media object controls the bytes",
   "rules": [
-   "OA31-040",
-   "OA31-090",
-   "OA31-093"
+   "OA31-033",
+   "OA31-076",
+   "OA31-077",
+   "OA31-081"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -15101,8 +15147,8 @@
   "id": "Q159",
   "case": "Matching explicit second server uses only credentials of its origin",
   "rules": [
-   "OA31-101",
-   "OA31-141"
+   "OA31-088",
+   "OA31-128"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -15220,7 +15266,7 @@
   "id": "Q160",
   "case": "Integer-like member names sort as UTF-16 text",
   "rules": [
-   "OA31-073"
+   "OA31-062"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -15316,7 +15362,7 @@
   "id": "Q161",
   "case": "Absent source data",
   "rules": [
-   "OA31-015"
+   "OA31-010"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -15361,7 +15407,7 @@
   "id": "Q162",
   "case": "Absent binding data",
   "rules": [
-   "OA31-030"
+   "OA31-024"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -15427,7 +15473,7 @@
   "id": "Q163",
   "case": "Uppercase X- is not a binding extension",
   "rules": [
-   "OA31-030"
+   "OA31-024"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -15498,8 +15544,8 @@
   "id": "Q164",
   "case": "Only one credentialed scheme but no election or credential supplied",
   "rules": [
-   "OA31-113",
-   "OA31-143"
+   "OA31-100",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -15594,8 +15640,8 @@
   "id": "Q165",
   "case": "An apostrophe under allowReserved stays encoded, as the URL parser would encode it",
   "rules": [
-   "OA31-077",
-   "OA31-104"
+   "OA31-066",
+   "OA31-091"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -15691,8 +15737,10 @@
   "id": "Q166",
   "case": "Two response references share one reading of a resource",
   "rules": [
-   "OA31-021",
-   "OA31-023"
+   "OA31-015",
+   "OA31-017",
+   "OA31-019",
+   "OA31-105"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -15800,7 +15848,7 @@
   "id": "Q167",
   "case": "Header API key named User-Agent must reach the service",
   "rules": [
-   "OA31-123"
+   "OA31-111"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -15908,10 +15956,10 @@
   "id": "Q168",
   "case": "A string input with no input value is evaluated, and a constant body is sent",
   "rules": [
-   "OA31-049",
-   "OA31-058",
-   "OA31-085",
-   "OA31-128"
+   "OA31-041",
+   "OA31-048",
+   "OA31-073",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -16010,9 +16058,9 @@
   "id": "Q169",
   "case": "An undefined string input result on a present input is the empty native request",
   "rules": [
-   "OA31-049",
-   "OA31-058",
-   "OA31-059"
+   "OA31-041",
+   "OA31-048",
+   "OA31-049"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -16101,10 +16149,11 @@
   "id": "Q170",
   "case": "The live-document rule governs the first request; a cross-origin 307 is followed and repeats the content",
   "rules": [
-   "OA31-020",
-   "OA31-021",
-   "OA31-107",
-   "OA31-125"
+   "OA31-014",
+   "OA31-015",
+   "OA31-094",
+   "OA31-113",
+   "OA31-115"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -16232,8 +16281,8 @@
   "id": "Q171",
   "case": "A server.url matching duplicates whose expansions differ elects none; baseUrl or a supplied variable proceeds",
   "rules": [
-   "OA31-102",
-   "OA31-143"
+   "OA31-089",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -16331,7 +16380,7 @@
   "id": "Q172",
   "case": "JSON text in a query parameter is compact",
   "rules": [
-   "OA31-074"
+   "OA31-063"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -16428,7 +16477,7 @@
   "id": "Q173",
   "case": "Query pairs follow the effective parameter order when two parameters emit one name",
   "rules": [
-   "OA31-080"
+   "OA31-069"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -16533,8 +16582,8 @@
   "id": "Q174",
   "case": "Query names are always encoded, so an exploded member named %74oken does not collide with the token key",
   "rules": [
-   "OA31-075",
-   "OA31-111"
+   "OA31-064",
+   "OA31-099"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -16654,8 +16703,9 @@
   "id": "Q175",
   "case": "An API key named Accept makes its alternative unusable; with no other alternative the invocation is refused",
   "rules": [
-   "OA31-111",
-   "OA31-117"
+   "OA31-098",
+   "OA31-100",
+   "OA31-104"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -16748,7 +16798,8 @@
   "id": "Q176",
   "case": "With no usable alternative at the destination, the invocation is refused",
   "rules": [
-   "OA31-113"
+   "OA31-098",
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -16831,8 +16882,9 @@
   "id": "Q177",
   "case": "A missing security scheme disables only its alternative; anonymous is elected",
   "rules": [
-   "OA31-029",
-   "OA31-113"
+   "OA31-023",
+   "OA31-098",
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -16926,8 +16978,8 @@
   "id": "Q178",
   "case": "The form row precedes the charset text row",
   "rules": [
-   "OA31-085",
-   "OA31-093"
+   "OA31-073",
+   "OA31-081"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -17028,9 +17080,10 @@
   "id": "Q179",
   "case": "A style-branch multipart part carries no Content-Type, its contentType ignored",
   "rules": [
-   "OA31-090",
-   "OA31-094",
-   "OA31-128"
+   "OA31-076",
+   "OA31-077",
+   "OA31-082",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -17146,8 +17199,8 @@
   "id": "Q180",
   "case": "JSON in a form field is compact",
   "rules": [
-   "OA31-091",
-   "OA31-093"
+   "OA31-078",
+   "OA31-081"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -17257,10 +17310,11 @@
   "id": "Q181",
   "case": "A form property reference inside a Schema Object resolves against the nearest $id",
   "rules": [
-   "OA31-021",
-   "OA31-025",
-   "OA31-091",
-   "OA31-093"
+   "OA31-015",
+   "OA31-019",
+   "OA31-078",
+   "OA31-079",
+   "OA31-081"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -17397,9 +17451,9 @@
   "id": "Q182",
   "case": "Once a request has gone to another origin, no later request carries a credential or Cookie, even back at the destination",
   "rules": [
-   "OA31-083",
-   "OA31-125",
-   "OA31-127"
+   "OA31-072",
+   "OA31-113",
+   "OA31-115"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -17582,7 +17636,8 @@
   "id": "Q183",
   "case": "A 303 after HEAD keeps the method, so the content is kept",
   "rules": [
-   "OA31-125"
+   "OA31-113",
+   "OA31-115"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -17722,7 +17777,7 @@
   "id": "Q184",
   "case": "Accept order does not depend on the order of response keys",
   "rules": [
-   "OA31-118"
+   "OA31-105"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -17821,7 +17876,8 @@
   "id": "Q185",
   "case": "A missing required parameter refuses before a server election is asked for",
   "rules": [
-   "OA31-068"
+   "OA31-055",
+   "OA31-057"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -17902,9 +17958,9 @@
   "id": "Q186",
   "case": "A computed number is the closest shortest significand, written without an exponent",
   "rules": [
-   "OA31-049",
-   "OA31-058",
-   "OA31-060"
+   "OA31-041",
+   "OA31-048",
+   "OA31-050"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -18000,8 +18056,8 @@
   "id": "Q187",
   "case": "A two-edge Path Item chain of same-document references resolves in an embedded document with no base",
   "rules": [
-   "OA31-026",
-   "OA31-035"
+   "OA31-020",
+   "OA31-028"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -18096,8 +18152,8 @@
   "id": "Q188",
   "case": "Equal media ranges in different case are one Accept entry",
   "rules": [
-   "OA31-010",
-   "OA31-118"
+   "OA31-007",
+   "OA31-105"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -18195,10 +18251,10 @@
   "id": "Q189",
   "case": "A live server.url names the destination only when context supplies its authority variables",
   "rules": [
-   "OA31-020",
-   "OA31-021",
-   "OA31-107",
-   "OA31-143"
+   "OA31-014",
+   "OA31-015",
+   "OA31-094",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -18279,7 +18335,7 @@
   "id": "Q190",
   "case": "Equals is encoded in an emitted query name",
   "rules": [
-   "OA31-075"
+   "OA31-064"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -18378,7 +18434,7 @@
   "id": "Q191",
   "case": "Encoding headers do not apply to a urlencoded form",
   "rules": [
-   "OA31-093"
+   "OA31-081"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -18500,7 +18556,7 @@
   "id": "Q192",
   "case": "Binding media carrying boundary is not valid",
   "rules": [
-   "OA31-031"
+   "OA31-024"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -18535,7 +18591,16 @@
           },
           "requestBody": {
            "content": {
-            "multipart/form-data": {}
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "p": {
+                "type": "string"
+               }
+              }
+             }
+            }
            }
           }
          }
@@ -18579,12 +18644,14 @@
   "id": "Q193",
   "case": "JSON write: media, a constant query slot, a rest body and an exact number",
   "rules": [
-   "OA31-040",
-   "OA31-048",
-   "OA31-050",
-   "OA31-051",
-   "OA31-085",
-   "OA31-128"
+   "OA31-033",
+   "OA31-042",
+   "OA31-043",
+   "OA31-053",
+   "OA31-073",
+   "OA31-101",
+   "OA31-105",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -18748,10 +18815,10 @@
   "id": "Q194",
   "case": "Multiple-file upload: each item of an items {} array is an octet part named file with filename blob",
   "rules": [
-   "OA31-091",
-   "OA31-092",
-   "OA31-094",
-   "OA31-128"
+   "OA31-078",
+   "OA31-080",
+   "OA31-082",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -18861,7 +18928,7 @@
   "id": "Q195",
   "case": "A query name only the input emits, equal to the elected API key name, cannot be sent",
   "rules": [
-   "OA31-112"
+   "OA31-099"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -18964,7 +19031,7 @@
   "id": "Q196",
   "case": "The same input-emitted collision beside an anonymous alternative still cannot be sent: election never depends on the input",
   "rules": [
-   "OA31-112"
+   "OA31-099"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19068,8 +19135,9 @@
   "id": "Q197",
   "case": "A credential held only for the other server origin is not read; context is required for the elected origin",
   "rules": [
-   "OA31-141",
-   "OA31-143"
+   "OA31-128",
+   "OA31-130",
+   "OA31-131"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19176,8 +19244,9 @@
   "id": "Q198",
   "case": "A variable value evil.test/ moves the host; no credential is read for it and anonymous is elected",
   "rules": [
-   "OA31-102",
-   "OA31-141"
+   "OA31-089",
+   "OA31-100",
+   "OA31-128"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19293,7 +19362,7 @@
   "id": "Q199",
   "case": "A variable value that introduces userinfo cannot be sent",
   "rules": [
-   "OA31-106"
+   "OA31-093"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19394,7 +19463,7 @@
   "id": "Q200",
   "case": "A variable value that introduces a fragment cannot be sent",
   "rules": [
-   "OA31-103"
+   "OA31-090"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19495,7 +19564,7 @@
   "id": "Q201",
   "case": "A variable value that introduces a query cannot be sent",
   "rules": [
-   "OA31-103"
+   "OA31-090"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19596,8 +19665,8 @@
   "id": "Q202",
   "case": "A credentials key with a trailing slash is not a canonical origin and is refused",
   "rules": [
-   "OA31-140",
-   "OA31-142"
+   "OA31-127",
+   "OA31-129"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19687,7 +19756,8 @@
   "id": "Q203",
   "case": "A U-label server host is normalized to its A-label, which keys the credential",
   "rules": [
-   "OA31-142"
+   "OA31-091",
+   "OA31-129"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19796,8 +19866,9 @@
   "id": "Q204",
   "case": "http://127.1 is normalized to 127.0.0.1, a loopback host, so the bearer token is sent",
   "rules": [
-   "OA31-115",
-   "OA31-142"
+   "OA31-091",
+   "OA31-102",
+   "OA31-129"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19905,8 +19976,9 @@
   "id": "Q205",
   "case": "A trailing-dot host is a distinct origin; the dotless credential is not read",
   "rules": [
-   "OA31-142",
-   "OA31-143"
+   "OA31-128",
+   "OA31-129",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -20007,7 +20079,7 @@
   "id": "Q206",
   "case": "A server URL whose authority reads api.example.com@evil.test holds userinfo and cannot be sent",
   "rules": [
-   "OA31-106"
+   "OA31-093"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -20097,7 +20169,8 @@
   "id": "Q207",
   "case": "An IPv4-mapped IPv6 loopback is not a loopback host, so the bearer alternative is unusable and anonymous is elected",
   "rules": [
-   "OA31-115"
+   "OA31-100",
+   "OA31-102"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -20202,8 +20275,8 @@
   "id": "Q208",
   "case": "A redirect to a subdomain is another origin and carries no credential",
   "rules": [
-   "OA31-125",
-   "OA31-127"
+   "OA31-113",
+   "OA31-115"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -20343,8 +20416,8 @@
   "id": "Q209",
   "case": "A same-origin 308 places the header key again and does not re-add the query key",
   "rules": [
-   "OA31-125",
-   "OA31-127"
+   "OA31-113",
+   "OA31-115"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -20495,7 +20568,7 @@
   "id": "Q210",
   "case": "A value for an optional Connection header parameter cannot be sent",
   "rules": [
-   "OA31-121"
+   "OA31-108"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -20575,8 +20648,9 @@
   "id": "Q211",
   "case": "An API key naming Content-Length, a field the kind owns, makes its alternative unusable",
   "rules": [
-   "OA31-111",
-   "OA31-117"
+   "OA31-098",
+   "OA31-100",
+   "OA31-104"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -20682,7 +20756,7 @@
   "id": "Q212",
   "case": "A header parameter naming Accept-Encoding makes the target unusable",
   "rules": [
-   "OA31-117"
+   "OA31-104"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -20759,7 +20833,7 @@
   "id": "Q213",
   "case": "A non-ASCII header value cannot be sent",
   "rules": [
-   "OA31-082"
+   "OA31-071"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -20839,7 +20913,7 @@
   "id": "Q214",
   "case": "A Basic password holding CR cannot be sent",
   "rules": [
-   "OA31-114"
+   "OA31-101"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -20931,8 +21005,9 @@
   "id": "Q215",
   "case": "A cookie parameter and a cookie API key of one name make the alternative unusable; anonymous sends the parameter",
   "rules": [
-   "OA31-083",
-   "OA31-111"
+   "OA31-072",
+   "OA31-098",
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -21052,7 +21127,7 @@
   "id": "Q216",
   "case": "Under allowReserved, &, #, + and = in a value stay encoded",
   "rules": [
-   "OA31-077"
+   "OA31-066"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -21148,7 +21223,7 @@
   "id": "Q217",
   "case": "A content cookie holding ; cannot be sent",
   "rules": [
-   "OA31-083"
+   "OA31-072"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -21230,8 +21305,8 @@
   "id": "Q218",
   "case": "A path value ../admin is one encoded segment, not a dot segment",
   "rules": [
-   "OA31-075",
-   "OA31-079"
+   "OA31-064",
+   "OA31-068"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -21327,7 +21402,7 @@
   "id": "Q219",
   "case": "Binding media holding CR and LF is not valid",
   "rules": [
-   "OA31-031"
+   "OA31-024"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -21406,8 +21481,8 @@
   "id": "Q220",
   "case": "A part holding the delimiter of one boundary is sent under another; parts compare whatever the boundary",
   "rules": [
-   "OA31-094",
-   "OA31-128"
+   "OA31-082",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -21516,9 +21591,9 @@
   "id": "Q221",
   "case": "A server declared in a referenced resource on another origin is live input; context is required",
   "rules": [
-   "OA31-021",
-   "OA31-108",
-   "OA31-143"
+   "OA31-015",
+   "OA31-095",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -21606,9 +21681,7 @@
   "id": "Q222",
   "case": "A location holding userinfo is not valid source data; nothing is retrieved",
   "rules": [
-   "OA31-016",
-   "OA31-020",
-   "OA31-107"
+   "OA31-010"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -21657,8 +21730,8 @@
   "id": "Q223",
   "case": "A cookie the host holds for the destination is not sent",
   "rules": [
-   "OA31-116",
-   "OA31-120"
+   "OA31-103",
+   "OA31-107"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -21750,7 +21823,7 @@
   "id": "Q224",
   "case": "A client certificate the host holds is not presented when an apiKey alternative is elected",
   "rules": [
-   "OA31-116"
+   "OA31-103"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -21865,10 +21938,10 @@
   "id": "Q225",
   "case": "A string input calling a function JSONata does not define fails, so the invocation is refused",
   "rules": [
-   "OA31-049",
-   "OA31-057",
-   "OA31-058",
-   "OA31-062"
+   "OA31-041",
+   "OA31-047",
+   "OA31-048",
+   "OA31-052"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -21942,7 +22015,7 @@
   "id": "Q226",
   "case": "A security scheme named __proto__ is an ordinary name",
   "rules": [
-   "OA31-114"
+   "OA31-101"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22051,7 +22124,7 @@
   "id": "Q227",
   "case": "A YAML tag outside the JSON types makes embedded source data not valid",
   "rules": [
-   "OA31-018"
+   "OA31-012"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22099,7 +22172,7 @@
   "id": "Q228",
   "case": "A path value serializing to the empty string cannot be sent",
   "rules": [
-   "OA31-079"
+   "OA31-068"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22180,7 +22253,7 @@
   "id": "Q229",
   "case": "A templated path expanding to a concrete Paths key cannot be sent",
   "rules": [
-   "OA31-105"
+   "OA31-092"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22270,8 +22343,8 @@
   "id": "Q230",
   "case": "Query pairs follow the effective parameter order, an override keeping its place, then query API keys",
   "rules": [
-   "OA31-036",
-   "OA31-080"
+   "OA31-029",
+   "OA31-069"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22404,8 +22477,8 @@
   "id": "Q231",
   "case": "Cookie pairs follow the effective parameter order, then cookie API keys",
   "rules": [
-   "OA31-036",
-   "OA31-083"
+   "OA31-029",
+   "OA31-072"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22529,8 +22602,8 @@
   "id": "Q232",
   "case": "Declared media parameters take part in matching; Content-Type is media as written",
   "rules": [
-   "OA31-040",
-   "OA31-043"
+   "OA31-033",
+   "OA31-036"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22633,7 +22706,7 @@
   "id": "Q233",
   "case": "A non-ASCII text body without charset=utf-8 cannot be sent",
   "rules": [
-   "OA31-086"
+   "OA31-074"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22711,7 +22784,7 @@
   "id": "Q234",
   "case": "A response media key carrying q makes the target unusable",
   "rules": [
-   "OA31-118"
+   "OA31-105"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22784,9 +22857,9 @@
   "id": "Q235",
   "case": "A 206 does not obtain a description; the source is unusable",
   "rules": [
-   "OA31-020",
-   "OA31-021",
-   "OA31-107"
+   "OA31-012",
+   "OA31-014",
+   "OA31-015"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22853,8 +22926,8 @@
   "id": "Q236",
   "case": "A constant slot applies with no input value",
   "rules": [
-   "OA31-051",
-   "OA31-052"
+   "OA31-043",
+   "OA31-044"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22953,8 +23026,8 @@
   "id": "Q237",
   "case": "A rest body is omitted when the input value is not an object",
   "rules": [
-   "OA31-051",
-   "OA31-052"
+   "OA31-043",
+   "OA31-044"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -23050,9 +23123,10 @@
   "id": "Q238",
   "case": "A rest body gathers every member no other slot names, {} included",
   "rules": [
-   "OA31-051",
-   "OA31-085",
-   "OA31-128"
+   "OA31-043",
+   "OA31-053",
+   "OA31-073",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -23167,9 +23241,10 @@
   "id": "Q239",
   "case": "Worked example of section 4: getTask through a member map, the API key at its origin",
   "rules": [
-   "OA31-051",
-   "OA31-069",
-   "OA31-114"
+   "OA31-043",
+   "OA31-058",
+   "OA31-101",
+   "OA31-105"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -23325,10 +23400,12 @@
   "id": "Q240",
   "case": "Worked example of section 9.5: the elected sandbox server and only its origin's key",
   "rules": [
-   "OA31-051",
+   "OA31-043",
+   "OA31-088",
+   "OA31-089",
    "OA31-101",
-   "OA31-102",
-   "OA31-141"
+   "OA31-105",
+   "OA31-128"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -23505,8 +23582,8 @@
   "id": "Q241",
   "case": "Worked example of section 9.5: a variable value outside the enum cannot be sent",
   "rules": [
-   "OA31-051",
-   "OA31-102"
+   "OA31-043",
+   "OA31-089"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -23660,10 +23737,12 @@
   "id": "Q242",
   "case": "Worked example of section 9.4: style-branch arrays, one exploded, beside media-branch parts",
   "rules": [
-   "OA31-090",
-   "OA31-091",
-   "OA31-094",
-   "OA31-128"
+   "OA31-076",
+   "OA31-077",
+   "OA31-078",
+   "OA31-081",
+   "OA31-082",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -23702,6 +23781,18 @@
              "schema": {
               "type": "object",
               "properties": {
+               "tags": {
+                "type": "array",
+                "items": {
+                 "type": "string"
+                }
+               },
+               "ids": {
+                "type": "array",
+                "items": {
+                 "type": "string"
+                }
+               },
                "meta": {
                 "type": "object"
                },
@@ -23784,7 +23875,7 @@
   "id": "Q243",
   "case": "Undefined null, [] and {} contribute nothing in query, header and cookie; the empty string sends name=",
   "rules": [
-   "OA31-072"
+   "OA31-061"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -23894,8 +23985,8 @@
   "id": "Q244",
   "case": "A required query parameter whose value is undefined cannot be sent",
   "rules": [
-   "OA31-066",
-   "OA31-072"
+   "OA31-055",
+   "OA31-061"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -23976,7 +24067,7 @@
   "id": "Q245",
   "case": "A Paths key holding a .. segment makes its targets unusable",
   "rules": [
-   "OA31-034"
+   "OA31-027"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -24046,7 +24137,7 @@
   "id": "Q246",
   "case": "A Paths key holding a percent-encoded .. segment makes its targets unusable",
   "rules": [
-   "OA31-034"
+   "OA31-027"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -24116,7 +24207,7 @@
   "id": "Q247",
   "case": "A Paths key holding a backslash makes its targets unusable",
   "rules": [
-   "OA31-034"
+   "OA31-027"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -24186,7 +24277,7 @@
   "id": "Q248",
   "case": "Literal non-ASCII in a Paths key is percent-encoded by the URL parser",
   "rules": [
-   "OA31-104"
+   "OA31-091"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -24282,7 +24373,7 @@
   "id": "Q249",
   "case": "A Paths key the URL parser would change by encoding a space cannot be sent",
   "rules": [
-   "OA31-104"
+   "OA31-091"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -24352,8 +24443,8 @@
   "id": "Q250",
   "case": "A template followed by a literal colon in one segment, the custom-method form",
   "rules": [
-   "OA31-033",
-   "OA31-104"
+   "OA31-026",
+   "OA31-091"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -24449,7 +24540,7 @@
   "id": "Q251",
   "case": "Two Paths keys with the same template hierarchy make both unusable",
   "rules": [
-   "OA31-034"
+   "OA31-027"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -24547,7 +24638,8 @@
   "id": "Q252",
   "case": "Concrete-path precedence is checked on the serialized target path",
   "rules": [
-   "OA31-105"
+   "OA31-091",
+   "OA31-092"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -24637,7 +24729,7 @@
   "id": "Q253",
   "case": "A same-document parameter reference resolves in an embedded document with no base",
   "rules": [
-   "OA31-026"
+   "OA31-020"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -24741,11 +24833,12 @@
   "id": "Q254",
   "case": "A server.url naming a relative server cannot name an origin taken from a redirected retrieval base",
   "rules": [
-   "OA31-020",
-   "OA31-021",
-   "OA31-103",
-   "OA31-107",
-   "OA31-143"
+   "OA31-014",
+   "OA31-015",
+   "OA31-018",
+   "OA31-090",
+   "OA31-094",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -24828,7 +24921,7 @@
   "id": "Q255",
   "case": "Duplicate server URLs are elected as one when a supplied variable makes their expansions identical",
   "rules": [
-   "OA31-102"
+   "OA31-089"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -24933,7 +25026,7 @@
   "id": "Q256",
   "case": "Two declared keys tied as most specific make the binding unusable when content is sent",
   "rules": [
-   "OA31-040"
+   "OA31-033"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -25049,8 +25142,10 @@
   "id": "Q257",
   "case": "An exact type outranks a range carrying more matching parameters",
   "rules": [
-   "OA31-040",
-   "OA31-093"
+   "OA31-033",
+   "OA31-076",
+   "OA31-077",
+   "OA31-081"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -25189,7 +25284,7 @@
   "id": "Q258",
   "case": "A pipeDelimited object value holding | encodes to the delimiter and cannot be sent",
   "rules": [
-   "OA31-078"
+   "OA31-067"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -25273,7 +25368,7 @@
   "id": "Q259",
   "case": "A deepObject member name holding ] cannot be sent",
   "rules": [
-   "OA31-078"
+   "OA31-067"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -25357,7 +25452,7 @@
   "id": "Q260",
   "case": "An exploded header object member holding , cannot be sent",
   "rules": [
-   "OA31-078"
+   "OA31-067"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -25440,7 +25535,7 @@
   "id": "Q261",
   "case": "A parameter whose content media type is form-urlencoded cannot be sent",
   "rules": [
-   "OA31-074"
+   "OA31-063"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -25522,7 +25617,7 @@
   "id": "Q262",
   "case": "Line breaks in a form-urlencoded text value are sent as %0D%0A",
   "rules": [
-   "OA31-093"
+   "OA31-081"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -25632,9 +25727,10 @@
   "id": "Q263",
   "case": "A type beside a $ref contributes, so the part is text rather than octets",
   "rules": [
-   "OA31-091",
-   "OA31-094",
-   "OA31-128"
+   "OA31-078",
+   "OA31-079",
+   "OA31-082",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -25752,7 +25848,8 @@
   "id": "Q264",
   "case": "A document dialect other than the OAS dialect or JSON Schema 2020-12 makes a form body unusable",
   "rules": [
-   "OA31-091"
+   "OA31-078",
+   "OA31-079"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -25840,7 +25937,8 @@
   "id": "Q265",
   "case": "A $ref and a type beside it that disagree make the form body unusable",
   "rules": [
-   "OA31-091"
+   "OA31-078",
+   "OA31-079"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -25935,8 +26033,8 @@
   "id": "Q266",
   "case": "Query and cookie API keys of one alternative follow ascending scheme-name order",
   "rules": [
-   "OA31-080",
-   "OA31-083"
+   "OA31-069",
+   "OA31-072"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -26066,8 +26164,8 @@
   "id": "Q267",
   "case": "Accept writes each range one way, parameters sorted and quoted only when needed, before removing duplicates",
   "rules": [
-   "OA31-041",
-   "OA31-118"
+   "OA31-034",
+   "OA31-105"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -26161,7 +26259,7 @@
   "id": "Q268",
   "case": "A TRACE request carrying any header parameter cannot be sent",
   "rules": [
-   "OA31-084"
+   "OA31-109"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -26241,8 +26339,8 @@
   "id": "Q269",
   "case": "An http scheme written Bearer compares ignoring case and is usable",
   "rules": [
-   "OA31-111",
-   "OA31-114"
+   "OA31-098",
+   "OA31-101"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -26350,9 +26448,9 @@
   "id": "Q270",
   "case": "mutualTLS at an http origin is unusable, so its explicit election asks for a usable alternative",
   "rules": [
-   "OA31-111",
-   "OA31-113",
-   "OA31-143"
+   "OA31-098",
+   "OA31-100",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -26450,7 +26548,8 @@
   "id": "Q271",
   "case": "A query API key named Host is an ordinary query name",
   "rules": [
-   "OA31-111"
+   "OA31-098",
+   "OA31-101"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -26555,7 +26654,8 @@
   "id": "Q272",
   "case": "A header API key named Content-Language makes its alternative unusable; anonymous is elected",
   "rules": [
-   "OA31-111"
+   "OA31-098",
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -26661,8 +26761,8 @@
   "id": "Q273",
   "case": "A 303 after POST drops content and a Content-Language header parameter before repeating fields",
   "rules": [
-   "OA31-125",
-   "OA31-126"
+   "OA31-113",
+   "OA31-114"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -26805,8 +26905,8 @@
   "id": "Q274",
   "case": "A supplied value for an optional Expect parameter is refused before a server election is asked for",
   "rules": [
-   "OA31-068",
-   "OA31-121"
+   "OA31-057",
+   "OA31-108"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -26889,11 +26989,11 @@
   "id": "Q275",
   "case": "A number copied by $merge keeps its exact value",
   "rules": [
-   "OA31-049",
-   "OA31-058",
-   "OA31-060",
-   "OA31-085",
-   "OA31-128"
+   "OA31-041",
+   "OA31-048",
+   "OA31-050",
+   "OA31-073",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -26995,7 +27095,7 @@
   "id": "Q276",
   "case": "A security member that is not an array cannot be sent, rather than being ignored",
   "rules": [
-   "OA31-140"
+   "OA31-127"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -27087,8 +27187,8 @@
   "id": "Q277",
   "case": "A value under a mutualTLS scheme name cannot be sent",
   "rules": [
-   "OA31-114",
-   "OA31-140"
+   "OA31-101",
+   "OA31-127"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -27177,7 +27277,7 @@
   "id": "Q278",
   "case": "A server member outside the table form cannot be sent",
   "rules": [
-   "OA31-140"
+   "OA31-127"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -27251,9 +27351,9 @@
   "id": "Q279",
   "case": "A relative server resolving against a file location asks for baseUrl",
   "rules": [
-   "OA31-017",
-   "OA31-103",
-   "OA31-143"
+   "OA31-011",
+   "OA31-090",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -27330,7 +27430,7 @@
   "id": "Q280",
   "case": "A context member this kind does not read carries no meaning",
   "rules": [
-   "OA31-139"
+   "OA31-126"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -27418,7 +27518,7 @@
   "id": "Q281",
   "case": "No description schema is evaluated: a string under an integer schema is sent and a default supplies nothing",
   "rules": [
-   "OA31-067"
+   "OA31-056"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -27523,7 +27623,7 @@
   "id": "Q282",
   "case": "An Encoding contentType that is not a media type makes the request body unusable",
   "rules": [
-   "OA31-095"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -27615,7 +27715,7 @@
   "id": "Q283",
   "case": "A required multipart Encoding header other than Content-Type makes the request body unusable",
   "rules": [
-   "OA31-096"
+   "OA31-083"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -27714,9 +27814,9 @@
   "id": "Q284",
   "case": "An operation that declares callbacks is a target, and its callbacks do not change its request",
   "rules": [
-   "OA31-032",
-   "OA31-085",
-   "OA31-128"
+   "OA31-025",
+   "OA31-073",
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -27835,7 +27935,7 @@
   "id": "Q285",
   "case": "A template expression with no path parameter makes the target unusable",
   "rules": [
-   "OA31-038"
+   "OA31-031"
   ],
   "obi": {
    "openbindings": "0.2.0",

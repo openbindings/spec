@@ -3,9 +3,9 @@
   "id": "S001",
   "case": "JSON null is one value",
   "rules": [
-   "OA31-129",
-   "OA31-133",
-   "OA31-134"
+   "OA31-045",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -86,8 +86,8 @@
   "id": "S002",
   "case": "Charset on JSON is ignored",
   "rules": [
-   "OA31-129",
-   "OA31-133"
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -168,8 +168,8 @@
   "id": "S003",
   "case": "JSON BOM ignored and duplicate names use last",
   "rules": [
-   "OA31-129",
-   "OA31-134"
+   "OA31-117",
+   "OA31-122"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -250,8 +250,8 @@
   "id": "S004",
   "case": "Exact large response number",
   "rules": [
-   "OA31-129",
-   "OA31-134"
+   "OA31-117",
+   "OA31-122"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -332,8 +332,8 @@
   "id": "S005",
   "case": "Text UTF-8 BOM ignored",
   "rules": [
-   "OA31-129",
-   "OA31-133"
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -414,8 +414,8 @@
   "id": "S006",
   "case": "Nontext media with charset decodes to text",
   "rules": [
-   "OA31-129",
-   "OA31-133"
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -496,8 +496,8 @@
   "id": "S007",
   "case": "US-ASCII including DEL",
   "rules": [
-   "OA31-129",
-   "OA31-133"
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -578,8 +578,8 @@
   "id": "S008",
   "case": "Opaque binary base64 padded",
   "rules": [
-   "OA31-129",
-   "OA31-133"
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -660,8 +660,8 @@
   "id": "S009",
   "case": "No Content-Type never sniffs JSON",
   "rules": [
-   "OA31-129",
-   "OA31-133"
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -737,9 +737,9 @@
   "id": "S010",
   "case": "Finite event stream yields one complete string",
   "rules": [
-   "OA31-044",
-   "OA31-129",
-   "OA31-133"
+   "OA31-037",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -820,9 +820,9 @@
   "id": "S011",
   "case": "Host cannot hold the exact response number",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-134"
+   "OA31-040",
+   "OA31-117",
+   "OA31-122"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -906,9 +906,9 @@
   "id": "S012",
   "case": "Malformed JSON",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-134"
+   "OA31-040",
+   "OA31-117",
+   "OA31-122"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -987,9 +987,9 @@
   "id": "S013",
   "case": "Unpaired surrogate escape",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-134"
+   "OA31-040",
+   "OA31-117",
+   "OA31-122"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1068,9 +1068,9 @@
   "id": "S014",
   "case": "Invalid UTF-8 in JSON",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-133"
+   "OA31-040",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1149,9 +1149,9 @@
   "id": "S015",
   "case": "US-ASCII outside 7-bit range",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-133"
+   "OA31-040",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1230,9 +1230,9 @@
   "id": "S016",
   "case": "Undecodable text charset",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-133"
+   "OA31-040",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1311,9 +1311,9 @@
   "id": "S017",
   "case": "Duplicate Content-Type even with identical values",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-133"
+   "OA31-040",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1396,9 +1396,9 @@
   "id": "S018",
   "case": "Unparseable Content-Type",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-133"
+   "OA31-040",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1477,9 +1477,9 @@
   "id": "S019",
   "case": "A content coding the host cannot remove makes complete content unreadable",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-132"
+   "OA31-040",
+   "OA31-117",
+   "OA31-120"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1568,8 +1568,8 @@
   "id": "S020",
   "case": "No body on 204",
   "rules": [
-   "OA31-129",
-   "OA31-131"
+   "OA31-117",
+   "OA31-119"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1643,8 +1643,8 @@
   "id": "S021",
   "case": "No octets on 200, even when labeled JSON",
   "rules": [
-   "OA31-129",
-   "OA31-131"
+   "OA31-117",
+   "OA31-119"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1723,8 +1723,8 @@
   "id": "S022",
   "case": "No octets on 205",
   "rules": [
-   "OA31-129",
-   "OA31-131"
+   "OA31-117",
+   "OA31-119"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1798,9 +1798,9 @@
   "id": "S023",
   "case": "Present content on 205",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-131"
+   "OA31-040",
+   "OA31-117",
+   "OA31-119"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1879,8 +1879,8 @@
   "id": "S024",
   "case": "HEAD has no response body even with hypothetical Content-Length",
   "rules": [
-   "OA31-129",
-   "OA31-131"
+   "OA31-117",
+   "OA31-119"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -1963,8 +1963,9 @@
   "id": "S025",
   "case": "Undeclared success decoded using actual media",
   "rules": [
-   "OA31-129",
-   "OA31-130"
+   "OA31-117",
+   "OA31-118",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2048,8 +2049,8 @@
   "id": "S026",
   "case": "Ignored non-2xx representation",
   "rules": [
-   "OA31-008",
-   "OA31-129"
+   "OA31-040",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2128,8 +2129,8 @@
   "id": "S027",
   "case": "Failure maps false",
   "rules": [
-   "OA31-055",
-   "OA31-129"
+   "OA31-046",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2211,8 +2212,8 @@
   "id": "S028",
   "case": "Failure maps a null value",
   "rules": [
-   "OA31-055",
-   "OA31-129"
+   "OA31-046",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2294,9 +2295,9 @@
   "id": "S029",
   "case": "Undefined failure result",
   "rules": [
-   "OA31-008",
-   "OA31-055",
-   "OA31-129"
+   "OA31-040",
+   "OA31-046",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2376,8 +2377,9 @@
   "id": "S030",
   "case": "Under a string failure, a 404 whose content cannot be read presents $ undefined, and the constant mapping applies",
   "rules": [
-   "OA31-055",
-   "OA31-129"
+   "OA31-046",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2459,9 +2461,9 @@
   "id": "S031",
   "case": "Undefined output is success with no value",
   "rules": [
-   "OA31-054",
-   "OA31-058",
-   "OA31-129"
+   "OA31-045",
+   "OA31-048",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2541,10 +2543,11 @@
   "id": "S032",
   "case": "Static output with empty content sees status",
   "rules": [
-   "OA31-054",
-   "OA31-058",
-   "OA31-129",
-   "OA31-135"
+   "OA31-045",
+   "OA31-048",
+   "OA31-117",
+   "OA31-119",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2621,10 +2624,10 @@
   "id": "S033",
   "case": "Output JSONata sequence",
   "rules": [
-   "OA31-054",
-   "OA31-058",
-   "OA31-059",
-   "OA31-129"
+   "OA31-045",
+   "OA31-048",
+   "OA31-049",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2706,11 +2709,11 @@
   "id": "S034",
   "case": "Output expression fails",
   "rules": [
-   "OA31-008",
-   "OA31-054",
-   "OA31-056",
-   "OA31-058",
-   "OA31-129"
+   "OA31-040",
+   "OA31-045",
+   "OA31-048",
+   "OA31-052",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2790,11 +2793,12 @@
   "id": "S035",
   "case": "Function nested in result",
   "rules": [
-   "OA31-008",
-   "OA31-054",
-   "OA31-058",
-   "OA31-059",
-   "OA31-129"
+   "OA31-040",
+   "OA31-045",
+   "OA31-048",
+   "OA31-049",
+   "OA31-052",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2874,10 +2878,10 @@
   "id": "S036",
   "case": "Failure evaluation fails",
   "rules": [
-   "OA31-008",
-   "OA31-055",
-   "OA31-056",
-   "OA31-129"
+   "OA31-040",
+   "OA31-046",
+   "OA31-052",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2957,11 +2961,11 @@
   "id": "S037",
   "case": "Implementation evaluation bound after response",
   "rules": [
-   "OA31-008",
-   "OA31-054",
-   "OA31-058",
-   "OA31-062",
-   "OA31-129"
+   "OA31-040",
+   "OA31-045",
+   "OA31-048",
+   "OA31-052",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3044,10 +3048,10 @@
   "id": "S038",
   "case": "Only final headers, repeated bytes combined, hidden headers and trailers absent",
   "rules": [
-   "OA31-054",
-   "OA31-058",
-   "OA31-129",
-   "OA31-135"
+   "OA31-045",
+   "OA31-048",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3177,11 +3181,11 @@
   "id": "S039",
   "case": "First anonymous request, 401 with an eligible alternative",
   "rules": [
-   "OA31-055",
-   "OA31-129",
-   "OA31-136",
-   "OA31-137",
-   "OA31-143"
+   "OA31-046",
+   "OA31-117",
+   "OA31-124",
+   "OA31-125",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3293,11 +3297,11 @@
   "id": "S040",
   "case": "First request with rejected credentials, same clean challenge",
   "rules": [
-   "OA31-055",
-   "OA31-129",
-   "OA31-136",
-   "OA31-137",
-   "OA31-143"
+   "OA31-046",
+   "OA31-117",
+   "OA31-124",
+   "OA31-125",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3418,11 +3422,10 @@
   "id": "S041",
   "case": "A 401 from a target with no credentialed alternative is an ordinary non-2xx that failure maps",
   "rules": [
-   "OA31-055",
-   "OA31-129",
-   "OA31-136",
-   "OA31-138",
-   "OA31-146"
+   "OA31-046",
+   "OA31-117",
+   "OA31-124",
+   "OA31-133"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3508,9 +3511,9 @@
   "id": "S042",
   "case": "A 401 when only mutualTLS and anonymous are declared is ordinary and failure maps it",
   "rules": [
-   "OA31-055",
-   "OA31-129",
-   "OA31-136"
+   "OA31-046",
+   "OA31-117",
+   "OA31-124"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3609,9 +3612,9 @@
   "id": "S043",
   "case": "A 403 is an ordinary non-2xx that failure maps",
   "rules": [
-   "OA31-055",
-   "OA31-129",
-   "OA31-138"
+   "OA31-046",
+   "OA31-117",
+   "OA31-124"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3708,9 +3711,9 @@
   "id": "S044",
   "case": "A 407 is never mapped and its content is not read",
   "rules": [
-   "OA31-008",
-   "OA31-055",
-   "OA31-129"
+   "OA31-040",
+   "OA31-046",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3805,9 +3808,10 @@
   "id": "S045",
   "case": "A 401 after a same-origin redirect requires no context and completes with status",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-136"
+   "OA31-040",
+   "OA31-113",
+   "OA31-117",
+   "OA31-124"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3921,9 +3925,10 @@
   "id": "S046",
   "case": "A 401 after a cross-origin redirect requires no context and completes with status",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-136"
+   "OA31-040",
+   "OA31-113",
+   "OA31-117",
+   "OA31-124"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4037,9 +4042,10 @@
   "id": "S047",
   "case": "302 terminal with Location None",
   "rules": [
-   "OA31-055",
-   "OA31-125",
-   "OA31-129"
+   "OA31-046",
+   "OA31-113",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4116,9 +4122,10 @@
   "id": "S048",
   "case": "300 terminal with Location '/else'",
   "rules": [
-   "OA31-055",
-   "OA31-125",
-   "OA31-129"
+   "OA31-046",
+   "OA31-113",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4200,9 +4207,10 @@
   "id": "S049",
   "case": "304 terminal with Location '/else'",
   "rules": [
-   "OA31-055",
-   "OA31-125",
-   "OA31-129"
+   "OA31-046",
+   "OA31-113",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4284,9 +4292,10 @@
   "id": "S050",
   "case": "305 terminal with Location '/else'",
   "rules": [
-   "OA31-055",
-   "OA31-125",
-   "OA31-129"
+   "OA31-046",
+   "OA31-113",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4368,9 +4377,10 @@
   "id": "S051",
   "case": "306 terminal with Location '/else'",
   "rules": [
-   "OA31-055",
-   "OA31-125",
-   "OA31-129"
+   "OA31-046",
+   "OA31-113",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4452,9 +4462,10 @@
   "id": "S052",
   "case": "302 terminal with Location 'http://other.example/path'",
   "rules": [
-   "OA31-055",
-   "OA31-125",
-   "OA31-129"
+   "OA31-046",
+   "OA31-113",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4536,9 +4547,10 @@
   "id": "S053",
   "case": "302 terminal with Location 'https://other.example/space here'",
   "rules": [
-   "OA31-055",
-   "OA31-125",
-   "OA31-129"
+   "OA31-046",
+   "OA31-113",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4620,10 +4632,11 @@
   "id": "S054",
   "case": "A Location with its host in capitals is normalized and followed",
   "rules": [
-   "OA31-055",
-   "OA31-104",
-   "OA31-126",
-   "OA31-129"
+   "OA31-091",
+   "OA31-113",
+   "OA31-114",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4716,9 +4729,9 @@
   "id": "S055",
   "case": "21st actual redirect exhausts the ceiling",
   "rules": [
-   "OA31-047",
-   "OA31-125",
-   "OA31-129"
+   "OA31-040",
+   "OA31-113",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5001,10 +5014,10 @@
   "id": "S056",
   "case": "Host refuses next destination",
   "rules": [
-   "OA31-047",
-   "OA31-124",
-   "OA31-125",
-   "OA31-129"
+   "OA31-040",
+   "OA31-112",
+   "OA31-113",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5089,8 +5102,8 @@
   "id": "S057",
   "case": "A redirect the host does not deliver (observable false) leaves no complete final response",
   "rules": [
-   "OA31-047",
-   "OA31-129"
+   "OA31-040",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5171,8 +5184,8 @@
   "id": "S058",
   "case": "Truncated response after headers and partial JSON",
   "rules": [
-   "OA31-047",
-   "OA31-129"
+   "OA31-040",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5256,8 +5269,8 @@
   "id": "S059",
   "case": "Truncated non-2xx without failure is still an exchange failure",
   "rules": [
-   "OA31-047",
-   "OA31-129"
+   "OA31-040",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5341,9 +5354,9 @@
   "id": "S060",
   "case": "A transport that abandons a stream before it ends yields an exchange failure and no value",
   "rules": [
-   "OA31-044",
-   "OA31-047",
-   "OA31-129"
+   "OA31-037",
+   "OA31-040",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5424,8 +5437,8 @@
   "id": "S061",
   "case": "Stacked gzip then deflate as transmitted, RFC 9110 section 8.4",
   "rules": [
-   "OA31-129",
-   "OA31-132"
+   "OA31-117",
+   "OA31-120"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5516,9 +5529,9 @@
   "id": "S062",
   "case": "Zero octets after removal of gzip",
   "rules": [
-   "OA31-129",
-   "OA31-131",
-   "OA31-132"
+   "OA31-117",
+   "OA31-119",
+   "OA31-120"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5606,9 +5619,9 @@
   "id": "S063",
   "case": "A first 401 when the only credentialed alternative needs mutualTLS is ordinary and failure maps it",
   "rules": [
-   "OA31-055",
-   "OA31-129",
-   "OA31-136"
+   "OA31-046",
+   "OA31-117",
+   "OA31-124"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5713,10 +5726,10 @@
   "id": "S064",
   "case": "A server-supplied echo is still response data",
   "rules": [
-   "OA31-054",
-   "OA31-058",
-   "OA31-129",
-   "OA31-135"
+   "OA31-045",
+   "OA31-048",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5818,9 +5831,9 @@
   "id": "S065",
   "case": "Final status after invalid Location may be mapped",
   "rules": [
-   "OA31-055",
-   "OA31-125",
-   "OA31-129"
+   "OA31-046",
+   "OA31-113",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5906,10 +5919,10 @@
   "id": "S066",
   "case": "A 103 is interim, only final headers visible",
   "rules": [
-   "OA31-054",
-   "OA31-058",
-   "OA31-129",
-   "OA31-135"
+   "OA31-045",
+   "OA31-048",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6001,9 +6014,9 @@
   "id": "S067",
   "case": "Host ceiling lower than 20",
   "rules": [
-   "OA31-047",
-   "OA31-125",
-   "OA31-129"
+   "OA31-040",
+   "OA31-113",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6086,10 +6099,11 @@
   "id": "S068",
   "case": "Content-Length and Content-Encoding are absent even when decoding succeeded",
   "rules": [
-   "OA31-054",
-   "OA31-058",
-   "OA31-129",
-   "OA31-135"
+   "OA31-045",
+   "OA31-048",
+   "OA31-117",
+   "OA31-120",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6184,9 +6198,9 @@
   "id": "S069",
   "case": "A completed 400 may return status as a value through explicit failure",
   "rules": [
-   "OA31-055",
-   "OA31-129",
-   "OA31-135"
+   "OA31-046",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6263,9 +6277,9 @@
   "id": "S070",
   "case": "A content-free 304 exposes final headers only through failure",
   "rules": [
-   "OA31-055",
-   "OA31-129",
-   "OA31-135"
+   "OA31-046",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6347,9 +6361,9 @@
   "id": "S071",
   "case": "Several Location field lines make a 3xx final",
   "rules": [
-   "OA31-008",
-   "OA31-125",
-   "OA31-129"
+   "OA31-040",
+   "OA31-113",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6432,9 +6446,9 @@
   "id": "S072",
   "case": "Text that is not well-formed UTF-8 cannot be read",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-133"
+   "OA31-040",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6513,8 +6527,8 @@
   "id": "S073",
   "case": "Zero octets yield no value whatever the Content-Type fields",
   "rules": [
-   "OA31-129",
-   "OA31-131"
+   "OA31-117",
+   "OA31-119"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6597,10 +6611,11 @@
   "id": "S074",
   "case": "A first-request 401 after security [] supersedes the security election",
   "rules": [
-   "OA31-055",
-   "OA31-129",
-   "OA31-137",
-   "OA31-143"
+   "OA31-046",
+   "OA31-117",
+   "OA31-124",
+   "OA31-125",
+   "OA31-130"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6714,8 +6729,8 @@
   "id": "S075",
   "case": "A multipart/mixed response is a Base64 string",
   "rules": [
-   "OA31-129",
-   "OA31-133"
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6796,10 +6811,11 @@
   "id": "S076",
   "case": "An array failure maps a 404, but malformed JSON in it cannot be read",
   "rules": [
-   "OA31-008",
-   "OA31-051",
-   "OA31-055",
-   "OA31-129"
+   "OA31-040",
+   "OA31-043",
+   "OA31-046",
+   "OA31-117",
+   "OA31-122"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6897,9 +6913,10 @@
   "id": "S077",
   "case": "An array failure maps a 404 with readable content to its value",
   "rules": [
-   "OA31-051",
-   "OA31-055",
-   "OA31-129"
+   "OA31-043",
+   "OA31-046",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6999,10 +7016,10 @@
   "id": "S078",
   "case": "An array failure lists no key for 503, so its content is not read",
   "rules": [
-   "OA31-008",
-   "OA31-051",
-   "OA31-055",
-   "OA31-129"
+   "OA31-040",
+   "OA31-043",
+   "OA31-046",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7100,9 +7117,10 @@
   "id": "S079",
   "case": "An array failure maps a 404 without content to success with no value",
   "rules": [
-   "OA31-051",
-   "OA31-055",
-   "OA31-129"
+   "OA31-043",
+   "OA31-046",
+   "OA31-117",
+   "OA31-119"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7195,9 +7213,11 @@
   "id": "S080",
   "case": "A Location with a file scheme is not followed; the 3xx is final",
   "rules": [
-   "OA31-055",
-   "OA31-125",
-   "OA31-129"
+   "OA31-046",
+   "OA31-093",
+   "OA31-113",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7279,9 +7299,11 @@
   "id": "S081",
   "case": "A Location holding userinfo is not followed; the 3xx is final",
   "rules": [
-   "OA31-055",
-   "OA31-125",
-   "OA31-129"
+   "OA31-046",
+   "OA31-093",
+   "OA31-113",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7363,10 +7385,10 @@
   "id": "S082",
   "case": "A response field named __proto__ is an ordinary $headers member",
   "rules": [
-   "OA31-054",
-   "OA31-058",
-   "OA31-129",
-   "OA31-135"
+   "OA31-045",
+   "OA31-048",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7448,10 +7470,10 @@
   "id": "S083",
   "case": "A field Connection nominates is absent from $headers",
   "rules": [
-   "OA31-054",
-   "OA31-058",
-   "OA31-129",
-   "OA31-135"
+   "OA31-045",
+   "OA31-048",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7541,10 +7563,9 @@
   "id": "S084",
   "case": "An output member map places the body under a member and a header field beside it",
   "rules": [
-   "OA31-048",
-   "OA31-054",
-   "OA31-129",
-   "OA31-135"
+   "OA31-045",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7635,8 +7656,9 @@
   "id": "S085",
   "case": "An output member map spreads an object body and adds the Location of a 201",
   "rules": [
-   "OA31-054",
-   "OA31-129"
+   "OA31-045",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7727,10 +7749,9 @@
   "id": "S086",
   "case": "A body that is not an object cannot be spread by an output member map",
   "rules": [
-   "OA31-008",
-   "OA31-054",
-   "OA31-056",
-   "OA31-129"
+   "OA31-040",
+   "OA31-045",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7812,10 +7833,10 @@
   "id": "S087",
   "case": "A spread body member sharing a header member name cannot become a value",
   "rules": [
-   "OA31-008",
-   "OA31-054",
-   "OA31-056",
-   "OA31-129"
+   "OA31-040",
+   "OA31-045",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7904,8 +7925,9 @@
   "id": "S088",
   "case": "Without content or the field, an output member map yields an empty object",
   "rules": [
-   "OA31-054",
-   "OA31-129"
+   "OA31-045",
+   "OA31-117",
+   "OA31-119"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7987,9 +8009,10 @@
   "id": "S089",
   "case": "Under a string failure that leaves 503 undefined, unreadable content still completes with status",
   "rules": [
-   "OA31-008",
-   "OA31-055",
-   "OA31-129"
+   "OA31-040",
+   "OA31-046",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8069,9 +8092,10 @@
   "id": "S090",
   "case": "Worked example of section 10.3: an array failure maps a readable 404 to its value",
   "rules": [
-   "OA31-051",
-   "OA31-055",
-   "OA31-129"
+   "OA31-043",
+   "OA31-046",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8215,10 +8239,10 @@
   "id": "S091",
   "case": "Worked example of section 10.3: a 503 the array does not list completes with status, content unread",
   "rules": [
-   "OA31-008",
-   "OA31-051",
-   "OA31-055",
-   "OA31-129"
+   "OA31-040",
+   "OA31-043",
+   "OA31-046",
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8360,9 +8384,9 @@
   "id": "S092",
   "case": "Worked example of section 4: a 200 succeeds with its JSON value",
   "rules": [
-   "OA31-051",
-   "OA31-129",
-   "OA31-133"
+   "OA31-043",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8506,9 +8530,9 @@
   "id": "S093",
   "case": "A byte order mark under an explicit us-ascii charset cannot be read",
   "rules": [
-   "OA31-008",
-   "OA31-129",
-   "OA31-133"
+   "OA31-040",
+   "OA31-117",
+   "OA31-121"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8587,10 +8611,11 @@
   "id": "S094",
   "case": "Worked example of section 10.3: a listed 404 with malformed JSON cannot be read",
   "rules": [
-   "OA31-008",
-   "OA31-051",
-   "OA31-055",
-   "OA31-129"
+   "OA31-040",
+   "OA31-043",
+   "OA31-046",
+   "OA31-117",
+   "OA31-122"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8732,9 +8757,10 @@
   "id": "S095",
   "case": "Worked example of section 10.3: the string failure reshapes a readable 404",
   "rules": [
-   "OA31-051",
-   "OA31-055",
-   "OA31-129"
+   "OA31-043",
+   "OA31-046",
+   "OA31-117",
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
