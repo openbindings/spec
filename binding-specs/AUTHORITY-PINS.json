@@ -137,6 +137,26 @@
       ]
     },
     {
+      "id": "rfc8785",
+      "family": "openapi-3.1",
+      "name": "RFC 8785: JSON Canonicalization Scheme (JCS)",
+      "kind": "url",
+      "url": "https://www.rfc-editor.org/rfc/rfc8785.txt",
+      "citedUrls": [
+        "https://www.rfc-editor.org/rfc/rfc8785"
+      ],
+      "sha256": "63d52294eb0e3f0014174288186d388b4ddbf2c67d1ce8af1d9726eb0c3ab240",
+      "bytes": 41879,
+      "retrievedAt": "2026-11-22T22:40:00Z",
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
+      "matchTokens": [
+        "rfc8785",
+        "RFC 8785"
+      ]
+    },
+    {
       "id": "rfc3986",
       "family": "shared",
       "name": "RFC 3986: Uniform Resource Identifier (URI): Generic Syntax",
@@ -707,14 +727,14 @@
       "sha256": "f754a5e85371359a1b6609427ab9a759dc012af7f656a8741fdac4942abf8c13",
       "bytes": 26071,
       "retrievedAt": "2026-08-29T21:40:00Z",
-      "citedBy": [],
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
       "matchTokens": [
         "rfc6839",
         "RFC 6839",
         "RFCs 6839, 7464 and 8091"
-      ],
-      "status": "reference-only",
-      "reason": "Historical authority bytes retained; the OpenAPI candidates no longer cite this resource after the 2026-10 rewrite."
+      ]
     },
     {
       "id": "rfc2046",
@@ -891,6 +911,26 @@
       "matchTokens": [
         "rfc6750",
         "RFC 6750"
+      ]
+    },
+    {
+      "id": "rfc8252",
+      "family": "openapi-3.1",
+      "name": "RFC 8252: OAuth 2.0 for Native Apps",
+      "kind": "url",
+      "url": "https://www.rfc-editor.org/rfc/rfc8252.txt",
+      "citedUrls": [
+        "https://www.rfc-editor.org/rfc/rfc8252"
+      ],
+      "sha256": "4233c0650ec7e7918c20e0fde2dc565f85e2aa2d4c18123e3cd834295c2f68d0",
+      "bytes": 49680,
+      "retrievedAt": "2026-11-22T22:40:00Z",
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
+      "matchTokens": [
+        "rfc8252",
+        "RFC 8252"
       ]
     },
     {
@@ -1489,8 +1529,7 @@
       "id": "whatwg-url",
       "families": [
         "openapi-3.2",
-        "graphql",
-        "openapi-3.1"
+        "graphql"
       ],
       "name": "WHATWG URL Standard Review Draft, 18 August 2026",
       "edition": "Review Draft — 18 August 2026",
@@ -1502,11 +1541,32 @@
       "retrievedAt": "2026-08-26T13:52:31Z",
       "citedBy": [
         "binding-specs/graphql/openbindings.graphql.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
         "url.spec.whatwg.org/review-drafts/2026-08/"
+      ]
+    },
+    {
+      "id": "whatwg-url-55d6699",
+      "family": "openapi-3.1",
+      "name": "WHATWG URL Standard, commit snapshot of the August 2026 Review Draft",
+      "edition": "commit 55d6699373ba68a16ec182f34222a74ed8bc3dac",
+      "kind": "git-file",
+      "repo": "whatwg/url",
+      "commit": "55d6699373ba68a16ec182f34222a74ed8bc3dac",
+      "path": "url.bs",
+      "sha256": "a5aa827f544f9077912dc1553cfd9025b6afa4e996460074b5f67d83e0f3c805",
+      "bytes": 162680,
+      "retrievedAt": "2026-11-22T22:40:00Z",
+      "citedUrls": [
+        "https://url.spec.whatwg.org/commit-snapshots/55d6699373ba68a16ec182f34222a74ed8bc3dac"
+      ],
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
+      "matchTokens": [
+        "55d6699373ba68a16ec182f34222a74ed8bc3dac"
       ]
     },
     {
@@ -2220,13 +2280,13 @@
     {
       "id": "jsonata-js-2.2.2-docs",
       "family": "openapi-3.1",
-      "name": "JSONata documentation source at jsonata-js 2.2.2",
-      "edition": "jsonata-js 2.2.2 documentation",
+      "name": "JSONata documentation and test suite at jsonata-js 2.2.2",
+      "edition": "jsonata-js 2.2.2 documentation and test suite",
       "kind": "git-tree",
       "repo": "jsonata-js/jsonata",
       "tag": "v2.2.2",
       "commit": "6c7e95fdbf4405a1e741852a7cd8cd985b4305bb",
-      "path": "docs",
+      "path": "docs and test/test-suite",
       "probe": {
         "path": "docs/overview.md",
         "sha256": "e03a5a4fceda7ca2b16fdd1a04449ab405983b931d723c046929023e844c1470",
