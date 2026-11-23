@@ -6312,7 +6312,7 @@
  },
  {
   "id": "Q072",
-  "case": "Form fields sort by name, array repeats, null omitted, number as text",
+  "case": "Form fields sort by name, array repeats, null omitted, number as text, media-branch values by the form serializer",
   "rules": [
    "OA31-078",
    "OA31-080",
@@ -6426,10 +6426,10 @@
       ],
       [
        "Content-Length",
-       "22"
+       "20"
       ]
      ],
-     "bodyHex": "6e3d35267461673d6125323062267461673d78253745"
+     "bodyHex": "6e3d35267461673d612b62267461673d78253745"
     }
    ]
   }
@@ -7067,10 +7067,11 @@
  },
  {
   "id": "Q079",
-  "case": "Parameter content under text/plain; charset=utf-8 is its UTF-8 text, percent-encoded once",
+  "case": "Parameter content under text/plain; charset=utf-8 is its UTF-8 text, serialized in the query by the form serializer",
   "rules": [
    "OA31-063",
-   "OA31-074"
+   "OA31-074",
+   "OA31-081"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7143,7 +7144,7 @@
    "operationRequests": [
     {
      "method": "GET",
-     "targetUri": "https://api.example/items?q=%2F%C3%A9~",
+     "targetUri": "https://api.example/items?q=%2F%C3%A9%7E",
      "headers": [
       [
        "Host",
@@ -27999,6 +28000,224 @@
     "code": "ERR_REFUSED",
     "valuesJson": []
    }
+  }
+ },
+ {
+  "id": "Q286",
+  "case": "Form-urlencoded content: a media-branch value by the form serializer beside a style-branch value by RFC 6570",
+  "rules": [
+   "OA31-077",
+   "OA31-078",
+   "OA31-081"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/x-www-form-urlencoded": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "v": {
+                "type": "string"
+               },
+               "w": {
+                "type": "string"
+               }
+              }
+             },
+             "encoding": {
+              "w": {
+               "style": "form"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"v\":\"a b*~+\",\"w\":\"a b*~+\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "application/x-www-form-urlencoded"
+      ],
+      [
+       "Content-Length",
+       "27"
+      ]
+     ],
+     "bodyHex": "763d612b622a25374525324226773d61253230622532417e253242"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q287",
+  "case": "A content query parameter is serialized by the form serializer: a space as +, * literal, ~ encoded",
+  "rules": [
+   "OA31-063",
+   "OA31-081"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "q",
+            "in": "query",
+            "content": {
+             "text/plain": {}
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"query\":{\"q\":\"a b*~\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?q=a+b*%7E",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
   }
  }
 ]
