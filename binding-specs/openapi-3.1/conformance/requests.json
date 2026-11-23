@@ -28124,7 +28124,7 @@
  },
  {
   "id": "Q287",
-  "case": "A content query parameter is serialized by the form serializer: a space as +, * literal, ~ encoded",
+  "case": "A content query parameter's name and value take the form serializer: a space as +, * literal, ~ encoded",
   "rules": [
    "OA31-063",
    "OA31-081"
@@ -28162,7 +28162,7 @@
           },
           "parameters": [
            {
-            "name": "q",
+            "name": "q~*",
             "in": "query",
             "content": {
              "text/plain": {}
@@ -28189,7 +28189,7 @@
   },
   "inputEvents": [
    {
-    "valueJson": "{\"query\":{\"q\":\"a b*~\"}}"
+    "valueJson": "{\"query\":{\"q~*\":\"a b*~\"}}"
    },
    {
     "close": true
@@ -28200,7 +28200,7 @@
    "operationRequests": [
     {
      "method": "GET",
-     "targetUri": "https://api.example/items?q=a+b*%7E",
+     "targetUri": "https://api.example/items?q%7E*=a+b*%7E",
      "headers": [
       [
        "Host",

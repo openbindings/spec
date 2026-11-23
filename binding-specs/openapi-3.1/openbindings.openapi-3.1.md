@@ -806,17 +806,17 @@ order (RFC 8259 §4) for implementations to agree on.
 the content table (OA31-073), a number or boolean under text being its text (OA31-060). JSON
 is written as compact JSON text: no insignificant whitespace, members ordered as above,
 strings escaped per RFC 8785 §3.2.2.2 and numbers as the decimal numeral above. Its octets
-are then percent-encoded once in a path (OA31-064), serialized in a query as a media-branch
-form value is (OA31-081), and sent as they are in a header or cookie. A `content` media type
-of `application/x-www-form-urlencoded` or `multipart/form-data` cannot be sent: its
-representation already holds its own encoding, and OAS defines no nesting.
+are then percent-encoded once in a path (OA31-064), serialized in a query with its name as a
+media-branch form member is (OA31-081), and sent as they are in a header or cookie. A
+`content` media type of `application/x-www-form-urlencoded` or `multipart/form-data` cannot
+be sent: its representation already holds its own encoding, and OAS defines no nesting.
 
 **OA31-064 [pin]** In a path or query, every character of a name or value outside RFC 3986's
 unreserved set (§2.3) is percent-encoded as its UTF-8 octets in uppercase hexadecimal (RFC
-3986 §2.1), except a `content` parameter's value in a query (OA31-063); query names are
-always so encoded, `=` included. Style delimiters stay unencoded, except those OAS §4.8.12.6
-shows encoded: `%20` for `spaceDelimited`, `%7C` for `pipeDelimited`, `%5B` and `%5D` in
-`deepObject` names.
+3986 §2.1), except a `content` parameter's name and value in a query (OA31-063); other query
+names are always so encoded, `=` included. Style delimiters stay unencoded, except those OAS
+§4.8.12.6 shows encoded: `%20` for `spaceDelimited`, `%7C` for `pipeDelimited`, `%5B` and
+`%5D` in `deepObject` names.
 
 **OA31-065 [incorporated]** `allowReserved` applies only to query parameters (OAS §4.8.12.2.2) and
 to form members whose Encoding Object sets it (OAS §4.8.15.1.2).
@@ -883,7 +883,7 @@ This table shows a parameter named `c`:
 | `["x", "y"]` | cookie, `form` | Cannot be sent: two pairs, or a `,` |
 | `[["x"]]` | Any style | Cannot be sent |
 | `{"a": [1]}` | query, `content` `application/json` | `c=%7B%22a%22%3A%5B1%5D%7D` |
-| `"a b*~"` | query, `content` `text/plain` | `c=a+b*%7E` |
+| `"a b*~"` | query, `content` `text/plain`, named `c~` | `c%7E=a+b*%7E` |
 
 ### 9.4 Content
 
@@ -950,14 +950,15 @@ with the media type OA31-078 gives it. A null member or item contributes nothing
 `application/x-www-form-urlencoded` content is `name=value` pairs joined by `&`, and its
 Encoding `headers` do not apply. A style-branch member's pairs are encoded as in a query
 (OA31-064, OA31-066). A media-branch member's name and value, like a `content` parameter's
-value in a query (OA31-063), take the URL Standard's `application/x-www-form-urlencoded`
-serializer (§5.2): a space as `+`, ASCII alphanumerics, `*`, `-`, `.` and `_` as themselves,
-and every other octet as `%` and two uppercase hexadecimal digits. A line break in such a
-text value, CR LF or a CR or LF alone, is first made CR LF and so sent as `%0D%0A` (RFC 1866
-§8.2.1, through OAS Appendix E.4). OAS §4.8.12.4 notes that RFC 1866's algorithm escapes a
-space as `+`, and its examples use `+` outside RFC 6570 expansion; Appendix E gives
-content-based serialization to RFC 1866, whose percent-encoding the URL Standard supersedes.
-The losing reading sends `%20`, as style-based values do.
+name and value in a query (OA31-063), take the URL Standard's
+`application/x-www-form-urlencoded` serializer (§5.2): a space as `+`, ASCII alphanumerics,
+`*`, `-`, `.` and `_` as themselves, and every other octet as `%` and two uppercase
+hexadecimal digits. A line break in such a text value, CR LF or a CR or LF alone, is first
+made CR LF and so sent as `%0D%0A` (RFC 1866 §8.2.1, through OAS Appendix E.4). OAS
+§4.8.12.4 notes that RFC 1866's algorithm escapes a space as `+`, and its examples use `+`
+outside RFC 6570 expansion; Appendix E gives content-based serialization to RFC 1866, which
+escapes names and values alike and whose percent-encoding the URL Standard supersedes. The
+losing reading sends `%20`, as style-based values do.
 
 **OA31-082 [pin]** Each `multipart/form-data` part carries `Content-Disposition: form-data;
 name="<name>"`, with `filename="blob"` when its media type falls in the content table's
