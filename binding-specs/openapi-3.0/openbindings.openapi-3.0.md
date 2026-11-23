@@ -224,8 +224,9 @@ content-based serialization to RFC 1866 §8.2.1 and names the URL Standard's §5
 superseding RFC 1738 for it; and Appendix E.3.1, under which an implementation needing
 historical interoperability follows RFC 1738, whose §2.2 counts `~` unsafe.
 
-**OA30-019 [exclusion]** In place of OA31-084, a `multipart/form-data` string member whose
-property schema declares `format` `byte` cannot be sent: OAS §4.7.15.3 equates it with a
+**OA30-019 [exclusion]** In place of OA31-084, a `multipart/form-data` part whose schema declares
+`format` `byte` cannot be sent, the schema being the member's property schema or, for an array
+member, its `items`: OAS §4.7.15.3 equates it with a
 `Content-Transfer-Encoding: base64` part header, which RFC 7578 §4.7 deprecates. A
 demonstrated need would admit it.
 
