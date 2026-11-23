@@ -8900,7 +8900,7 @@
  },
  {
   "id": "S096",
-  "case": "A 401 from a host that may resend without reporting it is an ordinary non-2xx that failure maps",
+  "case": "A 401 to a POST from a host that may resend without reporting it is an ordinary non-2xx that failure maps",
   "rules": [
    "OA31-046",
    "OA31-117",
@@ -8931,7 +8931,7 @@
        ],
        "paths": {
         "/items": {
-         "get": {
+         "post": {
           "responses": {
            "200": {
             "description": "Fixture response"
@@ -8965,7 +8965,7 @@
      "source": "api",
      "data": {
       "path": "/items",
-      "method": "get",
+      "method": "post",
       "failure": "'mapped'"
      }
     }
@@ -9090,6 +9090,125 @@
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.response",
    "valuesJson": []
+  }
+ },
+ {
+  "id": "S098",
+  "case": "A 401 to a GET still requires context from a host that may resend without reporting it, as GET is safe",
+  "rules": [
+   "OA31-046",
+   "OA31-117",
+   "OA31-124",
+   "OA31-125",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "h": []
+           },
+           {}
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "h": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-Key"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "failure": "'should never be evaluated'"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 401,
+    "headers": [
+     [
+      "WWW-Authenticate",
+      "Basic realm=\"Untrusted fixture text\""
+     ],
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b"
+   }
+  ],
+  "expected": {
+   "outcome": "contextRequired",
+   "code": "CONTEXT_REQUIRED",
+   "valuesJson": [],
+   "requires": {
+    "credentialOrigin": "https://api.example",
+    "securityChoices": [
+     [
+      "h"
+     ]
+    ],
+    "credentialSchemes": [
+     "h"
+    ],
+    "responseDerivedData": false,
+    "credentialDerivedData": false
+   }
+  },
+  "host": {
+   "mayResendUnreported": true
   }
  }
 ]

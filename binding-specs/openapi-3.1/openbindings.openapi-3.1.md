@@ -1391,18 +1391,20 @@ never reaches `failure`, when both of these hold:
 
 - the target's effective security has an alternative, usable at the destination origin,
   that needs credentials and no `mutualTLS`; and
-- the implementation can establish that the 401 answers the invocation's only
-  transmission: its first request, with no redirect followed and no resend but one the
-  protocol showed unprocessed (OA31-039). A host that may resend without reporting whether
-  it did leaves this unestablished.
+- the 401 answers the invocation's first request, with no redirect followed, and either
+  its method is safe (RFC 9110 §9.2.1: `GET`, `HEAD`, `OPTIONS`, `TRACE`), so whatever was
+  resent requested no effect, or the implementation can establish that no earlier
+  transmission of it may have been processed: none was sent, or the protocol showed it
+  unprocessed (OA31-039). For a method that is not safe, a host that may resend without
+  reporting whether it did leaves this unestablished.
 
 **OA31-125 [pin]** The context this requires describes only the security election and credentials
 for the destination origin, and nothing from the response (no content, no
 `WWW-Authenticate` parameters, no realm) or derived from a credential the request carried.
 It keeps the server election and supersedes the security election, even an explicit
-`security: []`. RFC 9110 §15.5.2 says such a request "has not been applied"; with one
-transmission and no redirect, that request is the whole operation, so asking again cannot
-repeat an effect.
+`security: []`. RFC 9110 §15.5.2 says such a request "has not been applied"; with no
+redirect and no earlier transmission that requested or may have had an effect, asking
+again cannot repeat one.
 
 ## 11. Context
 
@@ -1529,7 +1531,8 @@ hostile; context and the host belong to the caller. The rules cited carry the fo
   token declared as a header parameter gets no origin binding.
 - **Platform defaults** break these rules silently: automatic redirects, `Referer`, cookie
   jars, authentication caches, client certificates and retries beyond those §7 permits. A
-  resent request that draws a 401 is an ordinary status (§10.4).
+  resent request whose method is not safe and that draws a 401 is an ordinary status
+  (§10.4).
 - **Bearer tokens need transport security** (§9.6). Counting `localhost` relies on the host
   resolving it only to loopback, as W3C Secure Contexts requires. Basic credentials and API
   keys travel in clear over `http`.
