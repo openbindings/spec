@@ -979,12 +979,13 @@ sent.
 **OA31-083 [limit]** A multipart Encoding `headers` entry other than `Content-Type` is not sent,
 since nothing supplies its value, and a required one makes the request body unusable.
 
-**OA31-084 [exclusion]** A `multipart/form-data` string member whose property schema declares
-`contentEncoding` cannot be sent: OAS §4.8.15.3 equates it with a
-`Content-Transfer-Encoding` part header, which RFC 7578 §4.7 deprecates.
+**OA31-084 [exclusion]** A `multipart/form-data` part whose schema declares `contentEncoding` cannot
+be sent, the schema being the member's property schema or, for an array member, its `items`,
+whatever `type` they declare: OAS §4.8.15.3 equates it with a `Content-Transfer-Encoding`
+part header, which RFC 7578 §4.7 deprecates.
 
-**OA31-085 [pin]** In `application/x-www-form-urlencoded`, such a member is sent as its own text, as
-OAS §4.4.2 embeds encoded binary in text formats.
+**OA31-085 [pin]** In `application/x-www-form-urlencoded`, such a member or item is sent as its own
+text, as OAS §4.4.2 embeds encoded binary in text formats.
 
 This multipart request body declares two arrays under the style branch, one of them
 exploded:
