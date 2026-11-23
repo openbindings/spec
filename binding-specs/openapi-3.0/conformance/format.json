@@ -1,0 +1,12 @@
+{
+  "title": "OpenBindings OpenAPI 3.0 kind candidate: delta conformance corpus, informative. The defining document governs where they differ.",
+  "files": {
+    "requests.json": 42,
+    "responses.json": 5
+  },
+  "format": "../../openapi-3.1/conformance/format.json",
+  "use": [
+    "Run and compare these vectors as the format named above describes, with two changes. The candidate identifier is openbindings.openapi-3.0@1. rules lists identifiers of this kind's document (OA30-NNN) and of the OpenAPI 3.1 kind document it incorporates (OA31-NNN).",
+    "This corpus holds vectors for the differences the defining document states and a few ordinary calls showing the incorporated rules applied to OpenAPI 3.0 descriptions. The OpenAPI 3.1 corpus exercises the incorporated rules on OpenAPI 3.1 descriptions."
+  ]
+}

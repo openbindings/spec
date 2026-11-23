@@ -1,0 +1,758 @@
+[
+ {
+  "id": "S30-001",
+  "case": "The overview's 200 read from an OpenAPI 3.0.3 description succeeds with its JSON value",
+  "rules": [
+   "OA30-003",
+   "OA31-043",
+   "OA31-117",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "location": "https://api.example.com/openapi.json",
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Tasks",
+        "version": "1.4.0"
+       },
+       "servers": [
+        {
+         "url": "https://api.example.com/v1"
+        }
+       ],
+       "security": [
+        {
+         "apiKey": []
+        }
+       ],
+       "paths": {
+        "/tasks/{taskId}": {
+         "get": {
+          "operationId": "getTask",
+          "parameters": [
+           {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           },
+           {
+            "name": "fields",
+            "in": "query",
+            "explode": false,
+            "schema": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "The task.",
+            "content": {
+             "application/json": {}
+            }
+           },
+           "404": {
+            "description": "No such task.",
+            "content": {
+             "application/problem+json": {}
+            }
+           }
+          }
+         }
+        },
+        "/projects/{projectId}/tasks": {
+         "post": {
+          "parameters": [
+           {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           },
+           {
+            "name": "api-version",
+            "in": "query",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           }
+          ],
+          "requestBody": {
+           "required": true,
+           "content": {
+            "application/vnd.tasks+json": {},
+            "application/json": {}
+           }
+          },
+          "responses": {
+           "201": {
+            "description": "Created.",
+            "content": {
+             "application/json": {}
+            }
+           }
+          }
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "apiKey": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-API-Key"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/tasks/{taskId}",
+      "method": "get",
+      "input": {
+       "path": {
+        "taskId": "id"
+       },
+       "query": {
+        "fields": "fields"
+       }
+      }
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"id\":\"t-42\",\"fields\":[\"title\",\"done\"]}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example.com": {
+     "apiKey": "k-123"
+    }
+   }
+  },
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b226964223a2022742d3432222c20227469746c65223a202253686970227d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"id\":\"t-42\",\"title\":\"Ship\"}"
+   ]
+  }
+ },
+ {
+  "id": "S30-002",
+  "case": "An array failure maps a readable 404 to its value",
+  "rules": [
+   "OA30-003",
+   "OA31-046",
+   "OA31-117",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "location": "https://api.example.com/openapi.json",
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Tasks",
+        "version": "1.4.0"
+       },
+       "servers": [
+        {
+         "url": "https://api.example.com/v1"
+        }
+       ],
+       "security": [
+        {
+         "apiKey": []
+        }
+       ],
+       "paths": {
+        "/tasks/{taskId}": {
+         "get": {
+          "operationId": "getTask",
+          "parameters": [
+           {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           },
+           {
+            "name": "fields",
+            "in": "query",
+            "explode": false,
+            "schema": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "The task.",
+            "content": {
+             "application/json": {}
+            }
+           },
+           "404": {
+            "description": "No such task.",
+            "content": {
+             "application/problem+json": {}
+            }
+           }
+          }
+         }
+        },
+        "/projects/{projectId}/tasks": {
+         "post": {
+          "parameters": [
+           {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           },
+           {
+            "name": "api-version",
+            "in": "query",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           }
+          ],
+          "requestBody": {
+           "required": true,
+           "content": {
+            "application/vnd.tasks+json": {},
+            "application/json": {}
+           }
+          },
+          "responses": {
+           "201": {
+            "description": "Created.",
+            "content": {
+             "application/json": {}
+            }
+           }
+          }
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "apiKey": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-API-Key"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/tasks/{taskId}",
+      "method": "get",
+      "input": {
+       "path": {
+        "taskId": "id"
+       }
+      },
+      "failure": [
+       "404"
+      ]
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"id\":\"t-404\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example.com": {
+     "apiKey": "k-123"
+    }
+   }
+  },
+  "responses": [
+   {
+    "status": 404,
+    "headers": [
+     [
+      "Content-Type",
+      "application/problem+json"
+     ]
+    ],
+    "bodyHex": "7b227469746c65223a224e6f2073756368207461736b227d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"title\":\"No such task\"}"
+   ]
+  }
+ },
+ {
+  "id": "S30-003",
+  "case": "A 503 the array does not list completes with status, its content unread",
+  "rules": [
+   "OA30-003",
+   "OA31-040",
+   "OA31-046",
+   "OA31-117"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "location": "https://api.example.com/openapi.json",
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Tasks",
+        "version": "1.4.0"
+       },
+       "servers": [
+        {
+         "url": "https://api.example.com/v1"
+        }
+       ],
+       "security": [
+        {
+         "apiKey": []
+        }
+       ],
+       "paths": {
+        "/tasks/{taskId}": {
+         "get": {
+          "operationId": "getTask",
+          "parameters": [
+           {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           },
+           {
+            "name": "fields",
+            "in": "query",
+            "explode": false,
+            "schema": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "The task.",
+            "content": {
+             "application/json": {}
+            }
+           },
+           "404": {
+            "description": "No such task.",
+            "content": {
+             "application/problem+json": {}
+            }
+           }
+          }
+         }
+        },
+        "/projects/{projectId}/tasks": {
+         "post": {
+          "parameters": [
+           {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           },
+           {
+            "name": "api-version",
+            "in": "query",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           }
+          ],
+          "requestBody": {
+           "required": true,
+           "content": {
+            "application/vnd.tasks+json": {},
+            "application/json": {}
+           }
+          },
+          "responses": {
+           "201": {
+            "description": "Created.",
+            "content": {
+             "application/json": {}
+            }
+           }
+          }
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "apiKey": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-API-Key"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/tasks/{taskId}",
+      "method": "get",
+      "input": {
+       "path": {
+        "taskId": "id"
+       }
+      },
+      "failure": [
+       "404"
+      ]
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"id\":\"t-1\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example.com": {
+     "apiKey": "k-123"
+    }
+   }
+  },
+  "responses": [
+   {
+    "status": 503,
+    "headers": [
+     [
+      "Content-Type",
+      "text/html; charset=iso-8859-1"
+     ]
+    ],
+    "bodyHex": "3c68313e446f776e3c2f68313e"
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.status",
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "S30-004",
+  "case": "A first anonymous request's 401, with an apiKey alternative declared, requires context",
+  "rules": [
+   "OA30-003",
+   "OA31-117",
+   "OA31-124",
+   "OA31-125",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "h": []
+           },
+           {}
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "h": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-Key"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "failure": "'should never be evaluated'"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 401,
+    "headers": [
+     [
+      "WWW-Authenticate",
+      "Basic realm=\"Untrusted fixture text\""
+     ],
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b"
+   }
+  ],
+  "expected": {
+   "outcome": "contextRequired",
+   "code": "CONTEXT_REQUIRED",
+   "valuesJson": [],
+   "requires": {
+    "credentialOrigin": "https://api.example",
+    "securityChoices": [
+     [
+      "h"
+     ]
+    ],
+    "credentialSchemes": [
+     "h"
+    ],
+    "responseDerivedData": false,
+    "credentialDerivedData": false
+   }
+  }
+ },
+ {
+  "id": "S30-005",
+  "case": "A GET target with an ignored request body reads its response as usual",
+  "rules": [
+   "OA30-013",
+   "OA31-117",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "required": true,
+           "content": {
+            "application/json": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expectedRequestsSent": 1,
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain; charset=utf-8"
+     ]
+    ],
+    "bodyHex": "6f6b"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"ok\""
+   ]
+  }
+ }
+]
