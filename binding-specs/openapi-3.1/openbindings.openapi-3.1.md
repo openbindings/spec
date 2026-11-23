@@ -898,9 +898,14 @@ row that matches. A body of a JSON type the row does not admit cannot be sent:
 | Text: `text/*`, or any type with a `charset` parameter | A string | Its UTF-8 octets |
 | Any other (`multipart/*` other than `multipart/form-data` is excluded, §12) | A string in canonical Base64: RFC 4648 §4's alphabet, padded with canonical pad bits (§§3.2 to 3.5), no whitespace | The octets it encodes |
 
-**OA31-074 [pin]** Text content with a `charset` other than `utf-8` or `us-ascii` cannot be sent
-(§12). A non-ASCII string cannot be sent unless the media type carries `charset=utf-8`,
-since RFC 2046 §4.1.2 makes US-ASCII the default for `text/plain`.
+**OA31-074 [pin]** Text with a `charset` other than `utf-8` or `us-ascii` cannot be sent, as
+content or as a form member (§12), and `us-ascii` text cannot carry a non-ASCII string. As
+request content, a non-ASCII string cannot be sent unless the media type carries
+`charset=utf-8`, since RFC 2046 §4.1.2 makes US-ASCII the default for `text/plain`. A form
+member's text with no `charset` is sent as UTF-8 in either branch: the URL Standard's
+`application/x-www-form-urlencoded` serializer encodes UTF-8 (§5.2), and RFC 7578 gives a
+part the form's charset in place of RFC 2046's default (§4.5, §4.6), with UTF-8 when nothing
+names one (§5.1.2).
 
 **OA31-075 [pin]** Content goes with `GET`, `HEAD` and `DELETE` too when the target declares a
 request body and the native request has a `body`. OAS §4.8.10.1 permits the declaration;
