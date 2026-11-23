@@ -6,7 +6,7 @@ document differ, the document governs, and the difference is a defect in one of 
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 297 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
+| [`requests.json`](requests.json) | 298 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
 | [`responses.json`](responses.json) | 98 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
@@ -113,14 +113,14 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-075 | pin | Q055 to Q057 |
 | OA31-076 | incorporated | Q073, Q158, Q179, Q242, Q257, Q295, Q296 |
 | OA31-077 | pin | Q073, Q158, Q179, Q242, Q257, Q286, Q290 |
-| OA31-078 | pin | Q072, Q074, Q180, Q181, Q194, Q242, Q263 to Q265, Q282, Q286, Q289 |
+| OA31-078 | pin | Q072, Q074, Q180, Q181, Q194, Q242, Q263 to Q265, Q282, Q286, Q289, Q298 |
 | OA31-079 | pin | Q181, Q263 to Q265 |
 | OA31-080 | pin | Q072, Q074, Q194, Q293, Q294, Q297 |
-| OA31-081 | pin | Q072 to Q074, Q076, Q079, Q158, Q178, Q180, Q181, Q191, Q242, Q257, Q262, Q286 to Q288, Q292, Q297 |
+| OA31-081 | pin | Q072 to Q074, Q076, Q079, Q158, Q178, Q180, Q181, Q191, Q242, Q257, Q262, Q286 to Q288, Q292, Q297, Q298 |
 | OA31-082 | pin | Q074, Q077, Q141, Q179, Q194, Q220, Q242, Q263, Q289, Q290 |
 | OA31-083 | limit | Q283 |
 | OA31-084 | exclusion | Q075, Q293 to Q296 |
-| OA31-085 | pin | Q076, Q297 |
+| OA31-085 | pin | Q076, Q297, Q298 |
 | OA31-086 | incorporated | Q082 |
 | OA31-087 | pin | Q083 |
 | OA31-088 | configuration point | Q081, Q085, Q089, Q099, Q153, Q159, Q240 |

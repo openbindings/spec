@@ -986,7 +986,9 @@ its `items`, whatever `type` they declare and in either branch (OA31-076): OAS �
 content is serialized.
 
 **OA31-085 [pin]** In `application/x-www-form-urlencoded`, such a member or item is sent as its own
-text, as OAS §4.4.2 embeds encoded binary in text formats.
+text, even beside a `contentType`, as OAS §4.4.2 embeds encoded binary in text formats and its
+§4.8.15.2.2 example sends a member declaring `contentEncoding` and an image `contentType` as its
+Base64 text.
 
 This multipart request body declares two arrays under the style branch, one of them
 exploded:
