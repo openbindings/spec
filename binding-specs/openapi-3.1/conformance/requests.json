@@ -29024,5 +29024,102 @@
     "valuesJson": []
    }
   }
+ },
+ {
+  "id": "Q296",
+  "case": "A style-branch multipart member with no type whose items declare contentEncoding cannot be sent for an array value",
+  "rules": [
+   "OA31-076",
+   "OA31-084"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "v": {
+                "items": {
+                 "type": "string",
+                 "contentEncoding": "base64"
+                }
+               }
+              }
+             },
+             "encoding": {
+              "v": {
+               "style": "form",
+               "explode": true
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"v\":[\"AAE=\"]}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "valuesJson": []
+   }
+  }
  }
 ]

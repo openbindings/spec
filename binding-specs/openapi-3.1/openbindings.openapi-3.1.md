@@ -980,8 +980,8 @@ sent.
 since nothing supplies its value, and a required one makes the request body unusable.
 
 **OA31-084 [exclusion]** A `multipart/form-data` part whose schema declares `contentEncoding` cannot
-be sent, the schema being the member's property schema or, for an array member, its `items`,
-whatever `type` they declare and in either branch (OA31-076): OAS §4.8.15.3 equates it with a
+be sent, the schema being the member's property schema or, for a member whose value is an array,
+its `items`, whatever `type` they declare and in either branch (OA31-076): OAS §4.8.15.3 equates it with a
 `Content-Transfer-Encoding` part header, which RFC 7578 §4.7 deprecates, however the part's
 content is serialized.
 
