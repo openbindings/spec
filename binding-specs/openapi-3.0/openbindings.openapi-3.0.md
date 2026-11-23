@@ -23,9 +23,9 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 
 **OA30-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `761cd1a378e8` of this repository: the revision whose
+document here, as it stands at commit `bf0adda34f68` of this repository: the revision whose
 bytes have SHA-256
-`47b3a7a5dbc7c8430bfdd5a8d5e1b5f5cb152401d1739b89c2f6f92d466ba7eb`. Its rules OA31-003
+`8bf3613b97ca5ed84a0773fae127cead410ef13eff89c19ebf8aecc8789a2f99`. Its rules OA31-003
 to OA31-133, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference; that rule governs where
 the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -216,10 +216,13 @@ type (§4.7.24.1); and `nullable` admits `null` without changing the type (§4.7
 Schema Objects have no dialect to choose, so `jsonSchemaDialect` and `$schema` carry no
 meaning.
 
-**OA30-018 [pin]** OA31-081 sends `~` as `%7E` in `application/x-www-form-urlencoded`
-content, citing an OAS 3.1.2 section that OAS 3.0.4 lacks. Its ground here is OAS
-Appendix E.3.1, under which an implementation needing historical interoperability follows
-RFC 1738, whose §2.2 counts `~` unsafe.
+**OA30-018 [pin]** OA31-081 serializes a media-branch value of
+`application/x-www-form-urlencoded` content with a space as `+` and `~` as `%7E`, citing
+OAS 3.1.2 §4.8.12.4, which OAS 3.0.4 lacks. Its grounds here are OAS Appendix E.1, under
+which `+` stands for a space in form-urlencoded content; Appendix E.3, which gives
+content-based serialization to RFC 1866 §8.2.1 and names the URL Standard's §5 as
+superseding RFC 1738 for it; and Appendix E.3.1, under which an implementation needing
+historical interoperability follows RFC 1738, whose §2.2 counts `~` unsafe.
 
 **OA30-019 [exclusion]** In place of OA31-084, a `multipart/form-data` string member whose
 property schema declares `format` `byte` cannot be sent: OAS §4.7.15.3 equates it with a
@@ -320,7 +323,7 @@ OA30-007 on are the differences.
 | OA30-015 | incorporated | §4.7.15.1.2 | Changes OA31-076, OA31-077 and OA31-082 |
 | OA30-016 | pin | §4.7.15.1.1 | Replaces OA31-078's table |
 | OA30-017 | incorporated | §4.7.23.1, §4.7.24 | Replaces OA31-079 |
-| OA30-018 | pin | Appendix E.3.1 | Grounds OA31-081 |
+| OA30-018 | pin | Appendix E.1, E.3, E.3.1 | Grounds OA31-081 |
 | OA30-019 | exclusion | §4.7.15.3 | Replaces OA31-084 |
 | OA30-020 | pin | §4.4.2, §4.7.15.2.2 | Replaces OA31-085 |
 | OA30-021 | pin | §4.7.6.1 | Changes OA31-089 |
