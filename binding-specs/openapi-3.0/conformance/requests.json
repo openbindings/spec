@@ -4521,5 +4521,122 @@
     "valuesJson": []
    }
   }
+ },
+ {
+  "id": "Q30-045",
+  "case": "Form-urlencoded: a format byte member with no type is sent as its own text beside a contentType",
+  "rules": [
+   "OA30-019",
+   "OA30-020",
+   "OA31-081"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/form": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/x-www-form-urlencoded": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "icon": {
+                "format": "byte"
+               }
+              }
+             },
+             "encoding": {
+              "icon": {
+               "contentType": "application/octet-stream"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/form",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"icon\":\"AAE+/w==\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/form",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "application/x-www-form-urlencoded"
+      ],
+      [
+       "Content-Length",
+       "21"
+      ]
+     ],
+     "bodyHex": "69636f6e3d41414525324225324677253344253344"
+    }
+   ]
+  }
  }
 ]
