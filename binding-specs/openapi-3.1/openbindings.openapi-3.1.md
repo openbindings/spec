@@ -1561,6 +1561,11 @@ hostile; context and the host belong to the caller. The rules cited carry the fo
   choose which schemes they dereference (`file:` and `data:` read local resources), and
   keep retrieved content out of refusals, diagnostics and pull output. Many references can
   aim many requests at a third party.
+- **Context chooses destinations.** `server.baseUrl` names any origin, and a server variable
+  without `enum` takes any value context supplies, inserted as written (OA31-089): in
+  `https://{tenant}.api.example`, the value `evil.test/x` names the host `evil.test`. A host
+  passing on context it does not trust applies destination policy in its transport, or
+  refuses such values before sending (OA31-006).
 - **OAuth and OpenID Connect URLs** in a description are its claims; running a flow or
   fetching discovery from them invites phishing and forgery.
 - **Rejected credentials.** Context required after a request that carried credentials
