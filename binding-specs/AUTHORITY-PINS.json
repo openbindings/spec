@@ -2535,6 +2535,26 @@
       "matchTokens": [
         "rfc10008"
       ]
+    },
+    {
+      "id": "xpath-functions-31",
+      "families": [
+        "openapi-3.1"
+      ],
+      "name": "XPath and XQuery Functions and Operators 3.1",
+      "edition": "W3C Recommendation, 21 March 2017",
+      "kind": "url",
+      "url": "https://www.w3.org/TR/2017/REC-xpath-functions-31-20170321/",
+      "citedUrls": [],
+      "sha256": "b5bdcfb2e8b6edbe5a997f8971b0829da124bcd6d071c7f651ee71be99b2a988",
+      "bytes": 2650378,
+      "retrievedAt": "2026-11-30T15:39:54Z",
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
+      "matchTokens": [
+        "REC-xpath-functions-31-20170321"
+      ]
     }
   ]
 }

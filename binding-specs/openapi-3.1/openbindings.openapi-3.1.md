@@ -114,6 +114,7 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | HTML 2.0 forms | [RFC 1866](https://www.rfc-editor.org/rfc/rfc1866) §8.2.1, through OAS Appendix E.4 | Line breaks in form-urlencoded content (§9.4) |
 | MIME media types | [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046) | Grounds of the text charset pins (§9.4, §10.2) |
 | ECMAScript | ECMA-262, 11th edition (2020), the edition Core §13.1 cites | JSONata regular expressions and number text (§8.5) |
+| XPath and XQuery Functions and Operators | [3.1](https://www.w3.org/TR/2017/REC-xpath-functions-31-20170321/), the W3C Recommendation of 21 March 2017, through the JSONata documentation | Picture strings of `$formatNumber`, `$formatInteger`, `$parseInteger`, `$fromMillis` and `$toMillis` (§8.5) |
 
 Informative: the WHATWG Fetch Standard (§9.8), W3C Secure Contexts (§9.6, §13) and IEEE
 754 (§8.5) are named as grounds of rules whose content this document states in full.
@@ -683,6 +684,42 @@ completes with `openbindings.openapi.status`. As a string, its result is the out
 pinned test suite decides; where both are silent, the evaluation fails. The losing
 reading, the behaviour of jsonata-js itself, would make one implementation an authority.
 
+The documentation casts a value to a string with `JSON.stringify` (`$string`, and `&`
+through it) but does not say at what precision a number is written; the suite does
+(`function-string/case001`, `case008`; `function-average/case002`). This document decides:
+a number that is not an integer, wherever it stands in the value cast, is first rounded to
+15 significant digits, an exact tie going to the even digit, read back as a binary64 value,
+and then written as `JSON.stringify` writes a number, exponent form included. So
+`$string(22/7)` is `"3.14285714285714"`, `$string({"a": 0.1 + 0.2})` is
+`"{\"a\":0.3}"` and `$string(1e21)` is `"1e+21"`. The losing readings: `JSON.stringify`
+of the value itself, which gives `"3.142857142857143"` and
+`"{\"a\":0.30000000000000004}"`; and ECMA-262 `Number.prototype.toPrecision(15)`, which
+breaks an exact tie toward the larger significand.
+
+The documentation says `$keys`, `$spread`, `$each`, `$filter` and `$match` return "an
+array" and does not say what they return for one value or none. This document decides
+that the result is a sequence in the sense of `docs/processing.md`: nothing when there is
+no value and the value itself when there is exactly one, wherever the result is used. The
+suite shows this for `$keys` (`function-keys/case002`, `case003`) and `$filter`
+(`hof-filter/case002`); for `$spread`, `$each` and `$match` the decision is this
+document's. The losing reading, a JSON array of any length, gives `[]` and a one-element
+array. The functions the suite shows keeping a one-element or empty array keep it:
+`$split` (`function-split/case001`, `case009`), `$sort` (`function-sort/case001`),
+`$reverse` (`function-reverse/case003`), `$shuffle` (`function-shuffle/case003`),
+`$distinct` of an array (`function-distinct/distinct.json`) and `$zip`
+(`function-zip/case005`).
+
+Where a suite case contradicts the documentation, or XPath and XQuery Functions and
+Operators 3.1 where the documentation defers to it for a picture string, this document
+decides each known case for the suite: `$append(1, notexist)` is `1`
+(`function-append/case003`), where the documentation's "returns an array" gives `[1]`;
+`$distinct('hello')` is `"hello"` (`function-distinct/distinct.json`), where it gives
+`["hello"]`; a year written with a width modifier and no maximum, `[Y,2]`, is its last two
+digits, `23/03/18` (`function-fromMillis/formatDateTime.json`, case 27), where that
+standard's §9.8.4.2 reads `,2` as a minimum width and gives `23/03/2018`; and a width
+modifier with a maximum takes precedence over the digits of the year's presentation,
+`[Y0001,2-2]` giving `18` (case 30), where the standard's §§9.8.4.3 and 9.8.4.4 give `0018`.
+
 So `$now`, `$millis` and `$random` may differ between evaluations.
 
 **OA31-048 [convention]** An expression sees one input value and, for the response expressions, two
@@ -710,17 +747,24 @@ computed: the result of an arithmetic or range operator, of any other function, 
 IEEE 754 binary64 value written as the shortest significand that reads back as that
 value, the one closest to it when several qualify and the even one on a further tie
 (ECMA-262 Number::toString with its Note 2), then without an exponent, negative zero as
-`0`. Operators, comparisons included, act on binary64 values.
+`0`. Operators, comparisons included, act on binary64 values. A number cast to a string is
+written as OA31-047 decides.
 
 **OA31-051 [pin]** The JSONata documentation names no regular-expression dialect; rather than the
 evaluation failing, a pattern is an ECMA-262 (11th edition) `RegExp` pattern with
-JSONata's `i` and `m` flags and without `u`. The losing reading, Unicode semantics as
-Core §5.5 reads OBI patterns, changes `\p{..}` and astral matching.
+JSONata's `i` and `m` flags and without `u`, with the pattern syntax and semantics of that
+edition's Annex B (B.1.4), which this document requires of every host though the edition
+requires it only of web browsers. The losing readings: Unicode semantics as Core §5.5 reads
+OBI patterns, which changes `\p{..}` and astral matching; and the main grammar (§21.2.1)
+alone, under which `\u+041`, which Annex B reads as one or more `u` followed by `041`, is
+not a pattern.
 
-**OA31-052 [convention]** An evaluation that fails, or exceeds a bound the implementation keeps,
-refuses the invocation for a string `input` and completes with
-`openbindings.openapi.response` for `output` and `failure`. The bounds are the
-implementation's; this kind sets none.
+**OA31-052 [convention]** An evaluation ends in the result this document states or fails; it
+never ends in a different result. An implementation fails an evaluation that exceeds a bound
+it keeps or whose stated result it cannot give. A failed evaluation refuses the invocation
+for a string `input` and completes with `openbindings.openapi.response` for `output` and
+`failure`; an implementation that knows before sending that it will fail an evaluation
+refuses then (OA31-006). The bounds are the implementation's; this kind sets none.
 
 ## 9. The HTTP request
 
