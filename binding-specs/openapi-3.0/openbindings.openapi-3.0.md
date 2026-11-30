@@ -23,7 +23,7 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 
 **OA30-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `1623e3ee5976` of this repository: the revision whose
+document here, as it stands at commit `b3e95bec604c` of this repository: the revision whose
 bytes have SHA-256
 `c71871f35647e6640d478b7a813c670f8514be2d377ce7215e539c535f3d1821`. Its rules OA31-003
 to OA31-133, with the definitions, tables and schemas they contain, are rules of this
