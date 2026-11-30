@@ -1,0 +1,13 @@
+{
+  "title": "OpenBindings OpenAPI 3.2 kind candidate. Informative delta conformance corpus.",
+  "files": {
+    "requests.json": 108,
+    "responses.json": 24
+  },
+  "format": "../../openapi-3.1/conformance/format.json",
+  "use": [
+    "Run and compare vectors as the 3.1 format describes, with openbindings.openapi-3.2@1 selecting the candidate.",
+    "rules can cite OA32 rules and incorporated OA31 rules.",
+    "A retrieval trace covers synthetic resource reads. Operation requests and responses are synthetic as well."
+  ]
+}

@@ -95,6 +95,11 @@ const OPENAPI_FAMILIES = new Set([
   "openapi-3.1",
   "openapi-3.2",
 ]);
+const OPENAPI_BASE_RULES = {
+  "openbindings.openapi-3.0@1": "OA30-003",
+  "openbindings.openapi-3.2@1": "OA32-003",
+};
+class IncorporationPinError extends Error {}
 const PUBLICATION_CATALOG_ENTRIES = new Set([
   "README.md",
   "PROJECT-POLICY.md",
@@ -129,6 +134,21 @@ function parseArgs(argv) {
 
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
+}
+
+function verifyArchivedOpenApiBase(snapshotRoot, entry, ruleId) {
+  const text = readFileSync(join(snapshotRoot, entry.document), "utf8");
+  const marker = `**${ruleId} [convention]**`;
+  const rules = text.split(/\r?\n\r?\n/).filter((paragraph) => paragraph.startsWith(marker));
+  const pins = rules.flatMap((rule) => [...rule.matchAll(/SHA-256\s+`([a-f0-9]{64})`/g)]);
+  const baseDocument = FAMILIES["openapi-3.1"].document;
+  const basePath = join(snapshotRoot, baseDocument);
+  if (rules.length !== 1 || pins.length !== 1 ||
+      !existsSync(basePath) || sha256(readFileSync(basePath)) !== pins[0][1]) {
+    throw new IncorporationPinError(
+      `${entry.document}: the archived ${baseDocument} must match the ${ruleId} SHA-256`
+    );
+  }
 }
 
 function coreSpecificationVersions(markdown) {
@@ -326,6 +346,10 @@ try {
       !rel.split(/[\\/]/).includes(".DS_Store")
     );
   });
+  for (const entry of selected) {
+    const incorporationRule = OPENAPI_BASE_RULES[entry.identifier];
+    if (incorporationRule) verifyArchivedOpenApiBase(snapshotRoot, entry, incorporationRule);
+  }
   copyTree(
     join(ROOT, "conformance", "binding-specs"),
     join(snapshotRoot, "conformance", "binding-specs")
@@ -429,5 +453,6 @@ try {
 } catch (error) {
   rmSync(manifestTempPath, { force: true });
   rmSync(publicationDir, { recursive: true, force: true });
+  if (error instanceof IncorporationPinError) fail(error.message);
   throw error;
 }

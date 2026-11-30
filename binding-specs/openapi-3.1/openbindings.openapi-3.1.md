@@ -1,385 +1,1705 @@
-# OpenBindings kind for OpenAPI 3.1
+# `openbindings.openapi-3.1` kind
 
-**Status: unreleased `@1` candidate.** This document proposes the meaning of
-`openbindings.openapi-3.1@1`; it does not publish the identifier.
+**Status: unpublished candidate.** This document defines the candidate kind
+`openbindings.openapi-3.1@1`. The project has not published it under the
+[binding-specification lifecycle](../README.md#publication-lifecycle), so it changes in
+place ([PB-03](../PROJECT-POLICY.md#pb-03-published-meaning-and-revisions)), and the
+identifier names nothing an implementation may claim. Until publication, implementations
+use private kind strings of their own, so a stored document cannot change meaning when
+this text does. Readers new to the kind can start at the overview (§4).
 
-This document bridges OpenAPI 3.1 into OpenBindings. The OpenAPI Specification
-and the standards it cites govern everything they define. This document adds
-only what a binding needs beyond them. A marker covers the text from it to the
-end of its paragraph or list item: `[pin]` fixes one reading where an authority
-is ambiguous or leaves a choice to tools; `[convention]` decides where no
-authority speaks; `[configuration point]` names a choice the consumer supplies.
-Unmarked text defines this kind's content or cites an authority.
+## 1. Status and identifier
 
-Outcomes use these words. Content that breaks a rule here is *invalid*. A
-binding whose source cannot be obtained *cannot be interpreted*, which does not
-make it invalid. A declaration or alternative outside what this kind accepts is
-*unusable* at that position, and the alternatives that remain stay usable;
-§9 lists the exclusions. An invocation that *cannot be sent* is refused before
-any request. One that was sent *completes* successfully or unsuccessfully.
+**OA31-001 [convention]** A source of this kind carries or addresses an OpenAPI 3.1 description, and
+a binding naming it identifies one operation in it; this document gives their data meaning
+(Core §6).
 
-## 1. Kind and authorities
+**OA31-002 [convention]** The candidate identifier is `openbindings.openapi-3.1@1`, spelled as
+[PB-01](../PROJECT-POLICY.md#pb-01-exact-project-identifiers) prescribes. The kind covers
+the OpenAPI 3.1 line alone, as OAS §4.1 puts the feature set in `major.minor`; other
+lines, 2.0 included, are outside it (§5.2, §12).
 
-A source whose `kind` is exactly `openbindings.openapi-3.1@1` is read under this
-document. A binding of this kind denotes one OAS operation invoked over HTTP.
+## 2. Conventions
 
+**OA31-003 [incorporated]** The key words MUST, MUST NOT, REQUIRED, SHOULD, SHOULD NOT, MAY and
+OPTIONAL are interpreted as described in BCP 14
+([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119),
+[RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) only when they appear in all
+capitals.
+
+**OA31-004 [convention]** Every normative paragraph carries a rule identifier and one of six
+provenance labels; §15 lists them in order:
+
+| Label | Meaning |
+| --- | --- |
+| `[incorporated]` | The cited source states the rule. |
+| `[pin]` | An incorporated authority governs the matter but leaves this point ambiguous or open, and this document decides, naming the losing reading where it is not obvious. |
+| `[convention]` | The matter is this document's own construct (source, binding or context data, outcomes, precedence), which no incorporated authority governs, and this document decides. |
+| `[configuration point]` | The caller supplies the choice; the rule says where. |
+| `[exclusion]` | Outside the accepted domain, with what would reopen it. |
+| `[limit]` | Admitted, with what is not covered. |
+
+The status line, the overview (§4), §13, §14, examples, and paragraphs that explain the
+rule before them carry no label and add no requirement. The corpus in
+[`conformance/`](conformance/README.md) is informative: where it and this text differ,
+the text governs. Examples name the vectors that carry them.
+
+**OA31-005 [convention]** These terms are defined in words any kind can use:
+
+- **Caller**: who supplies an invocation's input and context and receives its outcome.
+- **Host**: the environment that performs an implementation's external effects and holds
+  its policy (bounds, permitted destinations, trust anchors); here, it makes the HTTP
+  requests and retrievals.
+- **Invocation**: one act on a binding, ending in exactly one outcome (§7).
+- **Context**: values the caller supplies beside the input value that are not what the
+  operation is about, such as a credential (Core §3). §11 defines the members this kind
+  reads.
+- **Native input**: the value the kind's interaction is formed from; here, the native
+  request (§9.1). Value adaptation (§8) turns the operation's input value into it.
+- **Input closes**: the caller signals that no further input value will arrive.
+- **Target**: what a binding identifies; here, one Operation Object (§6.2).
+- **Sent**: a request is sent once the target may observe any part of it; here, once any
+  octet of it may have been written to a connection.
+- **Refused**: the invocation completes unsuccessfully before the operation's first
+  request is sent. A failure the implementation knows came before sending is a refusal.
+- **Context required**: the invocation completes unsuccessfully, describing context with
+  which a later invocation can proceed.
+- **Exchange failure**: the invocation completes unsuccessfully after a request may have
+  been sent, without a complete final response, including any failure the implementation
+  cannot place before sending.
+- **Cancelled**: the caller abandoned the invocation.
+- **Not valid**: said of source or binding data outside §5.1 or §6.1. **Unusable**: said
+  of a declaration, a source or a binding the kind cannot act on. **Cannot be sent**: said
+  of a condition of one invocation's request. Every invocation depending on any of them
+  is refused.
+
+**OA31-006 [convention]** An implementation conforms when every invocation it does not refuse
+sends the request, and ends in the value and outcome, this document states. Refusing is
+always allowed, but only before the first request is sent, so an implementation that
+cannot evaluate a binding's string `input`, `output` or `failure` refuses before sending.
+This document says what acting on a binding means, never what must be supported.
+
+**OA31-007 [incorporated]** Header field names, the type, subtype and parameter names of media
+types, and `charset` values compare ignoring ASCII case (RFC 9110 §5.1, §5.6.6, §8.3.1),
+as do URI schemes and hosts (RFC 3986 §3.1, §3.2.2).
+
+## 3. Authorities
+
+**OA31-008 [convention]** Each authority is incorporated at one edition, and "Core §x", "OAS §x" and
+RFC sections cite these editions.
 This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md).
-It also incorporates [OpenAPI Specification 3.1.2](https://spec.openapis.org/oas/v3.1.2.html) (OAS)
-with the normative references it cites for the features used here,
-[HTTP Semantics, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110), and
-[JSONata 2.1](https://github.com/jsonata-js/jsonata/tree/5d1473277e0022d8580e00f891b12080eb3edd74/website/versioned_docs/version-2.1.0)
-as defined by that documentation snapshot.
 
-`[pin]` The OAS schema dialect `https://spec.openapis.org/oas/3.1/dialect/base`
-is the [2024-11-10 resource](https://spec.openapis.org/oas/3.1/dialect/2024-11-10),
-and that resource's dated identifier names the same dialect.
-
-`[pin]` An entry document declares `openapi` `3.1.0`, `3.1.1` or `3.1.2` and is
-read under the 3.1.2 text (OAS §4.1), whose corrections change the meaning of
-some earlier documents. Later editions are not accepted.
-
-## 2. Source content
-
-Source `content` is an object with one or both of these members and no others:
-
-| Member | Meaning |
-| --- | --- |
-| `document` | The entry document: a JSON object, or a string holding one JSON or YAML document. |
-| `location` | An absolute URI naming the entry document. A fragment must be empty and is removed. |
-
-Any other `content` is invalid. `location` is the entry document's retrieval URI
-whether or not `document` is present; after a retrieval that followed redirects,
-the final URI is (RFC 3986 §5.1.3). OAS determines bases from it (§4.6), and
-relative server URLs resolve against it (§4.7). With `location` alone, the
-document is obtained through a resolver for the URI's scheme, and an HTTP
-retrieval produces it only with a 2xx response. When none produces it, the
-binding cannot be interpreted. The URI of the OBI carrying the source is never a
-base: a reference that needs a base when none exists cannot be interpreted, and a
-server URL that needs one is not usable (§7 `server` can supply a base).
-
-`[pin]` Text is [YAML 1.2.2](https://yaml.org/spec/1.2.2/) under its Core schema
-with the constraints of OAS §4.2. Duplicate keys, non-scalar keys and multiple
-documents are invalid. A value JSON cannot represent is a defect of the
-declaration containing it.
-
-`[pin]` A referenced document's root is read as the object type the referring
-position expects, and a node referenced from positions expecting different types
-is read once for each (OAS §4.3.1, §4.3.2).
-
-`[convention]` The entry document's representation, its root type and its
-`openapi` value are the only source-wide checks; failing one makes the source
-invalid. Any other defect affects only the declarations that need it.
-
-## 3. Binding content and target
-
-Binding `content` is an object with a required `target` and optional `input`,
-`output` and `failure` (§4.2), and no other members.
-
-`target` is an [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901) JSON Pointer in
-string form into the entry document, of the form `/paths/<path>/<method>`, where
-`<method>` is `get`, `put`, `post`, `delete`, `options`, `head`, `patch` or
-`trace`. The pointer is not percent-decoded; its method is looked up in the Path
-Item after any `$ref` is merged. A pointer that reaches no operation in the
-obtained document is invalid binding content.
-
-`[pin]` A Path Item with `$ref` (OAS §4.8.9.1 leaves conflicts undefined) is
-merged with its referenced Path Item: a field present in only one applies. A
-method present in both makes that operation ambiguous; any other field present in
-both makes every operation of the Path Item ambiguous. An ambiguous operation is
-not a target.
-
-`[pin]` An operation reached through a Path Item in another document inherits the
-entry document's `servers` (OAS §4.3.3) and, likewise, its `security`. An empty
-`servers` array on a Path Item or Operation falls through to the enclosing level.
-
-`[pin]` Specification extensions and unknown fields have no effect under this
-kind (OAS §4.9 leaves their support optional).
-
-## 4. Operation values
-
-### 4.1 Request value
-
-The request value is absent or an object with optional `parameters` and `body`,
-and nothing else; absence supplies neither. A request value of any other shape
-cannot be sent.
-
-`parameters` is an object keyed by the names of the operation's effective
-parameters (OAS §4.8.10.1). `[convention]` Where one name occurs at more than one
-location, names compared exactly, every key is `<location>/<name>`, escaping `~`
-and `/` as RFC 6901 does; otherwise keys are the names. Keys do not depend on
-runtime context or capability. A key no effective parameter has cannot be sent.
-
-`[pin]` Header parameters differing only in case (OAS §3.8) within one list are
-duplicate parameters; an Operation header parameter overrides a Path Item one
-whatever its case; the key is the effective declaration's spelling. A header
-parameter named `Accept`, `Content-Type` or `Authorization` in any case is
-ignored (OAS §4.8.12.2.1) and has no key.
-
-`body` is the request body value. A member that is absent is not supplied; a
-member that is null supplies JSON null. Required parameters and a required body
-must be supplied, and a body supplied for an operation without a request body
-declaration cannot be sent. A TRACE request sends no body, credentials or
-cookies (RFC 9110 §9.3.8): a supplied body or cookie parameter cannot be sent, a
-body declaration requires nothing, and only security alternatives needing no
-credential in the request stay usable.
-
-### 4.2 Transforms
-
-`input`, `output` and `failure` are JSONata expressions:
-
-- `input` receives the operation's input value (undefined when absent); its result
-  is the request value. Without `input`, the input value is the request value.
-- `output` receives the decoded successful response value; its result is the
-  operation output value. Without `output`, the decoded value is the output value.
-- `failure` receives the decoded body of a non-2xx final response (undefined when
-  there is none or it cannot be decoded), with `$status` bound to the status code
-  as a number; its result is an operation output value (§6.2).
-
-Besides `$status`, an expression sees only its context and JSONata's standard
-library: no credentials, headers or other transport state.
-
-`[pin]` The JSONata documentation snapshot defines the language; the reference
-implementation is informative. This kind adds no numeric model: where the
-documentation leaves numeric precision, range or text form open, the evaluating
-host's numbers decide; a value an expression passes through untouched keeps its
-exact value; a value the host cannot compute or hold unchanged makes the
-evaluation fail. Where the documentation counts or orders characters, a character
-is a Unicode code point. Objects carry no member order. Regular expressions are
-ECMA-262 expressions as JSONata constructs them, without the `u` flag.
-
-A result is one JSON value; an array is one value. An expression with invalid
-syntax is invalid binding content. Evaluation fails on a dynamic error, a
-function or other non-JSON value anywhere in the result, or an undefined result,
-except that an undefined `failure` result leaves the response a failure. A failed
-`input` means the invocation cannot be sent; a failed `output` or `failure`
-completes it unsuccessfully.
-
-### 4.3 Representations
-
-`[convention]` After content codings are removed (RFC 9110 §8.4), a body, a form
-field, a part or a content-form parameter corresponds to a value by the first
-row that applies:
-
-| Representation | Value |
-| --- | --- |
-| JSON media (`application/json`, `+json`) | The JSON value. |
-| Any media declared as a string with `contentEncoding` | The encoded string (OAS §4.4.2). |
-| Any media declared `type: string` with `format: binary` (OAS §4.4.2.1) | The octets as a Base64 string. |
-| Character media (`text/*` other than XML) | A string, number, integer or boolean, as below. |
-| `application/x-www-form-urlencoded`, `multipart/form-data` | An object with one member per field (OAS §4.8.15). |
-| Any other media declared with no type | The octets as a Base64 string (OAS §4.4.2). |
-
-A representation no row covers is unusable. A JSON response needs no
-declaration; a request body and any other response representation need a
-matching declaration. Values are not validated against OAS schemas, which are
-inspected only for what this document names.
-
-`[pin]` A declaration's types come from its schema's `type`, reached by
-following only `$ref` and `allOf` with their JSON Schema 2020-12 meanings (the
-procedure [OAS 3.2.1](https://spec.openapis.org/oas/v3.2.1.html) §4.24.4.2 later
-wrote down, without its optional inspection of other keywords); a schema without
-`type` admits every type. A character response is the text as a string when its
-declaration admits `string` or has no type; it is the one scalar when the
-declaration admits exactly one of `number`, `integer` and `boolean` (`integer`
-counting as a `number`) and not `string`; otherwise it is unusable. A request
-writes a scalar in the text form of its own type; an object, array or null has
-no text form and cannot be sent in character media.
-
-`[pin]` Character media without `charset` are UTF-8, a superset of RFC 2046's
-US-ASCII default. A boolean is `true` or `false`; a number is a JSON number with
-its value, and an integer is written as decimal digits with a leading `-` when
-negative. Decoding reads exactly one such token, allowing JSON whitespace around
-it. These text forms also serve parameter serialization (§5), which OAS
-Appendix B leaves to implementations.
-
-`[pin]` Base64 is RFC 4648 §4 with padding and zero pad bits; a non-canonical
-string cannot be sent.
-
-`[pin]` In JSON (RFC 8259 §4, §8.1, §8.2), the last of duplicate member names
-wins, a leading byte order mark is ignored on receipt and never sent, and
-unpaired surrogates cannot be carried. A number keeps its exact value; an
-implementation that cannot hold one unchanged fails that request or completion
-instead of substituting another.
-
-Schema defaults, examples, `readOnly` and `writeOnly` never add or remove members.
-
-## 5. Request assembly
-
-OAS §§4.8.12 to 4.8.15 and Appendices B to E govern serialization, with these
-decisions:
-
-- `[pin]` A null parameter value uses OAS §4.8.12.6's undefined column, where
-  OAS departs from RFC 6570's omission, except that in the matrix and label styles
-  it contributes nothing, as RFC 6570 requires (OAS 3.2.1 corrects these cells);
-  a null member of an object or array contributes nothing (RFC 6570 §2.3). Where
-  RFC 6570 applies, an empty array or object contributes nothing (OAS
-  Appendix C.4.3). An empty string is a value; an absent optional parameter
-  contributes nothing.
-- `[pin]` Where OAS applies percent-encoding and RFC 6570 does not fix the set,
-  every character outside RFC 3986's unreserved set is encoded, and also `~` in
-  form-urlencoded content (OAS §4.8.12.4). A content-form path or query parameter
-  is encoded this way as one value; a content-form header or cookie parameter is
-  not encoded.
-- `[pin]` Under `allowReserved`, a value containing a delimiter of its style, or
-  `#`, `[`, `]`, `&`, `=` or `+` in a query or form-urlencoded content, cannot be
-  sent: the caller percent-encodes them (OAS §4.8.12.2.2, Appendix C.4.2). A path
-  parameter value of `.` or `..` cannot be sent, since it would change the target
-  path (RFC 3986 §5.2.4). A value a declaration cannot serialize means only the
-  invocation supplying it cannot be sent.
-- `[pin]` Header values are UTF-8 and must be valid field values (RFC 9110 §5.5).
-  A serialized cookie must satisfy [RFC 6265](https://www.rfc-editor.org/rfc/rfc6265)
-  §4.2.1, and one that would not cannot be sent. A header or cookie parameter
-  whose name is not a valid field or cookie name is unusable. A header parameter
-  named `Cookie` supplies the whole Cookie field and cannot be combined with
-  cookie parameters or cookie credentials.
-- `[convention]` Header parameters and header credentials naming `Host`,
-  `Content-Length`, `Connection`, `Keep-Alive`, `Proxy-Authorization`,
-  `Proxy-Connection`, `TE`, `Trailer`, `Transfer-Encoding` or `Upgrade`, and
-  header credentials naming `Content-Type` or `Content-Encoding`, are unusable
-  (§9). Two contributions to one header, query name or cookie name, from
-  different declarations or credentials, are never sent together: a required
-  declaration colliding with a credential, or two credentials of one alternative
-  colliding, make that security alternative unusable; otherwise only the
-  invocation that would send both cannot be sent.
-- `[pin]` A declared media range matches a media type when each of the range's
-  parameters appears there with the same value, `charset` compared
-  case-insensitively (RFC 9110 §8.3.1). The most specific match applies (OAS
-  §4.8.13.1, §4.8.17.1): a concrete type, then `type/*`, then `*/*`, and among
-  equals the match with more parameters; matches still equal are ambiguous and
-  unusable. A Request Body whose `content` is empty admits no body. When a body
-  is supplied, one usable alternative is used; with several, or a range,
-  `requestMedia` (§7) chooses.
-- `[pin]` A form or `multipart/form-data` body may carry any member its schema
-  admits through `properties`, `patternProperties`, `additionalProperties` or
-  `allOf`; a member it forbids cannot be sent. An array member is one field or
-  part per item, all with the member's name (OAS §4.8.15.3). Among multipart
-  types, name-based Encoding applies only to `multipart/form-data` (§9).
-- `[pin]` A field or part, or each item of an array member, takes its Encoding
-  `contentType` when that names one type, else OAS's default content type read
-  with the supplied value's type (§4.8.15.1); a `contentType` that is a range or
-  lists several types needs `propertyMedia` (§7). A null member serialized by
-  style follows the first bullet; one with media follows that media, so JSON
-  media carry it, and otherwise an optional member is omitted and a required one
-  cannot be sent.
-- `[pin]` Part headers come only from Encoding `headers` fixed by `const` or a
-  single-valued `enum`; a required part header without a fixed value makes the
-  part unusable. A part whose value has `contentEncoding` carries that
-  `Content-Transfer-Encoding` (OAS §4.8.15.3); a fixed header contradicting it
-  makes the part unusable. Generated form-data parts use the exact property name,
-  and a part carrying octets also takes that name as its `filename` unless its
-  declaration fixes one (RFC 7578 §4.2).
-- `[convention]` A request body's content codings come only from a supplied
-  `Content-Encoding` header parameter and are applied in order (RFC 9110 §8.4).
-
-## 6. Responses and completion
-
-`[pin]` A 301, 302, 303, 307 or 308 response with a `Location` is followed, up to
-20 times (RFC 9110 §15.4 leaves this to the client): 307 and 308 repeat the
-method and content; 301 and 302 do too, except that POST becomes GET without
-content; 303 becomes GET without content, and HEAD stays HEAD. The `Location` is
-used as given, and credentials and the Cookie field are not sent to another
-origin. Any other final response, including other 3xx statuses, completes the
-invocation; a transport failure before one completes it unsuccessfully.
-
-The final status selects the response declaration (OAS §4.8.16). `[pin]` A
-Responses Object with only `default` applies it to every status. An invalid
-declaration does not fall back to a less specific one, and content it governs
-cannot be decoded.
-
-### 6.1 Success
-
-A final 2xx response completes the invocation successfully. Empty content,
-meaning zero octets after content decoding or none under HTTP's rules for the
-method and status, emits no value. Nonempty content's `Content-Type` selects the
-content declaration as in §5; `[pin]` a missing `Content-Type` means
-`application/octet-stream` (RFC 9110 §8.3). A response with several
-`Content-Type` values, or whose representation is neither JSON nor matched by a
-usable declaration, completes unsuccessfully, as does a failed decoding or
-transform. The response emits one value once its whole representation is
-decoded; a truncated one emits none. Headers and links never become output
-values. Whatever the request advertised for negotiation, the received
-representation is interpreted the same way.
-
-### 6.2 Failure
-
-A final non-2xx response completes the invocation unsuccessfully, with no output
-value and no failure data, unless the binding has `failure`. Then the body is
-decoded under the declaration for its status as a successful body would be, a
-body that cannot be decoded giving `failure` an undefined context, and `failure`
-evaluates (§4.2): a result is emitted as an output value and the invocation
-completes successfully; an undefined result leaves it unsuccessful.
-
-### 6.3 Abandonment
-
-Abandoning an invocation completes it unsuccessfully.
-
-## 7. Context
-
-`[configuration point]` The consumer supplies these choices, never the operation
-input. A supplied choice is used wherever it applies, needed or not; an
-invocation that needs an unanswered choice cannot be sent.
-
-| Name | Choice | Needed when |
+| Authority | Edition | Governs |
 | --- | --- | --- |
-| `server` | One effective Server Object (OAS §4.8.5) with its variable values, or a complete absolute `http` or `https` base URL without userinfo, query or fragment. | More than one effective server, or none usable. |
-| `requestMedia` | One concrete media type matching a usable request alternative. | A body is supplied and several usable alternatives, or a range, remain. |
-| `propertyMedia` | One concrete media type for a form field or multipart part. | It is supplied and its Encoding `contentType` is a range or lists several types (§5). |
-| `security` | One Security Requirement alternative (OAS §4.8.30), possibly the empty one. | No usable alternative can be met from the credentials the context holds. |
+| OpenBindings Core | 0.2.0, above | The document model |
+| OpenAPI Specification | [3.1.2](https://spec.openapis.org/oas/v3.1.2.html) | The description: paths, parameters, media, servers, security |
+| JSONata | jsonata-js at tag v2.2.2, commit `6c7e95fdbf4405a1e741852a7cd8cd985b4305bb`: the documentation in [`docs`](https://github.com/jsonata-js/jsonata/tree/6c7e95fdbf4405a1e741852a7cd8cd985b4305bb/docs) and the test suite in [`test/test-suite`](https://github.com/jsonata-js/jsonata/tree/6c7e95fdbf4405a1e741852a7cd8cd985b4305bb/test/test-suite) | String `input`, `output` and `failure` (§8.5) |
+| YAML | [1.2.2](https://yaml.org/spec/1.2.2/) | Description text (§5.2) |
+| JSON | [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259); [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) §3.2.2.2 and §3.2.3 | Values; member order and escapes where octets depend on them (§9.3) |
+| JSON Schema | Draft 2020-12, [Core](https://json-schema.org/draft/2020-12/json-schema-core.html) and [Validation](https://json-schema.org/draft/2020-12/json-schema-validation.html), the dialect OAS §4.8.24 incorporates | Data schemas, Schema Object references, form property schemas |
+| URI | [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986) | `location`, references, target URLs |
+| URI templates | [RFC 6570](https://www.rfc-editor.org/rfc/rfc6570), through OAS Appendix C | Parameter styles |
+| JSON Pointer | [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901), through OAS §4.6 | Reference fragments |
+| HTTP semantics | [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) | The exchange |
+| HTTP caching | [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111) | Reusing a stored retrieval response (§5.3) |
+| HTTP/2 | [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113) §8.7 | Resending a request the protocol shows was not processed (§7) |
+| Cookies | [RFC 6265](https://www.rfc-editor.org/rfc/rfc6265) | Cookie parameters and API keys |
+| Origins | [RFC 6454](https://www.rfc-editor.org/rfc/rfc6454) | Destination and credential keys (§11.2) |
+| URL Standard | [Commit snapshot `55d6699373ba68a16ec182f34222a74ed8bc3dac`](https://url.spec.whatwg.org/commit-snapshots/55d6699373ba68a16ec182f34222a74ed8bc3dac/) (the August 2026 Review Draft), the frozen form WHATWG publishes, not the living text, which has no fixed revision | Target URLs and hosts (§9.5); form serialization (§9.4) |
+| Bearer tokens | [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750) | `bearer`, `oauth2`, `openIdConnect` credentials |
+| Basic authentication | [RFC 7617](https://www.rfc-editor.org/rfc/rfc7617) | `basic` credentials |
+| Base64 | [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648) §4 and §§3.2 to 3.5 | Octet values |
+| Media suffixes | [RFC 6839](https://www.rfc-editor.org/rfc/rfc6839) §3.1 | `+json` types |
+| Form data | [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578), through OAS §4.8.15.3 | `multipart/form-data` content |
+| HTML 2.0 forms | [RFC 1866](https://www.rfc-editor.org/rfc/rfc1866) §8.2.1, through OAS Appendix E.4 | Line breaks in form-urlencoded content (§9.4) |
+| MIME media types | [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046) | Grounds of the text charset pins (§9.4, §10.2) |
+| ECMAScript | ECMA-262, 11th edition (2020), the edition Core §13.1 cites | JSONata regular expressions and number text (§8.5) |
+| XPath and XQuery Functions and Operators | [3.1](https://www.w3.org/TR/2017/REC-xpath-functions-31-20170321/), the W3C Recommendation of 21 March 2017, through the JSONata documentation | Picture strings of `$formatNumber`, `$formatInteger`, `$parseInteger`, `$fromMillis` and `$toMillis` (§8.5) |
 
-`[pin]` Without a `security` choice, the first usable alternative in declaration
-order whose credentials the context holds is used, an alternative needing
-credentials before the empty one.
+Informative: the WHATWG Fetch Standard (§9.8), W3C Secure Contexts (§9.6, §13) and IEEE
+754 (§8.5) are named as grounds of rules whose content this document states in full.
 
-`[pin]` Server variables take their supplied values, else their defaults, as
-written (OAS §4.8.6); a supplied value outside a declared `enum` cannot be sent,
-and an undeclared variable takes a supplied value. A relative server URL is
-resolved against the retrieval URI of the document that declares it (§2). One
-trailing `/` is removed from the server URL, or from a context-supplied base,
-before the path is appended (OAS §4.8.8.1). A result that is not an absolute URI
-with a host cannot be sent.
+**OA31-009 [convention]** Core governs first, then OAS 3.1.2 with what it incorporates, then this
+document where those are silent or ambiguous, and in the tolerances it names. Where two
+incorporated authorities differ, the rule meeting the difference names its choice.
 
-Credentials are context, one for each scheme in the chosen alternative, and never
-become input or output values. `[pin]` They are carried as follows:
+## 4. Overview (informative)
 
-- `http` with `basic`: [RFC 7617](https://www.rfc-editor.org/rfc/rfc7617) with
-  UTF-8.
-- `http` with `bearer`, `oauth2`, `openIdConnect`: an access token in the
-  Authorization field ([RFC 6750](https://www.rfc-editor.org/rfc/rfc6750) §2.1); a
-  token outside its `b64token` syntax cannot be sent.
-- `apiKey`: the key at its declared name, percent-encoded as a query value, as a
-  header field value, or unchanged as a cookie value, which must satisfy RFC 6265.
-- `mutualTLS`: a client certificate on the connection.
+A binding names one operation of the source's OpenAPI document by path and method. The
+input value becomes a native request, `{path, query, header, cookie, body}`, which the
+kind sends as one HTTP request to the server the document and context select, with the
+credentials context holds for that destination; the final response becomes at most one
+output value or an outcome. This OBI binds `getTask` to an embedded description:
 
-A defective scheme makes only the alternatives using it unusable. `[pin]`
-Component names in a referenced document's Security Requirement resolve in the
-entry document, as OAS §4.3.3 and Appendix F recommend.
+```json
+{
+  "openbindings": "0.2.0",
+  "operations": {
+    "getTask": {
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "fields": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["id"]
+      },
+      "output": {"$ref": "#/schemas/Task"}
+    }
+  },
+  "sources": {
+    "tasks": {
+      "kind": "openbindings.openapi-3.1@1",
+      "data": {
+        "location": "https://api.example.com/openapi.json",
+        "document": {
+          "openapi": "3.1.1",
+          "info": {"title": "Tasks", "version": "1.4.0"},
+          "servers": [{"url": "https://api.example.com/v1"}],
+          "security": [{"apiKey": []}],
+          "paths": {
+            "/tasks/{taskId}": {
+              "get": {
+                "operationId": "getTask",
+                "parameters": [
+                  {"name": "taskId", "in": "path", "required": true, "schema": {"type": "string"}},
+                  {"name": "fields", "in": "query", "explode": false, "schema": {"type": "array", "items": {"type": "string"}}}
+                ],
+                "responses": {
+                  "200": {"description": "The task.", "content": {"application/json": {}}},
+                  "404": {"description": "No such task.", "content": {"application/problem+json": {}}}
+                }
+              }
+            }
+          },
+          "components": {
+            "securitySchemes": {
+              "apiKey": {"type": "apiKey", "in": "header", "name": "X-API-Key"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "bindings": {
+    "getTask.tasks": {
+      "operation": "getTask",
+      "source": "tasks",
+      "data": {
+        "path": "/tasks/{taskId}",
+        "method": "get",
+        "input": {"path": {"taskId": "id"}, "query": {"fields": "fields"}}
+      }
+    }
+  },
+  "schemas": {
+    "Task": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string"},
+        "title": {"type": "string"},
+        "done": {"type": "boolean"}
+      },
+      "required": ["id", "title"]
+    }
+  }
+}
+```
 
-## 8. Synthesis
+The example writes the candidate identifier; stored documents carry a private kind string
+(Status). The caller invokes `getTask.tasks` with this input and context:
 
-An OBI generated from an OAS document claims, for each operation it emits, only
-what this document makes true of the binding (core §5.3); a schema translation
-that loses meaning is not presented as the operation's contract.
+```json
+{"id": "t-42", "fields": ["title", "done"]}
+```
 
-Callbacks (OAS §4.8.18) and webhooks (OAS §4.8.1.1) become core dependencies:
-the input describes the request the API sends, and the output the response it
-expects. `[convention]` These dependencies carry no `kinds` constraint.
+```json
+{"credentials": {"https://api.example.com": {"apiKey": "k-123"}}}
+```
 
-## 9. Exclusions
+The member map puts the input member `id` in the path parameter `taskId` and `fields` in
+the query parameter `fields`. The one server makes the destination origin
+`https://api.example.com`, where context holds the `apiKey` credential. The request is:
 
-An invocation is sent only when its binding, input and context are fully
-interpreted. Otherwise the binding is invalid, cannot be interpreted, lacks a
-context choice, or reaches one of these exclusions:
+```http
+GET /v1/tasks/t-42?fields=title,done HTTP/1.1
+Host: api.example.com
+Accept: application/json, application/problem+json
+X-API-Key: k-123
+```
 
-| Excluded | Reason | Reopens when |
+An implementation also sends `Accept-Encoding` and may send its own `User-Agent` (§9.7).
+A `200 OK` with `Content-Type: application/json` and `{"id": "t-42", "title": "Ship"}`
+succeeds with that JSON value. A `404` completes with `openbindings.openapi.status` and
+no value, as the binding has no `failure`; §10.3 shows one that maps it. Corpus vectors
+Q239 and S092.
+
+A write sends a body. Suppose the same description also declares:
+
+```json
+{
+  "/projects/{projectId}/tasks": {
+    "post": {
+      "parameters": [
+        {"name": "projectId", "in": "path", "required": true, "schema": {"type": "string"}},
+        {"name": "api-version", "in": "query", "required": true, "schema": {"type": "string"}}
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {"application/vnd.tasks+json": {}, "application/json": {}}
+      },
+      "responses": {"201": {"description": "Created.", "content": {"application/json": {}}}}
+    }
+  }
+}
+```
+
+and a binding with this data:
+
+```json
+{
+  "path": "/projects/{projectId}/tasks",
+  "method": "post",
+  "media": "application/vnd.tasks+json",
+  "input": {
+    "path": {"projectId": "project"},
+    "query": {"api-version": {"const": "2026-01-01"}},
+    "body": "*"
+  }
+}
+```
+
+The input `{"project": "p-7", "title": "Ship it", "ticket": 9007199254740993}` sends:
+
+```http
+POST /v1/projects/p-7/tasks?api-version=2026-01-01 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+Content-Type: application/vnd.tasks+json
+Content-Length: 45
+X-API-Key: k-123
+
+{"ticket":9007199254740993,"title":"Ship it"}
+```
+
+Two concrete JSON media types are declared, so `media` names one. The constant slot
+supplies `api-version`; `"*"` makes the body every input member no other slot names. The
+number keeps its digits, and any JSON text of the same value is the same content (§9.9).
+Corpus vector Q193.
+
+For a first binding: `path` is the Paths key exactly as written and `method` its lowercase
+field; add `media` only when §6.3 cannot choose a request media type, as with two JSON
+types or a lone `text/*`; give `input` as a member map (§8.3) unless the input value
+already is the native request. Context needs `server` when several servers are effective,
+the server is relative with no `http` or `https` base, or a `location`-only source's
+servers sit at another origin than `location` (§11.4), and holds `credentials` under the
+destination's canonical origin (§11.3). §9.2 lists the checks in the order that decides
+outcomes.
+
+## 5. Source data
+
+### 5.1 Forms
+
+**OA31-010 [convention]** Source data is an object holding `document`, `location`, or both;
+members whose names begin with `x-` carry no meaning (compare Core §12). Absent data, other
+values and any other member are not valid. It is valid only when it also satisfies the
+schema below, `location` meets the URI grammar of this table, and an embedded `document`
+passes the load gates of §5.2:
+
+| Member | Value | Meaning |
 | --- | --- | --- |
-| Responses switching protocols (101) | A new protocol is not an HTTP response. | This kind defines upgrade semantics. |
-| One response as a sequence of values | OAS 3.1 defines no way to frame one body as several values. | OAS defines a framing for this edition. |
-| Form and multipart responses as objects | OAS 3.1 defines encoding fields from objects but not reading them back. | OAS defines the inverse for this edition. |
-| Typed declarations for media no row of §4.3 covers, including XML Object modeling (OAS §4.8.26) | Mapping them to values is a model of its own. | This kind defines that mapping. |
-| Schemas whose dialect gives `$ref`, `allOf` or `type` other than their JSON Schema 2020-12 meanings, where type inspection needs them | Inspection would depend on that dialect. | This kind adopts the dialect. |
-| Name-based Encoding for multipart types other than `multipart/form-data` (OAS §4.8.15.3) | OAS leaves it optional. | OAS makes it normative. |
-| Header parameters and credentials naming fields HTTP owns (§5) | They would contradict the message's own framing. | HTTP gives up ownership of those fields. |
-| Style and value combinations OAS leaves undefined or `n/a` (§4.8.12.2.2, §4.8.12.6, Appendix C.1) | No serialization is defined. | OAS defines them. |
-| Separators inside space- and pipe-delimited values; `[` or `]` in deep-object names (Appendix E.6) | The structure becomes ambiguous. | OAS defines an escape. |
-| Form-style cookies with more than one pair (Appendix D.1) | Cookie pairs are joined with `; `, not the form's `&`. | OAS defines a cookie form. |
-| `http` schemes other than `basic` and `bearer` | No credential carriage is defined here. | This kind pins one. |
+| `document` | An object, or a string | The entry document: an object is its JSON value, a string is its text (§5.2) |
+| `location` | A string holding an absolute URI (RFC 3986 §4.3) with no fragment and no userinfo (RFC 3986 §3.2.1) | The entry document's retrieval URI (§5.3) |
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "document": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["openapi"],
+          "properties": {"openapi": {"type": "string", "pattern": "^3\\.1\\.(0|[1-9][0-9]*)$"}}
+        },
+        {"type": "string"}
+      ]
+    },
+    "location": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^#]*$"}
+  },
+  "patternProperties": {"^x-": true},
+  "additionalProperties": false,
+  "anyOf": [{"required": ["document"]}, {"required": ["location"]}]
+}
+```
+
+**OA31-011 [pin]** With `document` alone, the entry document is embedded and has no base URI. With
+`location` alone, it is what dereferencing `location` obtains (§5.3). With both, `document`
+is the entry document, `location` its retrieval URI and base (RFC 3986 §5.1.3), never
+dereferenced to obtain the entry document.
+
+### 5.2 Load gates
+
+**OA31-012 [pin]** These gates, and no others, make a whole source unusable before its targets are
+considered. Failing one makes embedded source data not valid, and a retrieved source
+unusable for that use:
+
+| Gate | Passes when |
+| --- | --- |
+| Obtaining | A `location`-only source's entry document is obtained (§5.3) |
+| Representation | The document is a JSON object, or text that is UTF-8 (a leading byte order mark ignored) and either a JSON text (RFC 8259), read as JSON, or one YAML 1.2.2 document, read as YAML |
+| Scalars and keys | YAML plain scalars resolve under the Core schema (YAML 1.2.2 §10.3) with tags limited to the JSON types, as OAS §4.2 requires; every resolved value is a JSON value (no non-finite number, no cycle); every mapping key is a scalar read as its text; no object or mapping repeats a key |
+| Root | The document is an object |
+| Edition | Its `openapi` is a string `3.1.` followed by a patch number |
+
+Under the Core schema an unmatched plain scalar is a string, so ordinary unquoted YAML
+(`type: object`, `openapi: 3.1.0`) reads as written; YAML 1.2.2's JSON schema, the losing
+reading, makes it an error. A key written `200` is read as `"200"`, a tolerance this
+document names, since OAS §4.8.16.2 requires quotes. Reading JSON text as JSON keeps it
+exact, which YAML parsers do not always do.
+
+**OA31-013 [pin]** Every document passing the edition gate is read under OAS 3.1.2, since "the
+patch version SHOULD NOT be considered by tooling" (OAS §4.1).
+
+### 5.3 Obtaining a document
+
+**OA31-014 [pin]** A URI is dereferenced under its scheme's rules, and whether that succeeded is
+the scheme's affair. An `http` or `https` URI is dereferenced by a `GET`, and the
+representation is the content of a complete final `200` response, codings removed
+(§10.2); any other response (a `206` included), transport failure or truncation fails to
+obtain it. A stored response counts as obtained
+only when RFC 9111 §4 allows reusing it.
+
+**OA31-015 [pin]** A retrieval request carries only the fields its HTTP version requires,
+`Accept-Encoding` as OA31-106 sends it and a `User-Agent` of the host's: never a credential,
+a cookie, `Accept` or a caller-supplied field. It follows redirects as §9.8 does.
+
+**OA31-016 [configuration point]** The caller may supply, through the host, a representation for
+a URI in place of dereferencing it: it is a reading of that URI, with that URI as its
+base, and §5.2's gates apply to it.
+
+**OA31-017 [pin]** One invocation acts on one reading of each resource it uses, the entry document
+and each referenced resource alike. Obtaining is no part of the operation, and is subject
+to the host's destination policy.
+
+**OA31-018 [incorporated]** A retrieved resource's base is its retrieval URI after redirects (RFC
+3986 §5.1.3).
+
+### 5.4 References and defects
+
+**OA31-019 [incorporated]** An OpenAPI reference (a Reference Object or a Path Item `$ref`)
+resolves against the base of the document holding it, and a reference inside a Schema
+Object follows JSON Schema 2020-12: the nearest enclosing `$id`, then the document's base,
+with plain-name fragments naming anchors (OAS §4.6).
+
+**OA31-020 [pin]** A fragment of an OpenAPI reference into a JSON or YAML resource is a JSON
+Pointer (RFC 6901); OAS §4.6 says SHOULD. A reference that is empty or a fragment alone
+is a same-document reference and resolves within the containing representation (RFC 3986
+§4.4), also in an embedded document with no base. An external reference resolves to what
+dereferencing its URI obtains (§5.3); one whose URI holds userinfo, or whose resolution
+needs a base the document lacks, cannot be resolved. The edition gate applies to the
+entry document only, and a referenced resource failing the representation or the scalars
+and keys gate cannot be resolved.
+
+**OA31-021 [limit]** Source data carries one document. A multi-file description is used through
+the references it holds, or bundled into one document; this kind defines no member that
+carries several documents.
+
+**OA31-022 [pin]** A security scheme name in a Security Requirement Object resolves against the
+entry document's Components Object, also in a referenced document, as OAS §4.3.3
+recommends where it leaves the choice open.
+
+**OA31-023 [pin]** A defect stays with the declaration that owns it: an unresolvable reference, a
+malformed declaration or a missing field makes only that declaration unusable, and only
+what depends on it is refused. A target depends on its Paths entry and Path Item chain,
+its Operation Object, its effective parameters, its request body when content is sent,
+the server it elects, and its Response Objects' media keys (OA31-105). An unusable server is
+never elected but still counts as effective (§11.4). A defective security scheme disables
+only the alternatives that name it (OA31-098).
+
+## 6. Binding data and target
+
+### 6.1 Members
+
+**OA31-024 [convention]** Binding data is an object holding `path` and `method`, optionally
+`media`, `input`, `output` and `failure`, and meaningless `x-` members. Absent data, other
+values and any other member are not valid. It is valid only when it also satisfies the
+schema below the table, and:
+
+- its strings are JSONata expressions where §8.5 reads them;
+- its `media` is a media type (RFC 9110 §8.3.1) with no `*`, CR, LF or `boundary`
+  parameter;
+- an `output` member map's field names are tokens (RFC 9110 §5.6.2), none twice;
+- an `output` member map names no output member twice.
+
+| Member | Value | Meaning |
+| --- | --- | --- |
+| `path` | A string | An exact key of the entry document's Paths Object (§6.2) |
+| `method` | `get`, `put`, `post`, `delete`, `options`, `head`, `patch` or `trace` | The Path Item field holding the target |
+| `media` | A string | The request content's media type, where §6.3 needs one |
+| `input` | A member map, or a string | How the input value becomes the native request (§8.2) |
+| `output` | A member map, or a string | How a final 2xx response becomes the output value (§8.4) |
+| `failure` | A string, or an array of response keys | Which final non-2xx responses become values (§8.4) |
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "path": {"type": "string", "pattern": "^/"},
+    "method": {"enum": ["get", "put", "post", "delete", "options", "head", "patch", "trace"]},
+    "media": {"type": "string"},
+    "input": {
+      "oneOf": [
+        {"type": "string"},
+        {
+          "type": "object",
+          "properties": {
+            "path": {"$ref": "#/$defs/slots"},
+            "query": {"$ref": "#/$defs/slots"},
+            "header": {"$ref": "#/$defs/slots"},
+            "cookie": {"$ref": "#/$defs/slots"},
+            "body": {"$ref": "#/$defs/slot"}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "output": {
+      "oneOf": [
+        {"type": "string"},
+        {
+          "type": "object",
+          "properties": {
+            "body": {"type": "string"},
+            "header": {"type": "object", "additionalProperties": {"type": "string"}}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "failure": {
+      "oneOf": [
+        {"type": "string"},
+        {"type": "array", "items": {"type": "string", "pattern": "^[345](XX|[0-9]{2})$"}, "uniqueItems": true}
+      ]
+    }
+  },
+  "required": ["path", "method"],
+  "patternProperties": {"^x-": true},
+  "additionalProperties": false,
+  "$defs": {
+    "slot": {
+      "oneOf": [
+        {"type": "string"},
+        {"type": "object", "required": ["const"], "properties": {"const": true}, "additionalProperties": false}
+      ]
+    },
+    "slots": {"type": "object", "additionalProperties": {"$ref": "#/$defs/slot"}}
+  }
+}
+```
+
+### 6.2 The target
+
+**OA31-025 [convention]** A source's targets are exactly the Operation Objects of its entry
+document's Paths Object, as only it contributes URLs (OAS §4.3.3). Webhooks and callbacks
+describe requests the API makes (OAS §4.8.1.1, §4.8.18) and are not targets (§12); an
+operation's callbacks do not affect its request.
+
+**OA31-026 [pin]** `path` matches a key of the entry document's Paths Object exactly, with no
+template matching, case folding or normalization, and `method` is the lowercase Path Item
+field, sent as its uppercase HTTP method token. A `path` naming no key, or a `method`
+naming no Operation Object in the resolved Path Item, makes the binding unusable.
+
+**OA31-027 [pin]** A Paths key holding `?`, `#` or `\`, or a `.` or `..` segment written plainly or
+percent-encoded, makes its targets unusable, since the URL Standard's parser would change
+the path (OA31-091). Two Paths keys equal once their template expressions' names are
+disregarded make both unusable; OAS §4.8.8.1 says they "MUST NOT exist".
+
+**OA31-028 [pin]** A Path Item `$ref` merges the Path Item it names into the referring one through
+the whole chain. A field that changes a request (a method, `parameters` or `servers`)
+present in two Path Items of the chain, or a chain returning to a Path Item already in it,
+makes the Path Item unusable; OAS §4.8.9.1 leaves both undefined. The linking `$ref`
+fields, `summary`, `description` and `x-` members are not conflicts.
+
+**OA31-029 [pin]** The effective parameters are the Path Item's `parameters` in array order, each
+one the Operation Object overrides replaced in place by the Operation's, followed by the
+Operation's remaining parameters in array order. A parameter is identified by `name` and
+`in` (OAS §4.8.9.1, §4.8.10.1); a list holding one parameter twice is unusable.
+
+**OA31-030 [pin]** Header parameter names compare ignoring ASCII case, as HTTP field names do (OAS
+§4.8.12.1): an Operation header parameter overrides an equal Path Item one, and two equal
+effective header parameters make the target unusable. Other
+names compare exactly: "Parameter names are case sensitive" (OAS §4.8.12.2.1).
+
+**OA31-031 [pin]** Each template expression in `path` corresponds to a path parameter, as OAS
+§4.8.12.2.1 requires; a template expression without one, or a path parameter in no
+template expression, makes the target unusable.
+
+**OA31-032 [incorporated]** A header parameter named `Accept`, `Content-Type` or `Authorization`
+"SHALL be ignored" (OAS §4.8.12.2.1): it is not an effective parameter.
+
+### 6.3 Request media
+
+**OA31-033 [pin]** When a request has content, its media type is chosen as follows. OAS §4.8.13.1
+says the most specific matching key applies, not who chooses among keys:
+
+1. With `media`, the applicable Media Type Object is the most specific declared key
+   matching it. A key matches when its type and subtype equal `media`'s or are
+   wildcards, and `media` carries each of the key's parameters with an equal value.
+   `type/subtype` is more specific than `type/*`, which is more specific than `*/*`
+   (RFC 9110 §12.5.1); within a rank, a key with more parameters is more specific. No
+   match, or two keys tied as most specific, makes the binding unusable when content is
+   sent.
+2. Without `media`, a sole declared key, when concrete, is the media type; among several
+   keys, the one concrete JSON type (`application/json`, or a `+json` subtype per RFC 6839
+   §3.1), if exactly one; a sole key `*/*` or `application/*` resolves to
+   `application/json`. Otherwise content cannot be sent.
+
+**OA31-034 [incorporated]** A quoted parameter value is parsed before comparison and equals the
+same value unquoted (RFC 9110 §5.6.6).
+
+**OA31-035 [pin]** Parameter values other than `charset` compare exactly unless the parameter's own
+definition says otherwise, as RFC 9110 §8.3.1 leaves case to each parameter. Two declared
+keys equal under these comparisons, and a key that is not a media type, carries
+`boundary` or holds CR or LF, make the request body unusable.
+
+**OA31-036 [pin]** `Content-Type` is `media` as written; else the chosen concrete key as written;
+else, for a range, `application/json`. `multipart/form-data` adds the boundary
+OA31-082 chooses.
+
+So `{application/vnd.acme+json, */*}` sends `application/vnd.acme+json`, `{text/plain,
+*/*}` needs `media`, and `"media": "text/plain; format=flowed"` against
+`{text/plain; format=fixed, text/*}` applies `text/*`.
+
+## 7. Interaction
+
+**OA31-037 [convention]** The interaction fills these cells:
+
+| Cell | This kind |
+| --- | --- |
+| Input cardinality and timing | At most one input value. The request is formed once input closes, from that value or none; a second value refuses the invocation before anything is sent |
+| Requests and repeats | One request of the operation and the redirects it follows (§9.8), repeated only as the next two rules permit |
+| Output cardinality and ordering | At most one value, from the complete final response, only on success |
+| Completion | Exactly one of the outcomes below |
+| Partial output and late failure | None: no value is emitted before the outcome is known |
+| Cancellation | At any point; a sent request's effects may have happened |
+
+**OA31-038 [pin]** The target applies the operation's request at most once. A request whose method
+is idempotent (RFC 9110 §9.2.2) may be repeated when no response to it was received;
+nothing else is sent again but as the next rule permits. Core §5.3's binding member
+`idempotent` is not read. The losing reading treats `idempotent: true` as RFC 9110
+§9.2.2's "means to know", letting a claim repeat a request the server may have applied.
+
+**OA31-039 [incorporated]** A request the protocol shows was not processed may be resent, whatever
+its method: one reset with HTTP/2's `REFUSED_STREAM`, or on a stream above a `GOAWAY`
+frame's last stream identifier (RFC 9113 §8.7).
+
+**OA31-040 [convention]** An invocation ends in exactly one of these outcomes:
+
+- **Success**, with zero or one output value;
+- **Refused**, before sending (§9.2);
+- **Context required**, before sending (§11.4) or after a first-request 401 (§10.4);
+- **Unsuccessful with a kind identifier**, spelled `openbindings.openapi.<reason>`:
+  `openbindings.openapi.status` when the target answered and nothing maps the answer,
+  `openbindings.openapi.response` when an answer cannot become a value (§10.1);
+- **Exchange failure**;
+- **Cancelled**.
+
+No outcome carries more than its output value: an identifier carries no status, field or
+content, which reach the caller only through value adaptation (§8). Keeping protocol facts
+out of operation values is what lets one operation be bound over another protocol without
+its callers changing.
+
+## 8. Value adaptation
+
+### 8.1 The adaptation members
+
+`input`, `output` and `failure` adapt values between the operation and the native request
+(§9.1) and response view (§10.3).
+
+### 8.2 `input`
+
+**OA31-041 [convention]** `input` takes one of three forms:
+
+- **Absent.** The input value is the native request; with no input value, the native
+  request is `{}`.
+- **A member map.** An object naming where the value of each native input slot comes
+  from (§8.3).
+- **A string.** One JSONata expression, evaluated once over the input value alone (§8.5),
+  with `$` undefined when there is no input value. An undefined result is `{}`.
+
+**OA31-042 [convention]** In every form the result must be a native request (§9.1); otherwise the
+request cannot be sent. Any number taken from the input value keeps its exact value.
+
+### 8.3 The member map
+
+**OA31-043 [convention]** A member map names slots of the native input (here each parameter entry
+and `body`, §9.1). Each slot holds one of these values, and one slot, the rest slot, may
+hold `"*"`:
+
+| Slot value | Supplies |
+| --- | --- |
+| A string | The top-level member of the input value with that name; nothing when it is absent; `null` when it is `null` |
+| `{"const": <value>}` | That JSON value, as if supplied |
+| `"*"`, in the rest slot | An object of every input member that no other slot names, `{}` included, when the input value is an object |
+
+Outside the rest slot, `"*"` is an ordinary member name. A member map evaluates nothing (no
+defaults, nesting or computation), so it is no second transform language beside JSONata
+(PB-04); anything more is the string form.
+
+**OA31-044 [convention]** One member may supply several slots. Members the map names nowhere, and
+not gathered by `"*"`, never reach the request. An input value that is not an object, or
+no input value, has no members: member slots supply nothing, constants apply, and a `"*"`
+rest slot supplies nothing.
+
+### 8.4 `output` and `failure`
+
+**OA31-045 [convention]** For a complete final 2xx whose content is read (§10.1), `output` takes one
+of three forms:
+
+- **Absent.** The value §10.2 reads is the output value, none without content.
+- **A member map** of the response view's shape, `{"body": <member name or "*">,
+  "header": {<field name>: <member name>}}`. The output value is an object. The member
+  `body` names holds the value read, and is omitted without content; `"*"` places the
+  members of an object value in it. Each `header` member holds that field's `$headers`
+  value (§10.3), and is omitted when the field is absent. A value that is not an object
+  under `"*"`, or a spread member named like a `header` member, whether or not that field
+  is present, completes with `openbindings.openapi.response`.
+- **A string.** Its result is the output value; an undefined result is success with no
+  value.
+
+**OA31-046 [convention]** `failure` applies to the complete final non-2xx responses §10.1 passes to
+it. As an array of response keys in OAS Responses syntax (`"404"`, `"4XX"`), a status
+matching one is success with the value §10.2 reads, none without content; any other
+completes with `openbindings.openapi.status`. As a string, its result is the output value,
+`null` and `false` included, and an undefined result completes with
+`openbindings.openapi.status`.
+
+### 8.5 The JSONata evaluation boundary
+
+**OA31-047 [pin]** JSONata means what the pinned documentation says. Where it is silent, the
+pinned test suite decides; where both are silent, the evaluation fails. The losing
+reading, the behaviour of jsonata-js itself, would make one implementation an authority.
+
+The documentation casts a value to a string with `JSON.stringify` (`$string`, and `&`
+through it) but does not say at what precision a number is written; the suite does
+(`function-string/case001`, `case008`; `function-average/case002`). This document decides:
+a number that is not an integer, wherever it stands in the value cast, is first rounded to
+15 significant digits, an exact tie going to the even digit, read back as a binary64 value,
+and then written as `JSON.stringify` writes a number, exponent form included. So
+`$string(22/7)` is `"3.14285714285714"`, `$string({"a": 0.1 + 0.2})` is
+`"{\"a\":0.3}"` and `$string(1e21)` is `"1e+21"`. The losing readings: `JSON.stringify`
+of the value itself, which gives `"3.142857142857143"` and
+`"{\"a\":0.30000000000000004}"`; and ECMA-262 `Number.prototype.toPrecision(15)`, which
+breaks an exact tie toward the larger significand.
+
+The documentation says `$keys`, `$spread`, `$each`, `$filter` and `$match` return "an
+array" and does not say what they return for one value or none. This document decides
+that the result is a sequence in the sense of `docs/processing.md`: nothing when there is
+no value and the value itself when there is exactly one, wherever the result is used. The
+suite shows this for `$keys` (`function-keys/case002`, `case003`) and `$filter`
+(`hof-filter/case002`); for `$spread`, `$each` and `$match` the decision is this
+document's. The losing reading, a JSON array of any length, gives `[]` and a one-element
+array. The functions the suite shows keeping a one-element or empty array keep it:
+`$split` (`function-split/case001`, `case009`), `$sort` (`function-sort/case001`),
+`$reverse` (`function-reverse/case003`), `$shuffle` (`function-shuffle/case003`),
+`$distinct` of an array (`function-distinct/distinct.json`) and `$zip`
+(`function-zip/case005`).
+
+Where the function given to `$map` or `$each` returns several values, they are one item of
+the result, as `docs/higher-order-functions.md` ("an array containing the results of
+applying the `function` parameter to each value") and `docs/object-functions.md` ("an array
+containing the values return by the `function`") read:
+`$map([1, 2], function($v){$keys({"a": $v, "b": $v})})` is `[["a","b"],["a","b"]]`. The
+losing reading flattens them under `docs/processing.md`'s rule that a sequence never
+contains child sequences, giving `["a","b","a","b"]`, where the suite has no case.
+
+Where a suite case contradicts the documentation, or XPath and XQuery Functions and
+Operators 3.1 where the documentation defers to it for a picture string, this document
+decides each known case for the suite: `$append(1, notexist)` is `1`
+(`function-append/case003`), where the documentation's "returns an array" gives `[1]`;
+`$distinct('hello')` is `"hello"` (`function-distinct/distinct.json`), where it gives
+`["hello"]`; a year written with a width modifier and no maximum, `[Y,2]`, is its last two
+digits, `23/03/18` (`function-fromMillis/formatDateTime.json`, case 27), where that
+standard's §9.8.4.2 reads `,2` as a minimum width and gives `23/03/2018`; and a width
+modifier with a maximum takes precedence over the digits of the year's presentation,
+`[Y0001,2-2]` giving `18` (case 30), where the standard's §§9.8.4.3 and 9.8.4.4 give `0018`.
+
+So `$now`, `$millis` and `$random` may differ between evaluations.
+
+**OA31-048 [convention]** An expression sees one input value and, for the response expressions, two
+bindings, and nothing else: no context, no credential, no part of the description or the
+OBI, and no function beyond JSONata's built-in functions at the pinned edition. A member
+map likewise reads only the input value or the response view:
+
+| Expression | Sees |
+| --- | --- |
+| A string `input` | `$`: the operation's input value, or undefined when there is none |
+| `output`, a string `failure` | The response view (§10.3): `$`, `$status`, `$headers` |
+
+**OA31-049 [pin]** A result holding a function or a number that is not finite is a failed evaluation; a result of
+several values is their array.
+
+**OA31-050 [pin]** A number keeps its exact JSON value when the evaluation places it in the result
+without arithmetic: by navigation or a variable, by constructing an array or object, by a
+condition, or through a function that copies values. Those functions are exactly
+`$append`, `$distinct`, `$filter`, `$lookup`, `$max`, `$merge`, `$min`, `$reverse`,
+`$shuffle`, `$sift`, `$single`, `$sort`, `$spread`, `$zip`, `$number` of a number, and
+`$each`, `$map` and `$reduce` for what their function returns; `$max` and `$min` compare
+binary64 values and return the first item equal to the result. Every other number is
+computed: the result of an arithmetic or range operator, of any other function, such as
+`$sum`, `$round` or `$count`, or of a conversion from a string. A computed number is an
+IEEE 754 binary64 value written as the shortest significand that reads back as that
+value, the one closest to it when several qualify and the even one on a further tie
+(ECMA-262 Number::toString with its Note 2), then without an exponent, negative zero as
+`0`. Operators, comparisons included, act on binary64 values. A number cast to a string is
+written as OA31-047 decides.
+
+**OA31-051 [pin]** The JSONata documentation names no regular-expression dialect; rather than the
+evaluation failing, a pattern is an ECMA-262 (11th edition) `RegExp` pattern with
+JSONata's `i` and `m` flags and without `u`, with the pattern syntax and semantics of that
+edition's Annex B (B.1.4), which this document requires of every host though the edition
+requires it only of web browsers. The losing readings: Unicode semantics as Core §5.5 reads
+OBI patterns, which changes `\p{..}` and astral matching; and the main grammar (§21.2.1)
+alone, under which `\u+041`, which Annex B reads as one or more `u` followed by `041`, is
+not a pattern.
+
+**OA31-052 [convention]** An evaluation ends in the result this document states or fails; it
+never ends in a different result. An implementation fails an evaluation that exceeds a bound
+it keeps or whose stated result it cannot give. A failed evaluation refuses the invocation
+for a string `input` and completes with `openbindings.openapi.response` for `output` and
+`failure`; an implementation that knows before sending that it will fail an evaluation
+refuses then (OA31-006). The bounds are the implementation's; this kind sets none.
+
+## 9. The HTTP request
+
+### 9.1 The native request
+
+**OA31-053 [convention]** The native request is an object whose members are among `path`, `query`,
+`header`, `cookie` and `body`. The first four are objects keyed by the declared name of a
+parameter in that location, as OAS identifies a parameter by `name` and `in`; `body` is
+the value of the request content. A member map takes the same shape: each parameter entry
+is a slot, and `body` is the rest slot (§8.3). Members of `path`, `query` and `cookie`
+match effective parameter names exactly. Anything else, two equal `header` members, or a
+member naming no effective parameter in its location, cannot be sent, and so cannot a
+string holding an unpaired surrogate anywhere in it.
+
+**OA31-054 [convention]** A member map is static. A slot naming a parameter the target does not
+declare in that location, a `body` slot for a target without a Request Body Object, or two
+equal `header` slots, makes the binding unusable.
+
+**OA31-055 [pin]** An absent member contributes nothing, and neither does a parameter whose
+value is undefined (OA31-061). An absent or undefined required parameter (every path
+parameter, and any with `required: true`), an absent `body` whose Request Body Object has
+`required: true`, and a `body` for a target without one cannot be sent.
+`allowEmptyValue` changes nothing sent: a present empty string is sent as written.
+
+These conditions side by side:
+
+| Condition | In a member map: the binding is unusable | In the native request: it cannot be sent |
+| --- | --- | --- |
+| An unknown parameter | A slot naming a parameter the target does not declare in that location | A member naming no effective parameter in its location |
+| Content for a target without a Request Body Object | A `body` slot | A `body` member |
+| Two equal header names | Two `header` slots | Two `header` members |
+| A required parameter without a value | Not checked: values arrive with the input | An absent or undefined required parameter |
+
+**OA31-056 [pin]** No schema of the description is evaluated on the request side, except the form
+property schemas OA31-079 reads: an input value is not validated, a `default` supplies
+nothing, and nothing is coerced. The value's own JSON type selects its serialization.
+
+### 9.2 Outcome precedence
+
+**OA31-057 [convention]** When several conditions that end an invocation before sending hold, the
+earliest in this list decides between refused and context required, so a defect of the
+binding or of the closed input is reported before any context is asked for. A refusal
+OA31-006 permits may come at any point:
+
+1. Source and binding data are valid, the target resolves, and the checks that need no
+   supplied value pass (§5, §6, §9.7).
+2. The native request is formed (§8) and checked (§9.1).
+3. Supplied values are checked, media chosen, and parameters and content serialized
+   (§6.3, §9.3, §9.4).
+4. A server is elected and the target URL built (§9.5).
+5. A security alternative is elected, its credential fields checked and its credentials
+   placed (§9.6).
+6. The fields of §9.7 are set and the request is sent; redirects follow §9.8.
+
+### 9.3 Parameters
+
+**OA31-058 [incorporated]** A parameter with `schema` is serialized by its `style` and `explode`,
+with OAS's defaults (OAS §4.8.12.2.2, §4.8.12.3), as RFC 6570 expansion defines them (OAS
+Appendix C), and the styles without an RFC 6570 equivalent as OAS §4.8.12.6 shows them.
+
+**OA31-059 [pin]** A combination OAS marks `n/a`, and an array item or object member value that is
+itself an array, an object or null under a style, cannot be sent; OAS leaves both
+undefined (§4.8.12.6, Appendix C.1).
+
+**OA31-060 [pin]** A string is its characters, a boolean `true` or `false`, and a number the plain
+decimal numeral of its exact value: an optional `-`, digits, and a fraction only when it
+is not an integer, with no trailing zeros and no exponent, so `1e2` and `100.0` are both
+`100` and negative zero is `0`. OAS Appendix B leaves these conversions
+implementation-defined.
+
+**OA31-061 [incorporated]** A `null` value, an empty array and an empty object are undefined (RFC
+6570 §2.3) and contribute nothing (§3.2.1): no query pair, form field, header field line or
+cookie pair, and an empty path expansion. The empty string is not undefined: `form` sends
+`name=`, `simple` the empty string, `matrix` `;name` and `label` `.`. OAS Appendix C
+directs following RFC 6570; the losing reading is OAS §4.8.12.6's "undefined" column
+(`name=`, `;name`, `.`), whose note aligns it with RFC 6570's terms.
+
+**OA31-062 [pin]** Object members, and the pairs an exploded object contributes, follow ascending
+order of their names' UTF-16 code units (RFC 8785 §3.2.3). A JSON object has no member
+order (RFC 8259 §4) for implementations to agree on.
+
+**OA31-063 [pin]** A parameter with `content` is its value represented under its one media type by
+the content table (OA31-073), a number or boolean under text being its text (OA31-060). JSON
+is written as compact JSON text: no insignificant whitespace, members ordered as above,
+strings escaped per RFC 8785 §3.2.2.2 and numbers as the decimal numeral above. Its octets
+are then percent-encoded once in a path (OA31-064), serialized in a query with its name as a
+media-branch form member is (OA31-081), and sent as they are in a header or cookie. A
+`content` media type of `application/x-www-form-urlencoded` or `multipart/form-data` cannot
+be sent: its representation already holds its own encoding, and OAS defines no nesting.
+
+**OA31-064 [pin]** In a path or query, every character of a name or value outside RFC 3986's
+unreserved set (§2.3) is percent-encoded as its UTF-8 octets in uppercase hexadecimal (RFC
+3986 §2.1), except a `content` parameter's name and value in a query (OA31-063); other query
+names are always so encoded, `=` included. Style delimiters stay unencoded, except those OAS
+§4.8.12.6 shows encoded: `%20` for `spaceDelimited`, `%7C` for `pipeDelimited`, `%5B` and
+`%5D` in `deepObject` names.
+
+**OA31-065 [incorporated]** `allowReserved` applies only to query parameters (OAS §4.8.12.2.2) and
+to form members whose Encoding Object sets it (OAS §4.8.15.1.2).
+
+**OA31-066 [pin]** Under `allowReserved`, reserved characters and valid percent-encoded triples in
+values pass unencoded (RFC 6570 §3.2.3), except `#`, `&`, `+`, `=`, `[` and `]`, which
+stay encoded so a value never introduces a pair or a fragment (OAS Appendix E.2), and
+`'`, which the URL Standard's parser would encode (OA31-091).
+
+**OA31-067 [pin]** Where a style joins names or values with a delimiter, a name or value whose
+written form contains the delimiter's written form cannot be sent, since the recipient
+could not tell data from delimiter. So these cannot be sent:
+
+- a `,` that `allowReserved` passes;
+- a space under `spaceDelimited`, which encodes to the delimiter's `%20`;
+- `|` under `pipeDelimited`, which encodes to the delimiter's `%7C`;
+- `[` or `]` in a `deepObject` member name;
+- `.` in an exploded `label` item;
+- `,` or `=` in a header's items or members.
+
+**OA31-068 [pin]** A path parameter whose expansion is empty, or a path value producing a `.`, `..`
+or empty segment, cannot be sent: RFC 3986 §5.2.4 would remove a dot segment, and an
+empty segment or expansion names another resource.
+
+**OA31-069 [pin]** Query pairs follow the effective parameter order (§6.2), each parameter's pairs
+in their own order, then the elected alternative's query API keys in ascending order of
+security scheme name by UTF-16 code units. Pairs are joined with `&` after `?`; with none
+there is no `?`.
+
+**OA31-070 [incorporated]** A header parameter with `schema` uses `simple` style, and no header
+parameter is percent-encoded (OAS §4.8.12.2.2, Appendix D).
+
+**OA31-071 [pin]** A header parameter is one field line. Its name must be a token (RFC 9110
+§5.6.2), and its value only visible US-ASCII characters, space and tab, not beginning or
+ending with space or tab (RFC 9110 §5.5); otherwise it cannot be sent.
+
+**OA31-072 [pin]** A cookie parameter expands to exactly one `name=value` pair with its declared
+name unchanged, or cannot be sent: with `schema`, `form` style without the leading `?`,
+percent-encoded as in a path; with `content`, its representation, not percent-encoded
+(OAS Appendix D.1). The name must be a token and the value cookie-octets (RFC 6265
+§4.1.1). A request's pairs go in one `Cookie` field, separated by `; ` (§4.2.1), in
+effective parameter order, then the elected alternative's cookie API keys ordered as query
+API keys are.
+
+This table shows a parameter named `c`:
+
+| Value | Location and style | Wire |
+| --- | --- | --- |
+| Absent, `null`, `[]` or `{}` | query, header or cookie | Nothing |
+| `""` | query, `form` | `c=` |
+| `null`, `""`, `[]` or `{}` | path, `simple` | Cannot be sent: an empty expansion |
+| `""`; `null` | path, `matrix` | `;c`; cannot be sent |
+| `"a b~"` | query, `form` | `c=a%20b~` |
+| `"a=b'"` | query, `form`, `allowReserved` | `c=a%3Db%27` |
+| `1e2`, `true` | query, `form` | `c=100`, `c=true` |
+| `["x", "y"]` | query, `form`, exploded | `c=x&c=y` |
+| `["x", "y"]` | query, `form`, not exploded | `c=x,y` |
+| `{"b": 2, "a": 1}` | query, `form`, exploded; not exploded | `a=1&b=2`; `c=a,1,b,2` |
+| `["x", "y"]` | query, `spaceDelimited` or `pipeDelimited` | `c=x%20y`, `c=x%7Cy` |
+| `["x y"]` | query, `spaceDelimited` | Cannot be sent: a delimiter's spelling |
+| `{"a": 1}` | query, `deepObject`, `explode: true` | `c%5Ba%5D=1` |
+| `["x", "y"]` | header, `simple` | `x,y` |
+| `"a b"` | cookie, `form` | `c=a%20b` |
+| `["x", "y"]` | cookie, `form` | Cannot be sent: two pairs, or a `,` |
+| `[["x"]]` | Any style | Cannot be sent |
+| `{"a": [1]}` | query, `content` `application/json` | `c=%7B%22a%22%3A%5B1%5D%7D` |
+| `"a b*~"` | query, `content` `text/plain`, named `c~` | `c%7E=a+b*%7E` |
+
+### 9.4 Content
+
+**OA31-073 [pin]** The body value becomes content under the media type §6.3 chose, by the first
+row that matches. A body of a JSON type the row does not admit cannot be sent:
+
+| Media type | Body value | Content |
+| --- | --- | --- |
+| JSON: `application/json`, or a `+json` subtype | Any JSON value, `null` included | Its JSON text (RFC 8259) in UTF-8, numbers exact |
+| `application/x-www-form-urlencoded` | An object | Form fields (below) |
+| `multipart/form-data` | An object | Form parts (below) |
+| Text: `text/*`, or any type with a `charset` parameter | A string | Its UTF-8 octets |
+| Any other (`multipart/*` other than `multipart/form-data` is excluded, §12) | A string in canonical Base64: RFC 4648 §4's alphabet, padded with canonical pad bits (§§3.2 to 3.5), no whitespace | The octets it encodes |
+
+**OA31-074 [pin]** Text with a `charset` other than `utf-8` or `us-ascii` cannot be sent, as
+content or as a form member (§12), and `us-ascii` text cannot carry a non-ASCII string. As
+request content, a non-ASCII string cannot be sent unless the media type carries
+`charset=utf-8`, since RFC 2046 §4.1.2 makes US-ASCII the default for `text/plain`, and so as
+a `content` parameter in a header or cookie. A form member's text with no `charset` is sent
+as UTF-8 in either branch: the URL Standard's `application/x-www-form-urlencoded`
+serializer encodes UTF-8 (§5.2), and RFC 7578 gives a part the form's charset in place of
+RFC 2046's default (§4.5, §4.6), with UTF-8 when nothing names one (§5.1.2). So is a
+`content` parameter's text with no `charset` in a path or query, which the URL carries as
+percent-encoded UTF-8 (RFC 3986 §2.5; OA31-064).
+
+**OA31-075 [pin]** Content goes with `GET`, `HEAD` and `DELETE` too when the target declares a
+request body and the native request has a `body`. OAS §4.8.10.1 permits the declaration;
+RFC 9110 (§9.3.1, §9.3.2, §9.3.5) asks that such content go only to an origin that has
+indicated support, and the declaration is that indication.
+
+**OA31-076 [incorporated]** In a form body each member is a field named by the member name (OAS
+§4.8.15; RFC 7578 §4.2). A member whose Encoding Object sets `style`, `explode` or
+`allowReserved` takes the style branch: it is serialized as a `query` parameter with
+those fields would be, and its `contentType` is ignored (OAS §4.8.15.1.2, Appendix C).
+
+**OA31-077 [pin]** In the style branch each name/value pair the serialization emits is one field or
+part: in `application/x-www-form-urlencoded`, a pair as in a query; in
+`multipart/form-data`, a part whose `Content-Disposition` carries the name and whose
+content is the value's UTF-8 octets, with no `Content-Type` and no percent-encoding (OAS
+Appendix E.3).
+
+**OA31-078 [pin]** Each other member takes the media branch. Its media type is its Encoding Object's
+`contentType`, which names one concrete media type (a list or range is excluded, §12), and a
+`contentType` that is not a media type, or holds CR or LF, makes the request body unusable.
+Without one, it is OAS's default for the member's property schema (OAS §4.8.15.1.1), by the
+first row that matches. The member's content is its value under that media type by the
+content table (OA31-073), a number or boolean under text being its text (OA31-060), JSON as
+compact JSON text (OA31-063):
+
+| Property schema | Media type |
+| --- | --- |
+| `type` `object` | `application/json` |
+| `type` `array` | Each item's, from `items` by these rows |
+| `type` `string` with `contentEncoding` | `application/octet-stream` |
+| `type` `string`, `number`, `integer` or `boolean` | `text/plain` |
+| Present without `type` | `application/octet-stream` |
+| None, or another `type` form | By the value's JSON type, as the first four rows |
+
+**OA31-079 [pin]** A member's property schema is its entry in the `properties` of the Media Type
+Object's `schema`, read under its effective dialect (OAS §4.8.24.5): references are
+followed (§5.4), keywords beside a `$ref` apply with it as JSON Schema 2020-12 applies
+them, and a `type` is one type name, or one with `"null"`. A dialect other than OAS's own
+or JSON Schema 2020-12, or a `$ref` and a keyword beside it that give different types,
+makes the request body unusable.
+
+**OA31-080 [pin]** In the media branch an array member is one field or part per item, in order, each
+with the media type OA31-078 gives it. A null member or item contributes nothing.
+
+**OA31-081 [pin]** Fields and parts follow ascending order of member names' UTF-16 code units (RFC
+8785 §3.2.3), a member's own fields or parts in their order.
+`application/x-www-form-urlencoded` content is `name=value` pairs joined by `&`, and its
+Encoding `headers` do not apply. A style-branch member's pairs are encoded as in a query
+(OA31-064, OA31-066). A media-branch member's name and value, like a `content` parameter's
+name and value in a query (OA31-063), take the URL Standard's
+`application/x-www-form-urlencoded` serializer (§5.2): a space as `+`, ASCII alphanumerics,
+`*`, `-`, `.` and `_` as themselves, and every other octet as `%` and two uppercase
+hexadecimal digits. A line break in such a text value, CR LF or a CR or LF alone, is first
+made CR LF and so sent as `%0D%0A` (RFC 1866 §8.2.1, through OAS Appendix E.4). OAS
+§4.8.12.4 notes that RFC 1866's algorithm escapes a space as `+`, and its examples use `+`
+outside RFC 6570 expansion; Appendix E gives content-based serialization to RFC 1866, which
+escapes names and values alike and whose percent-encoding the URL Standard supersedes. The
+losing reading sends `%20`, as style-based values do.
+
+**OA31-082 [pin]** Each `multipart/form-data` part carries `Content-Disposition: form-data;
+name="<name>"`, with `filename="blob"` when its media type falls in the content table's
+last row, as the WHATWG XMLHttpRequest FormData convention names unnamed binary entries
+(RFC 7578 §4.2: file content SHOULD carry a filename). A media-branch part carries
+`Content-Type: <media>`; a style-branch part carries none, which RFC 7578 §4.4 reads as
+`text/plain`. The boundary is the implementation's choice and occurs in no part (RFC 7578
+§4.1). A name that is not ASCII, or holds `"`, `\`, or a control character, cannot be
+sent.
+
+**OA31-083 [limit]** A multipart Encoding `headers` entry other than `Content-Type` is not sent,
+since nothing supplies its value, and a required one makes the request body unusable.
+
+**OA31-084 [exclusion]** A `multipart/form-data` part whose schema declares `contentEncoding` cannot
+be sent, the schema being the member's property schema or, for a member whose value is an array,
+its `items`, whatever `type` they declare and in either branch (OA31-076): OAS §4.8.15.3 equates it with a
+`Content-Transfer-Encoding` part header, which RFC 7578 §4.7 deprecates, however the part's
+content is serialized.
+
+**OA31-085 [pin]** In `application/x-www-form-urlencoded`, such a member or item is sent as its own
+text, even beside a `contentType`, as OAS §4.4.2 embeds encoded binary in text formats and its
+§4.8.15.2.2 example sends a member declaring `contentEncoding` and an image `contentType` as its
+Base64 text.
+
+This multipart request body declares two arrays under the style branch, one of them
+exploded:
+
+```json
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "tags": {"type": "array", "items": {"type": "string"}},
+      "ids": {"type": "array", "items": {"type": "string"}},
+      "meta": {"type": "object"},
+      "file": {}
+    }
+  },
+  "encoding": {
+    "tags": {"style": "form", "explode": false},
+    "ids": {"style": "form", "explode": true}
+  }
+}
+```
+
+The body `{"tags": ["a", "b"], "ids": ["1", "2"], "meta": {"n": 1}, "file": "AAE="}` is
+sent with the parts in name order:
+
+```http
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="file"; filename="blob"
+Content-Type: application/octet-stream
+
+<the octets 00 01>
+--B
+Content-Disposition: form-data; name="ids"
+
+1
+--B
+Content-Disposition: form-data; name="ids"
+
+2
+--B
+Content-Disposition: form-data; name="meta"
+Content-Type: application/json
+
+{"n":1}
+--B
+Content-Disposition: form-data; name="tags"
+
+a,b
+--B--
+```
+
+Corpus vector Q242; Q072 shows form-urlencoded content.
+
+### 9.5 Servers and the destination
+
+**OA31-086 [incorporated]** The effective servers are the Operation Object's `servers`, else the
+Path Item's, else the entry document's, and an absent or empty entry-document list is one
+server at `/` (OAS §4.8.1.1, §4.8.9.1, §4.8.10.1, §4.3.3).
+
+**OA31-087 [pin]** An Operation or Path Item `servers` that is absent or empty defers to the next
+level; OAS gives the `/` default at the root alone.
+
+**OA31-088 [configuration point]** Context `server` (§11.1) elects an effective server and its
+variable values, or replaces the effective servers with the caller's own `baseUrl`. With
+one effective server and no `server` in context, that server is elected with its
+variables' defaults. §11.4 says when `server` is required.
+
+**OA31-089 [pin]** A variable `{name}` takes the value context supplies, inserted as written, else
+its `default`. A supplied value outside a declared `enum`, a variable context names that
+the elected server lacks, and a variable without a Server Variable Object make the
+request one that cannot be sent; OAS §4.8.6.1 says the default "SHALL be sent if an
+alternate value is not supplied". A `server.url` matching several effective servers
+elects them as one when their expansions are identical, and none otherwise; one matching no
+effective server elects none.
+
+**OA31-090 [pin]** A relative server URL resolves against the base of the document holding its
+Server Object (OAS §4.8.5.1; RFC 3986 §5.2); with no base, or resolving to a URL whose
+scheme is not `http` or `https`, it needs `server.baseUrl` (§11.4). A Server Object whose
+URL, with its defaults substituted, holds a query or fragment is unusable (OAS §4.8.5.1),
+and a supplied value that introduces one cannot be sent.
+
+**OA31-091 [pin]** The target URL is built in four steps, and a change the parser of step 4 makes to
+the path or query, other than percent-encoding literal non-ASCII in a Paths key, cannot
+be sent:
+
+1. Take the elected server URL after substitution and resolution, or the caller's
+   `baseUrl`, less one trailing `/`.
+2. Append `path` with its templates expanded, "appended (no relative URL resolution)"
+   (OAS §4.8.8.1).
+3. Append the query (OA31-069).
+4. Read the whole string with the URL Standard's parser (§4.4); the target URL is its
+   serialization (§4.5).
+
+So a scheme or host in capitals and an explicit default port are normalized, and every
+host sends the same target.
+
+**OA31-092 [pin]** A templated `path` whose target URL has the path that a Paths key without
+templates gives with the same server cannot be sent, since OAS §4.8.8.1 matches concrete
+paths first.
+
+**OA31-093 [pin]** A target URL cannot be sent when the parser rejects it, when its scheme is not
+`http` or `https`, when it holds userinfo (RFC 3986 §3.2.1), or when its serialization is
+not an RFC 3986 URI. The destination origin is the origin (URL Standard §4.7) of the
+invocation's first target URL.
+
+**OA31-094 [pin]** For a source with `location` alone, the first request may go only to the origin
+of `location` as written in the source data, not of its base after redirects (§5.3),
+unless context names the destination: `server.baseUrl`, or a `server.url` whose template
+fixes an absolute origin by its literal text and variables `server.variables` supplies.
+An origin a relative server takes from a retrieval or reference base is named only by
+`server.baseUrl`.
+
+**OA31-095 [pin]** A server declared in a resource obtained by reference is live input too, whether
+the entry document is embedded or retrieved: it may be the destination only when its
+origin is the origin of `location` as written, or context names it as above. Embedded
+documents' own servers apply as written. Redirects are §9.8's for every source.
+
+This document declares two servers, the second with a variable:
+
+```json
+{
+  "servers": [
+    {"url": "https://api.example.com/v1"},
+    {
+      "url": "https://example.com/sandbox/{region}",
+      "variables": {"region": {"default": "us", "enum": ["us", "eu"]}}
+    }
+  ]
+}
+```
+
+Two servers are effective, so context needs `server`. With this context:
+
+```json
+{
+  "server": {"url": "https://example.com/sandbox/{region}", "variables": {"region": "eu"}},
+  "credentials": {
+    "https://api.example.com": {"apiKey": "k-123"},
+    "https://example.com": {"apiKey": "k-sandbox"}
+  }
+}
+```
+
+`getTask` goes to `https://example.com/sandbox/eu/tasks/t-42` with
+`X-API-Key: k-sandbox`; the production key is never read. With `"region": "ap"` the
+request cannot be sent. Corpus vectors Q240 and Q241.
+
+### 9.6 Security
+
+**OA31-096 [incorporated]** The effective security is the Operation Object's `security` when
+present, an empty list included, else the entry document's (OAS §4.3.3). Each Security
+Requirement Object is an alternative: "only one of the entries in the list needs to be
+satisfied", all schemes of that entry must be, and `{}` is anonymous access (OAS
+§4.8.10.1, §4.8.30).
+
+**OA31-097 [pin]** All schemes of the elected alternative apply, and credentials of other
+alternatives are never sent. Alternatives with the same set of scheme names are one
+alternative, scopes not changing the request. An absent or empty effective security has
+one alternative, the anonymous one.
+
+**OA31-098 [pin]** An alternative is unusable when:
+
+- a name in it resolves to no security scheme (§5.4);
+- it names an `http` scheme whose `scheme`, compared ignoring case, is neither `basic` nor
+  `bearer` (OAS §4.8.27.1);
+- it names `mutualTLS` and the destination origin is `http`, or the host holds no client
+  certificate for that origin;
+- it needs a bearer token at a destination the transport rule below excludes;
+- an API key's name is not a token, or a header API key's name is forbidden by
+  OA31-108, names a field the kind owns, or is `Content-Language` or
+  `Content-Location`, which a method change removes (OA31-114);
+- two of its credentials would contribute the same header, query or cookie name;
+- one of its credentials would share a name with a declared parameter of its location.
+
+**OA31-099 [pin]** A credential of the elected alternative that would share a name only the
+input's values emit (an exploded object's members, query names after form decoding)
+makes the request one that cannot be sent. Election never depends on the input value.
+
+**OA31-100 [configuration point]** The alternative is elected at the destination origin in this
+order:
+
+1. Context `security` elects the usable alternative whose scheme set it names, `[]` the
+   anonymous one; naming none, it elects nothing and step 4 applies.
+2. Otherwise, of the usable alternatives that need credentials and no `mutualTLS`, the
+   only one whose every scheme has a credential under the destination origin (§11.2).
+3. Otherwise, when none is satisfied, the anonymous alternative if it exists.
+4. Otherwise context is required when some usable alternative exists (§11.4), and the
+   invocation is refused when none does.
+
+**OA31-101 [pin]** A credential takes its scheme's form and placement:
+
+| Scheme | Credential | Placement |
+| --- | --- | --- |
+| `apiKey` | A string | At the declared `name` in the declared location (OAS §4.8.27.1): in a header or cookie unchanged when it is a valid field value or cookie-octets, and otherwise it cannot be sent; in the query as a pair encoded as query values are (OA31-064) |
+| `http` `bearer`, `oauth2`, `openIdConnect` | A string: the access token | `Authorization: Bearer <token>` (RFC 6750 §2.1). A token that is not a `b64token` cannot be sent |
+| `http` `basic` | `{"username": <string>, "password": <string>}` | Each normalized to Unicode Normalization Form C, joined as `username:password`, encoded as UTF-8, then Base64: `Authorization: Basic <value>` (RFC 7617 §2). RFC 7617 leaves the encoding undefined; the pin takes the one its `charset="UTF-8"` asks for (§2.1). A username holding `:`, or either holding a control character, cannot be sent |
+| `mutualTLS` | None: a value under its name cannot be sent | A client certificate the host presents for the destination origin. Only an explicit `security` election satisfies it |
+
+**OA31-102 [pin]** RFC 6750 §5.3 requires TLS "or equivalent transport security" for a bearer
+token. A bearer token goes only to an `https` origin or a loopback host: `localhost`, an
+IPv4 address in `127.0.0.0/8` or `::1`. Loopback traffic does not leave the host, and W3C
+Secure Contexts counts these origins potentially trustworthy; the losing reading, TLS
+alone, refuses them.
+
+**OA31-103 [pin]** No credential the host holds outside context is used, for a request or a
+retrieval: no stored cookie, no cached authentication, and no client certificate except
+for an elected `mutualTLS` alternative at the destination origin.
+
+This target declares three alternatives:
+
+```json
+{
+  "security": [{"bearer": []}, {"apiKey": []}, {}],
+  "components": {
+    "securitySchemes": {
+      "bearer": {"type": "http", "scheme": "bearer"},
+      "apiKey": {"type": "apiKey", "in": "header", "name": "X-API-Key"}
+    }
+  }
+}
+```
+
+With a credential for `apiKey` alone under the destination origin, the request carries
+`X-API-Key`. With both, context must elect one, say `["bearer"]`, and only the token is
+sent. With neither, the anonymous alternative is elected; a 401 to it then requires
+context (§10.4).
+
+### 9.7 Fields
+
+**OA31-104 [pin]** The kind owns `Accept`, `Accept-Encoding`, `Content-Type`, `Content-Encoding` and
+`Content-Length`. A header parameter naming `Accept-Encoding`, `Content-Encoding` or
+`Content-Length` makes the target unusable. The kind applies no content coding to what it
+sends.
+
+**OA31-105 [pin]** `Accept` lists the distinct media ranges of the target's Response Objects, all
+codes and `default`, references resolved, joined by `, ` without weights, and is omitted
+when none is declared. Each range is written one way: lowercase type, subtype and
+parameter names, a lowercase `charset` value, parameters in ascending order of name, each
+after `; `, and a value quoted, with `"` and `\` escaped, only when a token cannot hold
+it. Ranges written alike are one; they go in ascending order of that writing. A key that
+is not a media range, or that carries `q`, makes the target unusable.
+
+**OA31-106 [pin]** `Accept-Encoding` names only the content codings the implementation removes, or
+`identity`. Without it, RFC 9110 §12.5.3 makes "any content coding" acceptable.
+
+**OA31-107 [pin]** Neither the kind nor the host adds a representation-selecting or conditional
+field of its own, such as `Accept-Language`, an `If-` field, `Range` or `Prefer`, nor a
+`Referer`, nor any field taken from an earlier request or response except as §9.8 repeats
+it. The only cookies are cookie parameters and cookie API keys; `Set-Cookie` never affects
+a later request.
+
+**OA31-108 [pin]** These header names cannot be sent as a header parameter; a required parameter
+with one makes the target unusable, and a value supplied for an optional one cannot be
+sent:
+
+| Header names | Why |
+| --- | --- |
+| `Connection`, `Keep-Alive`, `Proxy-Connection` | Connection-specific fields (RFC 9110 §7.6.1) |
+| `Host` | The target URL decides it (RFC 9110 §7.2) |
+| `Transfer-Encoding`, `TE`, `Trailer`, `Upgrade`, `Expect` | Message framing and protocol negotiation |
+| `Cookie` | Cookies come from cookie parameters and API keys (OAS §4.8.12.2.1) |
+| Every name beginning `Proxy-` | Proxy fields belong to the host's proxy configuration |
+
+**OA31-109 [pin]** A `TRACE` request carrying content, a credential, a cookie or any header
+parameter cannot be sent: RFC 9110 §9.3.8 forbids content and fields holding sensitive
+data, and nothing tells which header parameters hold such data.
+
+**OA31-110 [incorporated]** Every `https` request, retrievals included, verifies the server's
+identity (RFC 9110 §4.3.4).
+
+**OA31-111 [pin]** A declared `User-Agent` header parameter, or a header API key named
+`User-Agent`, is sent as supplied.
+
+**OA31-112 [convention]** The rest is host policy, no part of a binding's meaning: other
+`User-Agent` text, timeouts, size and depth bounds, address-range and resolved-address
+checks at every hop, trust anchors, proxies, HTTP version and connection reuse.
+
+### 9.8 Redirects
+
+**OA31-113 [pin]** Each request of a redirect chain is the one this table and the next two rules
+determine. A final 3xx is followed or not as the table says, by the first row that applies;
+the method rules are the Fetch Standard's, which RFC 9110 §15.4 describes as where practice
+converged:
+
+| Response | Outcome |
+| --- | --- |
+| A 3xx other than 301, 302, 303, 307 and 308; no `Location` field; several `Location` field lines | Not followed: the final response (§10) |
+| A `Location` that is not a URI-reference, or resolves to a URL that cannot be sent (OA31-093) | Not followed: the final response |
+| A redirect from `https` to `http` | Not followed: the final response |
+| A 21st redirect, or one past a lower ceiling the implementation keeps | Exchange failure |
+| A next request the host's destination policy refuses | Exchange failure |
+| 301 or 302 after `POST` | Followed as `GET` |
+| 303 after any method but `GET` or `HEAD` | Followed as `GET` |
+| Any other 301, 302, 303, 307 or 308 | Followed with the same method |
+
+**OA31-114 [pin]** `Location` resolves against the target URL of the request it answers (RFC 3986
+§5.2); without its fragment, the result is the next target URL, to which the kind adds no
+query pair. Each followed redirect is a new request, even to the same target URL. When the
+method changes, content is dropped and `Content-Encoding`, `Content-Language`,
+`Content-Location`, `Content-Type` and `Content-Length` are not sent, whatever supplies
+them; this removal precedes the repetition and placement below.
+
+**OA31-115 [pin]** A credential is placed again on a redirect only while every request of the
+invocation has gone to the destination origin: header and cookie credentials and the
+`Cookie` field are placed again, and a query API key is not re-added. Once any request has
+gone to another origin, no later request carries a credential or `Cookie`, even one back
+at the destination origin. Other header parameters, `Accept` and content the method keeps
+are repeated.
+
+RFC 9110 §15.4 says only to "consider removing" `Authorization` and `Cookie`; this is the
+Fetch Standard's rule carried to every credential, as Go's fix for CVE-2024-45336 keeps
+stripped credentials stripped. Corpus vector Q135 shows a cross-origin 307.
+
+### 9.9 Request equality
+
+**OA31-116 [convention]** This document determines each request up to this equality, so requests
+equal under it are the same request:
+
+- their methods are equal;
+- their target URLs are equal, percent-encoded triples compared ignoring hexadecimal
+  case;
+- their header fields are equal as a multiset of name, compared ignoring case, and value,
+  compared exactly, leaving out `Accept-Encoding`, `Host`, `Connection`, `Content-Length`,
+  `Transfer-Encoding`, `TE`, and `User-Agent` unless a parameter or credential supplies it;
+  a `multipart/form-data` `Content-Type` compares without its `boundary`;
+- their contents are equal: JSON content as the same JSON value, member order and
+  whitespace free and numbers by exact value; `multipart/form-data` as the same parts in
+  order, whatever the boundary; anything else octet for octet.
+
+## 10. Responses
+
+### 10.1 Precedence
+
+**OA31-117 [convention]** A response is decided by the first of these that applies:
+
+1. An exchange that does not complete is an exchange failure: a transport failure,
+   truncation, or a redirect failure of §9.8.
+2. A 401 under §10.4 requires context.
+3. A 407 completes with `openbindings.openapi.status`: it comes from a proxy, not the API.
+4. A final non-2xx with no `failure`, or that an array `failure` does not list, completes
+   with `openbindings.openapi.status`, its content not read.
+5. Under a string `failure`, a final non-2xx's content is read (§10.2), content that
+   cannot be read presenting `$` undefined, and `failure` applies (§8.4).
+6. Otherwise, for a 2xx or a status an array `failure` lists, content is read, content
+   that cannot be read completing with `openbindings.openapi.response`, and `output` or
+   `failure` applies (§8.4).
+
+**OA31-118 [convention]** The received response decides: declarations never change how it is read.
+
+### 10.2 Reading content
+
+**OA31-119 [pin]** A response without content yields no value: a 204, a 304, a response to `HEAD`,
+or zero octets once codings are removed, whatever its `Content-Type`. Content on a 205
+cannot be read; RFC 9110 §15.3.6 forbids it and framing does not prevent it.
+
+**OA31-120 [pin]** Content codings named in `Content-Encoding` are removed in the reverse of the
+order listed, since RFC 9110 §8.4 lists them in the order applied; content in a coding the
+implementation cannot remove, or that does not decode, cannot be read.
+
+**OA31-121 [pin]** Content becomes one value according to its `Content-Type`:
+
+| `Content-Type` | Value |
+| --- | --- |
+| JSON: `application/json`, or a `+json` subtype (RFC 6839 §3.1) | Its JSON value. The octets must be well-formed UTF-8 (RFC 8259 §8.1), and a `charset` parameter is not read |
+| Text: `text/*`, or any type with a `charset` parameter | A string. No `charset`, or `utf-8`, reads well-formed UTF-8, a leading byte order mark not part of the string; `us-ascii` reads octets below 0x80, so a byte order mark cannot be read. Nothing is substituted: octets that do not decode cannot be read. Any other `charset` cannot be read |
+| Any other type, or no `Content-Type` | A string holding the octets in Base64 (RFC 4648 §4, padded) |
+| Several `Content-Type` fields, or one that cannot be parsed | Cannot be read |
+
+Text with no `charset` reads as UTF-8 by this document's own decoding rule; for
+`text/plain`, RFC 2046 §4.1.2's US-ASCII default reads ASCII octets the same way, and
+other text subtypes may name other defaults. No `Content-Type` reads as
+`application/octet-stream`, as RFC 9110 §8.3 permits; content is never sniffed.
+
+**OA31-122 [pin]** In JSON content a repeated member name counts its last occurrence (RFC 8259 §4
+names the practice), a leading byte order mark is ignored (RFC 8259 §8.1), and invalid
+JSON, or an escape denoting an unpaired surrogate, cannot be read. A number keeps its
+exact value; an implementation that cannot hold it completes with
+`openbindings.openapi.response`, the one permitted alternative.
+
+### 10.3 The response view
+
+**OA31-123 [pin]** `output` and a string `failure` see this view, and an `output` member map reads
+`$headers` from it:
+
+- `$`: the value §10.2 reads, or undefined without content;
+- `$status`: the final status code, an integer;
+- `$headers`: an object of the final response's header fields, not trailers and not
+  earlier responses of a redirect chain, keyed by lowercase name, repeated field lines
+  joined with `, ` in the order received (RFC 9110 §5.3), each octet of a value being the
+  character of the same number. `set-cookie`, `connection`, `keep-alive`,
+  `transfer-encoding`, `te`, `trailer`, `upgrade`, `content-length`, `content-encoding`
+  and every field `Connection` nominates are absent, since hosts differ in exposing them.
+
+This binding maps a 404 to a value; the operation's output is `anyOf [Task, Problem]`:
+
+```json
+{
+  "path": "/tasks/{taskId}",
+  "method": "get",
+  "input": {"path": {"taskId": "id"}},
+  "failure": ["404"]
+}
+```
+
+A 200 succeeds with the task; a 404 succeeds with its content's value, or with none
+without content; a 404 with malformed JSON completes with `openbindings.openapi.response`;
+a 503 completes with `openbindings.openapi.status`, its content unread; a first-request
+401 never reaches `failure` (§10.4). Corpus vectors S090, S094 and S091. The string form
+also reshapes: `"failure": "$status = 404 ? {'found': false}"` maps every 404 to
+`{"found": false}`, readable or not, and leaves a 503 to `openbindings.openapi.status`
+(S095, S030, S089). The output member map `{"body": "task", "header": {"etag": "etag"}}`
+turns a 200 into `{"etag": ..., "task": ...}` (S084).
+
+### 10.4 A 401
+
+**OA31-124 [pin]** A 401, like a 403, is an ordinary non-2xx that `failure` may map, as a login
+endpoint's 401 and a domain-level 403 are answers, except that a 401 requires context, and
+never reaches `failure`, when both of these hold:
+
+- the target's effective security has an alternative, usable at the destination origin,
+  that needs credentials and no `mutualTLS`; and
+- the 401 answers the invocation's first request, with no redirect followed, and either
+  its method is safe (RFC 9110 §9.2.1: `GET`, `HEAD`, `OPTIONS`, `TRACE`), so whatever was
+  resent requested no effect, or the implementation can establish that no earlier
+  transmission of it may have been processed: none was sent, or the protocol showed it
+  unprocessed (OA31-039). For a method that is not safe, a host that may resend without
+  reporting whether it did leaves this unestablished.
+
+**OA31-125 [pin]** The context this requires describes only the security election and credentials
+for the destination origin, and nothing from the response (no content, no
+`WWW-Authenticate` parameters, no realm) or derived from a credential the request carried.
+It keeps the server election and supersedes the security election, even an explicit
+`security: []`. RFC 9110 §15.5.2 says such a request "has not been applied"; with no
+redirect and no earlier transmission that requested or may have had an effect, asking
+again cannot repeat one.
+
+## 11. Context
+
+### 11.1 Members
+
+**OA31-126 [convention]** Context under this kind has three members; others carry no meaning under
+it:
+
+```json
+{
+  "server": {"url": "https://example.com/sandbox/{region}", "variables": {"region": "eu"}},
+  "security": ["apiKey"],
+  "credentials": {
+    "https://example.com": {"apiKey": "k-sandbox"}
+  }
+}
+```
+
+| Member | Value | Meaning |
+| --- | --- | --- |
+| `server` | `{"url"?, "variables"?}`, or `{"baseUrl"}` | `url` names one effective server by its URL exactly as the document writes it; `variables` maps variable names to strings; `baseUrl` is an absolute `http` or `https` URL of the caller's own, with no userinfo, query or fragment, replacing the effective servers (OA31-088) |
+| `security` | An array of security scheme names, read as a set | The alternative to elect; `[]` is the anonymous one (OA31-100) |
+| `credentials` | An object keyed by canonical origin (§11.3), each value an object keyed by security scheme name | Each value a credential in its scheme's form (OA31-101) |
+
+**OA31-127 [convention]** A member this kind reads that is not in the table's form, or holds a string
+with an unpaired surrogate, cannot be sent; nor can a credential under the destination
+origin's entry, for a scheme the effective security names, that is not in its scheme's
+form. A mistyped credential is refused rather than ignored, so an anonymous alternative
+never runs in its place.
+
+### 11.2 Where credentials go
+
+**OA31-128 [convention]** A credential is bound to a destination: it is read only from the entry
+for the destination of the request it goes on, and placed only on requests to that
+destination, redirects included (§9.8). No source or binding data can direct it
+elsewhere. This is the kind's meaning, not an implementation's policy. This kind's
+destination is the canonical origin, computed after server election, variable
+substitution and resolution.
+
+A kind with no remote destination, such as a local command line, would name what its
+credentials are bound to instead, or read none.
+
+### 11.3 Canonical origins
+
+**OA31-129 [pin]** A canonical origin is the ASCII serialization of an origin (RFC 6454 §6.2) with
+its host as the URL Standard's host parser produces and serializer writes it (§3.5,
+§3.6): lowercase scheme and host, IDNA A-labels, a bracketed IPv6 address, and no port when
+it is the scheme's default. `credentials` keys compare with it as exact strings.
+
+### 11.4 When context is required
+
+**OA31-130 [convention]** Context is required in exactly these cases, all before any request except
+the last; a context that lets the invocation proceed holds what the second column says:
+
+| Case | A context that proceeds holds |
+| --- | --- |
+| Several servers are effective and context names none, or its `server.url` elects none (OA31-089) | `server.url` naming one effective server, with `server.variables` making duplicates' expansions identical, or `server.baseUrl` |
+| The effective server URL is relative, and has no base or resolves against its base to a URL whose scheme is not `http` or `https` | `server.baseUrl` |
+| The live-document rule (OA31-094) applies | `server.baseUrl`, or a `server.url` naming the destination as OA31-094 requires |
+| OA31-100 elects no alternative and some usable alternative exists | `security` naming one usable alternative and, unless it is anonymous, a credential for each of its schemes other than `mutualTLS` under the destination origin |
+| The elected alternative lacks a credential | A credential for each of its schemes other than `mutualTLS` under the destination origin |
+| A 401 under §10.4 | `security` naming one usable alternative that needs credentials, and those credentials under the destination origin |
+
+**OA31-131 [convention]** A context that proceeds keeps the choices already made, such as
+`server`, except as §10.4 supersedes the security election.
+
+## 12. Exclusions and limits
+
+**OA31-132 [exclusion]** These are outside the accepted domain. A request that needs one is
+refused, and a response that needs one cannot be read:
+
+| Excluded | Applied by | Reopened by |
+| --- | --- | --- |
+| Documents of OpenAPI lines other than 3.1, OpenAPI 2.0 included | OA31-002, OA31-012 | Nothing: each line is its own kind, and a 2.0 description is converted to 3.0 |
+| Webhooks and callbacks as targets | OA31-025 | A kind for receiving requests |
+| `http` security schemes other than `basic` and `bearer`, with the signing procedures of schemes OAS can name through `http.scheme`, such as AWS Signature Version 4's header form | OA31-098 | A demonstrated need, with the scheme's mechanics defined by its own authority |
+| Signed requests OAS cannot declare, such as AWS Signature Version 4's query-string form | This row | An OpenAPI line able to declare them |
+| Requests with `multipart/*` content other than `multipart/form-data` | OA31-073 | OAS defining how schema properties correlate with unnamed parts (OAS §4.8.15.3) |
+| Form members whose `contentType` is a list or a range | OA31-078 | Binding data that chooses a part's media type |
+| `contentEncoding` members of `multipart/form-data` | OA31-084 | A demonstrated need |
+| Text in a charset other than UTF-8 or US-ASCII, sent or received | OA31-074, OA31-121 | A demonstrated need |
+| Parameter values nested beyond one level under a style, and `n/a` style combinations | OA31-059 | OAS defining their serialization |
+| Servers whose scheme is not `http` or `https` | OA31-093 | A kind for another protocol |
+| Multipart part names outside printable ASCII | OA31-082 | A demonstrated need |
+| One value per event of a streamed response | This row | The OpenAPI 3.2 line's `itemSchema`, under its own kind |
+
+**OA31-133 [limit]** These are admitted, with what is not covered:
+
+- A description that declares no security scheme, or models authorization as a header
+  parameter (which OAS ignores), carries no credentials; its 401 is an ordinary status.
+- An unmapped non-2xx completes without its status: a caller cannot tell a 503 from a 400
+  unless the binding maps it (§8.4).
+- A 2xx selects the success path, but reading its content or `output` can still fail; an
+  error an API carries in a 2xx body can only be shaped by `output`.
+- Media neither JSON nor text and without `charset`, XML included, are Base64 strings.
+- A form property schema without `type` makes its member `application/octet-stream`, so a
+  plain string that is not canonical Base64 cannot be sent.
+- A multipart file part is always named `blob`; the caller supplies neither a filename nor
+  a part media type.
+- A cookie parameter carries one scalar, or `content`.
+- A request whose path another templated Paths key also matches goes as built; which
+  operation the server applies is its own, as OAS §4.8.8.1 leaves such matches to tooling.
+- Retrieval carries no credential, so a description behind authentication is embedded.
+- The kind does not paginate, retry a failure or follow `links`.
+- A response that never ends never completes.
+
+## 13. Security considerations (informative)
+
+Documents, referenced resources, source and binding data, and responses are treated as
+hostile; context and the host belong to the caller. The rules cited carry the force.
+
+- **Origin binding is not authority.** A changed binding or document can use a stored
+  credential at its origin for another path or method (§11.2). Callers key kept
+  credentials narrowly and never copy them between origins. One context
+  entry for an origin serves every scheme of that name; a caller keeping context per
+  source entry, as the context document advises, shares a credential between sources only
+  by copying it.
+- **Anonymous fall-through.** Beside a declared anonymous alternative, a credential held
+  under another origin, or for only some of an alternative's schemes, goes unused and the
+  request goes anonymously; a caller that requires authentication names the alternative
+  in `security`.
+- **Some values cross origins.** A cross-origin redirect withholds credentials and
+  `Cookie` but repeats other header parameters and content its method keeps (§9.8). A
+  token declared as a header parameter gets no origin binding.
+- **Platform defaults** break these rules silently: automatic redirects, `Referer`, cookie
+  jars, authentication caches, client certificates and retries beyond those §7 permits. A
+  resent request whose method is not safe and that draws a 401 is an ordinary status
+  (§10.4).
+- **Bearer tokens need transport security** (§9.6). Counting `localhost` relies on the host
+  resolving it only to loopback, as W3C Secure Contexts requires. Basic credentials and API
+  keys travel in clear over `http`.
+- **Query API keys sit in URLs**, which logs keep; a document can move a key from a header
+  to the query, and a server repeating a key in a `Location` discloses it. Diagnostics and
+  logs hold no credential and no URL carrying one.
+- **Retrieval is a read primitive** reaching anything the host can, internal addresses
+  included (Core §9). Hosts apply destination policy at every hop after name resolution,
+  choose which schemes they dereference (`file:` and `data:` read local resources), and
+  keep retrieved content out of refusals, diagnostics and pull output. Many references can
+  aim many requests at a third party.
+- **Context chooses destinations.** `server.baseUrl` names any origin, and a server variable
+  without `enum` takes any value context supplies, inserted as written (OA31-089): in
+  `https://{tenant}.api.example`, the value `evil.test/x` names the host `evil.test`. A host
+  passing on context it does not trust applies destination policy in its transport, or
+  refuses such values before sending (OA31-006).
+- **OAuth and OpenID Connect URLs** in a description are its claims; running a flow or
+  fetching discovery from them invites phishing and forgery.
+- **Rejected credentials.** Context required after a request that carried credentials
+  means they were rejected; callers acquire new ones rather than resend, which locks
+  accounts.
+- **Outcomes are only as trustworthy as the binding**: `failure` can report a 500 as
+  success. Response values and pulled descriptions are the provider's words, shown as text
+  and never followed as instructions.
+- **Unbounded input.** Descriptions, YAML aliases, reference chains, responses and
+  expressions can exhaust memory or time; OA31-052 lets an implementation stop any
+  evaluation at its own bound.
+- **Names and parsing.** Host-language names such as `__proto__` are ordinary names. Some
+  servers split query pairs on `;`, which `allowReserved` passes, or decode `%2F` in
+  paths. Look-alike hosts such as IDNA homographs are different origins (§11.3), best
+  displayed as A-labels.
+
+## 14. Realization through the project's interfaces (informative)
+
+One realization through the project's interface drafts follows; the meaning above stands
+for any other invocation surface.
+
+**Targets offered.** A pull reads a source to list what it offers as operations and
+bindings: here, the targets of §6.2. An operation with callbacks is offered, its callbacks
+disclosed as not represented. The rest of
+pull's projection is the implementation's; a puller writing natural inputs can gather a
+write operation's body with `"*"`.
+
+**Binding invocation.** In the binding invoker's realization, a refusal is `ERR_REFUSED`,
+asserting no observable effect of the operation, and context required is
+`CONTEXT_REQUIRED` with the context document's challenge, `{message, schema}`, whose schema
+describes what §11.4 says will proceed; its titles, branches and wording are the
+implementation's. The kind identifiers are the error's code, with no data. A refusal may
+carry an implementation's diagnostic, which holds no credential and no retrieved content.
+An exchange failure is `ERR_EXECUTION_FAILED`, claiming nothing about effects, and
+cancellation is `ERR_CANCELLED`. Whether an output value is
+checked against the operation's `output` schema is outside this kind.
+
+**Source check.** In the kind descriptor's realization, `checkSource` returns a valid
+entry unchanged and rejects data not valid under the kind (§5.1), deriving no description;
+fetching and embedding one is a tool's action, giving `{document, location}`. The schemas
+of §5.1 and §6.1 are the descriptor's `sourceData` and `bindingData`, a necessary
+condition; `checkSource` also checks the further conditions those sections state.
+
+## 15. Rules
+
+Each rule is the paragraph carrying its identifier; this list gives every rule in order
+with its label.
+
+- §1 Status and identifier: OA31-001 to 002 convention.
+- §2 Conventions: OA31-003 incorporated; OA31-004 to 006 convention; OA31-007 incorporated.
+- §3 Authorities: OA31-008 to 009 convention.
+- §5.1 Forms: OA31-010 convention; OA31-011 pin.
+- §5.2 Load gates: OA31-012 to 013 pin.
+- §5.3 Obtaining a document: OA31-014 to 015 pin; OA31-016 configuration point; OA31-017 pin; OA31-018 incorporated.
+- §5.4 References and defects: OA31-019 incorporated; OA31-020 pin; OA31-021 limit; OA31-022 to 023 pin.
+- §6.1 Members: OA31-024 convention.
+- §6.2 The target: OA31-025 convention; OA31-026 to 031 pin; OA31-032 incorporated.
+- §6.3 Request media: OA31-033 pin; OA31-034 incorporated; OA31-035 to 036 pin.
+- §7 Interaction: OA31-037 convention; OA31-038 pin; OA31-039 incorporated; OA31-040 convention.
+- §8.2 `input`: OA31-041 to 042 convention.
+- §8.3 The member map: OA31-043 to 044 convention.
+- §8.4 `output` and `failure`: OA31-045 to 046 convention.
+- §8.5 The JSONata evaluation boundary: OA31-047 pin; OA31-048 convention; OA31-049 to 051 pin; OA31-052 convention.
+- §9.1 The native request: OA31-053 to 054 convention; OA31-055 to 056 pin.
+- §9.2 Outcome precedence: OA31-057 convention.
+- §9.3 Parameters: OA31-058 incorporated; OA31-059 to 060 pin; OA31-061 incorporated; OA31-062 to 064 pin; OA31-065 incorporated; OA31-066 to 069 pin; OA31-070 incorporated; OA31-071 to 072 pin.
+- §9.4 Content: OA31-073 to 075 pin; OA31-076 incorporated; OA31-077 to 082 pin; OA31-083 limit; OA31-084 exclusion; OA31-085 pin.
+- §9.5 Servers and the destination: OA31-086 incorporated; OA31-087 pin; OA31-088 configuration point; OA31-089 to 095 pin.
+- §9.6 Security: OA31-096 incorporated; OA31-097 to 099 pin; OA31-100 configuration point; OA31-101 to 103 pin.
+- §9.7 Fields: OA31-104 to 109 pin; OA31-110 incorporated; OA31-111 pin; OA31-112 convention.
+- §9.8 Redirects: OA31-113 to 115 pin.
+- §9.9 Request equality: OA31-116 convention.
+- §10.1 Precedence: OA31-117 to 118 convention.
+- §10.2 Reading content: OA31-119 to 122 pin.
+- §10.3 The response view: OA31-123 pin.
+- §10.4 A 401: OA31-124 to 125 pin.
+- §11.1 Members: OA31-126 to 127 convention.
+- §11.2 Where credentials go: OA31-128 convention.
+- §11.3 Canonical origins: OA31-129 pin.
+- §11.4 When context is required: OA31-130 to 131 convention.
+- §12 Exclusions and limits: OA31-132 exclusion; OA31-133 limit.

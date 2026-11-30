@@ -8,10 +8,16 @@ requirements.
 
 | [PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness) item | Where the candidate answers it |
 | --- | --- |
-| 1. Artifact, representations and editions | §1, §2 |
-| 2. Address interpretation and acquisition | §2 |
-| 3. Source content and absence | §2 |
-| 4. Composition and bases | §2, §3 |
-| 5. Target and binding content | §3 |
-| 6. Interaction and lifecycle | §4, §6 |
-| 7. Value correspondence, success, failure and runtime choices | §§4 to 7, §9 |
+| 1. Artifact, representations and editions | §1, §3, §5.2 |
+| 2. Address interpretation and acquisition | §5.3 |
+| 3. Source data and its presence or absence | §5.1 |
+| 4. Composition and bases | §5.1, §5.4 |
+| 5. Target and binding data | §6 |
+| 6. Interaction, cardinality and lifecycle | §7, §9.8 |
+| 7. Value correspondence, success, failure and runtime choices | §8, §9, §10, §11 |
+
+Value adaptation, the JSONata evaluation boundary among it, is §8. Exclusions and limits
+are §12 and security considerations §13. §14 describes, informatively, how the kind is
+realized through the project's binding invoker and kind descriptor, and which targets a
+source offers. §15 lists every rule with its label. The informative
+[conformance corpus](conformance/README.md) sits beside the document.
