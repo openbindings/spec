@@ -16,13 +16,14 @@ Core defines no transform language.
 
 **Core-model migration status.** [OpenAPI 2.0](openapi-2.0/openbindings.openapi-2.0.md),
 [OpenAPI 3.0](openapi-3.0/openbindings.openapi-3.0.md),
-[OpenAPI 3.1](openapi-3.1/openbindings.openapi-3.1.md)
-and [OpenAPI 3.2](openapi-3.2/openbindings.openapi-3.2.md)
+and [OpenAPI 3.1](openapi-3.1/openbindings.openapi-3.1.md)
 were written for the preceding core 0.2.0 draft: source `kind`, kind-owned source/binding content,
 and value adaptation defined by the kind. Other family candidates still contain pre-kind
 fields and require revision. [PROJECT-POLICY.md](PROJECT-POLICY.md) states the
 project's completeness and revision requirements; these are not core requirements
 for other kinds. Legacy corpora do not demonstrate current core or kind support.
+[OpenAPI 3.2](openapi-3.2/openbindings.openapi-3.2.md) incorporates the pinned
+3.1 source, binding and invocation rules and states its differences under OAS 3.2.1.
 
 The key words MUST, SHOULD, and MAY in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. Their force is scoped by this document's status: they carry no conformance weight here, but state the conventions a binding specification's own text adopts when it follows this guidance.
 
@@ -110,9 +111,11 @@ operation value merely so the observation remains visible.
 Generation soundness is distinct from generation strategy. A family can
 require an emitted correspondence to preserve the meaning it claims without
 requiring generation, a particular contract shape, complete source coverage,
-or a reporting interface. The current OpenAPI 2.0 and 3.0–3.2 candidates make that distinction in §11:
-selection and presentation are free; faithful correspondence and applicable
-Core schema-loss and conformance-reporting duties remain.
+or a reporting interface. The distinction appears in the OpenAPI 2.0 candidate's
+[synthesis section](openapi-2.0/openbindings.openapi-2.0.md#8-synthesis) and in the
+[project interface section](openapi-3.1/openbindings.openapi-3.1.md#14-realization-through-the-projects-interfaces-informative)
+of OpenAPI 3.1, which 3.0 and 3.2 incorporate. Selection and presentation are free.
+Faithful correspondence and applicable Core duties still govern claims a generator makes.
 
 The distinction is between **using** a native fact and **exposing** its native
 representation. A status or metadata field may select decoding, drive context
@@ -293,9 +296,9 @@ replaces a library that hides required facts or imposes conflicting policy.
 | operation-graph | [openbindings.operation-graph.md](operation-graph/openbindings.operation-graph.md) | **unreleased @1 candidate** | `openbindings.operation-graph@1` | JSON Pointer to a graph definition |
 | usage           | [openbindings.usage.md](usage/openbindings.usage.md)                               | **unreleased @1 candidate** | `openbindings.usage@1`           | space-separated command path (absent selector = root) |
 | openapi-2.0     | [openbindings.openapi-2.0.md](openapi-2.0/openbindings.openapi-2.0.md)             | **unreleased @1 candidate** | `openbindings.openapi-2.0@1`     | JSON Pointer to the operation object |
-| openapi-3.0     | [openbindings.openapi-3.0.md](openapi-3.0/openbindings.openapi-3.0.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.0@1`     | JSON Pointer to the operation object |
-| openapi-3.1     | [openbindings.openapi-3.1.md](openapi-3.1/openbindings.openapi-3.1.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.1@1`     | JSON Pointer to the operation object |
-| openapi-3.2     | [openbindings.openapi-3.2.md](openapi-3.2/openbindings.openapi-3.2.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.2@1`     | JSON Pointer to the operation object |
+| openapi-3.0     | [openbindings.openapi-3.0.md](openapi-3.0/openbindings.openapi-3.0.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.0@1`     | Paths key and fixed HTTP method |
+| openapi-3.1     | [openbindings.openapi-3.1.md](openapi-3.1/openbindings.openapi-3.1.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.1@1`     | Paths key and fixed HTTP method |
+| openapi-3.2     | [openbindings.openapi-3.2.md](openapi-3.2/openbindings.openapi-3.2.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.2@1`     | Paths key and fixed or additional HTTP method |
 | mcp             | [openbindings.mcp.md](mcp/openbindings.mcp.md)                                     | **unreleased @1 candidate** | `openbindings.mcp@1`             | `tools/<name>` for a unique non-task-required tool declaring `outputSchema` |
 | grpc            | [openbindings.grpc.md](grpc/openbindings.grpc.md)                                  | **unreleased @1 candidate** | `openbindings.grpc@1`            | `<fully-qualified-service>/<method>` |
 | connect         | [openbindings.connect.md](connect/openbindings.connect.md)                         | **unreleased @1 candidate** | `openbindings.connect@1`         | `<fully-qualified-service>/<method>` |
@@ -768,7 +771,8 @@ Where the artifact does not answer and the deference order reaches its final ste
 
 | Specification family | Routing                                                                           | Decode                                                                                                                                                                                                                                    | Classify                                                                                                               |
 | -------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| openapi-2.0/-3.0/-3.1/-3.2 (HTTP) | artifact: parameter locations                                                     | **declaration-and-framing rule**: status selects the Response Object; concrete `Content-Type` selects its exact/range declaration; JSON, text, SSE where supported, and artifact-authorized raw-byte lanes then produce protocol-independent values | **2xx rule**: success iff status ∈ 2xx, unless the binding's `failure` transform maps a non-2xx response to an output; declared `responses` never change classification |
+| openapi-2.0 (HTTP) | Parameter locations in the artifact | Status selects the Response Object. The declared representation and the received Content-Type govern reading in [§6](openapi-2.0/openbindings.openapi-2.0.md#6-responses-and-completion). | 2xx success, with binding failure mapping for non-2xx |
+| openapi-3.0/-3.1/-3.2 (HTTP) | Parameter locations in the artifact | The received representation determines JSON, text or Base64 under [OA31-118 and OA31-121](openapi-3.1/openbindings.openapi-3.1.md#102-reading-content). For 3.2, [OA32-021 and OA32-026](openapi-3.2/openbindings.openapi-3.2.md#46-exclusions-and-limits) exclude recognized sequential media. | The final status selects success or failure after the exchange and context rules. The binding can map eligible non-2xx statuses. |
 | asyncapi             | artifact: channel/message (payload wholesale — no field routing)                  | delegated to the artifact's schema, format, binding, driver, and codec authorities (ASYNC-P-05); Schema Objects enter OBI positions only under dialect translation; envelope unwrapping is never built in | driver-decided from the incorporated AsyncAPI and protocol-binding authorities per interaction cell (ASYNC-P-06); message content never reclassifies |
 | usage (CLI)          | assumption: argv (consumer hooks route fields to stdin / `-`-operand / temp file) | assumption: stdout as text, trailing newlines stripped (command-substitution semantics)                                                                                                                                                   | assumption: exit 0                                                                                                     |
 | mcp                  | artifact: tool `arguments` object whole                                           | artifact: tool `outputSchema`; successful value is `structuredContent` alone; progress is not solicited                                                                                                                                   | protocol: `isError` / JSON-RPC / transport failure                                                                    |
@@ -788,10 +792,10 @@ frame and not part of a binding's portable meaning.
 
 The operation value domain is JSON (core [§5](../openbindings.md#5-document-model)), so a value that is neither a JSON value nor a string — arbitrary bytes — needs a **boundary encoding** to cross the seam. This is one instance of the decode/routing answers above, not a separate mechanism, and it is governed by two principles in order:
 
-1. **Follow the artifact where it declares an encoding.** OpenAPI's `contentEncoding` (`base64`/`base64url`), gRPC/Connect's ProtoJSON `bytes`, and MCP's resource `blob` all define how bytes ride; a binding specification incorporates its family's answer and does not override it. The artifact keeps authority over its own bytes.
-2. **Default to Base64 only in the gap** — where a family admits bytes but the artifact signals them without an encoding (OpenAPI 3.0's `format: binary` or exact schema-omitted non-JSON declaration, or a 3.1 raw body whose Media Type Object omits `schema`). **Base64 is the project's recommended boundary encoding**, and a specification that adopts it says so in its own text (the OpenAPI candidates' §4.3 is one pattern). This is a recommended default like the table above — not a cross-specification mandate; the catalog has no mechanism for one, so each specification restates it and a specification published under another authority may choose differently.
+1. **Follow the representation rule the kind incorporates.** OpenAPI's `contentEncoding` annotations, gRPC/Connect's ProtoJSON `bytes`, and MCP's resource `blob` are examples. Each kind specifies where those rules apply.
+2. **Base64 is the project's recommended boundary encoding** for otherwise unmapped octets a kind admits. OpenAPI 2.0 specifies its correspondence in [§4.3](openapi-2.0/openbindings.openapi-2.0.md#43-representations). The 3.0, 3.1 and 3.2 candidates apply [OA31-073 for sending](openapi-3.1/openbindings.openapi-3.1.md#94-content) and [OA31-121 for reading](openapi-3.1/openbindings.openapi-3.1.md#102-reading-content), with their stated limits. A family specification defines its own carriage rules.
 
-A family candidate that does not define bytes carriage on some axis **declares the gap** rather than leaving it silent. The four current OpenAPI `@1` candidates define their line's artifact-authorized raw request and response carriage; the AsyncAPI `@1` candidate records its non-string, non-JSON payload boundary; and the Usage `@1` candidate keeps a text-only stdout default. A gap left in a published specification could only be closed by a later revision, following the two principles above.
+A family candidate declares gaps in its bytes carriage. The current OpenAPI candidates state their respective request media and response decoding limits. The AsyncAPI candidate records its non-string, non-JSON payload boundary, and the Usage candidate keeps a text-only stdout default. A later published revision can close a gap.
 
 ## Authentication and credentials
 
@@ -801,7 +805,7 @@ Credentials and other runtime prerequisites are **not** part of an OBI document 
 
 Many source families present parameters from several protocol locations (path, query, headers, body) as a single object-shaped view. In that flattened representation each field name maps to at most one value, and within a JSON object property names are unique. OpenBindings works best when a source can be represented with unique field names across its effective input/output surface.
 
-When declarations are distinct in the artifact but collapse to one property name, a binding MUST NOT invent equality between them. The four OpenAPI `@1` candidates key a request value's `parameters` by name, qualifying a name that occurs at several locations as `<location>/<name>`, and a binding's JSONata `input` transform maps application fields into that request value. The request value belongs below the operation boundary and is never copied into the caller-facing schema.
+The OpenAPI 2.0 candidate uses a `parameters` map, qualifying names that occur at several locations as `<location>/<name>`. The 3.0, 3.1 and 3.2 candidates use [separate maps by location](openapi-3.1/openbindings.openapi-3.1.md#91-the-native-request). [OA32-014](openapi-3.2/openbindings.openapi-3.2.md#43-parameters) adds a `querystring` map for the entire query component. A binding's input mapping can translate application fields into this native value.
 
 ## Authoring a new binding specification
 

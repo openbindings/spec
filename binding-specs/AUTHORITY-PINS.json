@@ -1,5 +1,5 @@
 {
-  "$comment": "Tracked authority-pin manifest for the binding-specification family. One entry per incorporated upstream authority per pinned edition; digests are sha256 over the exact bytes at the pinned source (git-tree entries pin a commit and digest a probe file inside the pinned tree). Verified by scripts/verify-authority-pins.mjs; bytes are not stored in this repository. `families` records applicability where one authority serves multiple binding-specification families. An entry carrying `status: reference-only` prepares verified bytes that no binding-specification text yet cites; it states why, carries an empty citedBy, and the verifier asserts that its matchTokens appear in no specification text until the status is deliberately removed.",
+  "$comment": "Tracked authority-pin manifest for the binding-specification family. One entry per incorporated upstream authority per pinned edition; digests are sha256 over the exact bytes at the pinned source (git-tree entries pin a commit and digest a probe file inside the pinned tree). Verified by scripts/verify-authority-pins.mjs; bytes are not stored in this repository. `family` or `families` identifies direct use in a kind document, or the intended scope of a reference-only pin. Shared pins use the shared family. `citedBy` lists direct references by file. Indirect use through incorporation follows the defining document: OpenAPI 3.0 and 3.2 read the authorities of their pinned OpenAPI 3.1 base except where they replace them. An entry carrying `status: reference-only` prepares verified bytes that no binding-specification text yet cites; it states why, carries an empty citedBy, and the verifier asserts that its matchTokens appear in no specification text until the status is deliberately removed.",
   "manifestVersion": 3,
   "generatedAt": "2026-09-04T03:47:31Z",
   "informativeCitations": {
@@ -102,8 +102,7 @@
         "binding-specs/README.md",
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "rfc6901",
@@ -126,8 +125,7 @@
         "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "rfc8259",
@@ -248,9 +246,7 @@
       "id": "rfc7617",
       "families": [
         "openapi-3.1",
-        "openapi-2.0",
-        "openapi-3.0",
-        "openapi-3.2"
+        "openapi-2.0"
       ],
       "name": "RFC 7617: The 'Basic' HTTP Authentication Scheme",
       "kind": "url",
@@ -263,8 +259,7 @@
       "retrievedAt": "2026-08-21T23:24:59Z",
       "citedBy": [
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "rfc7617",
@@ -275,9 +270,7 @@
       "id": "yaml-1.2.2",
       "families": [
         "openapi-3.1",
-        "openapi-3.2",
         "openapi-2.0",
-        "openapi-3.0",
         "asyncapi"
       ],
       "name": "YAML Ain't Markup Language, version 1.2.2",
@@ -291,8 +284,7 @@
       "citedBy": [
         "binding-specs/asyncapi/openbindings.asyncapi.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "yaml.org/spec/1.2.2"
@@ -366,7 +358,10 @@
       "matchTokens": [
         "json-schema-validation",
         "json-schema.org/draft/2020-12"
-      ]
+      ],
+      "notCitedBy": {
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md": "The matching URL links specifically to Draft 2020-12 Core. The Validation authority applies by incorporation where the 3.1 rule reads it."
+      }
     },
     {
       "id": "json-schema-2020-12-core",
@@ -385,7 +380,8 @@
       "citedBy": [
         "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/graphql/openbindings.graphql.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
         "json-schema-core",
@@ -395,8 +391,7 @@
     {
       "id": "oas-2.0",
       "families": [
-        "openapi-2.0",
-        "openapi-3.1"
+        "openapi-2.0"
       ],
       "name": "OpenAPI Specification 2.0",
       "edition": "2.0",
@@ -497,8 +492,6 @@
       "id": "oas-3.0.4",
       "families": [
         "openapi-3.0",
-        "openapi-3.1",
-        "openapi-3.2",
         "openapi-2.0"
       ],
       "name": "OpenAPI Specification 3.0.4",
@@ -560,10 +553,8 @@
     {
       "id": "oas-3.1.2",
       "families": [
-        "openapi-2.0",
         "openapi-3.0",
-        "openapi-3.1",
-        "openapi-3.2"
+        "openapi-3.1"
       ],
       "name": "OpenAPI Specification 3.1.2",
       "edition": "3.1.2",
@@ -641,12 +632,12 @@
       "sha256": "b160c424aacc4116168174b90ae91b29df6a48af25be660ceac3862daef495fa",
       "bytes": 7892171,
       "retrievedAt": "2026-08-20T17:06:56Z",
-      "citedBy": [
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
-      ],
+      "citedBy": [],
       "matchTokens": [
         "24c5e48bf66ea61bc199ec6338c81258275ba9c6"
-      ]
+      ],
+      "status": "reference-only",
+      "reason": "Sequential event-stream decoding is excluded by the OpenAPI 3.2 kind."
     },
     {
       "id": "rfc9512",
@@ -675,9 +666,7 @@
       "families": [
         "asyncapi",
         "openapi-2.0",
-        "openapi-3.0",
-        "openapi-3.1",
-        "openapi-3.2"
+        "openapi-3.1"
       ],
       "name": "RFC 4648: The Base16, Base32, and Base64 Data Encodings",
       "kind": "url",
@@ -691,8 +680,7 @@
       "citedBy": [
         "binding-specs/asyncapi/openbindings.asyncapi.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "rfc4648",
@@ -727,10 +715,7 @@
     {
       "id": "rfc6839",
       "families": [
-        "openapi-2.0",
-        "openapi-3.0",
-        "openapi-3.1",
-        "openapi-3.2"
+        "openapi-3.1"
       ],
       "name": "RFC 6839: Additional Media Type Structured Syntax Suffixes",
       "kind": "url",
@@ -754,9 +739,7 @@
       "id": "rfc2046",
       "families": [
         "openapi-2.0",
-        "openapi-3.0",
-        "openapi-3.1",
-        "openapi-3.2"
+        "openapi-3.1"
       ],
       "name": "RFC 2046: MIME Part Two: Media Types",
       "kind": "url",
@@ -769,8 +752,7 @@
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "rfc2046",
@@ -875,7 +857,10 @@
       "matchTokens": [
         "rfc1866",
         "RFC 1866"
-      ]
+      ],
+      "notCitedBy": {
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md": "Historical source of the replaced form encoding and line-break conversion. OAS 3.2.1 uses the URL Standard."
+      }
     },
     {
       "id": "rfc1738",
@@ -903,9 +888,7 @@
       "id": "rfc6750",
       "families": [
         "openapi-2.0",
-        "openapi-3.0",
-        "openapi-3.1",
-        "openapi-3.2"
+        "openapi-3.1"
       ],
       "name": "RFC 6750: The OAuth 2.0 Authorization Framework: Bearer Token Usage",
       "kind": "url",
@@ -918,8 +901,7 @@
       "retrievedAt": "2026-08-20T22:00:00Z",
       "citedBy": [
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "rfc6750",
@@ -1156,9 +1138,9 @@
       "sha256": "a1959c0aa1f9a7ce58f2b75699be5bc5187c8a25901fe04a227f1d9419ba4e9c",
       "bytes": 2433,
       "retrievedAt": "2026-08-24T23:27:03Z",
-      "status": "reference-only",
-      "reason": "Historical authority bytes retained; the reduced OpenAPI candidates no longer directly cite this resource.",
-      "citedBy": [],
+      "citedBy": [
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+      ],
       "matchTokens": [
         "spec.openapis.org/oas/3.2/meta/2025-09-17"
       ]
@@ -1253,7 +1235,6 @@
     {
       "id": "rfc6265",
       "families": [
-        "openapi-2.0",
         "openapi-3.0",
         "openapi-3.1",
         "openapi-3.2",
@@ -1329,8 +1310,7 @@
       "families": [
         "openapi-2.0",
         "openapi-3.0",
-        "openapi-3.1",
-        "openapi-3.2"
+        "openapi-3.1"
       ],
       "name": "RFC 7578: Returning Values from Forms: multipart/form-data",
       "kind": "url",
@@ -1344,8 +1324,7 @@
       "citedBy": [
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.0/openbindings.openapi-3.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "rfc7578",
@@ -1410,13 +1389,13 @@
       "sha256": "a8eadbcdce5fc508b9e014299621562da041232af13848632092164d50b3f482",
       "bytes": 16132,
       "retrievedAt": "2026-08-24T23:27:03Z",
-      "citedBy": [
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
-      ],
+      "citedBy": [],
       "matchTokens": [
         "rfc7464",
         "RFC 7464"
-      ]
+      ],
+      "status": "reference-only",
+      "reason": "JSON Text Sequences are excluded by the OpenAPI 3.2 kind."
     },
     {
       "id": "rfc8091",
@@ -1432,14 +1411,14 @@
       "sha256": "79c57255cbfbf566ca33a15fb281e94ec99b7e1e839c3b2e3788aed5bba72c58",
       "bytes": 9494,
       "retrievedAt": "2026-08-24T23:27:03Z",
-      "citedBy": [
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
-      ],
+      "citedBy": [],
       "matchTokens": [
         "rfc8091",
         "RFC 8091",
         "RFCs 6839, 7464 and 8091"
-      ]
+      ],
+      "status": "reference-only",
+      "reason": "JSON Text Sequence suffixes are excluded by the OpenAPI 3.2 kind."
     },
     {
       "id": "iana-http-authschemes",
@@ -1522,7 +1501,6 @@
     {
       "id": "whatwg-url",
       "families": [
-        "openapi-3.2",
         "graphql"
       ],
       "name": "WHATWG URL Standard Review Draft, 18 August 2026",
@@ -1534,8 +1512,7 @@
       "bytes": 299385,
       "retrievedAt": "2026-08-26T13:52:31Z",
       "citedBy": [
-        "binding-specs/graphql/openbindings.graphql.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/graphql/openbindings.graphql.md"
       ],
       "matchTokens": [
         "url.spec.whatwg.org/review-drafts/2026-08/"
@@ -1543,7 +1520,6 @@
     },
     {
       "id": "whatwg-url-55d6699",
-      "family": "openapi-3.1",
       "name": "WHATWG URL Standard, commit snapshot of the August 2026 Review Draft",
       "edition": "commit 55d6699373ba68a16ec182f34222a74ed8bc3dac",
       "kind": "git-file",
@@ -1561,6 +1537,9 @@
       ],
       "matchTokens": [
         "55d6699373ba68a16ec182f34222a74ed8bc3dac"
+      ],
+      "families": [
+        "openapi-3.1"
       ]
     },
     {
@@ -2257,22 +2236,18 @@
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
         "binding-specs/operation-graph/openbindings.operation-graph.md",
-        "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-2.0/openbindings.openapi-2.0.md"
       ],
       "matchTokens": [
         "5d1473277e0022d8580e00f891b12080eb3edd74"
       ],
       "families": [
         "operation-graph",
-        "openapi-2.0",
-        "openapi-3.0",
-        "openapi-3.2"
+        "openapi-2.0"
       ]
     },
     {
       "id": "jsonata-js-2.2.2-docs",
-      "family": "openapi-3.1",
       "name": "JSONata documentation and test suite at jsonata-js 2.2.2",
       "edition": "jsonata-js 2.2.2 documentation and test suite",
       "kind": "git-tree",
@@ -2291,6 +2266,9 @@
       ],
       "matchTokens": [
         "6c7e95fdbf4405a1e741852a7cd8cd985b4305bb"
+      ],
+      "families": [
+        "openapi-3.1"
       ]
     },
     {
@@ -2518,7 +2496,6 @@
       "id": "oas-3.2.1",
       "families": [
         "openapi-2.0",
-        "openapi-3.0",
         "openapi-3.2"
       ],
       "name": "OpenAPI Specification 3.2.1",
@@ -2552,12 +2529,12 @@
       "sha256": "de289b4a8d2a105d1ae393b52e1ce32a2bce6f2adf8b2638f95946d6296219c6",
       "bytes": 45943,
       "retrievedAt": "2026-10-05T20:34:33Z",
-      "citedBy": [],
+      "citedBy": [
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+      ],
       "matchTokens": [
         "rfc10008"
-      ],
-      "status": "reference-only",
-      "reason": "Historical authority bytes retained; the OpenAPI candidates no longer cite this resource after the 2026-10 rewrite."
+      ]
     }
   ]
 }
