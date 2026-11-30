@@ -709,6 +709,14 @@ array. The functions the suite shows keeping a one-element or empty array keep i
 `$distinct` of an array (`function-distinct/distinct.json`) and `$zip`
 (`function-zip/case005`).
 
+Where the function given to `$map` or `$each` returns several values, they are one item of
+the result, as `docs/higher-order-functions.md` ("an array containing the results of
+applying the `function` parameter to each value") and `docs/object-functions.md` ("an array
+containing the values return by the `function`") read:
+`$map([1, 2], function($v){$keys({"a": $v, "b": $v})})` is `[["a","b"],["a","b"]]`. The
+losing reading flattens them under `docs/processing.md`'s rule that a sequence never
+contains child sequences, giving `["a","b","a","b"]`, where the suite has no case.
+
 Where a suite case contradicts the documentation, or XPath and XQuery Functions and
 Operators 3.1 where the documentation defers to it for a picture string, this document
 decides each known case for the suite: `$append(1, notexist)` is `1`
