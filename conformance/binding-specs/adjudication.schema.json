@@ -6,13 +6,6 @@
   "type": "object",
   "required": ["format", "records"],
   "additionalProperties": false,
-  "$defs": {
-    "documentRules": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": { "type": "string", "minLength": 1 }
-    }
-  },
   "properties": {
     "format": {
       "const": "openbindings.binding-spec-adjudications@1"
@@ -54,22 +47,20 @@
           },
           "authority": {
             "type": "object",
-            "required": ["upstreamFact", "bindingRules"],
-            "oneOf": [
-              { "required": ["documentRules"] },
-              { "required": ["coreRules"] }
-            ],
+            "required": ["upstreamFact", "documentRules", "bindingRules"],
             "additionalProperties": false,
             "properties": {
               "upstreamFact": {
                 "type": "string",
                 "minLength": 1
               },
-              "documentRules": { "$ref": "#/$defs/documentRules" },
-              "coreRules": {
-                "$comment": "Historical field in adjudications recorded on 2026-07-23.",
-                "$ref": "#/$defs/documentRules",
-                "deprecated": true
+              "documentRules": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
               },
               "bindingRules": {
                 "type": "array",

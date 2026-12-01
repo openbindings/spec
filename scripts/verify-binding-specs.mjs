@@ -636,8 +636,7 @@ try {
       const scenarioPrefixes = new Set(
         record.scenarios.map((scenario) => scenario.slice(0, scenario.indexOf("-SS-")))
       );
-      // The July 2026 adjudications keep the field name they were recorded with.
-      for (const rule of record.authority.documentRules ?? record.authority.coreRules) {
+      for (const rule of record.authority.documentRules) {
         if (!documentRules.has(rule))
           errors.push(`${at}: OpenBindings does not define the cited document rule '${rule}'`);
       }

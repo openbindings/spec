@@ -15,7 +15,7 @@
       ],
       "authority": {
         "upstreamFact": "An accepted artifact family can still present an invalid source identity or a target for which faithful OBI synthesis is impossible; returning a partial interface is not equivalent to refusing that source.",
-        "coreRules": [],
+        "documentRules": [],
         "bindingRules": [
           "ASYNC-P-01",
           "GQL-D-01",
@@ -44,7 +44,7 @@
       ],
       "authority": {
         "upstreamFact": "A gRPC server is addressed by a port-explicit gRPC dial target; an HTTPS URL is not one of the binding artifact's three admitted address forms.",
-        "coreRules": [],
+        "documentRules": [],
         "bindingRules": [
           "GRPC-D-02"
         ]
@@ -67,7 +67,7 @@
       ],
       "authority": {
         "upstreamFact": "Connect dispatch starts from an absolute HTTP(S) base URL; a gRPC dial URI cannot be concatenated with Connect's HTTP route.",
-        "coreRules": [],
+        "documentRules": [],
         "bindingRules": [
           "CONN-D-02"
         ]
@@ -90,7 +90,7 @@
       ],
       "authority": {
         "upstreamFact": "A gRPC server is addressed by a port-explicit gRPC dial target; an HTTPS URL is not one of the binding artifact's three admitted address forms.",
-        "coreRules": [],
+        "documentRules": [],
         "bindingRules": [
           "GRPC-D-02"
         ]
@@ -113,7 +113,7 @@
       ],
       "authority": {
         "upstreamFact": "Some represented targets remain callable only after the consumer supplies an artifact-permitted choice: gRPC transport security for a bare host:port target.",
-        "coreRules": [],
+        "documentRules": [],
         "bindingRules": [
           "GRPC-P-02"
         ]
@@ -137,7 +137,7 @@
       ],
       "authority": {
         "upstreamFact": "Connect routing string-concatenates the method path onto an exact base URL; the revision-1 base form excludes a trailing slash rather than assigning normalization semantics.",
-        "coreRules": [],
+        "documentRules": [],
         "bindingRules": [
           "CONN-D-02"
         ]
@@ -162,7 +162,7 @@
       ],
       "authority": {
         "upstreamFact": "The synthesized OBI's emitted gRPC location, after any requested outputLocation rewrite, determines whether transport security is explicit or remains a consumer choice.",
-        "coreRules": [],
+        "documentRules": [],
         "bindingRules": [
           "GRPC-P-02"
         ]
