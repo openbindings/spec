@@ -172,7 +172,7 @@
     {
       "path": "scenarios/10-conformance.json",
       "section": "10",
-      "format": "openbindings.core-scenarios@4",
+      "format": "openbindings.document-scenarios@4",
       "scenarios": 6,
       "actions": {
         "validate-document": 6
@@ -181,7 +181,7 @@
     {
       "path": "scenarios/5.1-examples.json",
       "section": "5.1",
-      "format": "openbindings.core-scenarios@4",
+      "format": "openbindings.document-scenarios@4",
       "scenarios": 7,
       "actions": {
         "check-examples": 7
@@ -190,7 +190,7 @@
     {
       "path": "scenarios/5.1-names.json",
       "section": "5.1",
-      "format": "openbindings.core-scenarios@4",
+      "format": "openbindings.document-scenarios@4",
       "scenarios": 21,
       "actions": {
         "resolve-operation": 21
@@ -199,7 +199,7 @@
     {
       "path": "scenarios/5.5-values.json",
       "section": "5.5",
-      "format": "openbindings.core-scenarios@4",
+      "format": "openbindings.document-scenarios@4",
       "scenarios": 80,
       "actions": {
         "validate-document": 5,
@@ -209,7 +209,7 @@
     {
       "path": "scenarios/6-kinds.json",
       "section": "6",
-      "format": "openbindings.core-scenarios@4",
+      "format": "openbindings.document-scenarios@4",
       "scenarios": 19,
       "actions": {
         "check-dependency-kind": 19

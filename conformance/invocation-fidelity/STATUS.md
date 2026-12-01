@@ -13,7 +13,7 @@ Native differential checks remain valuable for proving the binding
 implementation underneath that surface.
 
 Lifecycle shape remains binding-emergent. This loop never adds cardinality,
-half-close, cancellation, ordering, or completion fields to the core OBI
+half-close, cancellation, ordering, or completion fields to the OpenBindings document
 model. It observes their caller-facing effects through the selected binding.
 
 ## Gates
@@ -46,7 +46,7 @@ reference SDKs.
 The doctrine itself adds no OBI document fields. The initial contract review is
 complete:
 
-1. **The core's kind boundary** leaves classification of successful output
+1. **The OpenBindings specification's kind boundary** leaves classification of successful output
    values outside the document model. Unsuccessful completion, the treatment
    of prior outputs, and raw native evidence staying below the abstract
    boundary are project binding-specification authoring doctrine in
@@ -76,7 +76,7 @@ complete:
    exception messages do not cross the abstract record.
 
 No item in this queue is permission to add an error, metadata, lifecycle, or
-protocol-evidence field to an OBI operation. Any future core document-model
+protocol-evidence field to an OBI operation. Any future OpenBindings document model
 proposal is a separate, advance design decision.
 
 ## Family matrix
@@ -118,11 +118,11 @@ matrix. Go and TypeScript produced exactly equal OBIs and
 exhaustive coverage ledgers for all 247 independently adjudicated valid
 artifacts (100%). The sole raw residual is an invalid external YAML closure
 tolerated by one parser and remains recorded outside the supported-artifact
-denominator. No Core prose, OBI document field, invocation frame, or
+denominator. No OpenBindings prose, OBI document field, invocation frame, or
 protocol-blind output shape changed. The AsyncAPI layer now classifies
 `scramSha256` and `scramSha512` as the existing abstract username/password
 credential family while preserving the raw declaration for the driver; this
-is a binding-layer context interpretation, not a Core vocabulary addition.
+is a binding-layer context interpretation, not an addition to the OpenBindings vocabulary.
 
 ## Loop
 
@@ -136,8 +136,8 @@ For the next pending family or counterexample:
    behavior, or lower-layer evidence;
 4. add adversarial abstract-operation and concrete-binding cases before
    changing implementation;
-5. run both SDK adapters and classify each failure as core concept,
-   binding-specification, synthesis, invoker, or SDK debt;
+5. run both SDK adapters and classify each failure by where it belongs: the OpenBindings
+   specification, binding specification, synthesizer, invoker, or SDK;
 6. change only the narrowest owning layer, using the minimum new semantics and
    refusing instead of inventing;
 7. prove the joined protocol-blind round trip, then use native differentials

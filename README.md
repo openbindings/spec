@@ -110,7 +110,7 @@ remains the latest release. This revision returns the `sources` map, with each
 source carrying `kind` and optional `data`, has each binding name its source
 and carry optional `data`, keeps `schemas`, and removes `resources`.
 
-The [core conformance corpus](conformance/README.md) tests this document
+The [OpenBindings conformance corpus](conformance/README.md) tests this document
 model, including the binding's source reference (OBI-07), source data,
 contained schema references and OBI-14. No SDK qualification result is asserted
 for this baseline. The Go adapter and its recorded failures describe an earlier

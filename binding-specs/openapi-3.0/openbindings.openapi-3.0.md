@@ -12,7 +12,7 @@ this text does.
 
 **OA30-001 [convention]** A source of this kind carries or addresses an OpenAPI 3.0
 description, and a binding naming it identifies one operation in it; this document gives
-their data meaning (Core §6).
+their data meaning (OpenBindings §6).
 
 **OA30-002 [convention]** The candidate identifier is `openbindings.openapi-3.0@1`, spelled
 as [PB-01](../PROJECT-POLICY.md#pb-01-exact-project-identifiers) prescribes. The kind covers
@@ -43,9 +43,9 @@ with OA30 and OA31 rules, and where it and this text differ, the text governs.
 **OA30-005 [convention]** Each authority is incorporated at one edition, as OA31-008 sets
 out, and "OAS §x" in this document cites OAS 3.0.4.
 This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md).
-Under OA31-009, Core governs first, then OAS 3.0.4 with what it incorporates, then this
-document and the incorporated rules where those are silent or ambiguous, this document's
-rules first. OA31-008's table applies with these changes:
+Under OA31-009, apply OpenBindings first, then OAS 3.0.4 and the authorities it incorporates.
+Where those are silent or ambiguous, apply this document and the incorporated rules,
+giving this document's rules precedence. OA31-008's table applies with these changes:
 
 | Authority | Edition | Governs |
 | --- | --- | --- |

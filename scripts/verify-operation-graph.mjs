@@ -14,10 +14,10 @@
 //      schema (the JSON Schema alone is sufficient to catch the violation).
 //      Document-shaped tests (the OG-D source rules, which carry a pre-kind
 //      candidate `document` instead of a `graph`) are self-checked only against
-//      the named family rule. They are not current Core-conformance evidence.
+//      the named family rule. They are not current OpenBindings conformance evidence.
 //
 // JSON Schema validation shells out to ajv-cli, the same validator the CI uses
-// for the core schema. Exits 0 on success, 1 on any failure, 2 on IO/usage.
+// for the OpenBindings schema. Exits 0 on success, 1 on any failure, 2 on IO/usage.
 //
 // Usage: node scripts/verify-operation-graph.mjs
 
@@ -357,4 +357,4 @@ if (errors.length) {
   for (const e of errors) console.log(`  - ${e}`);
   process.exit(1);
 }
-console.log("\nCandidate corpus internal consistency: OK (not current Core conformance)");
+console.log("\nCandidate corpus internal consistency: OK (not current OpenBindings conformance)");

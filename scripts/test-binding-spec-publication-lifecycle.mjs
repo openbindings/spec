@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Adversarial smoke test for the binding-specification publication lifecycle:
- * prove Core-version authority closure, publish @1, publish @2 without
+ * prove consistency of OpenBindings version declarations, publish @1, publish @2 without
  * changing @1, verify append-only history against a git base, and prove both
  * manifest mutation and bundle tampering are rejected.
  */
@@ -48,7 +48,7 @@ function digest(path) {
   return createHash("sha256").update(readFileSync(path)).digest("hex");
 }
 
-function openApiCandidate(revision, coreVersion = "0.2.0", includeCoreReference = true) {
+function openApiCandidate(revision, specVersion = "0.2.0", includeSpecReference = true) {
   return [
     "# OpenAPI 3.1",
     "",
@@ -56,12 +56,12 @@ function openApiCandidate(revision, coreVersion = "0.2.0", includeCoreReference 
     "",
     "## 2. Scope and incorporated authorities",
     "",
-    `**[pin]** This specification incorporates exactly version **${coreVersion}** of the [OpenBindings Specification](../../openbindings.md) as its Core authority. Throughout this document, **Core** means that exact version; no other Core version is incorporated.`,
+    `**[pin]** This specification incorporates exactly version **${specVersion}** of the [OpenBindings Specification](../../openbindings.md).`,
     "",
     "## 13. Normative references",
     "",
-    ...(includeCoreReference
-      ? [`- [OpenBindings Specification ${coreVersion}](../../openbindings.md)`]
+    ...(includeSpecReference
+      ? [`- [OpenBindings Specification ${specVersion}](../../openbindings.md)`]
       : []),
     "",
   ].join("\n");
@@ -71,7 +71,7 @@ try {
   mkdirSync(join(temp, "scripts"), { recursive: true });
   for (const script of [
     "publish-binding-specifications.mjs",
-    "concise-core-authority.mjs",
+    "concise-openbindings-authority.mjs",
     "verify-binding-spec-publications.mjs",
   ]) {
     copyFileSync(join(SCRIPT_DIR, script), join(temp, "scripts", script));
@@ -107,15 +107,15 @@ try {
     "openbindings.openapi-3.1.md"
   );
   writeFileSync(candidatePath, openApiCandidate(1, "0.2.0", false));
-  const missingCoreReference = run(
+  const missingSpecReference = run(
     "node",
     [
       "scripts/publish-binding-specifications.mjs",
       "--publication",
-      "missing-core-reference",
+      "missing-spec-reference",
       "--published-at",
       "2026-07-23",
-      "--core-release",
+      "--openbindings-release",
       "0.2.0",
       "--adjudication",
       "conformance/binding-specs/adjudication-fixture.md",
@@ -124,19 +124,19 @@ try {
     ],
     2
   );
-  if (!missingCoreReference.includes("§13 must contain exactly one versioned OpenBindings Specification reference")) {
-    throw new Error("publisher did not reject a missing OpenAPI Core normative reference");
+  if (!missingSpecReference.includes("§13 must contain exactly one versioned OpenBindings Specification reference")) {
+    throw new Error("publisher did not reject an OpenAPI candidate missing its normative OpenBindings reference");
   }
   writeFileSync(candidatePath, openApiCandidate(1));
-  const mismatchedCoreFlag = run(
+  const mismatchedReleaseFlag = run(
     "node",
     [
       "scripts/publish-binding-specifications.mjs",
       "--publication",
-      "wrong-core",
+      "wrong-release",
       "--published-at",
       "2026-07-23",
-      "--core-release",
+      "--openbindings-release",
       "0.2.1",
       "--adjudication",
       "conformance/binding-specs/adjudication-fixture.md",
@@ -145,8 +145,8 @@ try {
     ],
     2
   );
-  if (!mismatchedCoreFlag.includes("does not match openbindings.md version 0.2.0")) {
-    throw new Error("publisher did not reject a mismatched --core-release");
+  if (!mismatchedReleaseFlag.includes("does not match openbindings.md version 0.2.0")) {
+    throw new Error("publisher did not reject a mismatched --openbindings-release");
   }
 
   run("node", [
@@ -155,7 +155,7 @@ try {
     "first",
     "--published-at",
     "2026-07-23",
-    "--core-release",
+    "--openbindings-release",
     "0.2.0",
     "--adjudication",
     "conformance/binding-specs/adjudication-fixture.md",
@@ -164,13 +164,13 @@ try {
   ]);
   run("node", ["scripts/verify-binding-spec-publications.mjs"]);
 
-  // A published mirror remains bound to its archived Core even after the live
-  // Core begins its next release; only an unreleased candidate tracks live Core.
-  const liveCorePath = join(temp, "openbindings.md");
-  const liveCoreText = readFileSync(liveCorePath, "utf8");
-  writeFileSync(liveCorePath, liveCoreText.replaceAll("0.2.0", "0.2.1"));
+  // A published mirror remains bound to its archived OpenBindings version when the working draft advances.
+  // Unreleased candidates track the live specification.
+  const liveSpecPath = join(temp, "openbindings.md");
+  const liveSpecText = readFileSync(liveSpecPath, "utf8");
+  writeFileSync(liveSpecPath, liveSpecText.replaceAll("0.2.0", "0.2.1"));
   run("node", ["scripts/verify-binding-spec-publications.mjs"]);
-  writeFileSync(liveCorePath, liveCoreText);
+  writeFileSync(liveSpecPath, liveSpecText);
 
   const goodCandidate = readFileSync(candidatePath, "utf8");
   writeFileSync(
@@ -216,12 +216,12 @@ try {
     ["scripts/verify-binding-spec-publications.mjs"],
     1
   );
-  if (!archivedDeclarationFailure.includes("Core declaration and normative reference must both name 0.2.0")) {
-    throw new Error("publication verification did not reject an archived Core declaration mismatch");
+  if (!archivedDeclarationFailure.includes("OpenBindings declaration and normative reference must both name 0.2.0")) {
+    throw new Error("publication verification did not reject an archived OpenBindings declaration mismatch");
   }
   writeFileSync(firstDoc, firstDocText);
 
-  const firstCore = join(
+  const firstSpec = join(
     temp,
     "binding-specs",
     "releases",
@@ -229,17 +229,17 @@ try {
     "root",
     "openbindings.md"
   );
-  const firstCoreText = readFileSync(firstCore, "utf8");
-  writeFileSync(firstCore, firstCoreText.replace("version 0.2.0", "version 0.2.1"));
-  const archivedCoreFailure = run(
+  const firstSpecText = readFileSync(firstSpec, "utf8");
+  writeFileSync(firstSpec, firstSpecText.replace("version 0.2.0", "version 0.2.1"));
+  const archivedSpecFailure = run(
     "node",
     ["scripts/verify-binding-spec-publications.mjs"],
     1
   );
-  if (!archivedCoreFailure.includes("archived Core 0.2.1 does not match publication coreRelease 0.2.0")) {
-    throw new Error("publication verification did not reject a mismatched archived Core version");
+  if (!archivedSpecFailure.includes("archived OpenBindings 0.2.1 does not match publication openbindingsRelease 0.2.0")) {
+    throw new Error("publication verification did not reject a mismatched archived OpenBindings version");
   }
-  writeFileSync(firstCore, firstCoreText);
+  writeFileSync(firstSpec, firstSpecText);
   const firstDigest = digest(firstDoc);
 
   run("git", ["init", "-q"]);
@@ -313,7 +313,7 @@ try {
       "skipped",
       "--published-at",
       "2026-07-24",
-      "--core-release",
+      "--openbindings-release",
       "0.2.0",
       "--adjudication",
     "conformance/binding-specs/adjudication-fixture.md",
@@ -340,7 +340,7 @@ try {
       "symlinked",
       "--published-at",
       "2026-07-24",
-      "--core-release",
+      "--openbindings-release",
       "0.2.0",
       "--adjudication",
     "conformance/binding-specs/adjudication-fixture.md",
@@ -363,7 +363,7 @@ try {
     "second",
     "--published-at",
     "2026-07-24",
-    "--core-release",
+    "--openbindings-release",
     "0.2.0",
     "--adjudication",
     "conformance/binding-specs/adjudication-fixture.md",
@@ -404,7 +404,7 @@ try {
   }
 
   console.log(
-    "binding-spec publication lifecycle: Core-version closure, @2 coexistence, append-only manifest, and bundle tamper rejection: OK"
+    "binding-spec publication lifecycle: OpenBindings version consistency, @2 coexistence, append-only manifest, and bundle tamper rejection: OK"
   );
 } finally {
   rmSync(temp, { recursive: true, force: true });

@@ -16,7 +16,7 @@ What it does:
   - Copies the working JSON Schema (openbindings.schema.json) into versions/<version>/openbindings.schema.json
   - Copies EDITORS.md into versions/<version>/editors.md
   - Copies LICENSE and IPR.md into the snapshot
-  - Copies the core conformance corpus into versions/<version>/conformance/
+  - Copies the OpenBindings conformance corpus into versions/<version>/conformance/
     (validity fixtures, portable scenarios, both meta-schemas, manifest,
     README, and runner)
   - Appends the version to versions/README.md (if not already present)
@@ -25,10 +25,10 @@ What it does:
 What it does NOT snapshot:
   - binding-specs/ — binding specifications revise on their own cadence,
     identified per family by integer revision (e.g. openbindings.usage@1),
-    independent of the core spec's semver. Their immutable publication bundles
+    independent of the OpenBindings specification's semver. Their immutable publication bundles
     already live under binding-specs/releases/ and are verified separately.
-  - conformance/binding-specs/, conformance/operation-graph/ — non-core
-    corpora, keyed to binding-specification identifiers, not to the core rule
+  - conformance/binding-specs/, conformance/operation-graph/ — binding-specification
+    corpora, keyed to binding-specification identifiers, not to the OpenBindings rule
     identifiers
   - scripts/ — repo-wide tooling, not part of any specific release
 

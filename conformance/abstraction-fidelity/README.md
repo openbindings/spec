@@ -10,16 +10,16 @@ resolved only when the relevant prose and implementations agree and the
 protocol-blind conformance gate exists. An honest unsupported-source exclusion
 may resolve an item; undocumented approximation may not.
 
-The ledger distinguishes a core document-model proposal from a core prose
-clarification. A `core-model` entry cannot move to `in-progress` without an
-explicit advance design decision. No current entry proposes a core document-
-model change.
+The ledger distinguishes a proposed change to the OpenBindings document model
+from a clarification to the specification text. An `openbindings-model` entry
+cannot move to `in-progress` without an explicit advance design decision.
+No current entry proposes a document model change.
 
 ## Severity order
 
 The next revolution selects the highest item in this order:
 
-1. a core or interface contradiction with the abstraction boundary;
+1. a conflict between the abstraction boundary and either OpenBindings or an interface;
 2. binding knowledge required by an ordinary caller;
 3. protocol observations recompiled into an operation contract;
 4. lost application values or interaction behavior;

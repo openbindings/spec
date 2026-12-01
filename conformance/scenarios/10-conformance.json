@@ -1,5 +1,5 @@
 {
-  "format": "openbindings.core-scenarios@4",
+  "format": "openbindings.document-scenarios@4",
   "section": "10",
   "description": "Whether a text conforms: a text that section 10's rules govern conforms when it meets every rule (section 10).",
   "scenarios": [

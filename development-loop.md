@@ -6,7 +6,7 @@ This document is the project's development process and, once public, its governa
 
 ## The objective, with its constraint
 
-Maximize the fraction of real-world, conventional artifacts — per binding family — whose operations synthesize, inspect, and invoke faithfully. Subject to one hard constraint: **coverage is gained only by faithful means.** Every widening of an OpenBindings project binding specification goes through the project's chosen deference order (incorporate → preserve → configure → refuse → default). A widening that buys coverage through an unlabeled convention, a private implementation guess presented as portable meaning, or a default that erases a genuine upstream choice is a regression, even when the measured percentage goes up. Core permits other publishers to define different authority relationships; this loop states the quality policy for `openbindings.*` specifications.
+Maximize the fraction of real-world, conventional artifacts — per binding family — whose operations synthesize, inspect, and invoke faithfully. Subject to one hard constraint: **coverage is gained only by faithful means.** Every widening of an OpenBindings project binding specification goes through the project's chosen deference order (incorporate → preserve → configure → refuse → default). A widening that buys coverage through an unlabeled convention, a private implementation guess presented as portable meaning, or a default that erases a genuine upstream choice is a regression, even when the measured percentage goes up. OpenBindings permits other publishers to define different authority relationships; this loop states the quality policy for `openbindings.*` specifications.
 
 Here, _faithfully_ means fidelity to the protocol-independent operation
 boundary defined by the informative
@@ -88,7 +88,7 @@ The four mandatory forms are:
 - **An ownership decision** identifying whether the gap is doctrine,
   binding-specification, synthesis, invoker, or SDK debt. Normative text
   changes only when the owning contract is actually incomplete or wrong; a
-  code defect does not earn a specification feature. Any proposed core
+  code defect does not earn a specification feature. Any proposed OpenBindings
   document-model change is reviewed explicitly before implementation;
 - **Both SDKs** — TS and Go move together. Parity is an invariant, enforced by the shared portable scenario corpus, and any intentional divergence is itself a tracked gap;
 - **Portable scenarios** — at least one new synthesis/invocation scenario in the shared conformance corpus exercising the widening, so every future implementation inherits the abstract-operation proof;

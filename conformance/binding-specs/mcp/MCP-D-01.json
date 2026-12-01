@@ -226,7 +226,7 @@
       "violates": ["MCP-D-01"]
     },
     {
-      "description": "content carrying JSON null is a present member (core presence rule) and is not a pinned listing",
+      "description": "content carrying JSON null is a present member (OpenBindings presence rule) and is not a pinned listing",
       "document": {
         "openbindings": "0.2.0",
         "operations": { "getWeather": {} },

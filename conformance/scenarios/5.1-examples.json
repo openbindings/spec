@@ -1,5 +1,5 @@
 {
-  "format": "openbindings.core-scenarios@4",
+  "format": "openbindings.document-scenarios@4",
   "section": "5.1",
   "description": "What an operation's examples claim: that each value an example provides satisfies the corresponding schema, where one is stated (section 5.1, Examples). For each value the claim is true or false, or its truth is undefined or rests on a resource the document does not contain; a value where no schema is stated makes no claim.",
   "scenarios": [

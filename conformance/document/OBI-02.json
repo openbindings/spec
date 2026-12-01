@@ -748,7 +748,7 @@
       "valid": true
     },
     {
-      "description": "document mixes familiar and unfamiliar source kinds without a core validity defect",
+      "description": "document mixes familiar and unfamiliar source kinds without violating an OpenBindings document rule",
       "document": {
         "openbindings": "0.2.0",
         "operations": {

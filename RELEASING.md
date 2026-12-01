@@ -26,16 +26,16 @@ This repo uses **immutable snapshots** for released spec versions, and regular p
 
 ## What gets snapshotted
 
-A release snapshot captures the normative core spec at the time of release:
+A release snapshot captures the normative OpenBindings specification at the time of release:
 
-- `openbindings.md` — the core specification
+- `openbindings.md` — the OpenBindings specification
 - `openbindings.schema.json` — the normative JSON Schema
 - `EDITORS.md` — editors list
 - `LICENSE` and `IPR.md` — the exact copyright and patent posture represented
   by the release
-- `conformance/` — the **core** test corpus only: `document/`,
-  `scenarios/`, both core fixture/scenario meta-schemas, the manifest,
-  README, and core runner. Snapshotted because the corpus is keyed to the
+- `conformance/` — the **OpenBindings** test corpus only: `document/`,
+  `scenarios/`, the fixture and scenario meta-schemas, the manifest,
+  README, and corpus runner. Snapshotted because the corpus is keyed to the
   `OBI-##` rule identifiers and the sections of the snapshotted spec; a rule
   identifier means what the snapshotted spec says it means
   ([§10](openbindings.md#10-conformance)), so the corpus and spec must be
@@ -45,9 +45,9 @@ A release snapshot captures the normative core spec at the time of release:
 
 **Not snapshotted:**
 
-- The project's shared interfaces are **no longer in this repository** — they live in [openbindings/interfaces](https://github.com/openbindings/interfaces), independently versioned with location-based identity. They were never snapshotted with the core spec: copying a contract into a spec snapshot would create a second URL for the same contract, fragmenting identity.
-- `binding-specs/` — binding specifications release on their own cadence and are cited by identifier, never by core release version. No project binding specification has been published yet: every current family document is a mutable first-`@1` candidate and `binding-specs/publications.json` is empty. A first publication will create an immutable, digest-recorded bundle under `binding-specs/releases/`, add it to that manifest, and serve it from its permanent revision URL. Core snapshots do not duplicate that independent archive. After publication, an incompatible change requires a new project kind identifier under [PB-03](binding-specs/PROJECT-POLICY.md#pb-03-published-meaning-and-revisions), which is project policy rather than a core conformance rule.
-- The **non-core** conformance corpora: `conformance/binding-specs/` and `conformance/operation-graph/`. These are keyed to binding-specification identifiers, not to the core rule identifiers, so they follow what they test rather than the core release. Copy only the directories listed in step 2; taking `conformance/` wholesale would freeze corpora that are not the core spec's to freeze.
+- The project's shared interfaces are **no longer in this repository** — they live in [openbindings/interfaces](https://github.com/openbindings/interfaces), independently versioned with location-based identity. They were never snapshotted with the OpenBindings specification: copying a contract into a spec snapshot would create a second URL for the same contract, fragmenting identity.
+- `binding-specs/` — binding specifications release on their own cadence and are cited by identifier, never by OpenBindings release version. No project binding specification has been published yet: every current family document is a mutable first-`@1` candidate and `binding-specs/publications.json` is empty. A first publication will create an immutable, digest-recorded bundle under `binding-specs/releases/`, add it to that manifest, and serve it from its permanent revision URL. OpenBindings snapshots do not duplicate that independent archive. After publication, an incompatible change requires a new project kind identifier under [PB-03](binding-specs/PROJECT-POLICY.md#pb-03-published-meaning-and-revisions), which is project policy rather than an OpenBindings conformance rule.
+- The **binding-specification** conformance corpora: `conformance/binding-specs/` and `conformance/operation-graph/`. These are keyed to binding-specification identifiers, not to the OpenBindings rule identifiers, so they follow what they test rather than the OpenBindings release. Copy only the directories listed in step 2; taking `conformance/` wholesale would freeze corpora that are versioned with their binding specifications.
 - `scripts/` — repo-wide tooling (canonical-order checker, manifest generator, corpus verifier). These operate on the current working tree and aren't part of any specific release.
 
 ## Workflow
@@ -59,7 +59,7 @@ A release snapshot captures the normative core spec at the time of release:
      `IPR.md`, record only commitments that have actually been executed, and
      ensure every claimed assent has a durable record. Do not cut 0.2 while
      `IPR.md` still labels that decision outstanding.
-   - Ensure any binding specifications under `binding-specs/` that ship with this change set are ready. They are not snapshotted, but a core release that cites a specification still being drafted publishes a dangling citation.
+   - Ensure any binding specifications under `binding-specs/` that ship with this change set are ready. They are not snapshotted, but an OpenBindings release that cites a specification still being drafted publishes a dangling citation.
    - Run `node scripts/verify-binding-spec-publications.mjs`. Every binding-specification identifier cited as published must already be present in `binding-specs/publications.json`, with its immutable bundle and permanent URLs.
    - Regenerate `conformance/manifest.json` (`node scripts/generate-conformance-manifest.mjs`) and run `node scripts/verify-corpus.mjs` to confirm the corpus is in sync with the spec.
    - Confirm [release readiness](#release-readiness): every row is met, or
@@ -75,7 +75,7 @@ A release snapshot captures the normative core spec at the time of release:
      - `EDITORS.md` → `versions/<next>/editors.md`
      - `LICENSE` → `versions/<next>/LICENSE`
      - `IPR.md` → `versions/<next>/IPR.md`
-     - Core conformance artifacts → `versions/<next>/conformance/`:
+     - OpenBindings conformance artifacts → `versions/<next>/conformance/`:
        - `conformance/README.md`
        - `conformance/manifest.json`
        - `conformance/fixture.schema.json`
@@ -112,15 +112,15 @@ waive it with a reason recorded in the release's CHANGELOG entry.
 
 | Row | Met when |
 |---|---|
-| Scope | Every rule governs the OBI document, and the text specifies the document model only. The core defines no tool behavior, invocation, synthesis, discovery, or protocol interpretation; those belong to companion specifications and to the software that uses documents. |
+| Scope | Every rule governs the OBI document, and the text specifies the document model only. OpenBindings defines no tool behavior, invocation, synthesis, discovery, or protocol interpretation; those belong to companion specifications and to the software that uses documents. |
 | Tested rules | Every rule, and every section whose meaning the corpus can exercise, has fixtures or scenarios that tell a correct answer from a wrong one, shown by deliberately wrong implementations that CI runs against them. |
-| Two implementations | Two implementations with separate code bases pass the whole core corpus at the release's revision. |
+| Two implementations | Two implementations with separate code bases pass the whole OpenBindings corpus at the release's revision. |
 | Implementable from the text | Someone who has not worked on the specification builds a document validator from the text alone, and every disagreement between it and the corpus is resolved. |
 | No open defects | No known contradiction, ambiguity, or error in the text is unresolved. |
-| One vocabulary | The core's terms are used the same way across the core text, the conformance corpus, and the project's reference SDKs. |
+| One vocabulary | The OpenBindings specification, conformance corpus, and project reference SDKs use the same terms consistently. |
 
 Peer rankings are recorded beside the rows, not as one of them: reviewers
-rank the core specification among successful interface-description
+rank the OpenBindings specification among successful interface-description
 specifications (OpenAPI, AsyncAPI, Smithy, TypeSpec, GraphQL, Protocol
 Buffers with gRPC, WSDL 2.0) on named criteria, and the release's CHANGELOG
 entry states the result.

@@ -2,7 +2,7 @@
   "rule": "MCP-D-02",
   "bindingSpec": "openbindings.mcp@1",
   "section": "4",
-  "description": "`location` is present and is an absolute `http`/`https` URI addressing a Streamable HTTP MCP endpoint. This family is service-addressed: a `content`-only source is not conformant, even though the core's at-least-one-of rule would admit its shape.",
+  "description": "`location` is present and is an absolute `http`/`https` URI addressing a Streamable HTTP MCP endpoint. This family is service-addressed: a `content`-only source is not conformant, even though the OpenBindings specification's at-least-one-of rule would admit its shape.",
   "tests": [
     {
       "description": "https endpoint, location-only source",

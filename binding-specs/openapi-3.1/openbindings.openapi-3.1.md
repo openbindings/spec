@@ -12,7 +12,7 @@ this text does. Readers new to the kind can start at the overview (§4).
 
 **OA31-001 [convention]** A source of this kind carries or addresses an OpenAPI 3.1 description, and
 a binding naming it identifies one operation in it; this document gives their data meaning
-(Core §6).
+(OpenBindings §6).
 
 **OA31-002 [convention]** The candidate identifier is `openbindings.openapi-3.1@1`, spelled as
 [PB-01](../PROJECT-POLICY.md#pb-01-exact-project-identifiers) prescribes. The kind covers
@@ -52,7 +52,7 @@ the text governs. Examples name the vectors that carry them.
   requests and retrievals.
 - **Invocation**: one act on a binding, ending in exactly one outcome (§7).
 - **Context**: values the caller supplies beside the input value that are not what the
-  operation is about, such as a credential (Core §3). §11 defines the members this kind
+  operation is about, such as a credential (OpenBindings §3). §11 defines the members this kind
   reads.
 - **Native input**: the value the kind's interaction is formed from; here, the native
   request (§9.1). Value adaptation (§8) turns the operation's input value into it.
@@ -85,13 +85,13 @@ as do URI schemes and hosts (RFC 3986 §3.1, §3.2.2).
 
 ## 3. Authorities
 
-**OA31-008 [convention]** Each authority is incorporated at one edition, and "Core §x", "OAS §x" and
+**OA31-008 [convention]** Each authority is incorporated at one edition, and "OpenBindings §x", "OAS §x" and
 RFC sections cite these editions.
 This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md).
 
 | Authority | Edition | Governs |
 | --- | --- | --- |
-| OpenBindings Core | 0.2.0, above | The document model |
+| OpenBindings | 0.2.0, above | The document model |
 | OpenAPI Specification | [3.1.2](https://spec.openapis.org/oas/v3.1.2.html) | The description: paths, parameters, media, servers, security |
 | JSONata | jsonata-js at tag v2.2.2, commit `6c7e95fdbf4405a1e741852a7cd8cd985b4305bb`: the documentation in [`docs`](https://github.com/jsonata-js/jsonata/tree/6c7e95fdbf4405a1e741852a7cd8cd985b4305bb/docs) and the test suite in [`test/test-suite`](https://github.com/jsonata-js/jsonata/tree/6c7e95fdbf4405a1e741852a7cd8cd985b4305bb/test/test-suite) | String `input`, `output` and `failure` (§8.5) |
 | YAML | [1.2.2](https://yaml.org/spec/1.2.2/) | Description text (§5.2) |
@@ -113,14 +113,14 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | Form data | [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578), through OAS §4.8.15.3 | `multipart/form-data` content |
 | HTML 2.0 forms | [RFC 1866](https://www.rfc-editor.org/rfc/rfc1866) §8.2.1, through OAS Appendix E.4 | Line breaks in form-urlencoded content (§9.4) |
 | MIME media types | [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046) | Grounds of the text charset pins (§9.4, §10.2) |
-| ECMAScript | ECMA-262, 11th edition (2020), the edition Core §13.1 cites | JSONata regular expressions and number text (§8.5) |
+| ECMAScript | ECMA-262, 11th edition (2020), the edition OpenBindings §13.1 cites | JSONata regular expressions and number text (§8.5) |
 | XPath and XQuery Functions and Operators | [3.1](https://www.w3.org/TR/2017/REC-xpath-functions-31-20170321/), the W3C Recommendation of 21 March 2017, through the JSONata documentation | Picture strings of `$formatNumber`, `$formatInteger`, `$parseInteger`, `$fromMillis` and `$toMillis` (§8.5) |
 
 Informative: the WHATWG Fetch Standard (§9.8), W3C Secure Contexts (§9.6, §13) and IEEE
 754 (§8.5) are named as grounds of rules whose content this document states in full.
 
-**OA31-009 [convention]** Core governs first, then OAS 3.1.2 with what it incorporates, then this
-document where those are silent or ambiguous, and in the tolerances it names. Where two
+**OA31-009 [convention]** Apply OpenBindings first, then OAS 3.1.2 and the authorities it incorporates.
+This document governs where those are silent or ambiguous, and in the tolerances it names. Where two
 incorporated authorities differ, the rule meeting the difference names its choice.
 
 ## 4. Overview (informative)
@@ -301,7 +301,7 @@ outcomes.
 ### 5.1 Forms
 
 **OA31-010 [convention]** Source data is an object holding `document`, `location`, or both;
-members whose names begin with `x-` carry no meaning (compare Core §12). Absent data, other
+members whose names begin with `x-` carry no meaning (compare OpenBindings §12). Absent data, other
 values and any other member are not valid. It is valid only when it also satisfies the
 schema below, `location` meets the URI grammar of this table, and an embedded `document`
 passes the load gates of §5.2:
@@ -589,7 +589,7 @@ So `{application/vnd.acme+json, */*}` sends `application/vnd.acme+json`, `{text/
 
 **OA31-038 [pin]** The target applies the operation's request at most once. A request whose method
 is idempotent (RFC 9110 §9.2.2) may be repeated when no response to it was received;
-nothing else is sent again but as the next rule permits. Core §5.3's binding member
+nothing else is sent again but as the next rule permits. OpenBindings §5.3's binding member
 `idempotent` is not read. The losing reading treats `idempotent: true` as RFC 9110
 §9.2.2's "means to know", letting a claim repeat a request the server may have applied.
 
@@ -762,7 +762,7 @@ written as OA31-047 decides.
 evaluation failing, a pattern is an ECMA-262 (11th edition) `RegExp` pattern with
 JSONata's `i` and `m` flags and without `u`, with the pattern syntax and semantics of that
 edition's Annex B (B.1.4), which this document requires of every host though the edition
-requires it only of web browsers. The losing readings: Unicode semantics as Core §5.5 reads
+requires it only of web browsers. The losing readings: Unicode semantics as OpenBindings §5.5 reads
 OBI patterns, which changes `\p{..}` and astral matching; and the main grammar (§21.2.1)
 alone, under which `\u+041`, which Annex B reads as one or more `u` followed by `041`, is
 not a pattern.
@@ -1613,7 +1613,7 @@ hostile; context and the host belong to the caller. The rules cited carry the fo
   to the query, and a server repeating a key in a `Location` discloses it. Diagnostics and
   logs hold no credential and no URL carrying one.
 - **Retrieval is a read primitive** reaching anything the host can, internal addresses
-  included (Core §9). Hosts apply destination policy at every hop after name resolution,
+  included (OpenBindings §9). Hosts apply destination policy at every hop after name resolution,
   choose which schemes they dereference (`file:` and `data:` read local resources), and
   keep retrieved content out of refusals, diagnostics and pull output. Many references can
   aim many requests at a third party.

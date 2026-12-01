@@ -102,7 +102,7 @@
       "violates": ["ASYNC-D-01"]
     },
     {
-      "description": "content carrying JSON null is a present member (core presence rule) and is not an accepted content value",
+      "description": "content carrying JSON null is a present member (OpenBindings presence rule) and is not an accepted content value",
       "document": {
         "openbindings": "0.2.0",
         "operations": { "publishTask": {} },

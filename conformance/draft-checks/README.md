@@ -1,7 +1,7 @@
 # Focused source-model draft checks
 
 These cases exercise the proposed model in [the working specification](../../openbindings.md).
-They are separate from the core corpus and do not enter its manifest.
+They are separate from the OpenBindings corpus and do not enter its manifest.
 
 Run from the repository root:
 
@@ -15,7 +15,7 @@ The checks cover the derived structural schema, the document's schemas as §7
 defines them, their validity against the pinned 2020-12 meta-schemas, the
 same-document references OBI-12 covers in the document resource, and the
 `$dynamicAnchor` placement OBI-14 excludes. They also check the example files
-and the complete OBIs in the core, overview, and migration guide's JSON blocks,
+and the complete OBIs in JSON blocks in the OpenBindings specification, overview, and migration guide,
 including that each binding names a source of the document (OBI-07).
 
 [inventory.json](inventory.json) supplies documents and expected inventories.
@@ -42,5 +42,5 @@ checks do not cover absolute-URI references or OBI-12's extension to them,
 URI/identifier equality rules, OBI-11's reference forms (a malformed string is
 skipped, not reported), anchor uniqueness under OBI-13,
 dynamic evaluation, validation of operation values, exact JSON numbers, duplicate
-JSON members, or kind execution. Those remain work for the core corpus and
+JSON members, or kind execution. Those remain work for the OpenBindings corpus and
 SDKs described in [the draft status](../../SOURCE-MODEL-DRAFT.md).

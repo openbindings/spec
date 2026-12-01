@@ -4,13 +4,13 @@
 
 **Status: unreleased first-revision candidate.** This document proposes **`openbindings.mcp@1`** as the first project identifier for this family. The identifier has not been published and this candidate remains mutable. Publication will mint the exact, opaque identifier under project [PB-01](../PROJECT-POLICY.md#pb-01-exact-project-identifiers); later incompatible changes will require a different identifier under [PB-03](../PROJECT-POLICY.md#pb-03-published-meaning-and-revisions).
 
-**Core-model migration pending.** This candidate still uses fields from the pre-kind 0.2 draft, including `bindingSpec`, `location`, or `selector`. Its source and binding examples and conformance fixtures are candidate evidence only; they do not assert conformance to the current core `kind` model. Project publication requires revision against the current core and [PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness).
+**Migration to the OpenBindings document model is pending.** This candidate still uses fields from the pre-kind 0.2 draft, including `bindingSpec`, `location`, or `selector`. Its source and binding examples and conformance fixtures are candidate evidence only; they do not assert conformance to the current OpenBindings `kind` model. Project publication requires revision against that model and [PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness).
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHOULD", "SHOULD NOT", "MAY", and "OPTIONAL" are interpreted as described in BCP 14 when, and only when, they appear in all capitals.
 
 ## 2. Scope and incorporated authorities
 
-This is the openbindings project's binding specification for Model Context Protocol revision **2025-11-25**. Under this candidate's authority, it incorporates as normative the official repository at tag commit [`38c84e9f93ad191d9eb26d92b945d17bd0efcaf3`](https://github.com/modelcontextprotocol/modelcontextprotocol/tree/38c84e9f93ad191d9eb26d92b945d17bd0efcaf3): its prose under `docs/specification/2025-11-25` and generated `schema/2025-11-25/schema.json`. That incorporated authority governs JSON-RPC, initialization and version negotiation, Streamable HTTP, sessions, capability advertisement, pagination, and MCP entity and result shapes. This specification defines only the OpenBindings overlay by deliberate project policy, not because Core requires upstream deference.
+This is the openbindings project's binding specification for Model Context Protocol revision **2025-11-25**. Under this candidate's authority, it incorporates as normative the official repository at tag commit [`38c84e9f93ad191d9eb26d92b945d17bd0efcaf3`](https://github.com/modelcontextprotocol/modelcontextprotocol/tree/38c84e9f93ad191d9eb26d92b945d17bd0efcaf3): its prose under `docs/specification/2025-11-25` and generated `schema/2025-11-25/schema.json`. That incorporated authority governs JSON-RPC, initialization and version negotiation, Streamable HTTP, sessions, capability advertisement, pagination, and MCP entity and result shapes. This specification defines only the OpenBindings overlay by deliberate project policy, not because OpenBindings requires upstream deference.
 
 The accepted MCP revision envelope is the singleton `2025-11-25`. The MCP handshake and negotiation algorithm remain upstream's; after negotiation, another revision is refused before listing or invocation (**MCP-P-01**). Later MCP revisions do not silently alter this identifier.
 
@@ -83,7 +83,7 @@ MCP listings declare no per-tool security metadata, so none is synthesized into 
 
 ### 9.5. Transform positions
 
-This specification defines no context bindings at transform positions. Transforms evaluate in the core's closed environment, unaugmented.
+This specification defines no context bindings at transform positions. Transforms evaluate in the OpenBindings specification's closed environment, unaugmented.
 
 ## 10. Conformance
 
@@ -103,5 +103,5 @@ Conformance fixtures keyed to these identifiers are maintained in the project co
 ## 11. References
 
 - Model Context Protocol 2025-11-25, official source snapshot at commit `38c84e9f93ad191d9eb26d92b945d17bd0efcaf3`.
-- The OpenBindings core specification, `openbindings.md` in this repository.
+- The OpenBindings specification, `openbindings.md` in this repository.
 - BCP 14: RFC 2119 and RFC 8174.

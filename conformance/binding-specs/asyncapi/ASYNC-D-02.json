@@ -3,7 +3,7 @@
   "bindingSpec": "openbindings.asyncapi@1",
   "section": "4",
   "description": "`location`, when present, is an absolute URI addressing the AsyncAPI document itself. A bare filesystem path is a relative reference in form and is not a conformant location. This family is artifact-located: connection targets come from the artifact's servers, not from location.",
-  "notes": "Relative-in-form location values violate this candidate family rule. Current Core has no source location field; the former OBI-D-05 overlap has been removed from these fixtures.",
+  "notes": "Relative-in-form location values violate this candidate family rule. The current OpenBindings document model has no source location field; the former OBI-D-05 overlap has been removed from these fixtures.",
   "tests": [
     {
       "description": "https document address",

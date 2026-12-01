@@ -6,6 +6,13 @@
   "type": "object",
   "required": ["format", "records"],
   "additionalProperties": false,
+  "$defs": {
+    "documentRules": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
   "properties": {
     "format": {
       "const": "openbindings.binding-spec-adjudications@1"
@@ -47,20 +54,22 @@
           },
           "authority": {
             "type": "object",
-            "required": ["upstreamFact", "coreRules", "bindingRules"],
+            "required": ["upstreamFact", "bindingRules"],
+            "oneOf": [
+              { "required": ["documentRules"] },
+              { "required": ["coreRules"] }
+            ],
             "additionalProperties": false,
             "properties": {
               "upstreamFact": {
                 "type": "string",
                 "minLength": 1
               },
+              "documentRules": { "$ref": "#/$defs/documentRules" },
               "coreRules": {
-                "type": "array",
-                "uniqueItems": true,
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                }
+                "$comment": "Historical field in adjudications recorded on 2026-07-23.",
+                "$ref": "#/$defs/documentRules",
+                "deprecated": true
               },
               "bindingRules": {
                 "type": "array",
@@ -78,7 +87,7 @@
           },
           "owner": {
             "enum": [
-              "core-spec",
+              "openbindings-spec",
               "binding-spec",
               "fixtures",
               "implementation",
@@ -99,7 +108,7 @@
               "corpus-format-revision",
               "pre-launch-behavior-revision",
               "binding-revision",
-              "core-revision",
+              "openbindings-revision",
               "no-change"
             ]
           },

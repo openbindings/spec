@@ -3,12 +3,12 @@
 **Status: pre-kind candidate corpus.** The fixture formats and family rules in
 this subtree target the unpublished binding-specification candidates, which
 still use the earlier `bindingSpec`, `location`, and `selector` source shape.
-The OpenAPI candidates have migrated to the current core and have no evidence
+The OpenAPI candidates have migrated to the current OpenBindings specification and have no evidence
 here. The dedicated verifier checks consistency with the unmigrated
 candidates. A passing run
 does not establish that a synthesized or embedded OBI conforms to the current
-core `kind` model. The candidates and this corpus must be migrated together
-before they can serve as current Core integration evidence.
+OpenBindings `kind` model. The candidates and this corpus must be migrated together
+before they can serve as current OpenBindings integration evidence.
 
 Source fixtures (D-rules) and portable processor scenarios (P-rules) for the
 six standalone brownfield synthesis binding specifications, keyed to each specification under
@@ -24,8 +24,8 @@ six standalone brownfield synthesis binding specifications, keyed to each specif
 | graphql  | `openbindings.graphql@1`  | [`graphql/openbindings.graphql.md`](../../binding-specs/graphql/openbindings.graphql.md)     | GQL-D-01..05   | GQL-P-01..09      |
 
 This is a per-family subcorpus, governed by the family binding
-specifications, not by the core rules (OBI-01 to OBI-13). It lives alongside
-the core corpus but is verified separately: the core tooling
+specifications, not by the OpenBindings rules (OBI-01 to OBI-13). It lives alongside
+the OpenBindings corpus but is verified separately: the OpenBindings tooling
 (`verify-corpus.mjs`, `generate-conformance-manifest.mjs`) scans only
 `document/` and `scenarios/`, so it neither picks up nor is broken by this
 directory. The dedicated verifier is `scripts/verify-binding-specs.mjs`
@@ -38,7 +38,7 @@ fixtures live in six specification directories; processor scenarios live in
 [`processor/`](processor/), and synthesis scenarios live in
 [`synthesis/`](synthesis/).
 
-As with the core corpus, fixtures are reference material, not part of any
+As with the OpenBindings corpus, fixtures are reference material, not part of any
 specification: each family spec's prose is the sole source of conformance,
 where prose and corpus disagree the prose governs, and a rule without
 fixtures is no less binding.
@@ -60,11 +60,11 @@ family rule. The verdict is defined precisely:
   a processor **nothing to refuse**. Where resolution would require a live
   source (a location-only source), a grammar-valid document is a positive:
   the inconclusive remainder follows the candidate family's validation
-  posture, not a current core document-conformance verdict.
+  posture, not a current OpenBindings document conformance verdict.
 
-These embedded documents use the pre-kind draft shape and are not current
-0.2.0 core-conformance examples. In this candidate corpus, `valid` reports
-only the named family rule; any listed former core-rule overlaps are historical
+These embedded documents use the pre-kind draft shape and do not demonstrate
+conformance to the current OpenBindings 0.2.0 draft. In this candidate corpus, `valid` reports
+only the named family rule; any listed former overlaps with OpenBindings rules are historical
 fixture metadata to remove during migration.
 
 Two boundaries keep the verdicts honest:
@@ -78,7 +78,7 @@ Two boundaries keep the verdicts honest:
   tests takes the family's artifact processor — a KDL descriptor parser for
   usage, a protobuf compiler for grpc/connect, an AsyncAPI processor
   for that family. A validator without the capability reports those tests
-  inconclusive rather than passing or failing them, mirroring the core
+  inconclusive rather than passing or failing them, mirroring the OpenBindings
   posture that an undecided rule is undetermined, not violated. Type-level and grammar-level tests
   (content JSON type, address form, selector spelling) are decidable by any
   validator.
@@ -267,7 +267,8 @@ Discrepancies discovered while executing this corpus are classified in
 [`adjudications.json`](adjudications.json), validated by
 [`adjudication.schema.json`](adjudication.schema.json). A record identifies
 the governing upstream fact and rules, the owning layer, the smallest
-resolution, compatibility consequences, and permanent evidence. A passing
+resolution, compatibility consequences, and permanent evidence. New records
+list the OpenBindings rule identifiers in `authority.documentRules`. A passing
 test is not itself authority: an implementation defect is fixed in code, a
 fixture defect in the corpus, and a semantic correction to a published
 binding specification follows its errata/revision discipline.
@@ -306,8 +307,8 @@ as described below. Author an assertion for an identified issue, not as an
 unexplained golden file.
 
 Revision 4 renames the binding identity member `bindingRef` to
-`bindingSelector`, tracking the core rename of the binding member `ref` to
-`selector`. Alongside it the usage corpus renames the coverage-identity
+`bindingSelector`, following the change from `ref` to `selector` in the
+OpenBindings draft. Alongside it the usage corpus renames the coverage-identity
 spellings that carried the old word: the reason code
 `usage.no_unique_command_ref` becomes `usage.no_unique_command_selector`, and
 the sentinel `sourceRef` prefix `ambiguous-ref:` becomes
@@ -315,14 +316,14 @@ the sentinel `sourceRef` prefix `ambiguous-ref:` becomes
 source-local unit, not the binding member. Nothing else changes.
 
 Revision 5 adds `dependency` as a coverage scope for source interactions
-represented as targetless Core dependencies. A represented entry uses its
+represented as targetless OpenBindings dependencies. A represented entry uses its
 source identity and carries neither an operation key nor a binding selector.
 Selecting all inbound slots and exposing these records are reference-tooling
 promises; dependency identity and role direction remain binding meaning.
 Revision-4 files remain valid and unchanged.
 
 A scenario's `source` is a legacy synthesis-request payload: `location`,
-`content`, or both. It is not a current core Source object. Its artifact
+`content`, or both. It is not a current OpenBindings Source object. Its artifact
 representations do not depend on a project interface.
 
 The three scenario counts stated in this file are derived, not maintained by
@@ -332,7 +333,7 @@ corpus disagree; a count worth publishing is worth failing on.
 
 ### What a synthesis scenario may pin
 
-A portable binding-conformance assertion may require only what Core, the
+A portable binding-conformance assertion may require only what OpenBindings, the
 governing binding specification, or an incorporated authority defines.
 Interface-specific expectations belong in the interface's own suite.
 Reference-strategy assertions cannot reject an independent generator's
@@ -352,10 +353,10 @@ not make that name compulsory unless an authority fixes it. Reference
 assertions may retain chosen names and shapes. Their conditional
 semantic fact and their additional strategy expectation must be separated.
 
-- Authority-defined members include Core's document model and JSON Schema
-  keywords. Their meaning remains portable.
+- Authority-defined members include fields defined by the OpenBindings document model and keywords
+  defined by JSON Schema. Their meaning remains portable.
 - Artifact-supplied operation identifiers, parameter names, and media types
-  retain their source meaning. This does not require reusing them as Core
+  retain their source meaning. This does not require reusing them as OpenBindings
   operation keys or operation-facing fields.
 - Strategy-selected keys, schema factoring, and generated field names may be
   checked for reference-tooling regression. The chosen spelling is not
@@ -368,7 +369,7 @@ new assertion verb.
 ## Fixture file format
 
 One JSON file per rule, in the family's directory, named for the rule
-(`usage/USAGE-D-02.json`). The shape derives from the core corpus's
+(`usage/USAGE-D-02.json`). The shape derives from the OpenBindings corpus's
 [`fixture.schema.json`](../fixture.schema.json) with three changes, pinned
 by this subtree's own [`fixture.schema.json`](fixture.schema.json):
 
@@ -379,15 +380,15 @@ by this subtree's own [`fixture.schema.json`](fixture.schema.json):
 - `section` cites the **family** specification's section — the section the
   rule is substantively defined in (`"5"` for content rules, `"4"` for
   location rules, `"7"` for selector rules; the family specs share this
-  skeleton) — never a core-spec section.
+  skeleton) — never a section of the OpenBindings specification.
 
-`violates` keeps the core corpus's **minimum-set semantics** verbatim: for
+`violates` keeps the OpenBindings corpus's **minimum-set semantics** verbatim: for
 a negative fixture, a tool that reports violated rules at all must report
 at least the listed set; supersets are never a defect, and exact-set
-checking is not a valid strictness. A current Core rule appears in `violates` only when it truly applies
-to a current Core field; the former OBI-D-05 overlap for candidate `location`
-was removed because Core no longer defines that member. The optional file-level `notes` field documents authoring
-intent, exactly as in the core corpus.
+checking is not a valid strictness. A current OpenBindings rule appears in `violates` only when it truly applies
+to a current OpenBindings field; the former OBI-D-05 overlap for candidate `location`
+was removed because OpenBindings no longer defines that member. The optional file-level `notes` field documents authoring
+intent, exactly as in the OpenBindings corpus.
 
 ## Coverage
 
@@ -458,13 +459,13 @@ directory, and `bindingSpec`; the cited `section` exists in the family
 spec; every family D-rule extracted from the six specifications is either
 fixtured here or listed as deferred in this README; every negative test
 carries `violates`, and every `violates` entry names a rule the family spec
-or the core spec actually defines. Processor scenario files validate against
+or the OpenBindings specification actually defines. Processor scenario files validate against
 their own schema; family, identifier, section, scenario ids, and every
 referenced P-rule are cross-checked verbatim against the owning family
 specification. The verifier requires complete P-rule citation coverage for all six
 standalone specifications. Synthesis and
 invocation-fidelity scenario citations must likewise exist verbatim in their
-owning family specification or, for an OBI citation, in Core; no legacy-token
+owning family specification or, for an OBI citation, in OpenBindings; no legacy-token
 or pattern-only fallback is accepted. Synthesis scenario files are also
 checked for all six specifications, including target/disposition consistency.
 It asserts this README's three scenario counts against the corpus, and probes the
@@ -492,7 +493,7 @@ newly published rule) following the format above, then run
 and legible; embed content whenever a test's verdict depends on resolution.
 
 The corpus is currently aligned with each family's unreleased first `@1`
-candidate under Core 0.2.0 semantics. No binding family has been published.
+candidate under OpenBindings 0.2.0 semantics. No binding family has been published.
 Operation Graph is the eighth candidate family; its invocation-only composition semantics use the
 separate [`operation-graph/`](../operation-graph/) corpus because the graph's
 operation contracts live in the containing OBI rather than a standalone

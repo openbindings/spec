@@ -8,7 +8,7 @@ A document given as a JSON value (`document`) stands for its serialization as UT
 
 ## Status
 
-The core files in `document/` and `scenarios/` test the current unreleased
+The fixtures in `document/` and `scenarios/` test the current unreleased
 sources text, including binding source references under OBI-07, source data,
 binding data, contained schema references, and OBI-14. The manifest indexes
 these cases. This is a qualification baseline, not a claim that any SDK passes it.
@@ -47,9 +47,9 @@ Each row names a rule of §10 or a section of `openbindings.md`, the files that 
 | OBI-12 | `document/OBI-12.json` | Same-document pointers and plain names must identify inventoried schemas. Pointers may enter identified and nested resources while preserving bases. References into any contained resource, including initial dynamic resolution, must identify a schema: missing pointers, maps, undeclared or repeated names fail. Absolute and relative resource references use exact OBI-13 identity; host-case and percent-encoding variants stay external. Source data and binding data never supply schemas or anchors, and a pointer into either identifies no schema. Malformed references within identified resources stay undefined. Document dynamic-anchor declarations separately violate OBI-14. |
 | OBI-13 | `document/OBI-13.json` | Duplicate plain names in the document resource and duplicate comparable IDs, including empty fragments, dot segments and nested relative IDs. Exact host case and percent-encoding stay distinct. Malformed or uncompared IDs do not collide. Duplicate anchors in an identified resource do not violate OBI-13 and, without a reference to that name, do not violate OBI-12. Objects at schema positions count even if meta-schema-invalid. |
 | OBI-14 | `document/OBI-14.json` | Document-resource dynamic anchors violate the rule in unused schemas entries and operation schemas, including malformed member values. Identified resources are permitted. Data under const, enum and unknown keywords, in extensions, binding data and source data is outside the schema inventory. |
-| 12 | `document/section-12.json` | Extensions on OBI-defined objects leave the document conforming; an x- member named like a core field remains an extension. A member beginning X- is not an extension. Scenarios also show that extensions change no core meaning. |
+| 12 | `document/section-12.json` | Extensions on OBI-defined objects leave the document conforming; an x- member named like an OBI-defined field remains an extension. A member beginning X- is not an extension. Scenarios also show that extensions change no meaning in the OpenBindings document model. |
 
-Per-family protocol rules (`…-P-…`, e.g. `GRPC-P-04`, `CONN-P-06`) are each family's binding-specification obligations and live in the [`binding-specs/`](binding-specs/README.md) subcorpus rather than the core rule format. Its portable processor scenarios cover every P-rule of the six standalone brownfield synthesis families without prescribing an SDK configuration API. The repository verifier checks their shape and rule coverage; they become cross-implementation execution evidence only when family adapters run them against independent processors. The invocation-only Operation Graph binding has its own identity-law and execution corpus because its operation contracts come from the containing OBI rather than its source document. Mirrored reference-SDK behavioral suites remain additional implementation evidence, not a substitute for those portable scenarios.
+Per-family protocol rules (`…-P-…`, e.g. `GRPC-P-04`, `CONN-P-06`) are each family's binding-specification obligations and live in the [`binding-specs/`](binding-specs/README.md) subcorpus rather than the OpenBindings rule format. Its portable processor scenarios cover every P-rule of the six standalone brownfield synthesis families without prescribing an SDK configuration API. The repository verifier checks their shape and rule coverage; they become cross-implementation execution evidence only when family adapters run them against independent processors. The invocation-only Operation Graph binding has its own identity-law and execution corpus because its operation contracts come from the containing OBI rather than its source document. Mirrored reference-SDK behavioral suites remain additional implementation evidence, not a substitute for those portable scenarios.
 
 [`reference-sdk-correspondence.json`](reference-sdk-correspondence.json) records the
 public Go/TypeScript role and family-name correspondence used for the 0.2.0
@@ -62,7 +62,7 @@ guesswork.
 
 ## Subcorpora
 
-Two pre-kind candidate subcorpora live alongside the current core corpus, each with its own fixture format. Their verifiers check consistency against unpublished family candidates, not conformance of embedded or generated OBIs to the current core `kind` model. The core tooling below scans `document/` and `scenarios/`; the subcorpora have separate repository verifiers and execution harnesses:
+Two pre-kind candidate subcorpora live alongside the current OpenBindings corpus, each with its own fixture format. Their verifiers check consistency against unpublished family candidates, not conformance of embedded or generated OBIs to the current OpenBindings `kind` model. The OpenBindings tooling below scans `document/` and `scenarios/`; the subcorpora have separate repository verifiers and execution harnesses:
 
 | Subcorpus | Covers | Verifier |
 |---|---|---|
@@ -140,7 +140,7 @@ A fixture test is identified by its file and position, `document/OBI-12.json#/te
 
 ## Scenario format
 
-What a document means beyond whether it conforms is tested by portable scenarios in format `openbindings.core-scenarios@4`, described by `scenario.schema.json`. Each file in `scenarios/` declares the `section` that answers its cases and is named after it (`5.5-values.json`). A scenario names an action, the given input, and what the document means for it. The format standardizes no SDK method, exception type, diagnostic text, validation library, or report serialization: an adapter translates its implementation's native surface to these inputs and outcomes.
+What a document means beyond whether it conforms is tested by portable scenarios in format `openbindings.document-scenarios@4`, described by `scenario.schema.json`. Each file in `scenarios/` declares the `section` that answers its cases and is named after it (`5.5-values.json`). A scenario names an action, the given input, and what the document means for it. The format standardizes no SDK method, exception type, diagnostic text, validation library, or report serialization: an adapter translates its implementation's native surface to these inputs and outcomes.
 
 Each scenario carries `id` (its file's prefix and a number, such as `VALUES-07`, unique in the corpus and never reused), `description` (what the document means, citing the section or rule that says so), `action`, `given`, and `expected`.
 

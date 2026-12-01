@@ -1,5 +1,5 @@
 {
-  "format": "openbindings.core-scenarios@4",
+  "format": "openbindings.document-scenarios@4",
   "section": "5.1",
   "description": "Which operation a string identifies, and that operation's bindings: a string identifies an operation exactly when it equals the operation's key or one of its aliases, and the operation's bindings are those whose operation member holds its key (section 5.1, Aliases).",
   "scenarios": [
@@ -98,7 +98,7 @@
     },
     {
       "id": "NAMES-04",
-      "description": "A binding's deprecated, preference, and data members do not remove it from its operation's bindings (section 5.3): deprecation recommends migrating away, preference expresses author preference among them, and data's presence and value carry no core meaning.",
+      "description": "A binding's deprecated, preference, and data members do not remove it from its operation's bindings (section 5.3): deprecation recommends migrating away, preference expresses author preference among them, and data's presence and value carry no meaning in the OpenBindings document model.",
       "action": "resolve-operation",
       "given": {
         "document": {
@@ -160,7 +160,7 @@
     },
     {
       "id": "NAMES-05",
-      "description": "An x-aliases extension adds no identifier: an extension never changes the meaning of a core field (section 12).",
+      "description": "An x-aliases extension adds no identifier: an extension never changes the meaning of an OBI-defined field (section 12).",
       "action": "resolve-operation",
       "given": {
         "document": {
