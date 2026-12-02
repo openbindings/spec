@@ -155,7 +155,7 @@
     },
     {
       "id": "EXAMPLES-05",
-      "description": "An example value that fails its schema makes the claim false; an example never changes the contract its schema states (section 5.1).",
+      "description": "An example value that fails its schema makes the claim false; an example never changes what its schema admits (section 5.1).",
       "action": "check-examples",
       "given": {
         "document": {
@@ -192,7 +192,7 @@
     },
     {
       "id": "EXAMPLES-06",
-      "description": "Each example's claim is read against the schema alone; other examples do not narrow the contract (section 5.1).",
+      "description": "Each example's claim is read against the schema alone; other examples do not narrow what it admits (section 5.1).",
       "action": "check-examples",
       "given": {
         "document": {
@@ -246,7 +246,7 @@
     },
     {
       "id": "EXAMPLES-07",
-      "description": "An example value outside an enum makes the claim false; the example does not change the contract (section 5.1).",
+      "description": "An example value outside an enum makes the claim false; the example does not change what the schema admits (section 5.1).",
       "action": "check-examples",
       "given": {
         "document": {

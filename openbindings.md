@@ -52,9 +52,7 @@ See `EDITORS.md` for the current editor roster.
 
 ## Status of this document
 
-This is **version 0.2.0** of the OpenBindings specification. This text is the unreleased working draft of that version; the latest release is **0.1.0** (immutable released snapshots live under `versions/`). It is pre-1.0, and minor-version revisions may include breaking changes per [§8. Versioning](#8-versioning). Substantive changes are recorded in `CHANGELOG.md` and cite rule identifiers (`OBI-##`) where applicable, each under the version it belongs to.
-
-**Sources revision.** This working draft returns `sources` to the document. Each source carries a `kind` and optional `data`; each binding names its source and carries optional `data` of its own; both are read under the source's kind. There is no `resources` map and no binding `kind`. [SOURCE-MODEL-DRAFT.md](SOURCE-MODEL-DRAFT.md) records the decisions and migration status. Earlier 0.2 corpora and kind candidates have not been migrated wholesale; they are not evidence for this revised model.
+This is **version 0.2.0** of the OpenBindings specification. This text is the unreleased working draft of that version; the latest release is **0.1.0** (immutable released snapshots live under `versions/`). It is pre-1.0, and minor-version revisions may include breaking changes per [§8. Versioning](#8-versioning). Substantive changes are recorded in `CHANGELOG.md` and cite rule identifiers (`OBI-##`) where applicable, each under the version it belongs to. [SOURCE-MODEL-DRAFT.md](SOURCE-MODEL-DRAFT.md) records the decisions of this draft's sources revision and its migration status.
 
 ## License and intellectual property
 
@@ -68,7 +66,7 @@ before the final 0.2 release.
 
 ## Notational conventions
 
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals.
+The key word "MAY" in this document is to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, it appears in all capitals.
 
 JSON shown inline in this document is illustrative unless the surrounding prose explicitly states a requirement. A paragraph that begins with **Note** is informative: it explains the text before it and adds no requirement. A file or directory named by a relative path, such as `CHANGELOG.md` or `binding-specs/`, is in the specification repository, <https://github.com/openbindings/spec>.
 
@@ -319,6 +317,8 @@ An OBI document is a JSON text ([RFC 8259](https://www.rfc-editor.org/rfc/rfc825
 
 **Presence.** For every optional field, presence is distinct from value: a field present with the JSON value `null` is present, and a field is absent only when omitted.
 
+**Descriptions.** Every `description` field holds text for people. This specification defines no markup for it: markup an author writes there, such as CommonMark, is part of the text and has no meaning of its own here.
+
 **Author claims.** Some of what a document says is its author's claim, namely:
 
 - an operation's `examples` ([§5.1](#51-operations));
@@ -389,7 +389,7 @@ A source is the document's name for something its bindings realize operations th
 
 A source's key follows OBI-04; member names within its data are ordinary data and are not constrained by that rule. A source need not be named by any binding. Nothing relates two sources to each other: one artifact read under two kinds is two sources, each carrying or addressing it.
 
-This specification never reads a source's data, or anything inside it, as a schema. A schema reference that points into `sources` identifies no schema the document contains, and so violates [OBI-12](#10-conformance); an `$id` inside a source's data identifies nothing to the document's schemas ([§7.2](#72-the-document-as-embedding)). Source data may hold JSON Schemas of any dialect, or whole documents that contain them; what they mean is for the source's kind.
+This specification never reads a source's data, or anything inside it, as a schema ([§7](#7-reference-resolution)). Source data may hold JSON Schemas of any dialect, or whole documents that contain them; what they mean is for the source's kind.
 
 **Note.** The source is the entry; the artifact or service is what its data holds or addresses; and the kind is neither one's format. A source may hold an OpenAPI 3.1 document while its kind is `example.openapi@1`, the name of one way of reading such documents and the bindings that use them.
 
@@ -416,7 +416,7 @@ A binding object has these fields ([OBI-02](#10-conformance)):
 
 The operation's tags, deprecation, and examples are not part of the claim. Each binding claims to realize the operation on its own.
 
-**Idempotency.** `idempotent: true` is the binding author's claim ([§5](#5-document-model)) that repeating the operation through this binding produces no additional intended operation-level effects after the first application. The repetitions the claim covers use the same input; whatever else the realization is given, such as a credential or a deadline, differs only in ways that do not affect the operation's intended effects. `idempotent: false` claims that some such repetition through it can produce additional intended effects, and absence claims neither. Bindings of one operation may differ: a binding whose realization deduplicates retried requests can claim `true` beside one that does not. The claim does not imply that authorization, billing, or audit effects repeat without consequence. The claim covers only repetitions that all go through this binding.
+**Idempotency.** `idempotent: true` is the binding author's claim ([§5](#5-document-model)) that repeating the operation through this binding produces no additional intended operation-level effects after the first application. The repetitions the claim covers use the same input, that is, equal JSON values (JSON Schema Core §4.2.2: objects compared member by member in any order, arrays item by item in order); whatever else the realization is given, such as a credential or a deadline, differs only in ways that do not affect the operation's intended effects. `idempotent: false` claims that some such repetition through it can produce additional intended effects, and absence claims neither. Bindings of one operation may differ: a binding whose realization deduplicates retried requests can claim `true` beside one that does not. The claim does not imply that authorization, billing, or audit effects repeat without consequence. The claim covers only repetitions that all go through this binding.
 
 **Note.** The claim concerns intended operation-level effects, not returned values, timing, or other per-attempt observations. A read of changing state can be idempotent while returning different values, and so can a deletion whose later attempts report absence. The claim does not imply that the operation, through this binding or any other, is safe, read-only, deterministic, cacheable, or harmless.
 
@@ -442,7 +442,7 @@ Multiple dependencies MAY reference the same operation, including with different
 
 ### 5.5. Schemas
 
-Operation `input` and `output` hold schemas inline. The top-level `schemas` map holds named JSON Schemas, which schemas reference with `$ref` (for example, `{"$ref": "#/schemas/Task"}`). Every `schemas` entry is a schema the document contains, whether or not anything references it; nothing in `sources` is one ([§5.2](#52-sources), [§7](#7-reference-resolution)).
+Operation `input` and `output` hold schemas inline. The top-level `schemas` map holds named JSON Schemas, which schemas reference with `$ref` (for example, `{"$ref": "#/schemas/Task"}`). Every `schemas` entry is a schema the document contains, whether or not anything references it ([§7](#7-reference-resolution)).
 
 [OBI-10](#10-conformance) requires every schema the document contains ([§3](#3-terminology)) to be valid against the [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) meta-schemas; an invalid one, such as `{"type": 42}`, violates it.
 
@@ -475,11 +475,11 @@ Where validity depends on an undefined result, whether the value satisfies the s
 
 Where `input` or `output` is absent, no corresponding schema is stated ([§5.1](#51-operations)), and a value neither satisfies nor fails one.
 
-**Schemas from other documents (informative).** A schema means what this specification and JSON Schema 2020-12 give it at its position in this document, whatever document it was written for. A schema inside a source's data, such as an OpenAPI component, is none of the document's schemas.
+**Schemas from other documents (informative).** A schema means what this specification and JSON Schema 2020-12 give it at its position in this document, whatever document it was written for. A schema inside a source's data, such as an OpenAPI component, is none of the document's schemas ([§7](#7-reference-resolution)).
 
 - **Dialect.** It is read as 2020-12. OpenAPI 3.0's `nullable: true` is an unknown keyword there, so `{"type": "string", "nullable": true}` admits no `null`. Draft-07's array form of `items` violates OBI-10, and its `dependencies` is not evaluated.
 - **References.** Its same-document references are read from the OBI root unless it or an enclosing schema declares `$id`. `#/components/schemas/User` identifies nothing in an OBI, and `#/schemas/Owner` identifies this document's `Owner`.
-- **Declarations.** Its `$id`s and anchors are declared where it sits, whether or not anything references it. A `schemas` entry whose `$id` names a schema published elsewhere is the document's schema for that URI. The same schema at two positions makes its declarations at both, so one that declares any `$id`, or an anchor in the document resource, violates OBI-13.
+- **Declarations.** Its `$id`s and anchors are declared where it sits, whether or not anything references it. A `schemas` entry whose `$id` names a schema published elsewhere is the document's schema for that URI. The same schema at two positions makes its declarations at both. It violates OBI-13 where an `$id` it declares resolves to the same compared URI at both, as an absolute `$id` does, or where both put one of its anchors in the document resource. A relative `$id` under two different enclosing bases resolves to two URIs, which do not collide.
 
 ---
 
@@ -561,7 +561,7 @@ JSON Schema lets the format that embeds a schema determine its initial base URI 
 
 **Note.** An implementation that needs a base URI to evaluate the document's schemas may mint any absolute URI it uses for nothing else, for example a fresh `urn:uuid:` URI. Since no reference can name it, the choice affects neither what any reference identifies nor conformance.
 
-The **schema resources the document contains** are the document resource and each resource begun by a schema the document contains that declares `$id`; nothing in `sources` or in binding `data` is one. A reference **resolves into** a resource that an `$id` begins when its value, resolved against its base URI and without its fragment, equals that `$id` as [OBI-13](#10-conformance) compares `$id`s. It does so only through that `$id`, so a resource whose `$id` OBI-13 leaves out of its comparison is never resolved into.
+The **schema resources the document contains** are the document resource and each resource begun by a schema the document contains that declares `$id`. A reference **resolves into** a resource that an `$id` begins when its value, resolved against its base URI and without its fragment, equals that `$id` as [OBI-13](#10-conformance) compares `$id`s. It does so only through that `$id`, so a resource whose `$id` OBI-13 leaves out of its comparison is never resolved into.
 
 ### 7.3. Same-document references
 
@@ -570,7 +570,7 @@ In the document resource, a same-document reference identifies as follows:
 1. **Decoding.** Its fragment is percent-decoded once. A fragment that does not decode to valid UTF-8 identifies nothing.
 2. **Empty reference or fragment.** An empty reference or an empty fragment, such as `#`, identifies the OBI document itself, not the schema that contains it.
 3. **JSON Pointer.** A decoded fragment that begins with `/`, such as that of `#/schemas/Task`, is a JSON Pointer evaluated per [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901) §4 from the document root. A valid pointer identifies the location it reaches. One that is not valid, or reaches no location, identifies nothing.
-4. **Plain name.** Any other decoded fragment is a plain name, and identifies a schema in the document resource that declares it ([§7.2](#72-the-document-as-embedding)).
+4. **Plain name.** Any other decoded fragment is a plain name. One declared exactly once in the document resource identifies the schema that declares it ([§7.2](#72-the-document-as-embedding)). One declared more than once there, each `$anchor` and each `$dynamicAnchor` that declares it counting once, identifies nothing (JSON Schema Core §8.2.2), as does one declared nowhere in it.
 
 An `$anchor` or `$dynamicAnchor` declares a plain name only when its value is a string matching, as a whole, the grammar of JSON Schema Core §8.2.2. One whose value does not match violates [OBI-10](#10-conformance).
 
@@ -732,13 +732,13 @@ That value is the version it declares. A repeated member name elsewhere does not
 | ---- | ---------------- | ----------------- |
 | `{"openbindings":"0.2.0","operations":{}}` | 0.2.0 | Conforms. |
 | `{"openbindings":"0.2.7+build.5","operations":{}}` | 0.2.7+build.5 | Conforms; patch number and build metadata carry no meaning. |
-| `{"openbindings":"0.3.0","operations":{}}` | 0.3.0 | Not governed by them: 0.3's text governs it. |
-| `{"openbindings":"0.2.0-rc.1","operations":{}}` | 0.2.0-rc.1 | Not governed by them: that prerelease's text governs it. |
+| `{"openbindings":"0.3.0","operations":{}}` | 0.3.0 | Not governed by them: governed by 0.3's text once one is published, otherwise not assessed. |
+| `{"openbindings":"0.2.0-rc.1","operations":{}}` | 0.2.0-rc.1 | Not governed by them: governed by that prerelease's text once one is published, otherwise not assessed. |
 | `{"openbindings":"0.2.0","description":"\ud800","operations":{}}` | 0.2.0 | Violates OBI-01: the escape denotes an unpaired surrogate. |
 | `{"openbindings":"0.2.0","openbindings":"0.3.0","operations":{}}` | None: the member is repeated | Violates OBI-01. |
 | `{"operations":{}}` | None | Violates OBI-02 and OBI-03. |
 
-**Release policy.** While pre-1.0, minor versions may include breaking changes, per pre-1.0 SemVer convention. Changes to the guarantees for kinds are breaking: kind comparison ([§6](#6-kinds)); data values and presence ([§5](#5-document-model), [§5.3](#53-bindings), [§5.2](#52-sources)); the binding's `source` reference ([§5.3](#53-bindings)); the boundary between kind interpretation and the document's schemas ([§6](#6-kinds), [§7](#7-reference-resolution)); operation value representation ([§5](#5-document-model), invariant 1); and binding realization claims ([§5.3](#53-bindings)). Such changes are recorded as breaking in the changelog, whether or not a particular kind's definition is affected.
+**Release policy.** While pre-1.0, minor versions may include breaking changes, per pre-1.0 SemVer convention. This withdraws 0.1.0's promise that, within the same major version, existing fields neither change meaning nor are removed: under SemVer's rule for major version zero, anything may change at any time ([SemVer 2.0.0](https://semver.org/spec/v2.0.0.html) §4), so 0.2 removes and changes 0.1 fields, and software reads each document by the line it declares (above). Changes to the guarantees for kinds are breaking: kind comparison ([§6](#6-kinds)); data values and presence ([§5](#5-document-model), [§5.3](#53-bindings), [§5.2](#52-sources)); the binding's `source` reference ([§5.3](#53-bindings)); the boundary between kind interpretation and the document's schemas ([§6](#6-kinds), [§7](#7-reference-resolution)); operation value representation ([§5](#5-document-model), invariant 1); and binding realization claims ([§5.3](#53-bindings)). Such changes are recorded as breaking in the changelog, whether or not a particular kind's definition is affected.
 
 ### 8.2. `version` field (interface-version label)
 
@@ -836,7 +836,7 @@ Per [RFC 6838](https://www.rfc-editor.org/rfc/rfc6838), under the vendor tree:
 - **Interoperability considerations:** see [§10. Conformance](#10-conformance)
 - **Published specification:** this specification
 - **Applications that use this media type:** tools that produce or consume OpenBindings documents
-- **Fragment identifier considerations:** JSON Pointer per [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901), or a plain name declared by `$anchor` in the document resource ([§7.3](#73-same-document-references); JSON Schema Core §8.2.2). Such a fragment identifies a location in the representation. The document resource itself has no portable, externally nameable base, so its schemas cannot be addressed from outside the document as schema resources ([§7.2](#72-the-document-as-embedding)). This departs from [RFC 6839](https://www.rfc-editor.org/rfc/rfc6839) §3.1, under which a `+json` type takes the fragment syntax of `application/json`, which defines none. `application/schema+json` makes the same departure for the same reason: the document embeds JSON Schema, whose same-document references use these fragments
+- **Fragment identifier considerations:** JSON Pointer per [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901), or a plain name declared by `$anchor` in the document resource ([§7.3](#73-same-document-references); JSON Schema Core §8.2.2). Such a fragment identifies a location in the representation. The document resource itself has no portable, externally nameable base, so its schemas cannot be addressed from outside the document as schema resources ([§7.2](#72-the-document-as-embedding)). `+json` defines no fragment syntax, so under [RFC 6839](https://www.rfc-editor.org/rfc/rfc6839) §3.1 this type's own definition applies, as `application/schema+json`'s does for the same reason (JSON Schema Core §5): the document embeds JSON Schema, whose same-document references use these fragments
 - **Additional information:** deprecated alias names, magic numbers, file extensions, and Macintosh file type codes: none
 - **Person and email address to contact for further information:** the OpenBindings maintainers, hello@openbindings.com; see also [github.com/openbindings](https://github.com/openbindings)
 - **Intended usage:** COMMON

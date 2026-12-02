@@ -64,6 +64,23 @@ assess a reference within a resource whose `$id` OBI-13 leaves out of its
 comparison, stated once that every pattern a rule reads is read with Unicode
 semantics (§10), named what idempotency's "same input" leaves aside (§5.3),
 and corrected wording in the abstract, §4, §5.5, §6, §7.4, §8.1 and §11.
+A fifth pass, on the 2026-12-02 decision panel's answers, had §8.1's
+examples say that a document declaring a line or prerelease no published text
+governs is not assessed, where they had said that line's text governs it; said
+that a plain name declared more than once in the document resource identifies
+nothing (§7.3), so a reference to it violates OBI-12 as well as OBI-13;
+narrowed §5.5's note on copied schemas to `$id`s that resolve to the same URI,
+since a relative `$id` under two enclosing bases does not collide; and
+corrected §11, which said the fragment syntax departs from RFC 6839 §3.1,
+though §3.1 leaves to the specific type what `+json` does not define. It also
+said that idempotency's "same input" means equal JSON values as JSON Schema
+Core §4.2.2 defines equality (§5.3), and that a `description` is text for
+people, for which the specification defines no markup (§5). An editorial
+pass then stated once, in §7, that nothing in `sources` is one of the
+document's schemas, citing it from §5.2 and §5.5 where they had restated it;
+reduced the BCP 14 paragraph to "MAY", the one key word the text uses; and
+moved the sources revision's process note from the Status section to
+`SOURCE-MODEL-DRAFT.md`. It changes no rule.
 
 ### Binding/resources revision (2026-10-26, superseded)
 
@@ -277,6 +294,12 @@ covers any meaning it gives the document, not only the meaning of fields, which
   model, and a line's rules govern texts that declare it, or no version
   ([§10](openbindings.md#10-conformance)). 0.1 required refusal for a higher
   major version.
+- **0.1's same-major promise is withdrawn.** 0.1.0 promised that, within the
+  same major version, existing fields would neither change meaning nor be
+  removed. While pre-1.0, a minor version may break, as SemVer allows for major
+  version zero, and 0.2 removes and changes 0.1 fields; software reads each
+  document by the line it declares
+  ([§8.1](openbindings.md#81-openbindings-field-specification-version)).
 - **`version` is an opaque label.** It is a non-empty string with no
   ordering, compatibility, or identity meaning
   ([§8.2](openbindings.md#82-version-field-interface-version-label)); 0.1
@@ -337,7 +360,13 @@ covers any meaning it gives the document, not only the meaning of fields, which
   service MAY publish its OBI at `/.well-known/openbindings`; DISC-S-01 to
   DISC-S-04 bind servers and DISC-C-01 to DISC-C-03 bind clients, as separate
   conformance classes. It gives registration details for the well-known URI
-  suffix `openbindings`. Fetching supplies the document no base URI.
+  suffix `openbindings`. A successful response carrying the OBI uses `200 OK`;
+  redirects, `304 Not Modified` to a conditional request, `401`/`403` gating
+  and negotiated representations remain ordinary HTTP. The served document may
+  declare any line and conforms under the text governing it. Fetching changes
+  no document's meaning: a 0.2 document takes no base from its retrieval URI,
+  and a line whose text resolves against that URI, as 0.1's does, gets the URI
+  the document was finally retrieved from.
 - **Document conformance corpus.** `conformance/` replaces 0.1's schema-comparison,
   normalization, and operation-matching fixtures. `document/` holds validity
   fixtures, one file per rule and one per section that answers a case; each
@@ -347,7 +376,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
   `openbindings.document-scenarios@4` (`scenario.schema.json`), grouped by the
   section that answers them: which operation a string identifies, whether
   values satisfy a schema, whether a binding meets a dependency's `kinds`,
-  what examples claim, and whether a document conforms. Each rule file quotes
+  what examples claim, and whether a document conforms or, declaring a version
+  that no published text governs, is not assessed. Each rule file quotes
   its rule as its description, which `scripts/verify-corpus.mjs` checks. The
   corpus is reference material; the prose governs.
 - **Binding-specification candidates.** [`binding-specs/`](binding-specs/)

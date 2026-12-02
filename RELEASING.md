@@ -126,7 +126,9 @@ entry states the result.
 
 ### Readiness of the 0.2.0 working draft (2026-12-02)
 
-Assessed against `openbindings.md` as last changed in c1419c9.
+Assessed against `openbindings.md` as last changed in c1419c9. The No open
+defects and One vocabulary rows are updated for the text and corpus changes
+that followed the decision panel of the same day.
 
 | Row | State |
 |---|---|
@@ -134,8 +136,8 @@ Assessed against `openbindings.md` as last changed in c1419c9.
 | Tested rules | Not met. Every rule of §10 has fixtures, but no deliberately wrong implementation is published or run in CI. |
 | Two implementations | Not met. This repository records no implementation's run of the current corpus. |
 | Implementable from the text | Needs reassessment. On 2026-12-02 a stock-take reviewer built a document validator from the text alone, approximating OBI-10's meta-schema check, and it agreed with all 383 validity fixtures and `validate-document` scenarios. Whether that run meets this row is for the editors to judge. |
-| No open defects | Not met. The 2026-12-02 stock-take left these open: no corpus case or scenario outcome covers a text that is not assessed, and §8.1's examples say 0.3's text governs a 0.3.0 document though no such text exists; §11 says the fragment syntax departs from RFC 6839 §3.1, which leaves to the specific type what `+json` does not define; §5.5's note says a schema at two positions that declares any `$id` violates OBI-13, though a relative `$id` under different enclosing bases does not collide; which rule a non-conformant document reports is unpinned for a reference to a plain name declared twice, for wrongly typed keyword entries, and for references that are not strings; the text does not say whether it withdraws 0.1's promise that a major version removes no existing field; and the pinned ECMA-262 edition rejects property escapes current engines accept, while whether the 2020-12 meta-schemas are content the document does not contain is unsettled. Of the items the 2026-10-07 and 2026-10-08 rankings raised, a reference to a plain name declared twice survives as the unpinned report above, the text now speaks to all but two of the rest, and those two need reassessment: what "the same input" is for objects and arrays in §5.3's idempotency claim, and whether `description` text is plain or marked up. |
-| One vocabulary | Needs reassessment. The corpus README and some fixture and scenario descriptions still say "contract" and "consuming component", which the text no longer uses, and no project reference SDK's terms have been checked against the current text. |
+| No open defects | Not met. Of what the 2026-12-02 stock-take left open, the text now answers all but three. The pinned ECMA-262 edition rejects property escapes current engines accept, and whether the 2020-12 meta-schemas are content the document does not contain is unsettled; the decision panel of that day has answered both, and the text does not yet carry the answers. The text does not say whether a line's working draft counts as a published text for §10's not-assessed outcome, on which the panel's seats split. By the panel's answer, which rule a non-conformant document reports stays unpinned for wrongly typed keyword entries and for references that are not strings; such documents already fail OBI-10 or OBI-02, so only the rule named differs, not the verdict. |
+| One vocabulary | Needs reassessment. The corpus README and some fixture and scenario descriptions said "contract" and "consuming component", which the text does not use; they now use the text's terms. A stock-take inventory of the reference SDK's public surface found its value verdicts named in the text's terms (`Satisfies`, `Fails`, `Undefined`); no full audit of the SDK's terms against the text has been made. Whether this meets the row is for the editors to judge. |
 
 Peer ranking (2026-10-08, core text at 1ee84b2, three independent
 reviewers): 2nd of 8 in all three, behind GraphQL and ahead of Smithy 2.0

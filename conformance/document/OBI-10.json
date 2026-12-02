@@ -49,7 +49,7 @@
       "valid": true
     },
     {
-      "description": "boolean schema true at operation input is a valid schema (contract specified, every value satisfies it)",
+      "description": "boolean schema true at operation input is a valid schema (a schema is stated, and every value satisfies it)",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -61,7 +61,7 @@
       "valid": true
     },
     {
-      "description": "boolean schema false at operation output is a valid schema (contract specified, no value satisfies it)",
+      "description": "boolean schema false at operation output is a valid schema (a schema is stated, and no value satisfies it)",
       "document": {
         "openbindings": "0.2.0",
         "operations": {

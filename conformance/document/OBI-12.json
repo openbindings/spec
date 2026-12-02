@@ -1464,6 +1464,34 @@
       "violates": [
         "OBI-12"
       ]
+    },
+    {
+      "description": "A plain name declared twice in the document resource identifies nothing, so a reference using it violates OBI-12 as well as OBI-13 (§7.3).",
+      "document": {
+        "openbindings": "0.2.0",
+        "schemas": {
+          "A": {
+            "$anchor": "node",
+            "type": "string"
+          },
+          "B": {
+            "$anchor": "node",
+            "type": "number"
+          }
+        },
+        "operations": {
+          "f": {
+            "input": {
+              "$ref": "#node"
+            }
+          }
+        }
+      },
+      "valid": false,
+      "violates": [
+        "OBI-12",
+        "OBI-13"
+      ]
     }
   ]
 }

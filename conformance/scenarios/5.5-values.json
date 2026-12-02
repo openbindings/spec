@@ -476,7 +476,7 @@
     },
     {
       "id": "VALUES-13",
-      "description": "A reference to a URI that an $id in the document declares resolves within the document (section 7), so the contract needs no outside resource.",
+      "description": "A reference to a URI that an $id in the document declares resolves within the document (section 7), so the schema needs no outside resource.",
       "action": "validate-operation-values",
       "given": {
         "document": {
