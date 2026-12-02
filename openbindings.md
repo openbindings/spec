@@ -732,8 +732,8 @@ That value is the version it declares. A repeated member name elsewhere does not
 | ---- | ---------------- | ----------------- |
 | `{"openbindings":"0.2.0","operations":{}}` | 0.2.0 | Conforms. |
 | `{"openbindings":"0.2.7+build.5","operations":{}}` | 0.2.7+build.5 | Conforms; patch number and build metadata carry no meaning. |
-| `{"openbindings":"0.3.0","operations":{}}` | 0.3.0 | Not governed by them: 0.3's text governs it. |
-| `{"openbindings":"0.2.0-rc.1","operations":{}}` | 0.2.0-rc.1 | Not governed by them: that prerelease's text governs it. |
+| `{"openbindings":"0.3.0","operations":{}}` | 0.3.0 | Not governed by them: governed by 0.3's text once one is published, otherwise not assessed. |
+| `{"openbindings":"0.2.0-rc.1","operations":{}}` | 0.2.0-rc.1 | Not governed by them: governed by that prerelease's text once one is published, otherwise not assessed. |
 | `{"openbindings":"0.2.0","description":"\ud800","operations":{}}` | 0.2.0 | Violates OBI-01: the escape denotes an unpaired surrogate. |
 | `{"openbindings":"0.2.0","openbindings":"0.3.0","operations":{}}` | None: the member is repeated | Violates OBI-01. |
 | `{"operations":{}}` | None | Violates OBI-02 and OBI-03. |

@@ -480,9 +480,11 @@
           "additionalProperties": false,
           "properties": {
             "outcome": {
+              "description": "conformant or non-conformant: the text meets every rule of section 10, or violates one. not-assessed: the text declares a version that no published text governs, so this specification does not assess it (section 10).",
               "enum": [
                 "conformant",
-                "non-conformant"
+                "non-conformant",
+                "not-assessed"
               ]
             },
             "violates": {

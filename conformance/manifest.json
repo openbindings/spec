@@ -10,7 +10,7 @@
     "fixtureFiles": 17,
     "scenarioFiles": 5,
     "tests": 372,
-    "scenarios": 133,
+    "scenarios": 135,
     "positives": 149,
     "negatives": 223,
     "rulesCoveredDocument": 14,
@@ -29,7 +29,7 @@
     "check-dependency-kind": 19,
     "check-examples": 7,
     "resolve-operation": 21,
-    "validate-document": 11,
+    "validate-document": 13,
     "validate-operation-values": 75,
     "validity fixture": 372
   },
@@ -173,9 +173,9 @@
       "path": "scenarios/10-conformance.json",
       "section": "10",
       "format": "openbindings.document-scenarios@4",
-      "scenarios": 6,
+      "scenarios": 8,
       "actions": {
-        "validate-document": 6
+        "validate-document": 8
       }
     },
     {

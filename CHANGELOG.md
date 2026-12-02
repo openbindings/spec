@@ -64,6 +64,9 @@ assess a reference within a resource whose `$id` OBI-13 leaves out of its
 comparison, stated once that every pattern a rule reads is read with Unicode
 semantics (§10), named what idempotency's "same input" leaves aside (§5.3),
 and corrected wording in the abstract, §4, §5.5, §6, §7.4, §8.1 and §11.
+A fifth pass, on the 2026-12-02 decision panel's answers, had §8.1's
+examples say that a document declaring a line or prerelease no published text
+governs is not assessed, where they had said that line's text governs it.
 
 ### Binding/resources revision (2026-10-26, superseded)
 
@@ -359,7 +362,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
   `openbindings.document-scenarios@4` (`scenario.schema.json`), grouped by the
   section that answers them: which operation a string identifies, whether
   values satisfy a schema, whether a binding meets a dependency's `kinds`,
-  what examples claim, and whether a document conforms. Each rule file quotes
+  what examples claim, and whether a document conforms or, declaring a version
+  that no published text governs, is not assessed. Each rule file quotes
   its rule as its description, which `scripts/verify-corpus.mjs` checks. The
   corpus is reference material; the prose governs.
 - **Binding-specification candidates.** [`binding-specs/`](binding-specs/)
