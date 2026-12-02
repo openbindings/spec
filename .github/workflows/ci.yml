@@ -85,13 +85,13 @@ jobs:
             node scripts/verify-binding-spec-publications.mjs
           fi
 
-      - name: Check concise Core authority declarations
-        run: node scripts/test-concise-core-authority.mjs
+      - name: Check concise OpenBindings authority declarations
+        run: node scripts/test-concise-openbindings-authority.mjs
 
       - name: Exercise binding-specification publication lifecycle
         run: node scripts/test-binding-spec-publication-lifecycle.mjs
 
-      - name: Verify core corpus consistency
+      - name: Verify OpenBindings corpus consistency
         run: node scripts/verify-corpus.mjs
 
       - name: Exercise the corpus verifier's controls

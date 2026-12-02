@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openbindings.com/conformance/binding-specs/fixture.schema.json",
   "title": "OpenBindings Binding-Specification Conformance Fixture",
-  "description": "JSON Schema describing the format of a binding-specification conformance fixture file (one binding-specification D-rule per file). Derived from the core corpus's fixture.schema.json: the same rule/section/description/tests shape, with the rule pattern widened to the six rule-prefix families, a required bindingSpec field carrying the exact governing identifier, and section citing the family specification's section.",
+  "description": "JSON Schema describing the format of a binding-specification conformance fixture file (one binding-specification D-rule per file). Derived from the OpenBindings corpus's fixture.schema.json: the same rule/section/description/tests shape, with the rule pattern widened to the six rule-prefix families, a required bindingSpec field carrying the exact governing identifier, and section citing the family specification's section.",
   "type": "object",
   "required": ["rule", "bindingSpec", "section", "description", "tests"],
   "additionalProperties": false,
@@ -20,7 +20,7 @@
     "section": {
       "type": "string",
       "minLength": 1,
-      "description": "The FAMILY specification section the rule is substantively defined in (e.g., '4' for a location rule) — a section of the family spec, never of the core spec."
+      "description": "The FAMILY specification section the rule is substantively defined in (e.g., '4' for a location rule) — a section of the family spec, never of the OpenBindings specification."
     },
     "description": {
       "type": "string",
@@ -59,7 +59,7 @@
           },
           "violates": {
             "type": "array",
-            "description": "When valid is false, the set of rules the document is intended to test as violated — family D-rules and only genuine current-core overlaps; the former location/OBI-D-05 overlap no longer applies. Minimum-set semantics, exactly as the core corpus defines them: a tool that reports violated rules at all must report at least these; supersets are never a defect.",
+            "description": "When valid is false, the set of rules the document is intended to test as violated — family D-rules and only genuine overlaps with current OpenBindings rules; the former location/OBI-D-05 overlap no longer applies. Minimum-set semantics, exactly as the OpenBindings corpus defines them: a tool that reports violated rules at all must report at least these; supersets are never a defect.",
             "items": {
               "type": "string",
               "pattern": "^((USAGE|MCP|GRPC|CONN|ASYNC|GQL)-D-[0-9]+|OBI-[0-9]{2})$"

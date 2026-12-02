@@ -12,7 +12,7 @@ this text does.
 
 **OA32-001 [convention]** A source of this kind carries or addresses an OpenAPI 3.2
 description, and a binding naming it identifies one operation in it. This document gives
-their data meaning (Core §6).
+their data meaning (OpenBindings §6).
 
 **OA32-002 [convention]** The candidate identifier is `openbindings.openapi-3.2@1`, spelled
 as [PB-01](../PROJECT-POLICY.md#pb-01-exact-project-identifiers) prescribes. It covers the
@@ -22,9 +22,9 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `b3e95bec604c` of this
+document here, as it stands at commit `b1634a50988a` of this
 repository, the revision whose bytes have SHA-256
-`c71871f35647e6640d478b7a813c670f8514be2d377ce7215e539c535f3d1821`. Its rules OA31-003
+`51f2d9fd58a39ac68a584d1334037da7170b774e769d63629ddae80d619fd455`. Its rules OA31-003
 to OA31-133, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -40,9 +40,9 @@ tags vectors with rules from both documents. Where it and this text differ, the 
 **OA32-005 [convention]** Each authority is incorporated at one edition as OA31-008 sets
 out, and "OAS §x" in this document cites OAS 3.2.1.
 This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md).
-Under OA31-009, Core governs first, then OAS 3.2.1 with what it incorporates, then this
-document and the incorporated rules where those are silent or ambiguous and for the
-kind's limits on accepted features. This document's rules take precedence over
+Under OA31-009, apply OpenBindings first, then OAS 3.2.1 and the authorities it incorporates.
+Apply this document and the incorporated rules where those authorities are silent or
+ambiguous and for the kind's limits on accepted features. This document's rules take precedence over
 incorporated rules. OA31-008's table applies with these changes.
 
 | Authority | Edition | Governs |
@@ -98,7 +98,7 @@ complete final response, as in the 3.1 document's §7.
 **OA32-007 [convention]** OA31-010's schema constrains an embedded `document` object's
 `openapi` with the pattern `^3\.2\.(0|[1-9][0-9]*)$`. OA31-010's `location` remains the
 source's retrieval address, and has no meaning for the enclosing OBI's schema references
-(Core invariant 4 and §7.2).
+(OpenBindings invariant 4 and §7.2).
 
 **OA32-008 [pin]** OA31-012's edition gate passes when `openapi` matches the pattern in
 OA32-007. In place of OA31-013, every document passing it is read under OAS 3.2.1,
@@ -342,7 +342,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 
 | Excluded | Applied by | Reopened by |
 | --- | --- | --- |
-| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA31-063, OA31-073 and OA31-121 | For complete sequences, decide supported framing, buffering limits and malformed item handling. For item delivery, add a Core-facing cardinality, completion, cancellation and late-failure contract. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 supplies the `itemSchema` named in the old reopen condition. |
+| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA31-063, OA31-073 and OA31-121 | For complete sequences, decide supported framing, buffering limits and malformed item handling. For item delivery, define an OpenBindings contract for cardinality, completion, cancellation and late failure. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 supplies the `itemSchema` named in the old reopen condition. |
 | Multipart requests other than named `multipart/form-data`, including positional form-data (an array value, an array-only schema or positional Encoding). | OA32-021 and OA31-073 | Admit positional input arrays and choose how callers select or decline each part's media and headers. OAS §4.14.5.2 already supplies part order and identity. |
 | Tunnels (`CONNECT`) and protocol switching. | OA32-013 and OA32-021 | A tunnel or upgrade interaction contract |
 | Nested Encoding in a supplied named field, including the first level required by a full OAS implementation. | OA32-019 and OA32-030 | Defined nested value and part carriage |
@@ -451,7 +451,7 @@ still follow OA31-098 and OA31-099.
 
 Each row names one rule, its provenance, its OAS 3.2.1 grounds and the rules of the
 3.1 document it incorporates, replaces, changes or applies. A blank ground denotes
-a Core or kind convention.
+a convention of OpenBindings or of the kind.
 
 | Rule | Label | OAS 3.2.1 | Incorporated rules |
 | --- | --- | --- | --- |

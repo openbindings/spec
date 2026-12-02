@@ -92,16 +92,16 @@ unfinished or untranslated material waits in a source's data.
 | Specification text and derived structural schema | Updated |
 | Top-level examples, overview, changelog, migration guide | Updated |
 | Focused structural and schema-inventory checks | Updated; see [draft checks](conformance/draft-checks/README.md) |
-| Core document corpus, scenarios and manifest | Migrated to sources, binding `source` and `data`, and OBI-07 as the source reference; see [core coverage](conformance/README.md#coverage) |
+| OpenBindings document corpus, scenarios and manifest | Migrated to sources, binding `source` and `data`, and OBI-07 as the source reference; see [OpenBindings coverage](conformance/README.md#coverage) |
 | Binding family candidates and their corpora | Still require individual data, reference, and base-preservation designs under the source model |
 | SDKs and conformance runner adapters | No current qualification run recorded; the Go adapter and its failures are historical, and its manual workflow uses a pinned historical corpus |
 | Released snapshots and published binding bundles | Unchanged |
 
-The core corpus exercises OBI-07's source reference, source data as arbitrary
+The OpenBindings corpus exercises OBI-07's source reference, source data as arbitrary
 JSON, pointers into identified resources, OBI-12's contained-resource
-requirements and OBI-14. It gives core no interpretation of source or binding
-data. Corpus verification checks fixture consistency; it does not establish SDK
-support. The focused checks remain an executable design aid.
+requirements and OBI-14. OpenBindings leaves the meaning of source and binding
+data to the kind. Corpus verification checks fixture consistency; it does not
+establish SDK support. The focused checks remain an executable design aid.
 
 Before releasing this revision, migrate implementations, resolve each candidate
 kind's source and binding data shapes, test its reference and interpretation

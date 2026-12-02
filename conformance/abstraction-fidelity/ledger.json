@@ -2,21 +2,21 @@
   "format": "openbindings.abstraction-alignment-ledger@1",
   "entries": [
     {
-      "id": "AF-CORE-001",
-      "layer": "core",
+      "id": "AF-OPENBINDINGS-001",
+      "layer": "openbindings",
       "scope": "project PB-02 item 4 (pre-kind candidate map) and failure-vocabulary scope",
       "issue": "The completeness floor required every source-native unsuccessful observation to remain distinguishable, exceeding the protocol-blind operation boundary.",
       "classification": "mixed",
       "ordinaryCallerDependency": true,
-      "owner": "core prose",
+      "owner": "OpenBindings specification text",
       "action": "narrow",
-      "normativeImpact": "core-prose",
+      "normativeImpact": "openbindings-prose",
       "status": "resolved",
       "evidence": [
         "../../openbindings.md",
         "../../ABSTRACTION-FIDELITY.md"
       ],
-      "notes": "The core now requires success classification, unsuccessful completion, and treatment of prior outputs; native evidence remains below the abstract invocation boundary. Optional invocation interfaces may preserve opaque application-authored failure values without defining their shape. No document-model field changed."
+      "notes": "OpenBindings now requires success classification, unsuccessful completion, and treatment of prior outputs; native evidence remains below the abstract invocation boundary. Optional invocation interfaces may preserve opaque application-authored failure values without defining their shape. No document-model field changed."
     },
     {
       "id": "AF-IFACE-001",
@@ -115,7 +115,7 @@
         "../invocation-fidelity/graphql.json",
         "../../../interfaces/binding-invoker/0.1.json"
       ],
-      "notes": "The unreleased first @1 candidate projects data[rootResponseKey], emits a selected partial application value before unsuccessful completion, keeps GraphQL response evidence below the abstract bridge, and excludes subscriptions with stable coverage evidence rather than approximating their continuing item-error lifecycle. Go and TypeScript source, processor, synthesis, and invocation-fidelity suites cover that behavior. No Core document-model or invocation-frame change was required."
+      "notes": "The unreleased first @1 candidate projects data[rootResponseKey], emits a selected partial application value before unsuccessful completion, keeps GraphQL response evidence below the abstract bridge, and excludes subscriptions with stable coverage evidence rather than approximating their continuing item-error lifecycle. Go and TypeScript source, processor, synthesis, and invocation-fidelity suites cover that behavior. No OpenBindings document model or invocation-frame change was required."
     },
     {
       "id": "AF-BINDING-003",
@@ -134,7 +134,7 @@
         "../binding-specs/synthesis/mcp.json",
         "../invocation-fidelity/mcp.json"
       ],
-      "notes": "The unreleased first @1 candidate projects conforming structuredContent against the listed outputSchema, excludes targets lacking an application output contract, never solicits progress, and keeps MCP-native result lanes and transport facts below the abstract bridge. A present application-authored structuredContent failure or JSON-RPC error.data value crosses exactly as data under the binding rule. Go and TypeScript portable processor, synthesis, and invocation-fidelity suites cover that behavior. No Core or OBI document-model change was required."
+      "notes": "The unreleased first @1 candidate projects conforming structuredContent against the listed outputSchema, excludes targets lacking an application output contract, never solicits progress, and keeps MCP-native result lanes and transport facts below the abstract bridge. A present application-authored structuredContent failure or JSON-RPC error.data value crosses exactly as data under the binding rule. Go and TypeScript portable processor, synthesis, and invocation-fidelity suites cover that behavior. No change to the OpenBindings specification or document model was required."
     },
     {
       "id": "AF-BINDING-004",
@@ -292,7 +292,7 @@
         "../../../openbindings-ts/packages/asyncapi/src/synthesize.test.ts",
         "ASYNCAPI-FIDELITY.md"
       ],
-      "notes": "The first @1 candidate delegates concrete protocols through explicit drivers and refuses unsupported interactions before dispatch. A 250-repository authority-matrix corpus found the earlier request/reply defect in 22 operations across five repositories; after correction both SDKs produced exact OBI and coverage parity for all 247 independently adjudicated valid artifacts. Exact-edition discrimination precedes external-reference resolution, making unsupported-edition refusal deterministic and network-free. No Core prose, OBI document-model field, invocation frame, protocol-shaped output, or context-resolution rule changed."
+      "notes": "The first @1 candidate delegates concrete protocols through explicit drivers and refuses unsupported interactions before dispatch. A 250-repository authority-matrix corpus found the earlier request/reply defect in 22 operations across five repositories; after correction both SDKs produced exact OBI and coverage parity for all 247 independently adjudicated valid artifacts. Exact-edition discrimination precedes external-reference resolution, making unsupported-edition refusal deterministic and network-free. No OpenBindings prose, OBI document-model field, invocation frame, protocol-shaped output, or context-resolution rule changed."
     }
   ]
 }

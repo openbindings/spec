@@ -1,8 +1,8 @@
 # Binding specifications
 
 **Sources revision pending.** All family candidates below were written against
-earlier core shapes. The current working core returns `sources`: each source
-carries `kind` and optional `data`, each binding names its source and carries
+earlier versions of the OpenBindings document model. The current draft restores
+`sources`: each source carries `kind` and optional `data`, each binding names its source and carries
 optional `data`, and both are read under the source's kind. These candidates
 require an explicit data-contract migration before claiming that revised model.
 Their publication records and earlier evidence are unchanged; see
@@ -10,29 +10,29 @@ Their publication records and earlier evidence are unchanged; see
 
 Project transform policy: published binding specifications use JSONata when they
 provide transform expressions ([PB-04](PROJECT-POLICY.md#pb-04-transform-language)).
-Core defines no transform language.
+OpenBindings defines no transform language.
 
 **Status: index and authoring guidance for unreleased first-revision candidates.** No OpenBindings binding specification has been published yet. Every indexed family document in this directory is a mutable candidate for its first `@1` identifier. (During 0.2 development the publication lifecycle was exercised against earlier drafts of these candidates; those artifacts were withdrawn on 2026-08-11 and are not regarded as publications — the inventory is preserved in [`publications.json`](publications.json) under `developmentExercises`, and the full account is the publication-lifecycle reset entry in [`../history/0.2-development-log.md`](../history/0.2-development-log.md). Earlier drafts bearing the same `@1` spellings are superseded working texts.) The documents are used by reference implementations and conformance work during development, but they do not mint immutable identifiers until the explicit publication lifecycle below completes. This README itself is informative: it carries the cross-specification doctrine, the index, and the authoring template.
 
-**Core-model migration status.** [OpenAPI 2.0](openapi-2.0/openbindings.openapi-2.0.md),
+**Migration to the OpenBindings document model.** [OpenAPI 2.0](openapi-2.0/openbindings.openapi-2.0.md),
 [OpenAPI 3.0](openapi-3.0/openbindings.openapi-3.0.md),
 and [OpenAPI 3.1](openapi-3.1/openbindings.openapi-3.1.md)
-were written for the preceding core 0.2.0 draft: source `kind`, kind-owned source/binding content,
+were written for the preceding OpenBindings 0.2.0 draft: source `kind`, kind-owned source/binding content,
 and value adaptation defined by the kind. Other family candidates still contain pre-kind
 fields and require revision. [PROJECT-POLICY.md](PROJECT-POLICY.md) states the
-project's completeness and revision requirements; these are not core requirements
-for other kinds. Legacy corpora do not demonstrate current core or kind support.
+project's completeness and revision requirements; these are not OpenBindings requirements
+for other kinds. Legacy corpora do not demonstrate current OpenBindings or kind support.
 [OpenAPI 3.2](openapi-3.2/openbindings.openapi-3.2.md) incorporates the pinned
 3.1 source, binding and invocation rules and states its differences under OAS 3.2.1.
 
 The key words MUST, SHOULD, and MAY in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals. Their force is scoped by this document's status: they carry no conformance weight here, but state the conventions a binding specification's own text adopts when it follows this guidance.
 
-These are the **openbindings project's candidate** binding specifications _for_ the named source families. For example, the OpenAPI 3.1 candidate proposes `openbindings.openapi-3.1@1` under this project's namespace and authority. It is not a publication of, nor endorsed by, the family's own authority (the OpenAPI Initiative, the gRPC project, and so on), and it does not speak for them. These project candidates choose to incorporate capable existing artifact and protocol authorities because doing so produces faithful and reusable brownfield bindings. An upstream community, or anyone else, may describe behavior for the same family under its own kind, with a different relationship to those upstream rules. Core judges neither description.
+These are the **openbindings project's candidate** binding specifications _for_ the named source families. For example, the OpenAPI 3.1 candidate proposes `openbindings.openapi-3.1@1` under this project's namespace and authority. It is not a publication of, nor endorsed by, the family's own authority (the OpenAPI Initiative, the gRPC project, and so on), and it does not speak for them. These project candidates choose to incorporate capable existing artifact and protocol authorities because doing so produces faithful and reusable brownfield bindings. An upstream community, or anyone else, may describe behavior for the same family under its own kind, with a different relationship to those upstream rules. OpenBindings leaves that choice to each publisher.
 
 ## Meaning first, action complete
 
 A binding specification is a **semantic specification**, in the same sense as
-the core: it defines what governed source and binding values mean. It is not an
+OpenBindings: it defines what governed source and binding values mean. It is not an
 invocation service contract. The project's binding-invoker and
 operation-invoker interfaces define software requests, frames, context
 negotiation, and lifecycle APIs; SDKs define language-specific configuration
@@ -42,7 +42,7 @@ Portable meaning that satisfies the project's [PB-02 publication gate](PROJECT-P
 concrete binding denotes a target and interaction, so its portable meaning includes
 cardinality, value-to-protocol correspondence, successful outcomes, and any
 artifact-authorized choices or explicit exclusions needed to act on it without
-guessing. Those facts are more operational than the core document model, but
+guessing. Those facts are more operational than the OpenBindings document model, but
 they remain denotational: they answer _what interaction this binding denotes_,
 not _which method an invoker exposes_ or _how a runtime orchestrates it_.
 
@@ -63,7 +63,7 @@ and bindings using that kind. An external artifact or protocol has no automatic
 OpenBindings authority. A publisher may incorporate it on stated terms, accept
 only a subset, add extensions, override parts of it, use it only as a
 representation syntax, define the artifact and interaction itself, or govern a
-live surface with no artifact. These are choices outside the core document
+live surface with no artifact. These are choices outside the OpenBindings document
 model.
 
 Three project concerns must not be collapsed:
@@ -115,7 +115,7 @@ or a reporting interface. The distinction appears in the OpenAPI 2.0 candidate's
 [synthesis section](openapi-2.0/openbindings.openapi-2.0.md#8-synthesis) and in the
 [project interface section](openapi-3.1/openbindings.openapi-3.1.md#14-realization-through-the-projects-interfaces-informative)
 of OpenAPI 3.1, which 3.0 and 3.2 incorporate. Selection and presentation are free.
-Faithful correspondence and applicable Core duties still govern claims a generator makes.
+Faithful correspondence and applicable OpenBindings duties still govern claims a generator makes.
 
 The distinction is between **using** a native fact and **exposing** its native
 representation. A status or metadata field may select decoding, drive context
@@ -132,14 +132,14 @@ Three outcomes remain separate:
    its own shape describes a domain condition.
 2. An interaction that produces no successful result, or fails after partial
    outputs, completes unsuccessfully. The already-emitted outputs stand; the
-   core document does not acquire a universal error object.
+   OpenBindings document does not acquire a universal error object.
 3. A local SDK or implementation defect that produced no source interaction is
    an implementation failure, not an invented source result.
 
 Cardinality and lifecycle remain emergent from the selected binding. This
 floor adds no cardinality, half-close, cancellation, completion, error, or
-protocol-metadata members to an operation or to the core document model. The
-core supplies neither a lowest-common-denominator lifecycle nor a protocol
+protocol-metadata members to an operation or to the OpenBindings document model. OpenBindings
+supplies neither a lowest-common-denominator lifecycle nor a protocol
 simulation language.
 
 Synthesis derives operation schemas from application-level value declarations,
@@ -157,9 +157,9 @@ When published, project binding specifications are identified as `openbindings.<
 - Identifiers are exact, opaque strings ([PB-01](PROJECT-POLICY.md#pb-01-exact-project-identifiers)): no ranges, no version algebra, no normalization, never dereferenced. A tool supports the exact identifiers it implements.
 - An incompatible change publishes the next revision — a different identifier ([PB-03](PROJECT-POLICY.md#pb-03-published-meaning-and-revisions)). Compatible clarification may retain the identifier only when the accepted domain and every required, permitted, or refused observable behavior remain unchanged.
 - **The accepted domain is frozen at publication.** One revision may accept one upstream edition or a finite set of exact editions, but adding or removing an edition, source mode, or previously excluded feature or interaction publishes a new binding-specification identifier. A claim of complete conformance covers that domain. The project interfaces’ per-job `checkKindSupport` is a different promise: true means the implementation knows the kind for its job, with unhandled cases refused or disclosed through that operation’s partial-result route. It is not a claim of complete coverage; false means every call on that kind is refused before work.
-- **The OpenBindings project publishes an `openbindings.*` identifier only when its defining document meets [PB-02](PROJECT-POLICY.md#pb-02-publication-completeness).** Draft pages in this directory mint no project-published identifier, and project tooling adopts one only at publication. Core does not make that publication policy a gate on other kinds.
+- **The OpenBindings project publishes an `openbindings.*` identifier only when its defining document meets [PB-02](PROJECT-POLICY.md#pb-02-publication-completeness).** Draft pages in this directory mint no project-published identifier, and project tooling adopts one only at publication. OpenBindings does not make that publication policy a gate on other kinds.
 - **Citations denote revisions, not mutable files.** A citation into a published binding specification by its identifier denotes the immutable defining document recorded for that revision in [`publications.json`](publications.json). Every revision has a permanent human-readable URL, `https://openbindings.com/binding-specs/<family>/<rev>`, and raw Markdown URL, `https://openbindings.com/raw/binding-specs/<family>/<rev>.md`. The shorter family URL is only a latest-revision alias. A superseding revision changes that alias but never either permanent URL. Cross-specification citations SHOULD name stable rule identifiers alongside the exact-revision URL.
-- **Core dependencies are exact.** A project binding specification that normatively incorporates the OpenBindings Specification names one exact Core version in its scope-and-authorities section and repeats that version in its normative references. At publication, the declared version MUST equal both the publication record's `coreRelease` and the version of `openbindings.md` preserved in the immutable bundle. Core is a repository-internal authority carried in that bundle, not an external authority recorded in [`AUTHORITY-PINS.json`](AUTHORITY-PINS.json).
+- **Cite an exact version when incorporating OpenBindings.** A project binding specification that normatively incorporates the OpenBindings Specification names the exact version in its scope-and-authorities section and repeats that version in its normative references. At publication, the declared version MUST equal both the publication record's `openbindingsRelease` and the version of `openbindings.md` preserved in the immutable bundle. The bundle carries the OpenBindings specification. External authorities are recorded in [`AUTHORITY-PINS.json`](AUTHORITY-PINS.json).
 
 ### A revision is not a roadmap
 
@@ -204,12 +204,12 @@ explicit operation:
 
 1. finish and review the candidate document and its conformance evidence;
 2. run `scripts/publish-binding-specifications.mjs`, naming the exact family
-   revisions in the publication cohort and the exact companion Core release;
+   revisions in the publication cohort and the exact companion OpenBindings release;
 3. commit the new entry in [`publications.json`](publications.json) and the new
    self-contained bundle under `binding-specs/releases/<publication>/`; and
 4. publish the corresponding permanent website routes.
 
-The bundle preserves the defining documents, the core text and authoring
+The bundle preserves the defining documents, the OpenBindings text and authoring
 doctrine they cited, and the publication-time binding-specification and
 operation-graph conformance evidence. `publication.json` hashes every archived
 file, while the top-level manifest hashes that record. CI verifies the digest
@@ -235,7 +235,7 @@ A binding specification governs a family of sources and bindings; it is not requ
 3. A specification may accept an artifactless source mode. `openbindings.connect@1`'s descriptorless mode uses a service `location` and binding `selector` without schema `content`; the Connect protocol and the binding specification completely define the narrower interaction. A specification may also define absent `selector` to target `location` itself, leaving `bindingSpec` plus `location` as the complete concrete address.
 
 The **source** remains required in every case. In these pre-kind candidates,
-an artifactless source is location-only. Under the current core, an address
+an artifactless source is location-only. Under the current OpenBindings specification, an address
 would instead be carried in source `content` if the kind's behavior uses one.
 The project's [PB-02](PROJECT-POLICY.md#pb-02-publication-completeness) gate
 requires the defining document to explain what that content addresses and how
@@ -249,7 +249,7 @@ not add a conformance requirement or prescribe one internal API. In a processor
 that follows the project's invocation pattern, responsibilities should normally
 separate into three layers:
 
-1. The general OpenBindings processor or SDK handles the core document model and operation lookup; its own binding selection, value adaptation, context negotiation, and invocation surface are implementation concerns.
+1. The general OpenBindings processor or SDK handles the OpenBindings document model and operation lookup; its own binding selection, value adaptation, context negotiation, and invocation surface are implementation concerns.
 2. A binding-specification implementation forms the smallest semantic adapter
    needed to translate between that surface and the domain governed by its exact
    `bindingSpec` identifier.
@@ -314,7 +314,7 @@ binding specification is not one of them. It is the **gap pillar**: the
 text that states a definite answer exactly where those two are silent.
 Consult in order, and stop at the first that answers:
 
-1. **The core OpenBindings specification.** The document model and the
+1. **The OpenBindings specification.** The document model and the
    caller-facing operation contract.
 2. **The incorporated upstream artifact authority** — the artifact
    specification this family defers to, *and everything that authority
@@ -328,11 +328,10 @@ Consult in order, and stop at the first that answers:
 The ordering has a direction that matters while these candidates are in
 flight. A project binding specification does not acquire standing over the
 authorities it defers to by having been written first. **Where a binding
-specification conflicts with the core or with the incorporated upstream
+specification conflicts with OpenBindings or with the incorporated upstream
 authority, the binding specification is what gets revised** — its prior
-text is a draft position, not a precedent to be preserved. This is a
-property of the project's chosen close-deference policy, not of Core. Core
-assigns no authority to an upstream artifact or to a defining document for a
+text is a draft position, not a precedent to be preserved. This ordering follows from the project's choice to defer to those authorities.
+OpenBindings itself assigns no authority to an upstream artifact or to a defining document for a
 kind. A publisher can describe different behavior under its own kind; these
 project candidates choose to preserve capable upstream rules because
 duplicating or contradicting them reduces brownfield fidelity.
@@ -405,7 +404,7 @@ second states its refusals, its coverage accounting, its configuration points,
 and its gaps.
 
 This is publisher policy for **this project's own binding specifications only**.
-It carries no independent conformance weight, says nothing about the core
+It carries no independent conformance weight, says nothing about the OpenBindings
 specification, and says nothing about the artifacts we incorporate.
 
 **It is subordinate to fidelity, and the subordination is not close.** The
@@ -511,10 +510,9 @@ themselves.
 A gap is a missing link between one of [PB-02](PROJECT-POLICY.md#pb-02-publication-completeness)'s
 seven items and a fixed observable. To fill one, ask in order:
 
-1. **Does the core specification answer it?** Sweep the WHOLE core
-   document and record the search terms you used. Do not grep one named
+1. **Does the OpenBindings specification answer it?** Search the whole specification and record the search terms you used. Do not grep one named
    section and stop: this project spent six readers on a gap because an
-   instruction named §5.4, and Core §10.4 answered half of it in
+   instruction named §5.4, and OpenBindings §10.4 answered half of it in
    matching words — an unavailable external resource makes rule-level
    evidence `inconclusive` and is "not evidence of violation". Naming
    where to look is not the same as saying what to establish.
@@ -530,7 +528,7 @@ seven items and a fixed observable. To fill one, ask in order:
    documents legitimately reach the same outcome by different routes.
 3. **What does the conformance corpus already assert?** The corpus is
    evidence of this specification's intended reading, never an authority
-   over Core or an incorporated upstream source. If it is consistent with
+   over OpenBindings or an incorporated upstream source. If it is consistent with
    the two authorities above, use it to detect prose that failed to state
    the intended result. If it conflicts with either authority, revise the
    corpus and prose together; if it contradicts itself, record the
@@ -591,7 +589,7 @@ But reaching that point is a finding requiring evidence, not a default
 to fall back on when the checking gets tiresome, and it is expected to
 be **rare**. Before any text may call a closure arbitrary, all five
 rungs must be discharged on the record, each with the text that was
-read: the corpus grep, the core passage, the upstream passage in every
+read: the corpus grep, the OpenBindings passage, the upstream passage in every
 accepted edition, what each sibling does, and the commitment comparison.
 This project's own experience is that questions which looked like open
 choices repeatedly turned out to be answered — a schema `default` on a
@@ -620,7 +618,7 @@ The adversarial review resolved the former lower-confidence questions below. The
 
 These decisions are intentionally specific. “Let each implementation choose” is not an acceptable substitute; a future review keeps the rule, replaces it with a better incorporated/configured rule, or narrows the supported set explicitly.
 
-The shorthand is **incorporate → preserve → configure → refuse → default**, and it applies only after the authority precedence above has established that neither Core nor the incorporated upstream authority already answers — that the question genuinely falls to the gap pillar. It is project quality doctrine, not a restriction on what a binding specification is allowed to mean. Its governing correction is **defer before defining; never guess privately**: completeness requires a definite answer, an explicit binding-specification convention is a definite answer, and an explicit exclusion is also a definite answer. An implementation-only approximation may be useful locally but does not close the portable specification.
+The shorthand is **incorporate → preserve → configure → refuse → default**, and it applies only after the authority precedence above has established that neither OpenBindings nor the incorporated upstream authority already answers — that the question genuinely falls to the gap pillar. It is project quality doctrine, not a restriction on what a binding specification is allowed to mean. Its governing correction is **defer before defining; never guess privately**: completeness requires a definite answer, an explicit binding-specification convention is a definite answer, and an explicit exclusion is also a definite answer. An implementation-only approximation may be useful locally but does not close the portable specification.
 
 ### The context/input discriminator (amortization)
 
@@ -790,7 +788,7 @@ frame and not part of a binding's portable meaning.
 
 ### The bytes boundary
 
-The operation value domain is JSON (core [§5](../openbindings.md#5-document-model)), so a value that is neither a JSON value nor a string — arbitrary bytes — needs a **boundary encoding** to cross the seam. This is one instance of the decode/routing answers above, not a separate mechanism, and it is governed by two principles in order:
+The operation value domain is JSON (OpenBindings [§5](../openbindings.md#5-document-model)), so a value that is neither a JSON value nor a string — arbitrary bytes — needs a **boundary encoding** to cross the seam. This is one instance of the decode/routing answers above, not a separate mechanism, and it is governed by two principles in order:
 
 1. **Follow the representation rule the kind incorporates.** OpenAPI's `contentEncoding` annotations, gRPC/Connect's ProtoJSON `bytes`, and MCP's resource `blob` are examples. Each kind specifies where those rules apply.
 2. **Base64 is the project's recommended boundary encoding** for otherwise unmapped octets a kind admits. OpenAPI 2.0 specifies its correspondence in [§4.3](openapi-2.0/openbindings.openapi-2.0.md#43-representations). The 3.0, 3.1 and 3.2 candidates apply [OA31-073 for sending](openapi-3.1/openbindings.openapi-3.1.md#94-content) and [OA31-121 for reading](openapi-3.1/openbindings.openapi-3.1.md#102-reading-content), with their stated limits. A family specification defines its own carriage rules.
@@ -811,26 +809,26 @@ The OpenAPI 2.0 candidate uses a `parameters` map, qualifying names that occur a
 
 The template below records the pre-kind candidate layout. For a new or
 promoted project kind, apply [PB-02](PROJECT-POLICY.md#pb-02-publication-completeness)
-using the current core's source `kind` and source/binding `content`; migrate the
+using the current OpenBindings draft's source `kind` and source/binding `content`; migrate the
 older `location`, `selector`, and transform sections before publication.
 
-A complete project kind document aims to give independent implementations the same required behavior and identify permitted alternatives explicitly. [PB-02](PROJECT-POLICY.md#pb-02-publication-completeness) is this project's publication gate; the template below is its authoring guide. Third parties may use the template, describe a less complete private kind, or make different authority choices without project registration. The core attaches no completeness or publication status to their kind strings.
+A complete project kind document aims to give independent implementations the same required behavior and identify permitted alternatives explicitly. [PB-02](PROJECT-POLICY.md#pb-02-publication-completeness) is this project's publication gate; the template below is its authoring guide. Third parties may use the template, describe a less complete private kind, or make different authority choices without project registration. OpenBindings attaches no completeness or publication status to their kind strings.
 
 Apply the [deference order](#the-deference-order) to every answer in the template. In particular, “complete” does not mean “choose one OpenBindings behavior whenever the artifact permits several”: preserve the permitted set, expose a choice when action needs one, or narrow coverage explicitly.
 
 ### The template
 
 1. **Status and identifier** — the exact identifier this document defines, its defining authority, and the revision discipline (PB-01, PB-03). The document may carry its own edition label; that label is not the identifier.
-2. **Scope and authorities** — the exact OpenBindings Core version incorporated, when Core is a normative dependency; every upstream specification incorporated by reference (the OpenAPI specification, the protobuf language, the MCP revision); and the boundary between those authorities and this specification's overlay. A single explicit versioned authority citation can serve as both declaration and reference; a separate repeated reference list is optional. At publication, the incorporated version matches the bundled Core text and `coreRelease` record. Where no external artifact authority exists, state the artifact and interaction semantics this specification defines itself. A candidate MAY also incorporate a **sibling candidate** by its proposed exact identifier, scoped to named sections and rule identifiers (`openbindings.connect@1`'s schema layer, cited from the `openbindings.grpc@1` candidate, is the pattern). Both candidates must be reviewed together before either is published. After publication, the "citations denote revisions" discipline above governs.
+2. **Scope and authorities** — the exact OpenBindings version incorporated, when OpenBindings is a normative dependency; every upstream specification incorporated by reference (the OpenAPI specification, the protobuf language, the MCP revision); and the boundary between those authorities and this specification's overlay. A single explicit versioned authority citation can serve as both declaration and reference; a separate repeated reference list is optional. At publication, the incorporated version matches the bundled OpenBindings text and `openbindingsRelease` record. Where no external artifact authority exists, state the artifact and interaction semantics this specification defines itself. A candidate MAY also incorporate a **sibling candidate** by its proposed exact identifier, scoped to named sections and rule identifiers (`openbindings.connect@1`'s schema layer, cited from the `openbindings.grpc@1` candidate, is the pattern). Both candidates must be reviewed together before either is published. After publication, the "citations denote revisions" discipline above governs.
 3. **Accepted source representations** (PB-02 item 1) — whether each source mode accepts an artifact; the exact upstream edition envelope and every representation accepted where one exists; deterministic discrimination when it accepts several; and the encoding for any non-JSON artifact. An artifactless mode states that fact explicitly. Every accepted edition receives conformance coverage for its edition-specific branches.
-4. **Addresses in source content** (item 2) — the accepted address syntax, what it addresses, and its acquisition meaning. The member name is kind-owned, not a core `location` field. **Acquisition-failure semantics follow the address scheme:** where `location` is a URI, whether a dereference succeeded is the scheme's own affair (an HTTP status, a `file://` open error, a TLS failure), and a specification need say nothing — the terseness is deference, not an omission. A specification that mints an address form with no incorporating scheme (an executable address, say) owes the success condition itself, because none is inherited (`openbindings.usage@1`'s `exec:` requires exit 0, its stdout otherwise not an artifact, is the pattern).
+4. **Addresses in source content** (item 2) — the accepted address syntax, what it addresses, and its acquisition meaning. The member name is kind-owned, not a `location` field defined by OpenBindings. **Acquisition-failure semantics follow the address scheme:** where `location` is a URI, whether a dereference succeeded is the scheme's own affair (an HTTP status, a `file://` open error, a TLS failure), and a specification need say nothing — the terseness is deference, not an omission. A specification that mints an address form with no incorporating scheme (an executable address, say) owes the success condition itself, because none is inherited (`openbindings.usage@1`'s `exec:` requires exit 0, its stdout otherwise not an artifact, is the pattern).
 5. **`content`** (item 3) — the accepted JSON values and their meaning, including any mode in which `content` is forbidden.
-6. **Composition** (item 4) — the role of co-present embedded and referenced material, including primacy and whether an address supplies a reference base. Core defines no content-first rule. Service-addressed families additionally define their pin's **staleness** posture (dispatch proceeds against the pin; the live server's own error is a failure outcome) — a drift question artifact-located families do not have.
-7. **Target in binding content** (item 5) — syntax, interpretation into an artifact or live surface, and invalid or absent content. Core defines no `selector` member.
+6. **Composition** (item 4) — the role of co-present embedded and referenced material, including primacy and whether an address supplies a reference base. OpenBindings defines no content-first rule. Service-addressed families additionally define their pin's **staleness** posture (dispatch proceeds against the pin; the live server's own error is a failure outcome) — a drift question artifact-located families do not have.
+7. **Target in binding content** (item 5) — syntax, interpretation into an artifact or live surface, and invalid or absent content. OpenBindings defines no `selector` member.
 8. **Target and interaction** (item 6) — how the bound target and its interaction pattern are identified.
 9. **Operation-boundary correspondence** (item 7) — how caller-facing input values map to the interaction, which outcomes are successes and how their values are produced, any kind-owned value adaptation, and the named configuration points for anything incorporated authorities do not answer (see _Portable actionability_).
 10. **Conformance** (recommended) — stable rule identifiers for the specification's own requirements, and fixtures. Diagnostic and provenance-stamp names are implementation surface (reference-tool documentation), not specification content.
-11. **References** — every normative authority named in the body, including the exact OpenBindings Core version when Core is incorporated.
+11. **References** — every normative authority named in the body, including the exact version of OpenBindings if the kind incorporates it.
 
 Credential acquisition is intentionally absent from the template because it
 is runtime policy, not OBI content. Where an incorporated artifact or protocol
@@ -855,15 +853,15 @@ tooling. The corpus verifier enforces this mechanically: a paragraph in a
 family specification using coupling vocabulary without a scoping marker fails
 `verify-binding-specs`.
 
-A specification whose address forms, artifact forms, or **execution model** create exposure beyond the core's threat surface — an executable address form, an artifact that names local resources, a composition engine with amplification or recursion surface — adds a **security consideration** with a normative floor where the exposure is of the specification's own making; `openbindings.usage@1`'s default-deny exec-address rule and `openbindings.operation-graph@1`'s security-considerations section are the patterns.
+A specification whose address forms, artifact forms, or **execution model** create exposure beyond the OpenBindings specification's threat surface — an executable address form, an artifact that names local resources, a composition engine with amplification or recursion surface — adds a **security consideration** with a normative floor where the exposure is of the specification's own making; `openbindings.usage@1`'s default-deny exec-address rule and `openbindings.operation-graph@1`'s security-considerations section are the patterns.
 
 Where a specification labels the provenance of each normative paragraph, this project's publications use one shared scheme: **`incorporated`** for a rule the cited source states, the citation naming that source; and **`pin`**, **`convention`**, **`configuration point`**, **`exclusion`**, and **`limit`** for the specification's own decisions, each naming what kind of decision it makes. The scheme is house style rather than a conformance requirement, and it is what makes the label audit possible: every `incorporated` rule is enumerable and checkable against its cited text, and a `convention` makes the checkable claim that no authority speaks.
 
 ### Promotion
 
-A draft is promoted when every PB-02 item has a definite answer under the template — a rule, a named configuration point, an explicit exclusion, or a scoped incorporation of another published binding specification by exact identifier. Promotion mints the identifier, and reference tooling adopts it — replacing the earlier development token — in the same change. Conformance fixtures for the specification's own rules are recommended at promotion, alongside correcting the page's core citations to the current core text.
+A draft is promoted when every PB-02 item has a definite answer under the template — a rule, a named configuration point, an explicit exclusion, or a scoped incorporation of another published binding specification by exact identifier. Promotion mints the identifier, and reference tooling adopts it — replacing the earlier development token — in the same change. At promotion, the project recommends conformance fixtures for the kind's own rules and updating citations to the current OpenBindings specification.
 
-Promotion is **spec-first**: it designs the ideal specification for the family, not a codification of current reference-implementation behavior. Where shipped code and the promoted specification diverge, the code changes — each divergence is recorded as implementation work at promotion, and a specification is never weakened, nor an item left open, because an implementation has not caught up. An implementation's partial coverage is the implementation's own declaration, exactly as tools declare partial core support; it is never the specification's content.
+Promotion is **spec-first**: it designs the ideal specification for the family, not a codification of current reference-implementation behavior. Where shipped code and the promoted specification diverge, the code changes — each divergence is recorded as implementation work at promotion, and a specification is never weakened, nor an item left open, because an implementation has not caught up. An implementation's partial coverage is the implementation's own declaration, exactly as tools declare partial OpenBindings support; it is never the specification's content.
 
 ### Designing a JSON-based binding specification
 
@@ -871,7 +869,7 @@ When an accepted artifact is itself a JSON document (rather than a wire-protocol
 
 - **The specification defines the addressable binding unit** (the value a `selector` resolves to), not the enclosing document.
 - **The binding unit declares its own format version**, embedded on the unit itself, so one host document can carry units at different versions and the version travels with the unit when moved or copied. Under the identifier discipline this unit version is artifact self-identification — which unit versions a given revision accepts belongs in its _accepted source representations_ section; it is not the specification's `<rev>`.
-- **`selector` is a JSON Pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)).** Concretely, selectors look like `"#/graphs/foo"` rather than `"foo"`. The empty pointer `"#"` resolves to the document root, so a document whose root _is_ a binding unit can be addressed without a name. This convention exists to prevent addressing sprawl across JSON-based sources: one shared scheme keeps selectors self-describing and lets tools share resolution machinery. Authors with a concrete reason to deviate are free to do so — `selector` syntax is each binding specification's own to define (core [§5.3](../openbindings.md#53-bindings), PB-02 item 5).
+- **`selector` is a JSON Pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)).** Concretely, selectors look like `"#/graphs/foo"` rather than `"foo"`. The empty pointer `"#"` resolves to the document root, so a document whose root _is_ a binding unit can be addressed without a name. This convention exists to prevent addressing sprawl across JSON-based sources: one shared scheme keeps selectors self-describing and lets tools share resolution machinery. Authors with a concrete reason to deviate are free to do so — `selector` syntax is each binding specification's own to define (OpenBindings [§5.3](../openbindings.md#53-bindings), PB-02 item 5).
 - **The enclosing document's shape is the author's concern.** Units may be embedded in a dedicated file, alongside units of other specifications, or at an `x-`-prefixed location inside an unrelated host document.
 
 [`openbindings.operation-graph`](operation-graph/openbindings.operation-graph.md) follows this pattern: the specification defines a graph definition (its `nodes`, `edges`, validation rules, and required version field); the enclosing JSON document has no prescribed shape. A conventional `graphs` map at the root is documented for ergonomics but is non-normative.

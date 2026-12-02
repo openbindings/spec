@@ -20,7 +20,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-import { conciseCoreAuthorityErrors } from "./concise-core-authority.mjs";
+import { conciseOpenBindingsAuthorityErrors } from "./concise-openbindings-authority.mjs";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(SCRIPT_DIR, "..");
@@ -42,7 +42,7 @@ function readJson(path, label) {
   }
 }
 
-function coreSpecificationVersions(markdown) {
+function specificationVersions(markdown) {
   return [
     ...markdown.matchAll(
       /^This is \*\*version (\d+\.\d+\.\d+)\*\* of the OpenBindings specification\./gm
@@ -50,19 +50,19 @@ function coreSpecificationVersions(markdown) {
   ].map((match) => match[1]);
 }
 
-function verifyOpenApiCoreAuthority(markdown, label, expectedVersion) {
-  const concise = conciseCoreAuthorityErrors(markdown, label, expectedVersion);
+function verifyOpenApiAuthority(markdown, label, expectedVersion) {
+  const concise = conciseOpenBindingsAuthorityErrors(markdown, label, expectedVersion);
   if (concise !== null) {
     errors.push(...concise);
     return;
   }
   const declarations = [
     ...markdown.matchAll(
-      /incorporates exactly version \*\*(\d+\.\d+\.\d+)\*\* of the \[OpenBindings Specification\]\(\.\.\/\.\.\/openbindings\.md\) as its Core authority\. Throughout this document, \*\*Core\*\* means that exact version; no other Core version is incorporated\./g
+      /incorporates exactly version \*\*(\d+\.\d+\.\d+)\*\* of the \[OpenBindings Specification\]\(\.\.\/\.\.\/openbindings\.md\)\./g
     ),
   ].map((match) => match[1]);
   if (declarations.length !== 1) {
-    errors.push(`${label}: must declare exactly one versioned OpenBindings Core authority in §2`);
+    errors.push(`${label}: must declare exactly one versioned OpenBindings authority in §2`);
   }
   const sectionMatches = [...markdown.matchAll(/^## 13\. Normative references\s*$/gm)];
   if (sectionMatches.length !== 1) {
@@ -70,12 +70,12 @@ function verifyOpenApiCoreAuthority(markdown, label, expectedVersion) {
     return;
   }
   const references = markdown.slice(sectionMatches[0].index);
-  const coreReferences = [
+  const specReferences = [
     ...references.matchAll(
       /^- \[OpenBindings Specification (\d+\.\d+\.\d+)\]\(\.\.\/\.\.\/openbindings\.md\)$/gm
     ),
   ].map((match) => match[1]);
-  if (coreReferences.length !== 1) {
+  if (specReferences.length !== 1) {
     errors.push(
       `${label}: §13 must contain exactly one versioned OpenBindings Specification reference`
     );
@@ -83,19 +83,19 @@ function verifyOpenApiCoreAuthority(markdown, label, expectedVersion) {
   if (
     expectedVersion &&
     declarations.length === 1 &&
-    coreReferences.length === 1 &&
-    (declarations[0] !== expectedVersion || coreReferences[0] !== expectedVersion)
+    specReferences.length === 1 &&
+    (declarations[0] !== expectedVersion || specReferences[0] !== expectedVersion)
   ) {
     errors.push(
-      `${label}: Core declaration and normative reference must both name ${expectedVersion}`
+      `${label}: OpenBindings declaration and normative reference must both name ${expectedVersion}`
     );
   }
   if (
     declarations.length === 1 &&
-    coreReferences.length === 1 &&
-    declarations[0] !== coreReferences[0]
+    specReferences.length === 1 &&
+    declarations[0] !== specReferences[0]
   ) {
-    errors.push(`${label}: §2 Core declaration and §13 Core reference name different versions`);
+    errors.push(`${label}: §2 OpenBindings declaration and §13 OpenBindings reference name different versions`);
   }
 }
 
@@ -176,14 +176,14 @@ if (base) {
   }
 }
 
-const liveCoreMarkdown = readFileSync(join(ROOT, "openbindings.md"), "utf8");
-const liveCoreVersions = coreSpecificationVersions(liveCoreMarkdown);
-if (liveCoreVersions.length !== 1) {
+const liveSpecMarkdown = readFileSync(join(ROOT, "openbindings.md"), "utf8");
+const liveSpecVersions = specificationVersions(liveSpecMarkdown);
+if (liveSpecVersions.length !== 1) {
   errors.push(
-    `openbindings.md: must declare exactly one specification version (found ${liveCoreVersions.length})`
+    `openbindings.md: must declare exactly one specification version (found ${liveSpecVersions.length})`
   );
 }
-const liveCoreVersion = liveCoreVersions[0];
+const liveSpecVersion = liveSpecVersions[0];
 
 const manifest = readJson(MANIFEST_PATH, "binding-specs/publications.json");
 const errataManifest = readJson(ERRATA_MANIFEST_PATH, "binding-specs/errata.json");
@@ -265,13 +265,13 @@ for (const page of candidateSpecificationPages()) {
   const markdown = readFileSync(page, "utf8");
   const pageLabel = relative(ROOT, page);
   if (/^binding-specs\/openapi-(?:2\.0|3\.0|3\.1|3\.2)\//.test(pageLabel)) {
-    // Published mirrors keep the Core dependency frozen in their immutable
-    // publication record; only an unreleased candidate tracks the live Core
+    // Published mirrors keep the OpenBindings dependency frozen in their immutable
+    // publication record; only an unreleased candidate tracks the live OpenBindings
     // text that the publisher will place beside it.
     const expectedVersion = /^\*\*Status: unreleased /m.test(markdown)
-      ? liveCoreVersion
+      ? liveSpecVersion
       : undefined;
-    verifyOpenApiCoreAuthority(markdown, pageLabel, expectedVersion);
+    verifyOpenApiAuthority(markdown, pageLabel, expectedVersion);
   }
   for (const match of markdown.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
     const href = match[1];
@@ -326,8 +326,8 @@ for (const entry of publications) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.publishedAt || "")) {
     errors.push(`${entry.identifier}: publishedAt must be YYYY-MM-DD`);
   }
-  if (!/^\d+\.\d+\.\d+$/.test(entry.coreRelease || "")) {
-    errors.push(`${entry.identifier}: coreRelease must be X.Y.Z`);
+  if (!/^\d+\.\d+\.\d+$/.test(entry.openbindingsRelease || "")) {
+    errors.push(`${entry.identifier}: openbindingsRelease must be X.Y.Z`);
   }
   const expectedCanonical = `https://openbindings.com/binding-specs/${entry.family}/${entry.revision}`;
   const expectedRaw = `https://openbindings.com/raw/binding-specs/${entry.family}/${entry.revision}.md`;
@@ -347,7 +347,7 @@ for (const entry of publications) {
       errors.push(`${entry.identifier}: defining document does not name the identifier`);
     }
     if (/^openapi-(?:2\.0|3\.0|3\.1|3\.2)$/.test(entry.family || "")) {
-      verifyOpenApiCoreAuthority(documentMarkdown, entry.document, entry.coreRelease);
+      verifyOpenApiAuthority(documentMarkdown, entry.document, entry.openbindingsRelease);
     }
   }
 
@@ -488,10 +488,10 @@ for (const [publication, recordPath] of publicationRecords) {
   if (
     manifestEntries.some(
       (entry) =>
-        entry.publishedAt !== record.publishedAt || entry.coreRelease !== record.coreRelease
+        entry.publishedAt !== record.publishedAt || entry.openbindingsRelease !== record.openbindingsRelease
     )
   ) {
-    errors.push(`${publication}: date or companion core release differs from manifest entries`);
+    errors.push(`${publication}: date or companion OpenBindings release differs from manifest entries`);
   }
   if (!Array.isArray(record.identifiers)) {
     errors.push(`${publication}: publication record identifiers must be an array`);
@@ -501,20 +501,20 @@ for (const [publication, recordPath] of publicationRecords) {
   }
   const recordIdentifiers = Array.isArray(record.identifiers) ? record.identifiers : [];
   const recordFiles = Array.isArray(record.files) ? record.files : [];
-  const archivedCorePath = join(dirname(recordPath), "root", "openbindings.md");
-  if (!existsSync(archivedCorePath)) {
+  const archivedSpecPath = join(dirname(recordPath), "root", "openbindings.md");
+  if (!existsSync(archivedSpecPath)) {
     errors.push(`${publication}: immutable bundle is missing root/openbindings.md`);
   } else {
-    const archivedCoreVersions = coreSpecificationVersions(
-      readFileSync(archivedCorePath, "utf8")
+    const archivedSpecVersions = specificationVersions(
+      readFileSync(archivedSpecPath, "utf8")
     );
-    if (archivedCoreVersions.length !== 1) {
+    if (archivedSpecVersions.length !== 1) {
       errors.push(
         `${publication}: archived root/openbindings.md must declare exactly one specification version`
       );
-    } else if (archivedCoreVersions[0] !== record.coreRelease) {
+    } else if (archivedSpecVersions[0] !== record.openbindingsRelease) {
       errors.push(
-        `${publication}: archived Core ${archivedCoreVersions[0]} does not match publication coreRelease ${record.coreRelease}`
+        `${publication}: archived OpenBindings ${archivedSpecVersions[0]} does not match publication openbindingsRelease ${record.openbindingsRelease}`
       );
     }
   }

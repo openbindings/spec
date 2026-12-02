@@ -12,7 +12,7 @@
  *   node scripts/publish-binding-specifications.mjs \
  *     --publication 2026-07-23-initial \
  *     --published-at 2026-07-23 \
- *     --core-release 0.2.0 \
+ *     --openbindings-release 0.2.0 \
  *     --adjudication conformance/binding-specs/adjudications.json \
  *     --families operation-graph@1,usage@1,openapi@1,mcp@1,grpc@1,connect@1,asyncapi@1
  *
@@ -35,7 +35,7 @@ import { createHash } from "node:crypto";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { conciseCoreAuthorityErrors } from "./concise-core-authority.mjs";
+import { conciseOpenBindingsAuthorityErrors } from "./concise-openbindings-authority.mjs";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(SCRIPT_DIR, "..");
@@ -119,7 +119,7 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === "-h" || arg === "--help") {
       console.log(
-        "Usage: publish-binding-specifications.mjs --publication <id> --published-at YYYY-MM-DD --core-release X.Y.Z --families family@revision,..."
+        "Usage: publish-binding-specifications.mjs --publication <id> --published-at YYYY-MM-DD --openbindings-release X.Y.Z --families family@revision,..."
       );
       process.exit(0);
     }
@@ -151,7 +151,7 @@ function verifyArchivedOpenApiBase(snapshotRoot, entry, ruleId) {
   }
 }
 
-function coreSpecificationVersions(markdown) {
+function specificationVersions(markdown) {
   return [
     ...markdown.matchAll(
       /^This is \*\*version (\d+\.\d+\.\d+)\*\* of the OpenBindings specification\./gm
@@ -159,36 +159,36 @@ function coreSpecificationVersions(markdown) {
   ].map((match) => match[1]);
 }
 
-function assertOpenApiCoreAuthority(markdown, document, expectedVersion) {
-  const concise = conciseCoreAuthorityErrors(markdown, document, expectedVersion);
+function assertOpenApiAuthority(markdown, document, expectedVersion) {
+  const concise = conciseOpenBindingsAuthorityErrors(markdown, document, expectedVersion);
   if (concise !== null) {
     if (concise.length) fail(concise.join("\n"));
     return;
   }
   const declarations = [
     ...markdown.matchAll(
-      /incorporates exactly version \*\*(\d+\.\d+\.\d+)\*\* of the \[OpenBindings Specification\]\(\.\.\/\.\.\/openbindings\.md\) as its Core authority\. Throughout this document, \*\*Core\*\* means that exact version; no other Core version is incorporated\./g
+      /incorporates exactly version \*\*(\d+\.\d+\.\d+)\*\* of the \[OpenBindings Specification\]\(\.\.\/\.\.\/openbindings\.md\)\./g
     ),
   ].map((match) => match[1]);
   if (declarations.length !== 1) {
-    fail(`${document} must declare exactly one versioned OpenBindings Core authority in §2`);
+    fail(`${document} must declare exactly one versioned OpenBindings authority in §2`);
   }
   const sectionMatches = [...markdown.matchAll(/^## 13\. Normative references\s*$/gm)];
   if (sectionMatches.length !== 1) {
     fail(`${document} must contain exactly one §13 Normative references section`);
   }
   const references = markdown.slice(sectionMatches[0].index);
-  const coreReferences = [
+  const specReferences = [
     ...references.matchAll(
       /^- \[OpenBindings Specification (\d+\.\d+\.\d+)\]\(\.\.\/\.\.\/openbindings\.md\)$/gm
     ),
   ].map((match) => match[1]);
-  if (coreReferences.length !== 1) {
+  if (specReferences.length !== 1) {
     fail(`${document} §13 must contain exactly one versioned OpenBindings Specification reference`);
   }
-  if (declarations[0] !== expectedVersion || coreReferences[0] !== expectedVersion) {
+  if (declarations[0] !== expectedVersion || specReferences[0] !== expectedVersion) {
     fail(
-      `${document} Core declaration and normative reference must both name --core-release ${expectedVersion}`
+      `${document} OpenBindings declaration and normative reference must both name --openbindings-release ${expectedVersion}`
     );
   }
 }
@@ -229,7 +229,7 @@ function copyTree(source, destination, filter = () => true) {
 const args = parseArgs(process.argv.slice(2));
 const publication = args.publication;
 const publishedAt = args["published-at"];
-const coreRelease = args["core-release"];
+const openbindingsRelease = args["openbindings-release"];
 const requested = (args.families || "")
   .split(",")
   .map((item) => item.trim())
@@ -241,19 +241,19 @@ if (!publication || !/^[a-z0-9][a-z0-9.-]*$/.test(publication)) {
 if (!publishedAt || !/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)) {
   fail("--published-at must be YYYY-MM-DD");
 }
-if (!coreRelease || !/^\d+\.\d+\.\d+$/.test(coreRelease)) {
-  fail("--core-release must be X.Y.Z");
+if (!openbindingsRelease || !/^\d+\.\d+\.\d+$/.test(openbindingsRelease)) {
+  fail("--openbindings-release must be X.Y.Z");
 }
 if (requested.length === 0) fail("--families must name at least one family@revision");
 
-const coreText = readFileSync(join(ROOT, "openbindings.md"), "utf8");
-const rootCoreVersions = coreSpecificationVersions(coreText);
-if (rootCoreVersions.length !== 1) {
+const specText = readFileSync(join(ROOT, "openbindings.md"), "utf8");
+const rootSpecVersions = specificationVersions(specText);
+if (rootSpecVersions.length !== 1) {
   fail(`openbindings.md must declare exactly one specification version`);
 }
-if (rootCoreVersions[0] !== coreRelease) {
+if (rootSpecVersions[0] !== openbindingsRelease) {
   fail(
-    `--core-release ${coreRelease} does not match openbindings.md version ${rootCoreVersions[0]}`
+    `--openbindings-release ${openbindingsRelease} does not match openbindings.md version ${rootSpecVersions[0]}`
   );
 }
 
@@ -324,7 +324,7 @@ for (const entry of selected) {
     fail(`${entry.document} does not name ${entry.identifier}`);
   }
   if (OPENAPI_FAMILIES.has(entry.family)) {
-    assertOpenApiCoreAuthority(text, entry.document, coreRelease);
+    assertOpenApiAuthority(text, entry.document, openbindingsRelease);
   }
 }
 
@@ -359,7 +359,7 @@ try {
     join(snapshotRoot, "conformance", "operation-graph")
   );
   // The binding-specification corpus README derives its fixture convention
-  // from the core corpus schema by relative link; retain that dependency so
+  // from the OpenBindings corpus schema by relative link; retain that dependency so
   // the archived evidence remains self-contained.
   if (existsSync(join(ROOT, "conformance", "fixture.schema.json"))) {
     mkdirSync(join(snapshotRoot, "conformance"), { recursive: true });
@@ -380,7 +380,7 @@ try {
         format: "openbindings.binding-spec-publication-context@1",
         publication,
         publishedAt,
-        coreRelease,
+        openbindingsRelease,
         identifiers: selected.map((entry) => entry.identifier).sort(),
       },
       null,
@@ -397,7 +397,7 @@ try {
     format: "openbindings.binding-spec-publication@1",
     publication,
     publishedAt,
-    coreRelease,
+    openbindingsRelease,
     identifiers: selected.map((entry) => entry.identifier).sort(),
     files,
   };
@@ -422,7 +422,7 @@ try {
       family: entry.family,
       revision: entry.revision,
       publishedAt,
-      coreRelease,
+      openbindingsRelease,
       publication,
       publicationRecord: publicationRecordPath,
       publicationRecordSha256,

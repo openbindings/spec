@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Verifies the core conformance corpus against the spec.
+// Verifies the OpenBindings conformance corpus against the spec.
 //
 // Checks performed:
 //   1. Every fixture file (conformance/document/) and scenario file
@@ -50,7 +50,7 @@ const CONFORMANCE_ROOT = join(SPEC_ROOT, "conformance");
 const README = join(CONFORMANCE_ROOT, "README.md");
 const FIXTURE_SCHEMA = join(CONFORMANCE_ROOT, "fixture.schema.json");
 const SCENARIO_SCHEMAS = {
-  "openbindings.core-scenarios@4": join(CONFORMANCE_ROOT, "scenario.schema.json"),
+  "openbindings.document-scenarios@4": join(CONFORMANCE_ROOT, "scenario.schema.json"),
 };
 
 const errors = [];
@@ -411,4 +411,4 @@ if (errors.length > 0) {
   for (const e of errors) console.log(`  - ${e}`);
   process.exit(1);
 }
-console.log(`\nCore corpus internal consistency: OK (not an implementation conformance result)`);
+console.log(`\nOpenBindings corpus internal consistency: OK (not an implementation conformance result)`);

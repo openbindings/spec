@@ -38,7 +38,7 @@ optional invoker interface rather than enlarge the OBI document model.
 Seven candidate families accept a standalone brownfield source from which an
 application operation contract can be derived: OpenAPI, AsyncAPI, gRPC,
 Connect, GraphQL, MCP, and Usage. The active slices cover all of them except
-OpenAPI, whose candidates were rewritten for the current core and have no
+OpenAPI, whose candidates were rewritten for the current OpenBindings specification and have no
 slices here. Every slice executes the joined source → synthesis →
 operation-invocation path in both reference SDKs. The families use controlled
 protocol peers or process runtimes, with native

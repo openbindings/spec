@@ -49,7 +49,7 @@ one; reusing a name does not establish compatibility.
 | 0.1 shape | Current 0.2 draft |
 | --- | --- |
 | Source `format` | Exact `kind` on the source |
-| Source `location` / `content` | Source `data`, in the shape the kind defines; the core has no `location` member |
+| Source `location` / `content` | Source `data`, in the shape the kind defines; OpenBindings defines no `location` member |
 | Binding `ref` | Binding `data`, read under the source's kind |
 | Root `schemas` | Root `schemas`, unchanged |
 | Source/binding `priority`, lower preferred | Binding-only `preference`, higher preferred; no selection algorithm |

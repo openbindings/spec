@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Smoke-tests scripts/release.sh in an isolated temporary repository layout.
-// The release helper must include every core artifact and must not accidentally
+// The release helper must include the artifacts shipped with an OpenBindings release and must not accidentally
 // snapshot independently versioned binding-specification subcorpora.
 
 import {
@@ -80,7 +80,7 @@ try {
         console.error(`release snapshot missing:\n  ${missing.join("\n  ")}`);
       }
       if (leaked.length > 0) {
-        console.error(`release snapshot contains non-core corpus:\n  ${leaked.join("\n  ")}`);
+        console.error(`release snapshot contains binding-specification corpus:\n  ${leaked.join("\n  ")}`);
       }
       process.exitCode = 1;
     } else {

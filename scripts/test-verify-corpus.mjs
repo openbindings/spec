@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Negative and positive controls for scripts/verify-corpus.mjs.
 //
-// Each control copies the spec text and the core corpus into a temporary
+// Each control copies the spec text and the OpenBindings corpus into a temporary
 // spec root, applies one mutation, runs the verifier on it, and checks the
 // result: a negative control must fail with an error naming the defect; a
 // positive control must pass. A verifier that stops catching a defect fails

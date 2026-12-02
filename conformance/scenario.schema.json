@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openbindings.com/conformance/scenario.schema.json",
-  "title": "OpenBindings core scenarios, format @3",
+  "title": "OpenBindings document scenarios, format @4",
   "description": "Portable scenarios for what an OpenBindings document means. Each file is grouped by the section of openbindings.md that answers its cases; each case names an action, the given input, and what the document means for it. Outcomes are corpus terms, never SDK API or report shapes: an adapter translates its implementation's native surface to them. The features a case depends on are declared by the software under test as supported or unsupported.",
   "type": "object",
   "required": [
@@ -13,7 +13,7 @@
   "additionalProperties": false,
   "properties": {
     "format": {
-      "const": "openbindings.core-scenarios@4"
+      "const": "openbindings.document-scenarios@4"
     },
     "section": {
       "description": "The number of the openbindings.md heading whose text answers the file's cases, such as 5.2 or 10.",

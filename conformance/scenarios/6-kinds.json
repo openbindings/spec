@@ -1,5 +1,5 @@
 {
-  "format": "openbindings.core-scenarios@4",
+  "format": "openbindings.document-scenarios@4",
   "section": "6",
   "description": "Whether a binding meets a dependency's kinds constraint: exactly when the kind of its source is the same kind as one listed, two kinds being the same exactly when their strings are equal (section 5.4; section 6, Comparison).",
   "scenarios": [

@@ -10,7 +10,7 @@ environment that consumed them.
 ## Two classes of evidence
 
 **Published conformance content** is authored by this project to test the
-normative statements of OpenBindings Core, the project invocation interfaces,
+normative statements of OpenBindings, the project invocation interfaces,
 and the project's binding-specification candidates. Every fixture, scenario
 source document, expected result, authority matrix, and semantic-cell
 definition in this tree is written by the project, traceable to a normative
@@ -81,7 +81,7 @@ to be public for the claim to be falsifiable.
 
 ## Scope of certification
 
-Published conformance content certifies conformance to OpenBindings Core,
+Published conformance content certifies conformance to OpenBindings,
 the project invocation interfaces, and `openbindings.*` binding-specification
 candidates only. Nothing in this tree tests, certifies, or claims authority
 over conformance to OpenAPI, AsyncAPI, gRPC, GraphQL, or any other upstream

@@ -1,4 +1,4 @@
-// Informative design aid for core §7; not a conformance validator.
+// Informative design aid for OpenBindings §7; not a conformance validator.
 // See conformance/draft-checks/README.md for the deliberate limits.
 
 const object = value => value !== null && typeof value === "object" && !Array.isArray(value);

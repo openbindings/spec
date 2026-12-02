@@ -28,7 +28,7 @@
           "id": { "type": "string", "pattern": "^AF-[A-Z]+-[0-9]{3}$" },
           "layer": {
             "enum": [
-              "core",
+              "openbindings",
               "interface",
               "binding-specification",
               "synthesis",
@@ -68,8 +68,8 @@
           "normativeImpact": {
             "enum": [
               "none",
-              "core-prose",
-              "core-model",
+              "openbindings-prose",
+              "openbindings-model",
               "interface-contract",
               "binding-candidate"
             ]

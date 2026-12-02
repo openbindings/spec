@@ -12,7 +12,7 @@ this text does.
 
 **OA30-001 [convention]** A source of this kind carries or addresses an OpenAPI 3.0
 description, and a binding naming it identifies one operation in it; this document gives
-their data meaning (Core §6).
+their data meaning (OpenBindings §6).
 
 **OA30-002 [convention]** The candidate identifier is `openbindings.openapi-3.0@1`, spelled
 as [PB-01](../PROJECT-POLICY.md#pb-01-exact-project-identifiers) prescribes. The kind covers
@@ -23,9 +23,9 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 
 **OA30-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `b3e95bec604c` of this repository: the revision whose
+document here, as it stands at commit `b1634a50988a` of this repository: the revision whose
 bytes have SHA-256
-`c71871f35647e6640d478b7a813c670f8514be2d377ce7215e539c535f3d1821`. Its rules OA31-003
+`51f2d9fd58a39ac68a584d1334037da7170b774e769d63629ddae80d619fd455`. Its rules OA31-003
 to OA31-133, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference; that rule governs where
 the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -43,9 +43,9 @@ with OA30 and OA31 rules, and where it and this text differ, the text governs.
 **OA30-005 [convention]** Each authority is incorporated at one edition, as OA31-008 sets
 out, and "OAS §x" in this document cites OAS 3.0.4.
 This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md).
-Under OA31-009, Core governs first, then OAS 3.0.4 with what it incorporates, then this
-document and the incorporated rules where those are silent or ambiguous, this document's
-rules first. OA31-008's table applies with these changes:
+Under OA31-009, apply OpenBindings first, then OAS 3.0.4 and the authorities it incorporates.
+Where those are silent or ambiguous, apply this document and the incorporated rules,
+giving this document's rules precedence. OA31-008's table applies with these changes:
 
 | Authority | Edition | Governs |
 | --- | --- | --- |

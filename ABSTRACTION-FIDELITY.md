@@ -1,13 +1,13 @@
 # Abstraction fidelity doctrine
 
-**Pending alignment with the core kind pass.** The current core draft uses
+**Pending alignment with the OpenBindings kind model.** The current OpenBindings draft uses
 `kind` and `kinds` and defines no OBI-B binding-specification rules. References
 to those rules below describe an earlier working draft; the fidelity criteria
-are project guidance, not core document conformance.
+are project guidance, not OpenBindings document conformance.
 
 **Status:** informative project doctrine for design, synthesis, implementation,
 and conformance work. It does not add fields to the OBI document model, define
-a core failure vocabulary, or change the normative force of
+a failure vocabulary for OpenBindings, or change the normative force of
 [`openbindings.md`](openbindings.md).
 
 ## The goal
@@ -46,12 +46,12 @@ or surface, ask:
 
 Applied by layer:
 
-- **Core and OBI document:** contain only the portable author-declared
+- **OpenBindings specification and OBI document:** contain only the portable author-declared
   operation contract, the identifier of the governing binding specification,
   binding relationships needed to select and act through a concrete
   realization, and named operation-dependency relationships needed to express
   portable consumption. A cross-protocol convenience or diagnostic need does
-  not justify a core field.
+  not justify an OBI-defined field.
 - **Binding specification:** is sovereign over its governed sources. It may
   define semantics itself or incorporate, subset, extend, or override another
   authority. The OpenBindings project's brownfield specifications choose the
@@ -88,7 +88,7 @@ selected binding:
 - non-operation runtime prerequisites such as credentials and transport context
   that must be satisfied for a binding to act correctly, without writing them
   into the OBI document. Required operation capabilities may instead be declared
-  as Core dependencies without specifying how they are discovered or supplied.
+  as OpenBindings dependencies without specifying how they are discovered or supplied.
 
 The ordinary operation surface does not expose protocol-only observations,
 including native status numbers, headers or trailers as protocol structures,
@@ -157,7 +157,7 @@ response.
 ## Unsuccessful completion
 
 The abstract invocation needs a structural way to report that an attempt did
-not complete normally. The core OBI document does not need an exhaustive
+not complete normally. The OBI document does not need an exhaustive
 vocabulary for why. SDKs and optional invoker interfaces may offer idiomatic
 errors, open-ended codes, or non-normative convenience classifications; no
 such vocabulary is presumed complete for future binding families.
@@ -165,7 +165,7 @@ such vocabulary is presumed complete for future binding families.
 An application author may deliberately supply a JSON failure value. An
 invocation interface may preserve that value opaquely as optional failure
 `data`, without assigning it a cross-protocol category or requiring it to be
-described by the OBI core. Absence and an explicit JSON null are distinct. This
+described by the OpenBindings document model. Absence and an explicit JSON null are distinct. This
 lane is not a license to carry raw response envelopes: the binding rules must
 identify the application value and discard its status, headers, trailers,
 framing, and other concrete container facts at the abstract boundary.

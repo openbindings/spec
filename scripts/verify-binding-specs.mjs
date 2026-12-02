@@ -9,7 +9,7 @@
 // Checks performed:
 //   1. Every fixture file validates against the subcorpus's shared
 //      fixture.schema.json (via ajv-cli, the same validator the CI uses for
-//      the core schema).
+//      the OpenBindings schema).
 //   2. Each fixture's `rule` matches its filename, sits in the right family
 //      directory, and its `bindingSpec` is that family's exact identifier.
 //   3. Each fixture's `section` names a section heading that exists in the
@@ -18,20 +18,20 @@
 //      either covered by a fixture or listed as **Deferred** in the
 //      subcorpus README; no rule has two fixture files.
 //   5. Every negative test (`valid: false`) carries `violates`, and every
-//      `violates` entry resolves to a rule its family spec or the core spec
+//      `violates` entry resolves to a rule its family spec or the OpenBindings specification
 //      actually defines. Positive tests carry no `violates`.
 //   6. Every fixture has at least one positive and one negative test unless
 //      marked `coverage: "positive-only"`.
 //   7. Portable processor, synthesis, and fidelity scenarios cite only rules
-//      owned by their family (or the core), and their normalized identities
+//      owned by their family (or OpenBindings), and their normalized identities
 //      and coverage evidence are internally consistent.
-//   8. Adjudications resolve to live synthesis scenarios and keep core and
+//   8. Adjudications resolve to live synthesis scenarios and keep OpenBindings and
 //      family authority in their declared lanes.
 //   9. The abstraction-fidelity alignment ledger validates against its schema.
 //  10. The scenario counts the subcorpus README states in prose equal the
 //      counts derived from the corpus by count-binding-spec-scenarios.mjs.
 //  11. The legacy synthesis-request schema retains its own source-payload
-//      presence gate; this is not a check against the current Core Source.
+//      presence gate; this is not a check against the current OpenBindings Source.
 //
 // The verifier does not judge verdicts — that is the job of family
 // processors consuming the corpus (see conformance/binding-specs/README.md).
@@ -70,7 +70,7 @@ const ABSTRACTION_FIDELITY_DIR = join(SPEC_ROOT, "conformance", "abstraction-fid
 const ABSTRACTION_FIDELITY_LEDGER = join(ABSTRACTION_FIDELITY_DIR, "ledger.json");
 const ABSTRACTION_FIDELITY_SCHEMA = join(ABSTRACTION_FIDELITY_DIR, "ledger.schema.json");
 const README = join(CORPUS, "README.md");
-const CORE_SPEC_MD = join(SPEC_ROOT, "openbindings.md");
+const SPEC_MD = join(SPEC_ROOT, "openbindings.md");
 
 // Family directory → { exact identifier, rule prefix, spec path }.
 const FAMILIES = {
@@ -202,7 +202,7 @@ function extractFamilyPRules(md, prefix) {
   return rules;
 }
 
-function extractCoreRules(md) {
+function extractDocumentRules(md) {
   const rules = new Set();
   const re = /^\s*-\s*\*\*(OBI-\d{2})\*\*[^:]*:/gm;
   let m;
@@ -210,7 +210,7 @@ function extractCoreRules(md) {
   return rules;
 }
 
-function extractCoreSpecificationVersion(md) {
+function extractSpecificationVersion(md) {
   const matches = [
     ...md.matchAll(
       /^This is \*\*version (\d+\.\d+\.\d+)\*\* of the OpenBindings specification\./gm
@@ -237,21 +237,20 @@ function sectionExists(specMd, section) {
 }
 
 const readme = readFileSync(README, "utf8");
-const coreMd = readFileSync(CORE_SPEC_MD, "utf8");
-const coreVersions = extractCoreSpecificationVersion(coreMd);
-if (coreVersions.length !== 1) {
+const specMarkdown = readFileSync(SPEC_MD, "utf8");
+const specVersions = extractSpecificationVersion(specMarkdown);
+if (specVersions.length !== 1) {
   errors.push(
-    `openbindings.md: must declare exactly one specification version (found ${coreVersions.length})`
+    `openbindings.md: must declare exactly one specification version (found ${specVersions.length})`
   );
 }
-const coreVersion = coreVersions[0];
-const coreRules = extractCoreRules(coreMd);
+const documentRules = extractDocumentRules(specMarkdown);
 const deferred = extractDeferredRules(readme);
 
 const specTexts = {};
 const familyRuleIds = {};
 const definedDRules = new Map(); // family-dir + rule id → { ruleId, dir }
-const allRuleIds = new Set(coreRules);
+const allRuleIds = new Set(documentRules);
 for (const [dir, fam] of Object.entries(FAMILIES)) {
   const md = readFileSync(fam.spec, "utf8");
   specTexts[dir] = md;
@@ -343,9 +342,9 @@ for (const [dir, fam] of Object.entries(FAMILIES)) {
           errors.push(`${relPath}.tests[${i}]: negative test carries no 'violates'`);
         } else {
           for (const v of t.violates) {
-            if (!coreRules.has(v) && !familyRuleIds[dir].has(v)) {
+            if (!documentRules.has(v) && !familyRuleIds[dir].has(v)) {
               errors.push(
-                `${relPath}.tests[${i}].violates: rule '${v}' is not defined by the core or the ${dir} family`
+                `${relPath}.tests[${i}].violates: rule '${v}' is not defined by OpenBindings or the ${dir} family`
               );
             }
           }
@@ -483,7 +482,7 @@ for (const [rule, dirs] of processorPRules) {
 
 // The stronger invocation-fidelity profile is kept separate from published
 // family conformance. It reuses the semantic harness but may also cite the
-// core binding-specification completeness floor.
+// earlier OpenBindings draft's binding-specification completeness requirement.
 const fidelityTargets = [
   "asyncapi",
   "grpc",
@@ -523,8 +522,8 @@ for (const dir of fidelityTargets) {
     if (!sectionExists(specTexts[dir], scenario.section))
       errors.push(`invocation-fidelity/${dir}.json.scenarios[${i}]: section '${scenario.section}' is not a heading in the ${dir} specification`);
     for (const rule of scenario.rules) {
-      if (!coreRules.has(rule) && !familyRuleIds[dir].has(rule))
-        errors.push(`invocation-fidelity/${dir}.json.scenarios[${i}]: rule '${rule}' is not defined by core or the family specification`);
+      if (!documentRules.has(rule) && !familyRuleIds[dir].has(rule))
+        errors.push(`invocation-fidelity/${dir}.json.scenarios[${i}]: rule '${rule}' is not defined by OpenBindings or the family specification`);
     }
   }
 }
@@ -577,8 +576,8 @@ for (const dir of processorTargets) {
       errors.push(`${at}: source bindingSpec '${scenario.source.bindingSpec}' is not '${fam.bindingSpec}'`);
     if (scenario.expected.outcome === "refused") {
       for (const rule of scenario.expected.rules) {
-        if (!coreRules.has(rule) && !familyRuleIds[dir].has(rule))
-          errors.push(`${at}: refusal rule '${rule}' is not defined by the core or the ${dir} family`);
+        if (!documentRules.has(rule) && !familyRuleIds[dir].has(rule))
+          errors.push(`${at}: refusal rule '${rule}' is not defined by OpenBindings or the ${dir} family`);
       }
       continue;
     }
@@ -603,10 +602,10 @@ for (const dir of processorTargets) {
           errors.push(`${entryAt}: represented disposition has no expected binding identity`);
       } else if (
         entry.rule
-        && !coreRules.has(entry.rule)
+        && !documentRules.has(entry.rule)
         && !familyRuleIds[dir].has(entry.rule)
       ) {
-        errors.push(`${entryAt}: rule '${entry.rule}' is not defined by the core or the ${dir} family`);
+        errors.push(`${entryAt}: rule '${entry.rule}' is not defined by OpenBindings or the ${dir} family`);
       }
     }
     const derivedFull = scenario.expected.coverage.entries.every(
@@ -637,9 +636,9 @@ try {
       const scenarioPrefixes = new Set(
         record.scenarios.map((scenario) => scenario.slice(0, scenario.indexOf("-SS-")))
       );
-      for (const rule of record.authority.coreRules) {
-        if (!coreRules.has(rule))
-          errors.push(`${at}: core authority rule '${rule}' is not defined by the core`);
+      for (const rule of record.authority.documentRules) {
+        if (!documentRules.has(rule))
+          errors.push(`${at}: OpenBindings does not define the cited document rule '${rule}'`);
       }
       for (const rule of record.authority.bindingRules) {
         const prefix = rule.slice(0, rule.indexOf("-"));
@@ -717,8 +716,8 @@ try {
 }
 
 // --- 11. Legacy synthesis-request payload gate ------------------------------
-// These candidates predate the Core kind field. Their request payload still
-// requires location or content as a harness rule, not as Core conformance.
+// These candidates predate the OpenBindings kind field. Their request payload still
+// requires location or content as a harness rule, not as OpenBindings conformance.
 // The probes check that legacy gate until the candidate corpus is migrated.
 {
   const synthesisSchema = JSON.parse(readFileSync(SYNTHESIS_SCHEMA, "utf8"));
@@ -889,4 +888,4 @@ if (errors.length) {
   for (const e of errors) console.log(`  - ${e}`);
   process.exit(1);
 }
-console.log("\nLegacy candidate corpus internal consistency: OK (not current Core conformance)");
+console.log("\nLegacy candidate corpus internal consistency: OK (not current OpenBindings conformance)");

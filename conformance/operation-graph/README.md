@@ -4,8 +4,8 @@
 exercise the unpublished operation-graph candidate's earlier `bindingSpec`,
 `location`, and `selector` shape. Their `valid` flags judge the named family
 rule only. Passing this verifier does not establish that those documents
-conform to the current core `kind` model. The candidate, fixtures, and checker
-must be migrated together before they serve as current Core integration
+conform to the current OpenBindings `kind` model. The candidate, fixtures, and checker
+must be migrated together before they serve as current OpenBindings integration
 evidence.
 
 Fixtures for the `openbindings.operation-graph` binding specification, keyed to its
@@ -20,8 +20,8 @@ observationally indistinguishable from direct invocation of `y`) is pinned by
 its own fixture suite.
 
 This is a per-specification subcorpus, governed by the operation-graph binding specification, not
-by the core rules (OBI-01 to OBI-13). It lives alongside the core corpus
-but is governed separately: the core verifiers (`verify-corpus.mjs`,
+by the OpenBindings rules (OBI-01 to OBI-13). It lives alongside the OpenBindings corpus
+but is governed separately: the OpenBindings verifiers (`verify-corpus.mjs`,
 `generate-conformance-manifest.mjs`) only scan `document/` and `scenarios/`, so they
 neither pick up nor are broken by this directory. The dedicated verifier is
 `scripts/verify-operation-graph.mjs`.
@@ -46,7 +46,7 @@ operation-graph/
 
 `node scripts/verify-operation-graph.mjs` (run in CI) performs three checks. It
 shells out to `ajv-cli` for JSON Schema validation, the same validator the CI
-uses for the core schema.
+uses for the OpenBindings schema.
 
 1. **Spec examples.** Every operation-graph definition embedded in a fenced JSON
    block of the binding specification validates against the op-graph JSON Schema. This
@@ -148,7 +148,7 @@ event stream.
 | OG-EX-32 | map / Errors                         | a defined non-array `map` result fails with `MAP_NOT_ARRAY`, routed per `onError` with the event attached                                                                            |
 | OG-EX-33 | transform / Errors                   | an undefined `transform` result fails with `TRANSFORM_UNDEFINED` (the table's transform-node case, complementing OG-EX-25)                                                           |
 | OG-EX-34 | Runtime context                      | `$input` is undefined for an event merged from disagreeing lineages, so reading it fails the node with `TRANSFORM_UNDEFINED`                                                         |
-| OG-EX-35 | Embedded schemas                     | `format` is an annotation at embedded-schema evaluation (aligned with core §6.2): a `filter` schema carrying `format: email` never gates, so a non-email string passes through       |
+| OG-EX-35 | Embedded schemas                     | `format` is an annotation at embedded-schema evaluation (aligned with OpenBindings §6.2): a `filter` schema carrying `format: email` never gates, so a non-email string passes through       |
 | OG-EX-36 | Identity law / conduit fidelity      | conduit emits then fails fatally (no `onError`): the three pre-failure events reach output in order before the graph terminates with the inner terminal error, surfaced verbatim     |
 | OG-EX-37 | maxIterations and event lineage      | `maxIterations` as the sole loop terminator: a wildcard (always-more) mock makes the iteration count observable, so an off-by-one in the cap check changes the count and fails       |
 | OG-EX-38 | maxIterations and event lineage      | merge node (buffer) on a cycle must not lower the per-lineage count (element-wise max): under a wildcard mock, a count-lowering merge would escape the cap and amplify without bound |
@@ -225,7 +225,7 @@ support). Their coverage:
 | Rule    | Coverage                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | OG-D-01 | `validation/OG-DR.json`. Document-shaped tests: `content`, when present, is the parsed source document (object) or its JSON source text (string); number, array, and present-but-`null` content are negatives.                                                                                                                                                                                 |
-| OG-D-02 | `validation/OG-DR.json`. `location`, when present, is an absolute URI; relative-in-form values are negatives (this is a candidate family rule, not an OBI-D-05 violation under current Core).                                                                                                                                                  |
+| OG-D-02 | `validation/OG-DR.json`. `location`, when present, is an absolute URI; relative-in-form values are negatives (this is a candidate family rule, not an OBI-D-05 violation under the current OpenBindings specification).                                                                                                                                                  |
 | OG-D-03 | `validation/OG-DR.json`. `selector` present, a JSON Pointer fragment, resolving to a graph definition — including `"#"` for a root-level graph and resolution inside string content; absent selector, bare graph keys, dangling pointers, and non-graph targets are negatives. Resolution-dependent tests always embed content; a location-only source leaves resolution inconclusive and is not fixtured. |
 | OG-T-01 | `validation/OG-TR.json`, representative cases (a graph a tool may act on; beyond-schema OG-V violations that must fail the binding before any action). The full obligation is the entire OG-V negative set in `OG-VR.json`: every `valid: false` graph there is one a conformant tool refuses to act on.                                                                                       |
 | OG-T-02 | `validation/OG-TR.json`. Exact-version refusal on the graph's own `openbindings.operation-graph` field: this revision accepts `0.2.0` only and refuses build-decorated, higher-patch, prerelease, and other declarations until incorporated by revision.                                                                                                                                       |

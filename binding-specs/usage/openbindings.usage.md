@@ -4,7 +4,7 @@
 
 **Status: unreleased first-revision candidate.** This document proposes **`openbindings.usage@1`** as the first project identifier for this family. The identifier has not been published and this candidate remains mutable. Publication will mint the exact, opaque identifier under project [PB-01](../PROJECT-POLICY.md#pb-01-exact-project-identifiers); later incompatible changes will require a different identifier under [PB-03](../PROJECT-POLICY.md#pb-03-published-meaning-and-revisions).
 
-**Core-model migration pending.** This candidate still uses fields from the pre-kind 0.2 draft, including `bindingSpec`, `location`, or `selector`. Its source and binding examples and conformance fixtures are candidate evidence only; they do not assert conformance to the current core `kind` model. Project publication requires revision against the current core and [PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness).
+**Migration to the OpenBindings document model is pending.** This candidate still uses fields from the pre-kind 0.2 draft, including `bindingSpec`, `location`, or `selector`. Its source and binding examples and conformance fixtures are candidate evidence only; they do not assert conformance to the current OpenBindings `kind` model. Project publication requires revision against that model and [PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness).
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHOULD", "SHOULD NOT", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when, they appear in all capitals.
 
@@ -12,7 +12,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHOULD", "SHOULD NOT", "MAY", and
 
 This is the **openbindings project's** candidate binding specification for [jdx usage](https://usage.jdx.dev) CLI descriptors. It is authored under this project's authority, not by or for the usage project. Under that authority, this candidate deliberately incorporates the usage specification as released in immutable [`usage` v3.5.6 (`84719de261e2cbd2db83d149bb7511c29f95206a`)](https://github.com/jdx/usage/tree/84719de261e2cbd2db83d149bb7511c29f95206a) to govern the descriptor format itself — its KDL document syntax, command trees, flags, arguments, aliases, the `min_usage_version` directive, and all descriptor semantics. Later usage releases do not silently change `openbindings.usage@1`; adopting new descriptor semantics publishes a new binding-specification identifier. This specification chooses close upstream deference and defines only the OpenBindings overlay: how a source carries or addresses a descriptor, how a binding selects a command, and how caller-facing operation values correspond to a command invocation.
 
-Like the core specification, this document defines portable meaning rather than a process-control API. Spawn, argv, stream, and refusal language specifies the command interaction denoted by a binding; subprocess handles, configuration scopes, cancellation APIs, scheduling, and resource policy remain runtime or SDK surface.
+Like the OpenBindings specification, this document defines portable meaning rather than a process-control API. Spawn, argv, stream, and refusal language specifies the command interaction denoted by a binding; subprocess handles, configuration scopes, cancellation APIs, scheduling, and resource policy remain runtime or SDK surface.
 
 A usage descriptor describes a human command surface and cannot declare output decoding, exit-code meaning, or a field's stdin routing. This specification does not author that missing half into artifacts or OBI documents: it defines content-independent conventions and named interpretation points ([§9](#9-operation-boundary-correspondence)), so an effective consumer choice can complete what the artifact leaves open — the [portable-actionability doctrine](../README.md#portable-actionability). The artifact stays pristine; the OBI stays abstract.
 
@@ -35,7 +35,7 @@ A source's `location`, when present, is one of two absolute address forms (**USA
 
 A bare filesystem path (`./usage.kdl`, `/opt/tool/usage.kdl`) is a relative reference in form and is not an accepted `location` under this candidate (USAGE-D-02); local descriptors ride `file://` URIs or embedded `content` — embedding is the recommended lane for emitted documents, keeping them self-contained.
 
-**Security.** Dereferencing an exec address executes a document-supplied command. A processor MUST NOT dereference an exec address without explicit prior authorization from its operator or configuration for that command (**USAGE-P-02**); the default is refusal. This is the one normative security floor this specification adds; all other mitigation posture follows core [§9](../../openbindings.md#9-security-considerations).
+**Security.** Dereferencing an exec address executes a document-supplied command. A processor MUST NOT dereference an exec address without explicit prior authorization from its operator or configuration for that command (**USAGE-P-02**); the default is refusal. This is the one normative security floor this specification adds; all other mitigation posture follows OpenBindings [§9](../../openbindings.md#9-security-considerations).
 
 ## 5. `content`
 
@@ -51,11 +51,11 @@ A binding's `selector`, when present, MUST be a non-empty **command path**: the 
 
 The spelling in `selector` is also the spelling emitted into argv: an alias is an artifact-declared alternative, not a hint to rewrite the segment to the command's primary name. A flag an ancestor command declares `global` accumulates onto the resolved command's effective surface. The incorporated usage specification defines the `global` attribute but does not state its scope of application; as a last-resort **OpenBindings convention**, this specification pins the ancestor-chain reading — a `global` flag reaches the declaring command and its descendants — so that one descriptor yields one effective surface in every implementation. A future upstream answer supersedes this convention only through a revision of this binding specification, never silently.
 
-The **root command** is addressed by omitting `selector`. An empty-string `selector` is not conformant — this specification gives each meaning one spelling. A `selector` that resolves to no command in the artifact makes the binding unresolvable; checking resolution requires the artifact, and a validator without it leaves the check inconclusive per the core's partial-validation posture.
+The **root command** is addressed by omitting `selector`. An empty-string `selector` is not conformant — this specification gives each meaning one spelling. A `selector` that resolves to no command in the artifact makes the binding unresolvable; checking resolution requires the artifact, and a validator without it leaves the check inconclusive per the OpenBindings specification's partial-validation posture.
 
 ## 8. Target and interaction
 
-The binding target is the descriptor's non-empty **`bin`** value plus the command selected by `selector`, executed as **one direct process spawn per invocation** — argv assembled per [§9](#9-operation-boundary-correspondence), never interpreted by a shell (**USAGE-P-03**). Usage defines `bin` as the binary name and `name` as a friendly name; consequently `name` is never a target fallback. A descriptor without a non-empty `bin` is unresolvable. An `exec:` source location addresses acquisition of the descriptor and likewise does not replace its invocation identity. Consumer configuration may replace the executable address through the `target` point, but it cannot make a descriptor lacking `bin` resolvable: core target identity remains derivable from the binding and artifact alone.
+The binding target is the descriptor's non-empty **`bin`** value plus the command selected by `selector`, executed as **one direct process spawn per invocation** — argv assembled per [§9](#9-operation-boundary-correspondence), never interpreted by a shell (**USAGE-P-03**). Usage defines `bin` as the binary name and `name` as a friendly name; consequently `name` is never a target fallback. A descriptor without a non-empty `bin` is unresolvable. An `exec:` source location addresses acquisition of the descriptor and likewise does not replace its invocation identity. Consumer configuration may replace the executable address through the `target` point, but it cannot make a descriptor lacking `bin` resolvable: OpenBindings target identity remains derivable from the binding and artifact alone.
 
 The interaction is **unary**: at most one caller-facing input value, exactly one successful output value. An invocation supplying no input value runs the selected command only when its artifact-declared required arguments and constraints permit that invocation; otherwise it refuses before spawn. The spawned process is bound to the invocation's lifetime: cancelling the invocation terminates the process.
 
@@ -112,11 +112,11 @@ Which outcomes of an invocation are successes is decided by the **classify** poi
 
 ### 9.4. Transform positions
 
-This specification defines **no** context bindings at transform positions: a transform on a usage binding evaluates in the core's closed environment, unaugmented (earlier checklist item 7: the answer is _none_).
+This specification defines **no** context bindings at transform positions: a transform on a usage binding evaluates in the OpenBindings specification's closed environment, unaugmented (earlier checklist item 7: the answer is _none_).
 
 ## 10. Conformance
 
-Rules carry stable identifiers under the same discipline as the core's: never reused, never renumbered. Source rules bind OBI content governed by this specification; processor rules test whether implementations preserve the specified meaning when acting on it, not whether they expose one invocation API. Validation follows the core's partial-validation posture.
+Rules carry stable identifiers under the same discipline as those in OpenBindings: never reused, never renumbered. Source rules bind OBI content governed by this specification; processor rules test whether implementations preserve the specified meaning when acting on it, not whether they expose one invocation API. Validation follows the OpenBindings specification's partial-validation posture.
 
 - **USAGE-D-01**: `content`, when present, is a JSON string carrying UTF-8 usage descriptor source text.
 - **USAGE-D-02**: `location`, when present, is a document address (absolute URI) or an exec address (`exec:` + space-separated argv vector), per [§4](#4-location).
@@ -135,6 +135,6 @@ Conformance fixtures keyed to these identifiers are maintained in the project's 
 ## 11. References
 
 - **[usage]** jdx, “usage — a specification for CLIs,” immutable release [`v3.5.6` (`84719de261e2cbd2db83d149bb7511c29f95206a`)](https://github.com/jdx/usage/tree/84719de261e2cbd2db83d149bb7511c29f95206a). Incorporated authority for the descriptor format ([§2](#2-scope-and-incorporated-authorities)); the rendered documentation at <https://usage.jdx.dev> is informative when it differs from that release.
-- **[OpenBindings]** The OpenBindings core specification, `openbindings.md` in this repository — the pre-kind draft's former binding-specification rules, address posture, and content-primacy floor.
+- **[OpenBindings]** The OpenBindings specification, `openbindings.md` in this repository — the pre-kind draft's former binding-specification rules, address posture, and content-primacy floor.
 - **[BCP 14]** RFC 2119 / RFC 8174 (key words).
 - The [catalog README](../README.md) (informative) — completeness doctrine, configuration-point hooks, and recommended defaults this specification instantiates.

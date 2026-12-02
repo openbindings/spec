@@ -4,7 +4,7 @@
 
 **Status: unreleased first-revision candidate.** This document proposes **`openbindings.connect@1`** as the first project identifier for this family. The identifier has not been published and this candidate remains mutable. Publication will mint the exact, opaque identifier under project [PB-01](../PROJECT-POLICY.md#pb-01-exact-project-identifiers); later incompatible changes will require a different identifier under [PB-03](../PROJECT-POLICY.md#pb-03-published-meaning-and-revisions).
 
-**Core-model migration pending.** This candidate still uses fields from the pre-kind 0.2 draft, including `bindingSpec`, `location`, or `selector`. Its source and binding examples and conformance fixtures are candidate evidence only; they do not assert conformance to the current core `kind` model. Project publication requires revision against the current core and [PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness).
+**Migration to the OpenBindings document model is pending.** This candidate still uses fields from the pre-kind 0.2 draft, including `bindingSpec`, `location`, or `selector`. Its source and binding examples and conformance fixtures are candidate evidence only; they do not assert conformance to the current OpenBindings `kind` model. Project publication requires revision against that model and [PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness).
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHOULD", "SHOULD NOT", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when, they appear in all capitals.
 
@@ -12,7 +12,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHOULD", "SHOULD NOT", "MAY", and
 
 This is the **openbindings project's** candidate binding specification for services speaking the **Connect protocol** with the **JSON codec**. It is authored under this project's authority, not by or for the Connect project. Under that authority, this candidate deliberately incorporates the Connect protocol to govern routing, framing (unary bodies and enveloped streams), error shapes, compression negotiation, and transport requirements; it incorporates the protobuf language, descriptor model, and canonical JSON mapping exactly as in [`openbindings.grpc@1`](../grpc/openbindings.grpc.md). It chooses close upstream deference rather than treating those authorities as automatically applicable.
 
-Like the core specification, this document defines portable meaning rather than an invocation API. Request, framing, stream, and refusal language specifies the Connect interaction denoted by a binding; HTTP-client APIs, configuration scopes, retries, deadlines, and pooling remain runtime or SDK surface.
+Like the OpenBindings specification, this document defines portable meaning rather than an invocation API. Request, framing, stream, and refusal language specifies the Connect interaction denoted by a binding; HTTP-client APIs, configuration scopes, retries, deadlines, and pooling remain runtime or SDK surface.
 
 **Normative upstream snapshot.** The Connect protocol authority is [`src/content/docs/docs/protocol.md`](https://github.com/connectrpc/connectrpc.com/blob/c547a5412ee4f8428f31fce83dd2bb2a82942b76/src/content/docs/docs/protocol.md) at official `connectrpc/connectrpc.com` commit [`c547a5412ee4f8428f31fce83dd2bb2a82942b76`](https://github.com/connectrpc/connectrpc.com/tree/c547a5412ee4f8428f31fce83dd2bb2a82942b76). The rendered protocol page and later repository revisions are informative and do not alter this identifier; advancing the normative pin publishes a new binding-specification identifier. Protobuf authorities retain the exact pins incorporated through `openbindings.grpc@1`; Connect's protocol document governs Connect routing, headers, framing, compression, and outcome semantics, while the protobuf authorities govern schema and ProtoJSON correspondence.
 
@@ -43,7 +43,7 @@ When `content` is present it is the artifact the processor interprets, under thi
 
 A binding's `selector` is REQUIRED — this family defines no whole-artifact invocation — and takes exactly `openbindings.grpc@1` [§7](../grpc/openbindings.grpc.md#7-selector)'s grammar (rule GRPC-D-03), incorporated: `<fully-qualified-service>/<method>`, package-qualified or bare for packageless schemas, matched **byte-exactly** in schema mode (**CONN-D-03**).
 
-In schema mode, resolution against the schema precedes dispatch, and a `selector` matching no method makes the binding unresolvable — offline-checkable, per the core's partial-validation posture. In descriptorless mode there is nothing to resolve against: the `selector` segments ride **verbatim** into the request URL (casing flows through to the server), and an unknown method surfaces as the server's own error — a failure outcome, a stated limit of the mode.
+In schema mode, resolution against the schema precedes dispatch, and a `selector` matching no method makes the binding unresolvable — offline-checkable, per the OpenBindings specification's partial-validation posture. In descriptorless mode there is nothing to resolve against: the `selector` segments ride **verbatim** into the request URL (casing flows through to the server), and an unknown method surfaces as the server's own error — a failure outcome, a stated limit of the mode.
 
 ## 8. Target and interaction
 
@@ -83,11 +83,11 @@ Neither the schema nor the protocol declares per-method authentication semantics
 
 ### 9.7. Transform positions
 
-This specification defines **no** context bindings at transform positions: a transform on a connect binding evaluates in the core's closed environment, unaugmented.
+This specification defines **no** context bindings at transform positions: a transform on a connect binding evaluates in the OpenBindings specification's closed environment, unaugmented.
 
 ## 10. Conformance
 
-Rules carry stable identifiers under the same discipline as the core's: never reused, never renumbered. Source rules bind OBI content governed by this specification; processor rules test whether implementations preserve the specified meaning when acting on it, not whether they expose one invocation API. Validation follows the core's partial-validation posture.
+Rules carry stable identifiers under the same discipline as those in OpenBindings: never reused, never renumbered. Source rules bind OBI content governed by this specification; processor rules test whether implementations preserve the specified meaning when acting on it, not whether they expose one invocation API. Validation follows the OpenBindings specification's partial-validation posture.
 
 - **CONN-D-01**: `content`, when present, is one of `openbindings.grpc@1`'s two embedded schema carriages under its parse pins and accepted range, per [§3](#3-accepted-source-representations) and [§5](#5-content).
 - **CONN-D-02**: `location` is present and is an absolute `http`/`https` base URL — optional path prefix, no query, fragment, or userinfo — per [§4](#4-location); a `content`-only source is not conformant.
@@ -108,6 +108,6 @@ Conformance fixtures keyed to these identifiers are maintained in the project's 
 - **[openbindings.grpc@1]** `openbindings.grpc@1`, [`../grpc/openbindings.grpc.md`](../grpc/openbindings.grpc.md). Incorporated by exact-identifier citation for the schema layer and schema-mode correspondence ([§2](#2-scope-and-incorporated-authorities), [§3](#3-accepted-source-representations), [§7](#7-selector), [§9.2](#92-schema-mode-input-and-decode)).
 - **[protobuf] / [ProtoJSON]** As incorporated through `openbindings.grpc@1`.
 - **[RFC 9110]** "HTTP Semantics." <https://www.rfc-editor.org/rfc/rfc9110>. Cited for header-field credential carriage ([§9.6](#96-credentials)) and ordinary HTTP transport ([§4](#4-location)).
-- **[OpenBindings]** The OpenBindings core specification, `openbindings.md` in this repository.
+- **[OpenBindings]** The OpenBindings specification, `openbindings.md` in this repository.
 - **[BCP 14]** RFC 2119 / RFC 8174 (key words).
 - The [catalog README](../README.md) (informative) — completeness doctrine and configuration-point semantics this specification instantiates.

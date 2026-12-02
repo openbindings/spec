@@ -1,10 +1,10 @@
 # OpenBindings project policy for published kinds
 
 This is the OpenBindings project's authoring and publication policy for kinds
-published under `openbindings.*`. It is not part of the [core document
+published under `openbindings.*`. It is not part of the [OpenBindings document
 model](../openbindings.md), and it imposes no requirement on a third-party or
 private kind. A conformant OBI may name a kind with no written definition or
-implementation. Some family candidates still predate the core's `kind` and `kinds` fields;
+implementation. Some family candidates predate the `kind` and `kinds` fields in OpenBindings;
 the [authoring index](README.md) records migration status. A candidate's existence
 alone is not evidence that this policy has been met for publication.
 
@@ -16,7 +16,7 @@ opaque identifier. The project's spelling convention is
 ordering or compatibility rule. Project tooling does not infer support from a
 similar spelling, a range, or a prefix, and does not dereference the identifier
 to learn its meaning. These are project choices for the identifiers it
-publishes, alongside the core's exact comparison of document kind strings.
+publishes, alongside the exact comparison that OpenBindings requires for document kind strings.
 
 ## PB-02. Publication completeness
 
@@ -41,7 +41,7 @@ document must state:
    interaction, which outcomes count as success, how failure and partial
    output behave, and which runtime choices remain open.
 
-This is a project publication gate, not a conformance class in the core. It
+This is a project publication gate, not a conformance class in OpenBindings. It
 does not require every third-party kind to have a document, and it does not
 make an unpublished candidate authoritative over the meaning of any OBI field.
 
@@ -63,4 +63,4 @@ JSONata edition at its upstream source and defines its own evaluation boundary:
 inputs, presence, results and failures. Do not introduce a project-specific
 replacement transform language or a project document that restates JSONata. This policy
 does not require every kind to provide transforms, place expression semantics in
-core, or prescribe languages for third-party kinds.
+OpenBindings, or prescribe languages for third-party kinds.

@@ -342,7 +342,7 @@ Security Requirement names resolve in the entry document's
 ## 8. Synthesis
 
 An OBI generated from an OAS document claims, for each operation it emits, only
-what this document makes true of the binding (core §5.3); a schema translation
+what this document makes true of the binding (OpenBindings §5.3); a schema translation
 that loses meaning is not presented as the operation's contract.
 
 ## 9. Exclusions
