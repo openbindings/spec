@@ -372,8 +372,9 @@ obtain it. A stored response counts as obtained
 only when RFC 9111 §4 allows reusing it.
 
 **OA31-015 [pin]** A retrieval request carries only the fields its HTTP version requires,
-`Accept-Encoding` as OA31-106 sends it and a `User-Agent` of the host's: never a credential,
-a cookie, `Accept` or a caller-supplied field. It follows redirects as §9.8 does.
+`Accept-Encoding` as OA31-106 sends it, a `User-Agent` of the host's and, where the host's
+HTTP stack adds one, `Accept: */*` (OA31-105): never a credential, a cookie, another
+`Accept` or a caller-supplied field. It follows redirects as §9.8 does.
 
 **OA31-016 [configuration point]** The caller may supply, through the host, a representation for
 a URI in place of dereferencing it: it is a reading of that URI, with that URI as its
@@ -1278,12 +1279,14 @@ context (§10.4).
 sends.
 
 **OA31-105 [pin]** `Accept` lists the distinct media ranges of the target's Response Objects, all
-codes and `default`, references resolved, joined by `, ` without weights, and is omitted
-when none is declared. Each range is written one way: lowercase type, subtype and
-parameter names, a lowercase `charset` value, parameters in ascending order of name, each
-after `; `, and a value quoted, with `"` and `\` escaped, only when a token cannot hold
-it. Ranges written alike are one; they go in ascending order of that writing. A key that
-is not a media range, or that carries `q`, makes the target unusable.
+codes and `default`, references resolved, joined by `, ` without weights. When none is
+declared, `Accept` is omitted or is `*/*`: both accept any media type (RFC 9110 §12.5.1),
+and HTTP stacks such as the Fetch Standard's add `*/*` to a request that has none. Each
+range is written one way: lowercase type, subtype and parameter names, a lowercase `charset`
+value, parameters in ascending order of name, each after `; `, and a value quoted, with `"`
+and `\` escaped, only when a token cannot hold it. Ranges written alike are one; they go in
+ascending order of that writing. A key that is not a media range, or that carries `q`, makes
+the target unusable.
 
 **OA31-106 [pin]** `Accept-Encoding` names only the content codings the implementation removes, or
 `identity`. Without it, RFC 9110 §12.5.3 makes "any content coding" acceptable.
@@ -1367,7 +1370,8 @@ equal under it are the same request:
 - their header fields are equal as a multiset of name, compared ignoring case, and value,
   compared exactly, leaving out `Accept-Encoding`, `Host`, `Connection`, `Content-Length`,
   `Transfer-Encoding`, `TE`, and `User-Agent` unless a parameter or credential supplies it;
-  a `multipart/form-data` `Content-Type` compares without its `boundary`;
+  an `Accept` of `*/*` compares as no `Accept` (OA31-105); a `multipart/form-data`
+  `Content-Type` compares without its `boundary`;
 - their contents are equal: JSON content as the same JSON value, member order and
   whitespace free and numbers by exact value; `multipart/form-data` as the same parts in
   order, whatever the boundary; anything else octet for octet.
