@@ -28,12 +28,12 @@ document must state:
 
 1. Whether an artifact is involved, which representations and editions it
    accepts, and how they are distinguished.
-2. How an address or reference carried in source `content` is interpreted and
+2. How an address or reference carried in source `data` is interpreted and
    how acquisition succeeds or fails, if such an address is accepted.
-3. Which source `content` values and presence or absence modes it accepts.
+3. Which source `data` values and presence or absence modes it accepts.
 4. How co-present embedded and referenced material compose, including any
    reference base, if it accepts both.
-5. How binding `content` identifies a target, including what absence or an
+5. How binding `data` identifies a target, including what absence or an
    invalid target means.
 6. What target and interaction a binding denotes, including cardinality and
    lifecycle behavior that affects the operation boundary.

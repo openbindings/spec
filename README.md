@@ -113,9 +113,9 @@ and carry optional `data`, keeps `schemas`, and removes `resources`.
 The [OpenBindings conformance corpus](conformance/README.md) tests this document
 model, including the binding's source reference (OBI-07), source data,
 contained schema references and OBI-14. No SDK qualification result is asserted
-for this baseline. The Go adapter and its recorded failures describe an earlier
-source model; family candidates and SDK adapters still require migration. The
-focused draft checks remain a design aid. See
+for this baseline. The OpenAPI 3.0, 3.1 and 3.2 kind candidates use this model;
+the other family candidates still require migration. The focused draft checks
+remain a design aid. See
 [the draft status](SOURCE-MODEL-DRAFT.md) for implementation boundaries.
 
 ## Contributing

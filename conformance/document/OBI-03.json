@@ -5,7 +5,7 @@
   "notes": "Prerelease openbindings values are not exercised as positive cases here: a document declaring a prerelease means what that draft's text says, not this line's (section 8.1), so these rules do not govern it. The leading-zero prerelease case below is a negative SemVer test and is unaffected. Every positive here declares a version on the 0.2 line, the only line whose text this corpus has: a text declaring another line is governed by that line's text (section 10). A text that declares no version is governed by these rules (section 8.1, Version declaration), including one whose openbindings value looks like another line's.",
   "tests": [
     {
-      "description": "current released spec version",
+      "description": "release version 0.2.0, on the 0.2 line these rules govern (section 10)",
       "document": {
         "openbindings": "0.2.0",
         "operations": {}

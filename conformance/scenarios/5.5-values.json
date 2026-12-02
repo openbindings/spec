@@ -108,7 +108,7 @@
     },
     {
       "id": "VALUES-04",
-      "description": "A recursive schema that consumes the instance as it recurses has a defined result: a finite matching value satisfies it (sections 5.2 and 7.4).",
+      "description": "A recursive schema that consumes the instance as it recurses has a defined result: a finite matching value satisfies it (sections 5.5 and 7.4).",
       "action": "validate-operation-values",
       "given": {
         "document": {
@@ -150,7 +150,7 @@
     },
     {
       "id": "VALUES-05",
-      "description": "A recursive object schema that consumes the instance as it recurses has a defined result: a finite value that does not match fails it (sections 5.2 and 7.4).",
+      "description": "A recursive object schema that consumes the instance as it recurses has a defined result: a finite value that does not match fails it (sections 5.5 and 7.4).",
       "action": "validate-operation-values",
       "given": {
         "document": {

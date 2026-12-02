@@ -34,11 +34,11 @@ and migration status. §3 identifies the model's core nouns in one line each,
 with the definitions in their sections, gains a Schema entry, and defines in
 full only the three terms no other section defines: caller-facing, field, and
 absolute URI. A review pass then made explicit that an alias is never an
-operation reference (§5.1), that a `$schema` anywhere in a contained schema
-violates no rule (§5.5), that the latest release of a line governs every
-document declaring it (§8.1), that source and binding data travel with the
-document (§9), and that the meta-schemas exclude a non-empty fragment from
-`$id` (OBI-11); it condensed the undefined-result rules (§5.5), dropped a
+operation reference (§5.1), that a `$schema` violates no rule by where it sits
+in a contained schema, though OBI-09 still constrains its value (§5.5), that the
+latest release of a line governs every document declaring it (§8.1), that
+source and binding data travel with the document (§9), and that the
+meta-schemas exclude a non-empty fragment from `$id` (OBI-11); it condensed the undefined-result rules (§5.5), dropped a
 sentence on copying bindings between documents that the model no longer
 supports (§6), and renamed `examples/inline.obi.json` to
 `kind-only.obi.json`. A further pass gave each release's schema an `$id` of
@@ -130,8 +130,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
   software described by the OBI consumes a realization of an operation. An entry
   has a required `operation` (an operation key, not an alias; OBI-08), optional
   `kinds`, and `description`. `kinds` is a non-empty, unique, unordered any-of
-  constraint: a binding meets it exactly when its kind is the same
-  kind as a listed one ([§6](openbindings.md#6-kinds)). The document does not
+  constraint: a binding meets it exactly when the kind of its source is the
+  same kind as a listed one ([§6](openbindings.md#6-kinds)). The document does not
   say which realization serves a dependency.
 - **Input and output schemas.** `input` and `output`, when present, each hold
   a schema governing every caller-facing value crossing the operation boundary
@@ -347,16 +347,18 @@ covers any meaning it gives the document, not only the meaning of fields, which
   `openbindings.document-scenarios@4` (`scenario.schema.json`), grouped by the
   section that answers them: which operation a string identifies, whether
   values satisfy a schema, whether a binding meets a dependency's `kinds`,
-  what examples claim, and whether a document conforms. `runners/go` keeps the
-  historical runner for the preceding source-model corpus. The corpus is
-  reference material; the prose governs.
+  what examples claim, and whether a document conforms. Each rule file quotes
+  its rule as its description, which `scripts/verify-corpus.mjs` checks. The
+  corpus is reference material; the prose governs.
 - **Binding-specification candidates.** [`binding-specs/`](binding-specs/)
   holds unreleased first-revision candidates: one OpenAPI kind per OAS line
   (`openbindings.openapi-2.0@1`, `openbindings.openapi-3.0@1`,
   `openbindings.openapi-3.1@1`, `openbindings.openapi-3.2@1`) and candidates
   for AsyncAPI, GraphQL, gRPC, Connect, MCP, usage (CLI), and operation
-  graphs. None is published. The four OpenAPI candidates are written for the
-  0.2.0 kind model; the others are not yet revised to it.
+  graphs. None is published. The OpenAPI 3.0, 3.1 and 3.2 candidates are
+  written for the current document model; the OpenAPI 2.0 candidate still uses
+  an earlier draft's source and binding `content`, and the others are not yet
+  revised to the kind model.
   `binding-specs/PROJECT-POLICY.md` (PB-01 to PB-04: exact identifiers,
   publication completeness, revisions, JSONata for transforms) governs only
   the project's own `openbindings.*` kinds. The 0.1 operation-graph companion
