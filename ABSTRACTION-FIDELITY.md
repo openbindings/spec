@@ -1,23 +1,21 @@
 # Abstraction fidelity doctrine
 
-**Pending alignment with the OpenBindings kind model.** The current OpenBindings draft uses
-`kind` and `kinds` and defines no OBI-B binding-specification rules. References
-to those rules below describe an earlier working draft; the fidelity criteria
-are project guidance, not OpenBindings document conformance.
-
 **Status:** informative project doctrine for design, synthesis, implementation,
-and conformance work. It does not add fields to the OBI document model, define
-a failure vocabulary for OpenBindings, or change the normative force of
-[`openbindings.md`](openbindings.md).
+and conformance work. Its fidelity criteria are project guidance, not
+OpenBindings document conformance. It does not add fields to the OBI document
+model, define a failure vocabulary for OpenBindings, or change the normative
+force of [`openbindings.md`](openbindings.md).
 
 ## The goal
 
-OpenBindings is a protocol-independent operation overlay. The named binding
-specification is the governing semantic authority. A source retains its real
-artifact or live surface so a binding implementation can perform the concrete
-interaction correctly; an upstream artifact or protocol has authority only on
-the terms the binding specification incorporates. None of that is a promise
-that the operation caller can observe the underlying protocol.
+OpenBindings is a protocol-independent operation overlay. Each source names a
+kind, and the binding specification that defines that kind is the governing
+semantic authority for the source's data and the data of the bindings naming
+it. A source's data keeps its real artifact or live surface within reach so an
+implementation of the kind can perform the concrete interaction correctly; an
+upstream artifact or protocol has authority only on the terms the binding
+specification incorporates. None of that is a promise that the operation
+caller can observe the underlying protocol.
 
 The fidelity target is therefore:
 
@@ -47,16 +45,17 @@ or surface, ask:
 Applied by layer:
 
 - **OpenBindings specification and OBI document:** contain only the portable author-declared
-  operation contract, the identifier of the governing binding specification,
-  binding relationships needed to select and act through a concrete
-  realization, and named operation-dependency relationships needed to express
-  portable consumption. A cross-protocol convenience or diagnostic need does
-  not justify an OBI-defined field.
-- **Binding specification:** is sovereign over its governed sources. It may
-  define semantics itself or incorporate, subset, extend, or override another
-  authority. The OpenBindings project's brownfield specifications choose the
-  minimum upstream-deferential semantics needed for a correct abstract
-  interaction because that maximizes fidelity and reuse.
+  operation contract, the kind of each source, binding relationships needed
+  to select and act through a concrete realization, and named
+  operation-dependency relationships needed to express portable consumption.
+  A cross-protocol convenience or diagnostic need does not justify an
+  OBI-defined field.
+- **Binding specification:** is sovereign over the sources of the kind it
+  defines and the bindings naming them. It may define semantics itself or
+  incorporate, subset, extend, or override another authority. The
+  OpenBindings project's brownfield specifications choose the minimum
+  upstream-deferential semantics needed for a correct abstract interaction
+  because that maximizes fidelity and reuse.
 - **Synthesis:** derives only application contracts supported by the source;
   it neither invents missing intent nor recompiles protocol observations.
 - **Invocation interfaces:** relay values and emergent interaction behavior.
@@ -107,10 +106,11 @@ operation value "abstraction."
 To meet this project's abstraction-fidelity goal and its
 [PB-02 publication checklist](binding-specs/PROJECT-POLICY.md#pb-02-publication-completeness),
 an `openbindings.*` binding specification does the minimum necessary to
-make a governed binding portable and actionable without private implementation
-policy. It defines:
+make a binding under its kind portable and actionable without private
+implementation policy. It defines:
 
-1. the accepted source forms, address, reference, and target;
+1. the source and binding data it accepts, and any address, reference, and
+   target they carry;
 2. how caller-facing application values correspond to the concrete
    interaction;
 3. which concrete outcomes produce successful application values and when the
@@ -200,7 +200,7 @@ Work claiming abstraction fidelity answers all of these questions:
 5. **No private semantics:** Where the governing binding specification leaves
    a genuine application-level choice or correspondence unanswered, did the
    implementation identify its completion as implementation-defined rather
-   than attributing it to the identifier? For project specifications, did the
+   than attributing it to the kind? For project specifications, did the
    specification incorporate, preserve, configure, explicitly define, or
    refuse the case rather than leaving it to private policy?
 6. **Diagnostic separation:** Could every raw native assertion be removed from
