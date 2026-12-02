@@ -3,12 +3,15 @@
 //
 // Checks performed:
 //   1. Every fixture file (conformance/document/) and scenario file
-//      (conformance/scenarios/, format @3) validates against its published
+//      (conformance/scenarios/, format @4) validates against its published
 //      JSON Schema.
 //   2. Citations: a rule file cites a rule openbindings.md section 10 defines,
-//      with section "10", and is named after it; every other file cites a
-//      section that is a heading of openbindings.md and is named after it
-//      (document/section-<N>.json, scenarios/<N>-<topic>.json). Every rule
+//      with section "10", is named after it, and quotes the rule's text as
+//      its description (as plain text: links keep their text, code and
+//      emphasis marks are dropped, nested list items are joined); every
+//      other file cites a section that is a heading of openbindings.md and
+//      is named after it (document/section-<N>.json,
+//      scenarios/<N>-<topic>.json). Every rule
 //      identifier the files mention is defined, and none uses an older
 //      numbering.
 //   3. Fixtures: exactly one input carriage, canonical base64, violates and
@@ -104,13 +107,34 @@ function runSchemaJobs() {
 
 // ---------------------------------------------------------------- spec text
 
-// Rule lines in section 10: "- **OBI-01**: Is valid UTF-8 ...".
+// Rule items in section 10: "- **OBI-01**: Is valid UTF-8 ...". An item runs
+// on through blank and indented lines, such as OBI-13's nested lists, and ends
+// at the next line that starts in the first column.
 function extractSpecRules(md) {
   const rules = new Map();
-  const re = /^\s*-\s*\*\*(OBI-\d{2})\*\*[^:]*:\s*(.*)$/gm;
-  let m;
-  while ((m = re.exec(md)) !== null) rules.set(m[1], m[2].trim());
-  return rules;
+  let item = null;
+  for (const line of md.split("\n")) {
+    const m = /^\s*-\s*\*\*(OBI-\d{2})\*\*[^:]*:\s*(.*)$/.exec(line);
+    if (m) rules.set(m[1], (item = [m[2]]));
+    else if (item && /^(\s|$)/.test(line)) item.push(line);
+    else item = null;
+  }
+  return new Map([...rules].map(([id, lines]) => [id, lines.join("\n").trim()]));
+}
+
+// A rule as a rule file quotes it: links keep their text, code spans and
+// emphasis lose their marks, and nested list items join the sentence that
+// introduces them.
+function quoteRule(text) {
+  return text
+    .split("\n")
+    .map((l) => l.trim().replace(/^(?:-|\d+\.)\s+/, ""))
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .split("`")
+    .map((part, i) => (i % 2 ? part : part.replace(/\*([^*\s][^*]*)\*/g, "$1")))
+    .join("");
 }
 
 // Heading numbers: "## 5. Document model" gives 5, "### 5.1. Operations" gives 5.1.
@@ -181,6 +205,8 @@ function verifyFixture(fixture, relPath, ctx) {
     } else {
       if (fixture.section !== "10") err(`${relPath}: section is ${JSON.stringify(fixture.section)}; a rule file cites section "10"`);
       if (name !== `${fixture.rule}.json`) err(`${relPath}: a file for ${fixture.rule} is named ${fixture.rule}.json`);
+      const quote = quoteRule(ctx.specRules.get(fixture.rule));
+      if (fixture.description !== quote) err(`${relPath}: description does not quote ${fixture.rule} as section 10 states it:\n    ${quote}`);
       cite(ctx, fixture.rule, relPath);
     }
   } else {

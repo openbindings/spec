@@ -1,7 +1,7 @@
 {
   "rule": "OBI-09",
   "section": "10",
-  "description": "Has every $schema keyword in a schema the document contains (§3) equal to https://json-schema.org/draft/2020-12/schema or https://json-schema.org/draft/2020-12/schema#.",
+  "description": "Has every $schema keyword in a schema the document contains (§7) equal to https://json-schema.org/draft/2020-12/schema or https://json-schema.org/draft/2020-12/schema#.",
   "tests": [
     {
       "description": "schema with explicit 2020-12 $schema",

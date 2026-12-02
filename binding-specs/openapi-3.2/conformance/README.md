@@ -13,8 +13,11 @@ text governs each vector.
 | Q073 | Send `v=a%7Cb`. | Refuse. `pipeDelimited` cannot encode the scalar items of `v` (Q32-107). `spaceDelimited` has the same limit (Q32-108). |
 | Q158 | The exact media key wins and sends `v=a,b`. | The same key wins and sends `v=a&v=b`. Q32-059 shows the per-item encoding. |
 | Q242 | Send one `tags` part containing `a,b`. | Send two `tags` parts, containing `a` and `b` in order. See Q32-060. |
+| Q248 | The URL parser percent-encodes the literal non-ASCII Paths key `/café/{id}` and sends `https://api.example/caf%C3%A9/x`. | Refuse. A non-ASCII literal left unescaped makes the key's targets unusable (OA32-024). |
 | Q257 | The exact media type wins over a range with more matching parameters and sends `v=a,b`. | The same key wins and sends `v=a&v=b`. Q32-059 shows the per-item encoding. |
 | Q262 | Send `note=a%0D%0Ab%0D%0Ac%0D%0Ad`. | Preserve the input line breaks as `note=a%0Ab%0D%0Ac%0Dd`. See OA32-018 and Q32-029. |
+| S010 | A complete `text/event-stream` 200 response succeeds with its whole body as one string. | The response is unreadable and completes unsuccessfully with `openbindings.openapi.response` (OA32-021, OA32-026). See S32-008. |
+| S075 | A complete `multipart/mixed` 200 response succeeds with its body as one Base64 string. | The response is unreadable and completes unsuccessfully with `openbindings.openapi.response` (OA32-021, OA32-026). See S32-009. |
 
 | File | Contents |
 | --- | --- |

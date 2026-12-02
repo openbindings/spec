@@ -1,7 +1,7 @@
 {
   "rule": "OBI-12",
   "section": "10",
-  "description": "Has every same-document schema $ref and $dynamicRef in the document resource identify a schema the document contains (§7.3), and every reference resolving into a contained schema resource identify a schema there (§7.4). For $dynamicRef this uses initial resolution; resource identity uses OBI-13's exact comparison; a reference within a resource whose $id OBI-13 leaves out of its comparison is not assessed by the second sentence.",
+  "description": "Has every same-document schema $ref and $dynamicRef in the document resource identifying a schema the document contains (§7.3). Has every $ref and $dynamicRef, in any schema the document contains, that resolves into a schema resource the document contains (§7.2) identify a schema the document contains when its fragment is resolved in that resource as JSON Schema defines (§7.4). For $dynamicRef the resolution is its initial one, before any dynamic-scope replacement. A reference within a schema resource whose $id OBI-13 leaves out of its comparison has no compared base, and this rule's second sentence does not assess it.",
   "notes": "Pointers may enter schemas that declare $id, preserving the target resource's base. Source data, binding data, examples, extensions, const and unknown keywords never add schemas. Malformed references within identified resources have undefined results rather than violating OBI-12 (§7.4).",
   "tests": [
     {

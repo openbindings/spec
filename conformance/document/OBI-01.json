@@ -144,7 +144,7 @@
       ]
     },
     {
-      "description": "a leading byte-order mark makes the text non-conformant through OBI-01 alone: OBI-02 to OBI-13 apply only to the JSON value of a text that meets OBI-01, so the dependency on a missing operation violates no other rule (section 10)",
+      "description": "a leading byte-order mark makes the text non-conformant through OBI-01 alone: OBI-02 to OBI-14 apply only to the JSON value of a text that meets OBI-01, so the dependency on a missing operation violates no other rule (section 10)",
       "documentBase64": "77u/eyJvcGVuYmluZGluZ3MiOiIwLjIuMCIsIm9wZXJhdGlvbnMiOnt9LCJkZXBlbmRlbmNpZXMiOnsiZCI6eyJvcGVyYXRpb24iOiJtaXNzaW5nIn19fQ==",
       "valid": false,
       "violates": [
@@ -166,7 +166,7 @@
       ]
     },
     {
-      "description": "a repeated operations member makes the text non-conformant through OBI-01 alone, whichever value a parser keeps: OBI-02 to OBI-13 apply only to the JSON value of a text that meets OBI-01 (section 10)",
+      "description": "a repeated operations member makes the text non-conformant through OBI-01 alone, whichever value a parser keeps: OBI-02 to OBI-14 apply only to the JSON value of a text that meets OBI-01 (section 10)",
       "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{\"a\":{}},\"operations\":{\"b\":{}},\"dependencies\":{\"d\":{\"operation\":\"a\"}}}",
       "valid": false,
       "violates": [
