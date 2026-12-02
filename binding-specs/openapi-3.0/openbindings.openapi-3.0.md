@@ -23,10 +23,10 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 
 **OA30-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `dc4c6dc9d298` of this repository: the revision whose
+document here, as it stands at commit `60fa939e2f26` of this repository: the revision whose
 bytes have SHA-256
-`b31a4061be4e353b68c7a80a5bc3c532106f58f24df8f648e8eb154bb5ff1e7d`. Its rules OA31-003
-to OA31-133, with the definitions, tables and schemas they contain, are rules of this
+`7a1b3750914fa3dd93cc7434aaaf7b41cc780e3f182b5481405cd720fa6b8935`. Its rules OA31-003
+to OA31-134, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference; that rule governs where
 the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporated text,
 "this kind" and "this document" mean this kind and this document, the identifier
@@ -309,7 +309,7 @@ OA30-007 on are the differences.
 | --- | --- | --- | --- |
 | OA30-001 | convention | | Replaces OA31-001 |
 | OA30-002 | convention | §4.1 | Replaces OA31-002 |
-| OA30-003 | convention | | Incorporates OA31-003 to OA31-133 |
+| OA30-003 | convention | | Incorporates OA31-003 to OA31-134 |
 | OA30-004 | convention | | Extends OA31-004 |
 | OA30-005 | convention | | Changes OA31-008 and OA31-009 |
 | OA30-006 | incorporated | As its table gives | Renumbers every OAS citation |

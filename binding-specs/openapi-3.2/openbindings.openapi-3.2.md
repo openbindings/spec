@@ -22,10 +22,10 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `dc4c6dc9d298` of this
+document here, as it stands at commit `60fa939e2f26` of this
 repository, the revision whose bytes have SHA-256
-`b31a4061be4e353b68c7a80a5bc3c532106f58f24df8f648e8eb154bb5ff1e7d`. Its rules OA31-003
-to OA31-133, with the definitions, tables and schemas they contain, are rules of this
+`7a1b3750914fa3dd93cc7434aaaf7b41cc780e3f182b5481405cd720fa6b8935`. Its rules OA31-003
+to OA31-134, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
 "this kind" and "this document" mean this kind and this document, the identifier
@@ -457,7 +457,7 @@ a convention of OpenBindings or of the kind.
 | --- | --- | --- | --- |
 | OA32-001 | convention | | Replaces OA31-001 |
 | OA32-002 | convention | §2.1 | Replaces OA31-002 |
-| OA32-003 | convention | | Incorporates OA31-003 to OA31-133 |
+| OA32-003 | convention | | Incorporates OA31-003 to OA31-134 |
 | OA32-004 | convention | | Extends OA31-004 |
 | OA32-005 | convention | §4, §4.9.1, §4.15.3, §4.24.1, §4.24.7, Appendix E.4 | Changes OA31-008 and OA31-009 |
 | OA32-006 | convention | As its table gives | Redirects incorporated OAS citations |
