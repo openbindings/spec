@@ -72,7 +72,10 @@ nothing (§7.3), so a reference to it violates OBI-12 as well as OBI-13;
 narrowed §5.5's note on copied schemas to `$id`s that resolve to the same URI,
 since a relative `$id` under two enclosing bases does not collide; and
 corrected §11, which said the fragment syntax departs from RFC 6839 §3.1,
-though §3.1 leaves to the specific type what `+json` does not define.
+though §3.1 leaves to the specific type what `+json` does not define. It also
+said that idempotency's "same input" means equal JSON values as JSON Schema
+Core §4.2.2 defines equality (§5.3), and that a `description` is text for
+people, for which the specification defines no markup (§5).
 
 ### Binding/resources revision (2026-10-26, superseded)
 
