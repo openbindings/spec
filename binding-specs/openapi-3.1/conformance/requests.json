@@ -22705,8 +22705,10 @@
  },
  {
   "id": "Q233",
-  "case": "A non-ASCII text body without charset=utf-8 cannot be sent",
+  "case": "A non-ASCII text body under text/plain with no charset is sent as UTF-8, labelled charset=utf-8",
   "rules": [
+   "OA31-036",
+   "OA31-073",
    "OA31-074"
   ],
   "obi": {
@@ -22773,12 +22775,35 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "text/plain; charset=utf-8"
+      ],
+      [
+       "Content-Length",
+       "2"
+      ]
+     ],
+     "bodyHex": "c3a9"
+    }
+   ]
   }
  },
  {
@@ -29557,6 +29582,609 @@
   "inputEvents": [
    {
     "valueJson": "{\"body\":{\"m\":\"x\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q301",
+  "case": "text/json declared beside application/json does not count, so application/json is elected and a string goes as JSON",
+  "rules": [
+   "OA31-033",
+   "OA31-036",
+   "OA31-073",
+   "OA31-116"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/json": {},
+            "text/json": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"cold brew\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "application/json"
+      ],
+      [
+       "Content-Length",
+       "11"
+      ]
+     ],
+     "bodyHex": "22636f6c64206272657722"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q302",
+  "case": "Explicit text/json media sends a string as JSON text",
+  "rules": [
+   "OA31-033",
+   "OA31-036",
+   "OA31-073",
+   "OA31-116"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/json": {},
+            "text/json": {},
+            "text/plain": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post",
+      "media": "text/json"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"cold brew\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "text/json"
+      ],
+      [
+       "Content-Length",
+       "11"
+      ]
+     ],
+     "bodyHex": "22636f6c64206272657722"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q303",
+  "case": "text/json is the one concrete JSON type beside text/plain",
+  "rules": [
+   "OA31-033",
+   "OA31-036",
+   "OA31-073",
+   "OA31-116"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "text/json": {},
+            "text/plain": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"cold brew\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "text/json"
+      ],
+      [
+       "Content-Length",
+       "11"
+      ]
+     ],
+     "bodyHex": "22636f6c64206272657722"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q304",
+  "case": "An all-ASCII text body under text/plain with no charset keeps the type as written",
+  "rules": [
+   "OA31-036",
+   "OA31-073",
+   "OA31-074"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "text/plain": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"cafe\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "text/plain"
+      ],
+      [
+       "Content-Length",
+       "4"
+      ]
+     ],
+     "bodyHex": "63616665"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q305",
+  "case": "The charset label follows the parameters media carries",
+  "rules": [
+   "OA31-033",
+   "OA31-036",
+   "OA31-073",
+   "OA31-074"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "text/plain": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post",
+      "media": "text/plain; format=flowed"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"café\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "text/plain; format=flowed; charset=utf-8"
+      ],
+      [
+       "Content-Length",
+       "5"
+      ]
+     ],
+     "bodyHex": "636166c3a9"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q306",
+  "case": "A non-ASCII text body under another text subtype with no charset still cannot be sent",
+  "rules": [
+   "OA31-074"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "text/csv": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"café\"}"
    },
    {
     "close": true

@@ -3709,7 +3709,7 @@
  },
  {
   "id": "S044",
-  "case": "A 407 is never mapped and its content is not read",
+  "case": "A 407 is never mapped and its content becomes no value",
   "rules": [
    "OA31-040",
    "OA31-046",
@@ -7014,7 +7014,7 @@
  },
  {
   "id": "S078",
-  "case": "An array failure lists no key for 503, so its content is not read",
+  "case": "An array failure lists no key for 503, so its content becomes no value",
   "rules": [
    "OA31-040",
    "OA31-043",
@@ -8237,7 +8237,7 @@
  },
  {
   "id": "S091",
-  "case": "Worked example of section 10.3: a 503 the array does not list completes with status, content unread",
+  "case": "Worked example of section 10.3: a 503 the array does not list completes with status, its content read for no value",
   "rules": [
    "OA31-040",
    "OA31-043",
@@ -9209,6 +9209,89 @@
   },
   "host": {
    "mayResendUnreported": true
+  }
+ },
+ {
+  "id": "S099",
+  "case": "text/json content is JSON media, read as its JSON value",
+  "rules": [
+   "OA31-045",
+   "OA31-117",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/json; charset=utf-8"
+     ]
+    ],
+    "bodyHex": "226c6567616379206c6162656c22"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"legacy label\""
+   ]
   }
  }
 ]

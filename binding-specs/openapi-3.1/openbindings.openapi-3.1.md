@@ -116,8 +116,9 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | ECMAScript | ECMA-262, 11th edition (2020), the edition OpenBindings §13.1 cites | JSONata regular expressions and number text (§8.5) |
 | XPath and XQuery Functions and Operators | [3.1](https://www.w3.org/TR/2017/REC-xpath-functions-31-20170321/), the W3C Recommendation of 21 March 2017, through the JSONata documentation | Picture strings of `$formatNumber`, `$formatInteger`, `$parseInteger`, `$fromMillis` and `$toMillis` (§8.5) |
 
-Informative: the WHATWG Fetch Standard (§9.8), W3C Secure Contexts (§9.6, §13) and IEEE
-754 (§8.5) are named as grounds of rules whose content this document states in full.
+Informative: the WHATWG Fetch Standard (§9.8), the WHATWG MIME Sniffing Standard (§6.3),
+W3C Secure Contexts (§9.6, §13) and IEEE 754 (§8.5) are named as grounds of rules whose
+content this document states in full.
 
 **OA31-009 [convention]** Apply OpenBindings first, then OAS 3.1.2 and the authorities it incorporates.
 This document governs where those are silent or ambiguous, and in the tolerances it names. Where two
@@ -555,9 +556,19 @@ says the most specific matching key applies, not who chooses among keys:
    match, or two keys tied as most specific, makes the binding unusable when content is
    sent.
 2. Without `media`, a sole declared key, when concrete, is the media type; among several
-   keys, the one concrete JSON type (`application/json`, or a `+json` subtype per RFC 6839
-   §3.1), if exactly one; a sole key `*/*` or `application/*` resolves to
-   `application/json`. Otherwise content cannot be sent.
+   keys, the one concrete JSON type (`application/json`, `text/json`, or a `+json` subtype
+   per RFC 6839 §3.1), if exactly one, a `text/json` key not counting where an
+   `application/json` key is also declared, parameters aside; a sole key `*/*` or
+   `application/*` resolves to `application/json`. Otherwise content cannot be sent.
+
+`text/json` is JSON media in requests and responses alike (OA31-073, OA31-121), though its
+top-level type is `text`. It is unregistered; ASP.NET Core's JSON formatters declare and
+read it beside `application/json`, and the WHATWG MIME Sniffing Standard counts it a JSON
+MIME type. The losing reading, text under RFC 2046 §4.1, sends a JSON string without its
+quotes and reads a JSON string response with its quotes kept. Declared beside
+`application/json`, it names the same representation, so the pair elects
+`application/json`; the losing reading counts two JSON types and makes every such
+description name `media`.
 
 **OA31-034 [incorporated]** A quoted parameter value is parsed before comparison and equals the
 same value unquoted (RFC 9110 §5.6.6).
@@ -569,11 +580,13 @@ keys equal under these comparisons, and a key that is not a media type, carries
 
 **OA31-036 [pin]** `Content-Type` is `media` as written; else the chosen concrete key as written;
 else, for a range, `application/json`. `multipart/form-data` adds the boundary
-OA31-082 chooses.
+OA31-082 chooses, and `text/plain` with no `charset`, when its content holds a non-ASCII
+character, adds `; charset=utf-8` (OA31-074).
 
-So `{application/vnd.acme+json, */*}` sends `application/vnd.acme+json`, `{text/plain,
-*/*}` needs `media`, and `"media": "text/plain; format=flowed"` against
-`{text/plain; format=fixed, text/*}` applies `text/*`.
+So `{application/vnd.acme+json, */*}` sends `application/vnd.acme+json`,
+`{application/json, text/json}` sends `application/json`, `{text/plain, */*}` needs
+`media`, and `"media": "text/plain; format=flowed"` against `{text/plain; format=fixed,
+text/*}` applies `text/*`.
 
 ## 7. Interaction
 
@@ -945,22 +958,29 @@ row that matches. A body of a JSON type the row does not admit cannot be sent:
 
 | Media type | Body value | Content |
 | --- | --- | --- |
-| JSON: `application/json`, or a `+json` subtype | Any JSON value, `null` included | Its JSON text (RFC 8259) in UTF-8, numbers exact |
+| JSON: `application/json`, `text/json`, or a `+json` subtype | Any JSON value, `null` included | Its JSON text (RFC 8259) in UTF-8, numbers exact |
 | `application/x-www-form-urlencoded` | An object | Form fields (below) |
 | `multipart/form-data` | An object | Form parts (below) |
 | Text: `text/*`, or any type with a `charset` parameter | A string | Its UTF-8 octets |
 | Any other (`multipart/*` other than `multipart/form-data` is excluded, §12) | A string in canonical Base64: RFC 4648 §4's alphabet, padded with canonical pad bits (§§3.2 to 3.5), no whitespace | The octets it encodes |
 
-**OA31-074 [pin]** Text with a `charset` other than `utf-8` or `us-ascii` cannot be sent, as
-content or as a form member (§12), and `us-ascii` text cannot carry a non-ASCII string. As
-request content, a non-ASCII string cannot be sent unless the media type carries
-`charset=utf-8`, since RFC 2046 §4.1.2 makes US-ASCII the default for `text/plain`, and so as
-a `content` parameter in a header or cookie. A form member's text with no `charset` is sent
-as UTF-8 in either branch: the URL Standard's `application/x-www-form-urlencoded`
-serializer encodes UTF-8 (§5.2), and RFC 7578 gives a part the form's charset in place of
-RFC 2046's default (§4.5, §4.6), with UTF-8 when nothing names one (§5.1.2). So is a
-`content` parameter's text with no `charset` in a path or query, which the URL carries as
-percent-encoded UTF-8 (RFC 3986 §2.5; OA31-064).
+**OA31-074 [pin]** Text with a `charset` other than `utf-8` or `us-ascii` cannot be sent,
+as content or as a form member (§12), and `us-ascii` text cannot carry a non-ASCII string.
+As request content, a non-ASCII string cannot be sent unless the media type carries
+`charset=utf-8`, since RFC 2046 §4.1.2 makes US-ASCII the default for `text/plain`, and so
+as a `content` parameter in a header or cookie, which has no `Content-Type` to label.
+Request content under `text/plain` with no `charset` is the exception: it is sent as UTF-8,
+and a string holding a non-ASCII character is labelled `charset=utf-8` (OA31-036), so the
+label states what the default would misread, while an all-ASCII string, the same octets
+under either, keeps the type as written. The losing readings refuse such a string, or send
+UTF-8 under the bare type, which a reader honouring the default misreads. This document
+decides the label for `text/plain` alone; other `text` subtypes with no `charset` keep the
+refusal. A form member's text with no `charset` is sent as UTF-8 in either branch: the URL
+Standard's `application/x-www-form-urlencoded` serializer encodes UTF-8 (§5.2), and RFC
+7578 gives a part the form's charset in place of RFC 2046's default (§4.5, §4.6), with
+UTF-8 when nothing names one (§5.1.2). So is a `content` parameter's text with no `charset`
+in a path or query, which the URL carries as percent-encoded UTF-8 (RFC 3986 §2.5;
+OA31-064).
 
 **OA31-075 [pin]** Content goes with `GET`, `HEAD` and `DELETE` too when the target declares a
 request body and the native request has a `body`. OAS §4.8.10.1 permits the declaration;
@@ -1387,7 +1407,8 @@ equal under it are the same request:
 2. A 401 under §10.4 requires context.
 3. A 407 completes with `openbindings.openapi.status`: it comes from a proxy, not the API.
 4. A final non-2xx with no `failure`, or that an array `failure` does not list, completes
-   with `openbindings.openapi.status`, its content not read.
+   with `openbindings.openapi.status`, its content read for no value, though an
+   implementation may read it for host diagnostics (OA31-134).
 5. Under a string `failure`, a final non-2xx's content is read (§10.2), content that
    cannot be read presenting `$` undefined, and `failure` applies (§8.4).
 6. Otherwise, for a 2xx or a status an array `failure` lists, content is read, content
@@ -1410,7 +1431,7 @@ implementation cannot remove, or that does not decode, cannot be read.
 
 | `Content-Type` | Value |
 | --- | --- |
-| JSON: `application/json`, or a `+json` subtype (RFC 6839 §3.1) | Its JSON value. The octets must be well-formed UTF-8 (RFC 8259 §8.1), and a `charset` parameter is not read |
+| JSON: `application/json`, `text/json` (§6.3), or a `+json` subtype (RFC 6839 §3.1) | Its JSON value. The octets must be well-formed UTF-8 (RFC 8259 §8.1), and a `charset` parameter is not read |
 | Text: `text/*`, or any type with a `charset` parameter | A string. No `charset`, or `utf-8`, reads well-formed UTF-8, a leading byte order mark not part of the string; `us-ascii` reads octets below 0x80, so a byte order mark cannot be read. Nothing is substituted: octets that do not decode cannot be read. Any other `charset` cannot be read |
 | Any other type, or no `Content-Type` | A string holding the octets in Base64 (RFC 4648 §4, padded) |
 | Several `Content-Type` fields, or one that cannot be parsed | Cannot be read |
@@ -1453,10 +1474,10 @@ This binding maps a 404 to a value; the operation's output is `anyOf [Task, Prob
 
 A 200 succeeds with the task; a 404 succeeds with its content's value, or with none
 without content; a 404 with malformed JSON completes with `openbindings.openapi.response`;
-a 503 completes with `openbindings.openapi.status`, its content unread; a first-request
-401 never reaches `failure` (§10.4). Corpus vectors S090, S094 and S091. The string form
-also reshapes: `"failure": "$status = 404 ? {'found': false}"` maps every 404 to
-`{"found": false}`, readable or not, and leaves a 503 to `openbindings.openapi.status`
+a 503 completes with `openbindings.openapi.status`, its content read for no value; a
+first-request 401 never reaches `failure` (§10.4). Corpus vectors S090, S094 and S091. The
+string form also reshapes: `"failure": "$status = 404 ? {'found': false}"` maps every 404
+to `{"found": false}`, readable or not, and leaves a 503 to `openbindings.openapi.status`
 (S095, S030, S089). The output member map `{"body": "task", "header": {"etag": "etag"}}`
 turns a 200 into `{"etag": ..., "task": ...}` (S084).
 
@@ -1482,6 +1503,21 @@ It keeps the server election and supersedes the security election, even an expli
 `security: []`. RFC 9110 §15.5.2 says such a request "has not been applied"; with no
 redirect and no earlier transmission that requested or may have had an effect, asking
 again cannot repeat one.
+
+### 10.5 Host diagnostics
+
+**OA31-134 [convention]** When an invocation completes with `openbindings.openapi.status`,
+or with `openbindings.openapi.response` after a final response, an implementation may give
+its host diagnostics of that response: the final status, the `Retry-After` field value when
+the response has one, and the content up to a bound of the host's choosing (OA31-112).
+Their form and delivery are the implementation's. Diagnostics are the host's alone: they
+enter no value and no outcome, never change the outcome, and leave the kind identifier
+carrying nothing (OA31-040).
+
+This keeps native evidence below the adapter, where the project's
+[abstraction-fidelity doctrine](../../ABSTRACTION-FIDELITY.md#unsuccessful-completion)
+leaves it available to logging, tracing and tooling, while a caller that must tell answers
+apart maps them with `failure` (§8.4).
 
 ## 11. Context
 
@@ -1573,7 +1609,8 @@ refused, and a response that needs one cannot be read:
 - A description that declares no security scheme, or models authorization as a header
   parameter (which OAS ignores), carries no credentials; its 401 is an ordinary status.
 - An unmapped non-2xx completes without its status: a caller cannot tell a 503 from a 400
-  unless the binding maps it (§8.4).
+  unless the binding maps it (§8.4). Its status, `Retry-After` and content may reach the
+  host as diagnostics (OA31-134), never a value.
 - A 2xx selects the success path, but reading its content or `output` can still fail; an
   error an API carries in a 2xx body can only be shaped by `output`.
 - Media neither JSON nor text and without `charset`, XML included, are Base64 strings.
@@ -1632,8 +1669,13 @@ hostile; context and the host belong to the caller. The rules cited carry the fo
   means they were rejected; callers acquire new ones rather than resend, which locks
   accounts.
 - **Outcomes are only as trustworthy as the binding**: `failure` can report a 500 as
-  success. Response values and pulled descriptions are the provider's words, shown as text
-  and never followed as instructions.
+  success. Response values, host diagnostics and pulled descriptions are the provider's
+  words, shown as text and never followed as instructions.
+- **Diagnostics repeat what the responder chose to send** (OA31-134). Content can echo the
+  request, a credential or a header parameter included, or expose a server's internals, so
+  hosts redact diagnostics before logging them or passing them on. After a redirect to
+  another origin the content is that origin's, and a 407's is a proxy's. `Retry-After` is a
+  request, not an obligation: a host bounds any wait it accepts.
 - **Unbounded input.** Descriptions, YAML aliases, reference chains, responses and
   expressions can exhaust memory or time; OA31-052 lets an implementation stop any
   evaluation at its own bound.
@@ -1657,8 +1699,9 @@ write operation's body with `"*"`.
 asserting no observable effect of the operation, and context required is
 `CONTEXT_REQUIRED` with the context document's challenge, `{message, schema}`, whose schema
 describes what §11.4 says will proceed; its titles, branches and wording are the
-implementation's. The kind identifiers are the error's code, with no data. A refusal may
-carry an implementation's diagnostic, which holds no credential and no retrieved content.
+implementation's. The kind identifiers are the error's code, with no data, and host
+diagnostics (OA31-134) reach no error frame. A refusal may carry an implementation's
+diagnostic, which holds no credential and no retrieved content.
 An exchange failure is `ERR_EXECUTION_FAILED`, claiming nothing about effects, and
 cancellation is `ERR_CANCELLED`. Whether an output value is
 checked against the operation's `output` schema is outside this kind.
@@ -1702,6 +1745,7 @@ with its label.
 - §10.2 Reading content: OA31-119 to 122 pin.
 - §10.3 The response view: OA31-123 pin.
 - §10.4 A 401: OA31-124 to 125 pin.
+- §10.5 Host diagnostics: OA31-134 convention.
 - §11.1 Members: OA31-126 to 127 convention.
 - §11.2 Where credentials go: OA31-128 convention.
 - §11.3 Canonical origins: OA31-129 pin.
