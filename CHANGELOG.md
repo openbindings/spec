@@ -66,7 +66,13 @@ semantics (§10), named what idempotency's "same input" leaves aside (§5.3),
 and corrected wording in the abstract, §4, §5.5, §6, §7.4, §8.1 and §11.
 A fifth pass, on the 2026-12-02 decision panel's answers, had §8.1's
 examples say that a document declaring a line or prerelease no published text
-governs is not assessed, where they had said that line's text governs it.
+governs is not assessed, where they had said that line's text governs it; said
+that a plain name declared more than once in the document resource identifies
+nothing (§7.3), so a reference to it violates OBI-12 as well as OBI-13;
+narrowed §5.5's note on copied schemas to `$id`s that resolve to the same URI,
+since a relative `$id` under two enclosing bases does not collide; and
+corrected §11, which said the fragment syntax departs from RFC 6839 §3.1,
+though §3.1 leaves to the specific type what `+json` does not define.
 
 ### Binding/resources revision (2026-10-26, superseded)
 

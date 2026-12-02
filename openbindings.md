@@ -479,7 +479,7 @@ Where `input` or `output` is absent, no corresponding schema is stated ([§5.1](
 
 - **Dialect.** It is read as 2020-12. OpenAPI 3.0's `nullable: true` is an unknown keyword there, so `{"type": "string", "nullable": true}` admits no `null`. Draft-07's array form of `items` violates OBI-10, and its `dependencies` is not evaluated.
 - **References.** Its same-document references are read from the OBI root unless it or an enclosing schema declares `$id`. `#/components/schemas/User` identifies nothing in an OBI, and `#/schemas/Owner` identifies this document's `Owner`.
-- **Declarations.** Its `$id`s and anchors are declared where it sits, whether or not anything references it. A `schemas` entry whose `$id` names a schema published elsewhere is the document's schema for that URI. The same schema at two positions makes its declarations at both, so one that declares any `$id`, or an anchor in the document resource, violates OBI-13.
+- **Declarations.** Its `$id`s and anchors are declared where it sits, whether or not anything references it. A `schemas` entry whose `$id` names a schema published elsewhere is the document's schema for that URI. The same schema at two positions makes its declarations at both. It violates OBI-13 where an `$id` it declares resolves to the same compared URI at both, as an absolute `$id` does, or where both put one of its anchors in the document resource. A relative `$id` under two different enclosing bases resolves to two URIs, which do not collide.
 
 ---
 
@@ -570,7 +570,7 @@ In the document resource, a same-document reference identifies as follows:
 1. **Decoding.** Its fragment is percent-decoded once. A fragment that does not decode to valid UTF-8 identifies nothing.
 2. **Empty reference or fragment.** An empty reference or an empty fragment, such as `#`, identifies the OBI document itself, not the schema that contains it.
 3. **JSON Pointer.** A decoded fragment that begins with `/`, such as that of `#/schemas/Task`, is a JSON Pointer evaluated per [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901) §4 from the document root. A valid pointer identifies the location it reaches. One that is not valid, or reaches no location, identifies nothing.
-4. **Plain name.** Any other decoded fragment is a plain name, and identifies a schema in the document resource that declares it ([§7.2](#72-the-document-as-embedding)).
+4. **Plain name.** Any other decoded fragment is a plain name. One declared exactly once in the document resource identifies the schema that declares it ([§7.2](#72-the-document-as-embedding)). One declared more than once there, each `$anchor` and each `$dynamicAnchor` that declares it counting once, identifies nothing (JSON Schema Core §8.2.2), as does one declared nowhere in it.
 
 An `$anchor` or `$dynamicAnchor` declares a plain name only when its value is a string matching, as a whole, the grammar of JSON Schema Core §8.2.2. One whose value does not match violates [OBI-10](#10-conformance).
 
@@ -836,7 +836,7 @@ Per [RFC 6838](https://www.rfc-editor.org/rfc/rfc6838), under the vendor tree:
 - **Interoperability considerations:** see [§10. Conformance](#10-conformance)
 - **Published specification:** this specification
 - **Applications that use this media type:** tools that produce or consume OpenBindings documents
-- **Fragment identifier considerations:** JSON Pointer per [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901), or a plain name declared by `$anchor` in the document resource ([§7.3](#73-same-document-references); JSON Schema Core §8.2.2). Such a fragment identifies a location in the representation. The document resource itself has no portable, externally nameable base, so its schemas cannot be addressed from outside the document as schema resources ([§7.2](#72-the-document-as-embedding)). This departs from [RFC 6839](https://www.rfc-editor.org/rfc/rfc6839) §3.1, under which a `+json` type takes the fragment syntax of `application/json`, which defines none. `application/schema+json` makes the same departure for the same reason: the document embeds JSON Schema, whose same-document references use these fragments
+- **Fragment identifier considerations:** JSON Pointer per [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901), or a plain name declared by `$anchor` in the document resource ([§7.3](#73-same-document-references); JSON Schema Core §8.2.2). Such a fragment identifies a location in the representation. The document resource itself has no portable, externally nameable base, so its schemas cannot be addressed from outside the document as schema resources ([§7.2](#72-the-document-as-embedding)). `+json` defines no fragment syntax, so under [RFC 6839](https://www.rfc-editor.org/rfc/rfc6839) §3.1 this type's own definition applies, as `application/schema+json`'s does for the same reason (JSON Schema Core §5): the document embeds JSON Schema, whose same-document references use these fragments
 - **Additional information:** deprecated alias names, magic numbers, file extensions, and Macintosh file type codes: none
 - **Person and email address to contact for further information:** the OpenBindings maintainers, hello@openbindings.com; see also [github.com/openbindings](https://github.com/openbindings)
 - **Intended usage:** COMMON
