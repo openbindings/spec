@@ -13,11 +13,8 @@ sources text, including binding source references under OBI-07, source data,
 binding data, contained schema references, and OBI-14. The manifest indexes
 these cases. This is a qualification baseline, not a claim that any SDK passes it.
 
-[draft checks](draft-checks/README.md) retains focused design checks. The
-[Go adapter](runners/go/README.md) and its recorded failures are historical
-evidence from an earlier model, restricted to their original corpus; they do
-not qualify an implementation against this baseline. A current adapter must run
-the complete manifest and report its actual results.
+[draft checks](draft-checks/README.md) retains focused design checks. An
+adapter must run the complete manifest and report its actual results.
 [SOURCE-MODEL-DRAFT.md](../SOURCE-MODEL-DRAFT.md) records the remaining
 implementation and family-candidate work.
 
@@ -51,15 +48,6 @@ Each row names a rule of §10 or a section of `openbindings.md`, the files that 
 
 Per-family protocol rules (`…-P-…`, e.g. `GRPC-P-04`, `CONN-P-06`) are each family's binding-specification obligations and live in the [`binding-specs/`](binding-specs/README.md) subcorpus rather than the OpenBindings rule format. Its portable processor scenarios cover every P-rule of the six standalone brownfield synthesis families without prescribing an SDK configuration API. The repository verifier checks their shape and rule coverage; they become cross-implementation execution evidence only when family adapters run them against independent processors. The invocation-only Operation Graph binding has its own identity-law and execution corpus because its operation contracts come from the containing OBI rather than its source document. Mirrored reference-SDK behavioral suites remain additional implementation evidence, not a substitute for those portable scenarios.
 
-[`reference-sdk-correspondence.json`](reference-sdk-correspondence.json) records the
-public Go/TypeScript role and family-name correspondence used for the 0.2.0
-implementation proof. It is intentionally not a language-neutral API mandate:
-observable behavior at the OpenBindings boundary is shared, while casing,
-goroutines versus promises/async iterables, cancellation plumbing, and other
-non-boundary details remain idiomatic. The names stay close enough that a reader
-moving between SDKs can identify the corresponding role without translation by
-guesswork.
-
 ## Subcorpora
 
 Two pre-kind candidate subcorpora live alongside the current OpenBindings corpus, each with its own fixture format. Their verifiers check consistency against unpublished family candidates, not conformance of embedded or generated OBIs to the current OpenBindings `kind` model. The OpenBindings tooling below scans `document/` and `scenarios/`; the subcorpora have separate repository verifiers and execution harnesses:
@@ -88,8 +76,6 @@ conformance/
     5.5-values.json
     6-kinds.json
     10-conformance.json
-  runners/
-    go/                         (historical Go harness; see its status note)
   binding-specs/                (per-family D-rule fixtures and portable P-rule scenarios; own README + verifier)
   invocation-fidelity/          (per-family invocation-fidelity scenarios; checked by the binding-specs verifier)
   abstraction-fidelity/         (abstraction-alignment ledger, informative; checked by the binding-specs verifier)

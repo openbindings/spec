@@ -82,7 +82,6 @@ A release snapshot captures the normative OpenBindings specification at the time
        - `conformance/scenario.schema.json`
        - `conformance/document/`
        - `conformance/scenarios/`
-       - `conformance/runners/`
    - Set the `$id` of `openbindings.schema.json` to
      `https://openbindings.com/schema/openbindings-<next>.json` before copying;
      each release's schema carries its own `$id`, and
