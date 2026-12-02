@@ -230,9 +230,16 @@ whose value is an array, its `items`, whatever `type` they declare: OAS §4.7.15
 `Content-Transfer-Encoding: base64` part header, which RFC 7578 §4.7 deprecates. A
 demonstrated need would admit it.
 
-**OA30-020 [pin]** In place of OA31-085, in `application/x-www-form-urlencoded` such a
-member is sent as its own text, even beside a `contentType`, as OAS §4.4.2 uses `byte` for
-binary data embedded in a text format and its §4.7.15.2.2 example sends the Base64 text.
+**OA30-020 [pin]** In place of OA31-085, in `application/x-www-form-urlencoded`, a text
+format that carries binary only as encoded text (OAS §4.4.2, §4.7.15.2.2), a media-branch
+member or item whose schema, taken as OA30-019 takes it, declares `format` `byte` is sent as
+its own text, whatever its `contentType` names, a list or range included: OAS §4.4.2 uses
+`byte` for binary data embedded in a text format, and its §4.7.15.2.2 example sends a `byte`
+member under `contentType: image/png, image/jpeg` as its Base64 text. A member or item whose
+media type falls in the content table's last row, such as a `format` `binary` string
+(OA30-016), is sent as its Base64 text, the canonical Base64 string that row admits, not as
+the octets it encodes. The losing reading decodes it and percent-encodes the octets, which a
+form reader decoding UTF-8 does not recover.
 
 ### 4.4 Servers
 
@@ -261,11 +268,12 @@ A scheme whose `type` is `mutualTLS` is malformed, so an alternative naming it i
 
 ### 4.6 Exclusions and limits
 
-**OA30-025 [exclusion]** OA31-132's table applies with two rows changed. Its first row
+**OA30-025 [exclusion]** OA31-132's table applies with three rows changed. Its first row
 excludes documents of OpenAPI lines other than 3.0, OpenAPI 2.0 and 3.1 included (OA30-002,
 OA30-008), and nothing admits them: each line is its own kind, and a 2.0 description is
 converted to 3.0. Its row for `contentEncoding` members of `multipart/form-data` applies to
-`format` `byte` members instead (OA30-019).
+`format` `byte` members instead (OA30-019). Its row for form members whose `contentType` is a
+list or a range leaves out those OA30-020 sends as their text.
 
 **OA30-026 [limit]** OA31-133 applies with one item changed: a form property schema of
 `type` `string` with `format` `binary` makes its member `application/octet-stream`, so a
