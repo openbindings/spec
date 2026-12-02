@@ -52,9 +52,7 @@ See `EDITORS.md` for the current editor roster.
 
 ## Status of this document
 
-This is **version 0.2.0** of the OpenBindings specification. This text is the unreleased working draft of that version; the latest release is **0.1.0** (immutable released snapshots live under `versions/`). It is pre-1.0, and minor-version revisions may include breaking changes per [§8. Versioning](#8-versioning). Substantive changes are recorded in `CHANGELOG.md` and cite rule identifiers (`OBI-##`) where applicable, each under the version it belongs to.
-
-**Sources revision.** This working draft returns `sources` to the document. Each source carries a `kind` and optional `data`; each binding names its source and carries optional `data` of its own; both are read under the source's kind. There is no `resources` map and no binding `kind`. [SOURCE-MODEL-DRAFT.md](SOURCE-MODEL-DRAFT.md) records the decisions and migration status. Earlier 0.2 corpora and kind candidates have not been migrated wholesale; they are not evidence for this revised model.
+This is **version 0.2.0** of the OpenBindings specification. This text is the unreleased working draft of that version; the latest release is **0.1.0** (immutable released snapshots live under `versions/`). It is pre-1.0, and minor-version revisions may include breaking changes per [§8. Versioning](#8-versioning). Substantive changes are recorded in `CHANGELOG.md` and cite rule identifiers (`OBI-##`) where applicable, each under the version it belongs to. [SOURCE-MODEL-DRAFT.md](SOURCE-MODEL-DRAFT.md) records the decisions of this draft's sources revision and its migration status.
 
 ## License and intellectual property
 
@@ -68,7 +66,7 @@ before the final 0.2 release.
 
 ## Notational conventions
 
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals.
+The key word "MAY" in this document is to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, it appears in all capitals.
 
 JSON shown inline in this document is illustrative unless the surrounding prose explicitly states a requirement. A paragraph that begins with **Note** is informative: it explains the text before it and adds no requirement. A file or directory named by a relative path, such as `CHANGELOG.md` or `binding-specs/`, is in the specification repository, <https://github.com/openbindings/spec>.
 
@@ -391,7 +389,7 @@ A source is the document's name for something its bindings realize operations th
 
 A source's key follows OBI-04; member names within its data are ordinary data and are not constrained by that rule. A source need not be named by any binding. Nothing relates two sources to each other: one artifact read under two kinds is two sources, each carrying or addressing it.
 
-This specification never reads a source's data, or anything inside it, as a schema. A schema reference that points into `sources` identifies no schema the document contains, and so violates [OBI-12](#10-conformance); an `$id` inside a source's data identifies nothing to the document's schemas ([§7.2](#72-the-document-as-embedding)). Source data may hold JSON Schemas of any dialect, or whole documents that contain them; what they mean is for the source's kind.
+This specification never reads a source's data, or anything inside it, as a schema ([§7](#7-reference-resolution)). Source data may hold JSON Schemas of any dialect, or whole documents that contain them; what they mean is for the source's kind.
 
 **Note.** The source is the entry; the artifact or service is what its data holds or addresses; and the kind is neither one's format. A source may hold an OpenAPI 3.1 document while its kind is `example.openapi@1`, the name of one way of reading such documents and the bindings that use them.
 
@@ -444,7 +442,7 @@ Multiple dependencies MAY reference the same operation, including with different
 
 ### 5.5. Schemas
 
-Operation `input` and `output` hold schemas inline. The top-level `schemas` map holds named JSON Schemas, which schemas reference with `$ref` (for example, `{"$ref": "#/schemas/Task"}`). Every `schemas` entry is a schema the document contains, whether or not anything references it; nothing in `sources` is one ([§5.2](#52-sources), [§7](#7-reference-resolution)).
+Operation `input` and `output` hold schemas inline. The top-level `schemas` map holds named JSON Schemas, which schemas reference with `$ref` (for example, `{"$ref": "#/schemas/Task"}`). Every `schemas` entry is a schema the document contains, whether or not anything references it ([§7](#7-reference-resolution)).
 
 [OBI-10](#10-conformance) requires every schema the document contains ([§3](#3-terminology)) to be valid against the [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) meta-schemas; an invalid one, such as `{"type": 42}`, violates it.
 
@@ -477,7 +475,7 @@ Where validity depends on an undefined result, whether the value satisfies the s
 
 Where `input` or `output` is absent, no corresponding schema is stated ([§5.1](#51-operations)), and a value neither satisfies nor fails one.
 
-**Schemas from other documents (informative).** A schema means what this specification and JSON Schema 2020-12 give it at its position in this document, whatever document it was written for. A schema inside a source's data, such as an OpenAPI component, is none of the document's schemas.
+**Schemas from other documents (informative).** A schema means what this specification and JSON Schema 2020-12 give it at its position in this document, whatever document it was written for. A schema inside a source's data, such as an OpenAPI component, is none of the document's schemas ([§7](#7-reference-resolution)).
 
 - **Dialect.** It is read as 2020-12. OpenAPI 3.0's `nullable: true` is an unknown keyword there, so `{"type": "string", "nullable": true}` admits no `null`. Draft-07's array form of `items` violates OBI-10, and its `dependencies` is not evaluated.
 - **References.** Its same-document references are read from the OBI root unless it or an enclosing schema declares `$id`. `#/components/schemas/User` identifies nothing in an OBI, and `#/schemas/Owner` identifies this document's `Owner`.
@@ -563,7 +561,7 @@ JSON Schema lets the format that embeds a schema determine its initial base URI 
 
 **Note.** An implementation that needs a base URI to evaluate the document's schemas may mint any absolute URI it uses for nothing else, for example a fresh `urn:uuid:` URI. Since no reference can name it, the choice affects neither what any reference identifies nor conformance.
 
-The **schema resources the document contains** are the document resource and each resource begun by a schema the document contains that declares `$id`; nothing in `sources` or in binding `data` is one. A reference **resolves into** a resource that an `$id` begins when its value, resolved against its base URI and without its fragment, equals that `$id` as [OBI-13](#10-conformance) compares `$id`s. It does so only through that `$id`, so a resource whose `$id` OBI-13 leaves out of its comparison is never resolved into.
+The **schema resources the document contains** are the document resource and each resource begun by a schema the document contains that declares `$id`. A reference **resolves into** a resource that an `$id` begins when its value, resolved against its base URI and without its fragment, equals that `$id` as [OBI-13](#10-conformance) compares `$id`s. It does so only through that `$id`, so a resource whose `$id` OBI-13 leaves out of its comparison is never resolved into.
 
 ### 7.3. Same-document references
 

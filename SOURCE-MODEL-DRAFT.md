@@ -4,6 +4,13 @@ This is an unreleased revision of the 0.2 working draft. The normative text is
 in [openbindings.md](openbindings.md); this note records its scope and the
 implementation work still needed. It is not a new released version.
 
+This revision returns `sources` to the document. Each source carries a `kind`
+and optional `data`; each binding names its source and carries optional `data`
+of its own; both are read under the source's kind. There is no `resources` map
+and no binding `kind`. Corpora and kind candidates written for earlier 0.2
+drafts were not migrated wholesale, and those not yet migrated are not evidence
+for this model; the coverage table below says which have been.
+
 ## Decisions in this draft
 
 - `sources` returns to the document. A source carries `kind` and optional

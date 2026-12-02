@@ -75,7 +75,12 @@ corrected §11, which said the fragment syntax departs from RFC 6839 §3.1,
 though §3.1 leaves to the specific type what `+json` does not define. It also
 said that idempotency's "same input" means equal JSON values as JSON Schema
 Core §4.2.2 defines equality (§5.3), and that a `description` is text for
-people, for which the specification defines no markup (§5).
+people, for which the specification defines no markup (§5). An editorial
+pass then stated once, in §7, that nothing in `sources` is one of the
+document's schemas, citing it from §5.2 and §5.5 where they had restated it;
+reduced the BCP 14 paragraph to "MAY", the one key word the text uses; and
+moved the sources revision's process note from the Status section to
+`SOURCE-MODEL-DRAFT.md`. It changes no rule.
 
 ### Binding/resources revision (2026-10-26, superseded)
 
