@@ -46,6 +46,13 @@ one; reusing a name does not establish compatibility.
 
 ## From 0.1
 
+0.1.0 promised that, within the same major version, existing fields would
+neither change meaning nor be removed. 0.2 withdraws that promise, as SemVer
+allows for major version zero (§8.1): it removes and changes 0.1 fields. A
+document means what the text of the line it declares says, so software reads
+each document by its `openbindings` value, and a 0.1 document keeps the meaning
+0.1's text gives it.
+
 | 0.1 shape | Current 0.2 draft |
 | --- | --- |
 | Source `format` | Exact `kind` on the source |

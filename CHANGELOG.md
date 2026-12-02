@@ -277,6 +277,12 @@ covers any meaning it gives the document, not only the meaning of fields, which
   model, and a line's rules govern texts that declare it, or no version
   ([§10](openbindings.md#10-conformance)). 0.1 required refusal for a higher
   major version.
+- **0.1's same-major promise is withdrawn.** 0.1.0 promised that, within the
+  same major version, existing fields would neither change meaning nor be
+  removed. While pre-1.0, a minor version may break, as SemVer allows for major
+  version zero, and 0.2 removes and changes 0.1 fields; software reads each
+  document by the line it declares
+  ([§8.1](openbindings.md#81-openbindings-field-specification-version)).
 - **`version` is an opaque label.** It is a non-empty string with no
   ordering, compatibility, or identity meaning
   ([§8.2](openbindings.md#82-version-field-interface-version-label)); 0.1
