@@ -240,7 +240,7 @@
       }
     },
     "validateValues": {
-      "description": "Whether each value satisfies or fails an operation's input or output schema, or is undefined, external, or meets no contract (section 5.5).",
+      "description": "Whether each value satisfies or fails an operation's input or output schema, or is undefined, external, or meets no schema because none is stated (section 5.5).",
       "type": "object",
       "allOf": [
         {
