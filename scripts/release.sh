@@ -105,7 +105,6 @@ cp "$working_conformance/fixture.schema.json" "$dest_conformance/fixture.schema.
 cp "$working_conformance/scenario.schema.json" "$dest_conformance/scenario.schema.json"
 cp -R "$working_conformance/document" "$dest_conformance/document"
 cp -R "$working_conformance/scenarios" "$dest_conformance/scenarios"
-cp -R "$working_conformance/runners" "$dest_conformance/runners"
 
 versions_readme="$repo_root/versions/README.md"
 if [[ -f "$versions_readme" ]]; then

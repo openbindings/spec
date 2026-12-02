@@ -67,7 +67,6 @@ try {
       "conformance/document/section-12.json",
       "conformance/scenarios/5.5-values.json",
       "conformance/scenarios/10-conformance.json",
-      "conformance/runners/go/main.go",
     ];
     const excluded = [
       "conformance/binding-specs",

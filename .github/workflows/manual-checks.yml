@@ -1,0 +1,45 @@
+name: Manual checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  authority:
+    name: Authority pins and transcription
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # Fetches every pinned authority, verifies size + sha256 against
+      # AUTHORITY-PINS.json, and populates .authority-cache/ for the
+      # transcription verifier below. Network-dependent by design, so it
+      # lives in its own job and never blocks the deterministic Validate
+      # job's signal.
+      - name: Verify authority pins (fetch + sha256)
+        run: node scripts/verify-authority-pins.mjs
+
+      - name: Verify OpenAPI 3.0 Schema Object transcription
+        run: node scripts/verify-openapi-30-schema-object-transcription.mjs
+
+  adversarial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+        working-directory: conformance/operation-graph/runners/js
+      - name: Run operation-graph reference runner (adversarial interleavings)
+        run: |
+          cd conformance/operation-graph/runners/js
+          node run.mjs --adversarial --trials=512
