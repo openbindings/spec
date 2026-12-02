@@ -2047,12 +2047,10 @@
  },
  {
   "id": "S026",
-  "case": "An unmapped non-2xx carries its status; malformed JSON leaves body out of its failure data",
+  "case": "Ignored non-2xx representation",
   "rules": [
    "OA31-040",
-   "OA31-117",
-   "OA31-122",
-   "OA31-134"
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2124,8 +2122,7 @@
   "expected": {
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.status",
-   "valuesJson": [],
-   "dataJson": "{\"status\":422}"
+   "valuesJson": []
   }
  },
  {
@@ -2300,8 +2297,7 @@
   "rules": [
    "OA31-040",
    "OA31-046",
-   "OA31-117",
-   "OA31-134"
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2374,8 +2370,7 @@
   "expected": {
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.status",
-   "valuesJson": [],
-   "dataJson": "{\"status\":409,\"body\":{}}"
+   "valuesJson": []
   }
  },
  {
@@ -3714,13 +3709,11 @@
  },
  {
   "id": "S044",
-  "case": "A 407 is never mapped; its malformed content leaves body out of its failure data",
+  "case": "A 407 is never mapped and its content becomes no value",
   "rules": [
    "OA31-040",
    "OA31-046",
-   "OA31-117",
-   "OA31-122",
-   "OA31-134"
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3808,8 +3801,7 @@
   "expected": {
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.status",
-   "valuesJson": [],
-   "dataJson": "{\"status\":407}"
+   "valuesJson": []
   }
  },
  {
@@ -3819,9 +3811,7 @@
    "OA31-040",
    "OA31-113",
    "OA31-117",
-   "OA31-122",
-   "OA31-124",
-   "OA31-134"
+   "OA31-124"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3928,8 +3918,7 @@
   "expected": {
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.status",
-   "valuesJson": [],
-   "dataJson": "{\"status\":401}"
+   "valuesJson": []
   }
  },
  {
@@ -3939,9 +3928,7 @@
    "OA31-040",
    "OA31-113",
    "OA31-117",
-   "OA31-122",
-   "OA31-124",
-   "OA31-134"
+   "OA31-124"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4048,8 +4035,7 @@
   "expected": {
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.status",
-   "valuesJson": [],
-   "dataJson": "{\"status\":401}"
+   "valuesJson": []
   }
  },
  {
@@ -6377,8 +6363,7 @@
   "rules": [
    "OA31-040",
    "OA31-113",
-   "OA31-117",
-   "OA31-134"
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6454,8 +6439,7 @@
   "expected": {
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.status",
-   "valuesJson": [],
-   "dataJson": "{\"status\":302}"
+   "valuesJson": []
   }
  },
  {
@@ -7030,14 +7014,12 @@
  },
  {
   "id": "S078",
-  "case": "An array failure lists no key for 503, so it completes with status; malformed content leaves body out",
+  "case": "An array failure lists no key for 503, so its content becomes no value",
   "rules": [
    "OA31-040",
    "OA31-043",
    "OA31-046",
-   "OA31-117",
-   "OA31-122",
-   "OA31-134"
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7128,8 +7110,7 @@
   "expected": {
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.status",
-   "valuesJson": [],
-   "dataJson": "{\"status\":503}"
+   "valuesJson": []
   }
  },
  {
@@ -8031,9 +8012,7 @@
    "OA31-040",
    "OA31-046",
    "OA31-117",
-   "OA31-122",
-   "OA31-123",
-   "OA31-134"
+   "OA31-123"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8106,8 +8085,7 @@
   "expected": {
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.status",
-   "valuesJson": [],
-   "dataJson": "{\"status\":503}"
+   "valuesJson": []
   }
  },
  {
@@ -8259,14 +8237,12 @@
  },
  {
   "id": "S091",
-  "case": "Worked example of section 10.3: a 503 the array does not list completes with status; its ISO-8859-1 content cannot be read, so the failure data holds the status alone",
+  "case": "Worked example of section 10.3: a 503 the array does not list completes with status, its content read for no value",
   "rules": [
    "OA31-040",
    "OA31-043",
    "OA31-046",
-   "OA31-117",
-   "OA31-121",
-   "OA31-134"
+   "OA31-117"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8401,8 +8377,7 @@
   "expected": {
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.status",
-   "valuesJson": [],
-   "dataJson": "{\"status\":503}"
+   "valuesJson": []
   }
  },
  {
@@ -9317,261 +9292,6 @@
    "valuesJson": [
     "\"legacy label\""
    ]
-  }
- },
- {
-  "id": "S100",
-  "case": "Worked example of section 10.5: an unmapped 429 carries its status, Retry-After and problem content as failure data",
-  "rules": [
-   "OA31-040",
-   "OA31-117",
-   "OA31-121",
-   "OA31-134"
-  ],
-  "obi": {
-   "openbindings": "0.2.0",
-   "operations": {
-    "call": {
-     "input": true,
-     "output": true
-    }
-   },
-   "sources": {
-    "api": {
-     "kind": "openbindings.openapi-3.1@1",
-     "data": {
-      "document": {
-       "openapi": "3.1.2",
-       "info": {
-        "title": "Fixture",
-        "version": "1"
-       },
-       "servers": [
-        {
-         "url": "https://api.example"
-        }
-       ],
-       "paths": {
-        "/items": {
-         "get": {
-          "responses": {
-           "200": {
-            "description": "Fixture response"
-           }
-          }
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "bindings": {
-    "call.api": {
-     "operation": "call",
-     "source": "api",
-     "data": {
-      "path": "/items",
-      "method": "get"
-     }
-    }
-   }
-  },
-  "inputEvents": [
-   {
-    "close": true
-   }
-  ],
-  "context": {},
-  "responses": [
-   {
-    "status": 429,
-    "headers": [
-     [
-      "Content-Type",
-      "application/problem+json"
-     ],
-     [
-      "Retry-After",
-      "7"
-     ]
-    ],
-    "bodyHex": "7b227469746c65223a2022536c6f7720646f776e222c2022737461747573223a203432397d"
-   }
-  ],
-  "expected": {
-   "outcome": "unsuccessful",
-   "code": "openbindings.openapi.status",
-   "valuesJson": [],
-   "dataJson": "{\"status\":429,\"retryAfter\":\"7\",\"body\":{\"title\":\"Slow down\",\"status\":429}}"
-  }
- },
- {
-  "id": "S101",
-  "case": "A 503 an array failure does not list carries an HTTP-date Retry-After and its text content",
-  "rules": [
-   "OA31-040",
-   "OA31-046",
-   "OA31-117",
-   "OA31-121",
-   "OA31-134"
-  ],
-  "obi": {
-   "openbindings": "0.2.0",
-   "operations": {
-    "call": {
-     "input": true,
-     "output": true
-    }
-   },
-   "sources": {
-    "api": {
-     "kind": "openbindings.openapi-3.1@1",
-     "data": {
-      "document": {
-       "openapi": "3.1.2",
-       "info": {
-        "title": "Fixture",
-        "version": "1"
-       },
-       "servers": [
-        {
-         "url": "https://api.example"
-        }
-       ],
-       "paths": {
-        "/items": {
-         "get": {
-          "responses": {
-           "200": {
-            "description": "Fixture response"
-           }
-          }
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "bindings": {
-    "call.api": {
-     "operation": "call",
-     "source": "api",
-     "data": {
-      "path": "/items",
-      "method": "get",
-      "failure": [
-       "404"
-      ]
-     }
-    }
-   }
-  },
-  "inputEvents": [
-   {
-    "close": true
-   }
-  ],
-  "context": {},
-  "responses": [
-   {
-    "status": 503,
-    "headers": [
-     [
-      "Retry-After",
-      "Fri, 04 Dec 2026 10:00:00 GMT"
-     ],
-     [
-      "Content-Type",
-      "text/plain; charset=utf-8"
-     ]
-    ],
-    "bodyHex": "4261636b20736f6f6e2e"
-   }
-  ],
-  "expected": {
-   "outcome": "unsuccessful",
-   "code": "openbindings.openapi.status",
-   "valuesJson": [],
-   "dataJson": "{\"status\":503,\"retryAfter\":\"Fri, 04 Dec 2026 10:00:00 GMT\",\"body\":\"Back soon.\"}"
-  }
- },
- {
-  "id": "S102",
-  "case": "Content with no Content-Type is carried in failure data as Base64",
-  "rules": [
-   "OA31-117",
-   "OA31-121",
-   "OA31-134"
-  ],
-  "obi": {
-   "openbindings": "0.2.0",
-   "operations": {
-    "call": {
-     "input": true,
-     "output": true
-    }
-   },
-   "sources": {
-    "api": {
-     "kind": "openbindings.openapi-3.1@1",
-     "data": {
-      "document": {
-       "openapi": "3.1.2",
-       "info": {
-        "title": "Fixture",
-        "version": "1"
-       },
-       "servers": [
-        {
-         "url": "https://api.example"
-        }
-       ],
-       "paths": {
-        "/items": {
-         "get": {
-          "responses": {
-           "200": {
-            "description": "Fixture response"
-           }
-          }
-         }
-        }
-       }
-      }
-     }
-    }
-   },
-   "bindings": {
-    "call.api": {
-     "operation": "call",
-     "source": "api",
-     "data": {
-      "path": "/items",
-      "method": "get"
-     }
-    }
-   }
-  },
-  "inputEvents": [
-   {
-    "close": true
-   }
-  ],
-  "context": {},
-  "responses": [
-   {
-    "status": 500,
-    "headers": [],
-    "bodyHex": "6f6f7073"
-   }
-  ],
-  "expected": {
-   "outcome": "unsuccessful",
-   "code": "openbindings.openapi.status",
-   "valuesJson": [],
-   "dataJson": "{\"status\":500,\"body\":\"b29wcw==\"}"
   }
  }
 ]

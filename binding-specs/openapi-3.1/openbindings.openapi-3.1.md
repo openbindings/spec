@@ -68,8 +68,6 @@ the text governs. Examples name the vectors that carry them.
   been sent, without a complete final response, including any failure the implementation
   cannot place before sending.
 - **Cancelled**: the caller abandoned the invocation.
-- **Failure data**: a value an unsuccessful completion carries beside its outcome. It is
-  never an output value.
 - **Not valid**: said of source or binding data outside §5.1 or §6.1. **Unusable**: said
   of a declaration, a source or a binding the kind cannot act on. **Cannot be sent**: said
   of a condition of one invocation's request. Every invocation depending on any of them
@@ -234,9 +232,8 @@ X-API-Key: k-123
 An implementation also sends `Accept-Encoding` and may send its own `User-Agent` (§9.7).
 A `200 OK` with `Content-Type: application/json` and `{"id": "t-42", "title": "Ship"}`
 succeeds with that JSON value. A `404` completes with `openbindings.openapi.status` and
-no value, as the binding has no `failure`; its failure data holds the status and the
-content's value (§10.5), and §10.3 shows a binding that maps it. Corpus vectors Q239 and
-S092.
+no value, as the binding has no `failure`; §10.3 shows one that maps it. Corpus vectors
+Q239 and S092.
 
 A write sends a body. Suppose the same description also declares:
 
@@ -583,7 +580,8 @@ keys equal under these comparisons, and a key that is not a media type, carries
 
 **OA31-036 [pin]** `Content-Type` is `media` as written; else the chosen concrete key as written;
 else, for a range, `application/json`. `multipart/form-data` adds the boundary
-OA31-082 chooses.
+OA31-082 chooses, and `text/plain` with no `charset`, when its content holds a non-ASCII
+character, adds `; charset=utf-8` (OA31-074).
 
 So `{application/vnd.acme+json, */*}` sends `application/vnd.acme+json`,
 `{application/json, text/json}` sends `application/json`, `{text/plain, */*}` needs
@@ -619,18 +617,15 @@ frame's last stream identifier (RFC 9113 §8.7).
 - **Refused**, before sending (§9.2);
 - **Context required**, before sending (§11.4) or after a first-request 401 (§10.4);
 - **Unsuccessful with a kind identifier**, spelled `openbindings.openapi.<reason>`:
-  `openbindings.openapi.status` when the target answered and nothing maps the answer, with
-  the answer's failure data (§10.5), `openbindings.openapi.response` when an answer cannot
-  become a value (§10.1);
+  `openbindings.openapi.status` when the target answered and nothing maps the answer,
+  `openbindings.openapi.response` when an answer cannot become a value (§10.1);
 - **Exchange failure**;
 - **Cancelled**.
 
-No outcome carries more than its output value, except that `openbindings.openapi.status`
-carries failure data. A status, field or content reaches an output value only through
-value adaptation (§8). Keeping protocol facts out of operation values is what lets one
-operation be bound over another protocol without its callers changing. Failure data is
-this kind's own, so a caller that must act alike over every binding of an operation maps
-the answers it acts on with `failure`.
+No outcome carries more than its output value: an identifier carries no status, field or
+content, which reach the caller only through value adaptation (§8). Keeping protocol facts
+out of operation values is what lets one operation be bound over another protocol without
+its callers changing.
 
 ## 8. Value adaptation
 
@@ -969,16 +964,23 @@ row that matches. A body of a JSON type the row does not admit cannot be sent:
 | Text: `text/*`, or any type with a `charset` parameter | A string | Its UTF-8 octets |
 | Any other (`multipart/*` other than `multipart/form-data` is excluded, §12) | A string in canonical Base64: RFC 4648 §4's alphabet, padded with canonical pad bits (§§3.2 to 3.5), no whitespace | The octets it encodes |
 
-**OA31-074 [pin]** Text with a `charset` other than `utf-8` or `us-ascii` cannot be sent, as
-content or as a form member (§12), and `us-ascii` text cannot carry a non-ASCII string. As
-request content, a non-ASCII string cannot be sent unless the media type carries
-`charset=utf-8`, since RFC 2046 §4.1.2 makes US-ASCII the default for `text/plain`, and so as
-a `content` parameter in a header or cookie. A form member's text with no `charset` is sent
-as UTF-8 in either branch: the URL Standard's `application/x-www-form-urlencoded`
-serializer encodes UTF-8 (§5.2), and RFC 7578 gives a part the form's charset in place of
-RFC 2046's default (§4.5, §4.6), with UTF-8 when nothing names one (§5.1.2). So is a
-`content` parameter's text with no `charset` in a path or query, which the URL carries as
-percent-encoded UTF-8 (RFC 3986 §2.5; OA31-064).
+**OA31-074 [pin]** Text with a `charset` other than `utf-8` or `us-ascii` cannot be sent,
+as content or as a form member (§12), and `us-ascii` text cannot carry a non-ASCII string.
+As request content, a non-ASCII string cannot be sent unless the media type carries
+`charset=utf-8`, since RFC 2046 §4.1.2 makes US-ASCII the default for `text/plain`, and so
+as a `content` parameter in a header or cookie, which has no `Content-Type` to label.
+Request content under `text/plain` with no `charset` is the exception: it is sent as UTF-8,
+and a string holding a non-ASCII character is labelled `charset=utf-8` (OA31-036), so the
+label states what the default would misread, while an all-ASCII string, the same octets
+under either, keeps the type as written. The losing readings refuse such a string, or send
+UTF-8 under the bare type, which a reader honouring the default misreads. This document
+decides the label for `text/plain` alone; other `text` subtypes with no `charset` keep the
+refusal. A form member's text with no `charset` is sent as UTF-8 in either branch: the URL
+Standard's `application/x-www-form-urlencoded` serializer encodes UTF-8 (§5.2), and RFC
+7578 gives a part the form's charset in place of RFC 2046's default (§4.5, §4.6), with
+UTF-8 when nothing names one (§5.1.2). So is a `content` parameter's text with no `charset`
+in a path or query, which the URL carries as percent-encoded UTF-8 (RFC 3986 §2.5;
+OA31-064).
 
 **OA31-075 [pin]** Content goes with `GET`, `HEAD` and `DELETE` too when the target declares a
 request body and the native request has a `body`. OAS §4.8.10.1 permits the declaration;
@@ -1405,7 +1407,8 @@ equal under it are the same request:
 2. A 401 under §10.4 requires context.
 3. A 407 completes with `openbindings.openapi.status`: it comes from a proxy, not the API.
 4. A final non-2xx with no `failure`, or that an array `failure` does not list, completes
-   with `openbindings.openapi.status`, its content read only for its failure data (§10.5).
+   with `openbindings.openapi.status`, its content read for no value, though an
+   implementation may read it for host diagnostics (OA31-134).
 5. Under a string `failure`, a final non-2xx's content is read (§10.2), content that
    cannot be read presenting `$` undefined, and `failure` applies (§8.4).
 6. Otherwise, for a 2xx or a status an array `failure` lists, content is read, content
@@ -1471,11 +1474,11 @@ This binding maps a 404 to a value; the operation's output is `anyOf [Task, Prob
 
 A 200 succeeds with the task; a 404 succeeds with its content's value, or with none
 without content; a 404 with malformed JSON completes with `openbindings.openapi.response`;
-a 503 completes with `openbindings.openapi.status`, its failure data holding its status and
-any content it can read (§10.5); a first-request 401 never reaches `failure` (§10.4).
-Corpus vectors S090, S094 and S091. The string form also reshapes:
-`"failure": "$status = 404 ? {'found': false}"` maps every 404 to `{"found": false}`,
-readable or not, and leaves a 503 to `openbindings.openapi.status` (S095, S030, S089). The output member map `{"body": "task", "header": {"etag": "etag"}}`
+a 503 completes with `openbindings.openapi.status`, its content read for no value; a
+first-request 401 never reaches `failure` (§10.4). Corpus vectors S090, S094 and S091. The
+string form also reshapes: `"failure": "$status = 404 ? {'found': false}"` maps every 404
+to `{"found": false}`, readable or not, and leaves a 503 to `openbindings.openapi.status`
+(S095, S030, S089). The output member map `{"body": "task", "header": {"etag": "etag"}}`
 turns a 200 into `{"etag": ..., "task": ...}` (S084).
 
 ### 10.4 A 401
@@ -1501,27 +1504,20 @@ It keeps the server election and supersedes the security election, even an expli
 redirect and no earlier transmission that requested or may have had an effect, asking
 again cannot repeat one.
 
-### 10.5 Failure data
+### 10.5 Host diagnostics
 
-**OA31-134 [convention]** An invocation completing with `openbindings.openapi.status`
-carries failure data describing its final response: an object with the members below and
-no other. `body` is bounded: the host carries content only up to a size of its choosing
-(OA31-112), and content over that size, content §10.2 cannot read, and content holding a
-number the implementation cannot hold (OA31-122) leave `body` absent, none of them
-changing the outcome. The kind adds nothing else: no other field of the final response,
-nothing of an earlier response of a redirect chain, and nothing it sent.
+**OA31-134 [convention]** When an invocation completes with `openbindings.openapi.status`,
+or with `openbindings.openapi.response` after a final response, an implementation may give
+its host diagnostics of that response: the final status, the `Retry-After` field value when
+the response has one, and the content up to a bound of the host's choosing (OA31-112).
+Their form and delivery are the implementation's. Diagnostics are the host's alone: they
+enter no value and no outcome, never change the outcome, and leave the kind identifier
+carrying nothing (OA31-040).
 
-| Member | Value |
-| --- | --- |
-| `status` | The final status code, an integer, as `$status` holds it (§10.3) |
-| `retryAfter` | The `Retry-After` field value, a string, as `$headers` holds it (§10.3); absent when the final response has no such field |
-| `body` | The value §10.2 reads from the content: the JSON value of JSON content, and a string for any other; absent without content, and as above |
-
-A 429 with `Retry-After: 7` and the `application/problem+json` content
-`{"title": "Slow down", "status": 429}` completes with `openbindings.openapi.status` and
-the failure data `{"status": 429, "retryAfter": "7", "body": {"title": "Slow down",
-"status": 429}}`; a 503 whose `text/html; charset=iso-8859-1` content cannot be read
-carries `{"status": 503}`. Corpus vectors S100 and S091.
+This keeps native evidence below the adapter, where the project's
+[abstraction-fidelity doctrine](../../ABSTRACTION-FIDELITY.md#unsuccessful-completion)
+leaves it available to logging, tracing and tooling, while a caller that must tell answers
+apart maps them with `failure` (§8.4).
 
 ## 11. Context
 
@@ -1612,10 +1608,9 @@ refused, and a response that needs one cannot be read:
 
 - A description that declares no security scheme, or models authorization as a header
   parameter (which OAS ignores), carries no credentials; its 401 is an ordinary status.
-- An unmapped non-2xx carries its status, `Retry-After` and content as failure data
-  (§10.5), and no other field: its `Location`, `WWW-Authenticate` or `ETag` reaches a caller
-  only through a mapping (§8.4). Content over the host's bound, or that cannot be read, is
-  not carried.
+- An unmapped non-2xx completes without its status: a caller cannot tell a 503 from a 400
+  unless the binding maps it (§8.4). Its status, `Retry-After` and content may reach the
+  host as diagnostics (OA31-134), never a value.
 - A 2xx selects the success path, but reading its content or `output` can still fail; an
   error an API carries in a 2xx body can only be shaped by `output`.
 - Media neither JSON nor text and without `charset`, XML included, are Base64 strings.
@@ -1674,14 +1669,13 @@ hostile; context and the host belong to the caller. The rules cited carry the fo
   means they were rejected; callers acquire new ones rather than resend, which locks
   accounts.
 - **Outcomes are only as trustworthy as the binding**: `failure` can report a 500 as
-  success. Response values, failure data and pulled descriptions are the provider's words,
-  shown as text and never followed as instructions.
-- **Failure data repeats what the responder chose to send** (§10.5). After a redirect to
-  another origin, the final response is that origin's, and a 407's is a proxy's. An error
-  body can echo the request, a credential or a header parameter included, and can expose a
-  server's internals, so callers redact failure data before logging it or passing it to a
-  less trusted party. `retryAfter` is a request, not an obligation: a caller bounds the
-  wait it accepts.
+  success. Response values, host diagnostics and pulled descriptions are the provider's
+  words, shown as text and never followed as instructions.
+- **Diagnostics repeat what the responder chose to send** (OA31-134). Content can echo the
+  request, a credential or a header parameter included, or expose a server's internals, so
+  hosts redact diagnostics before logging them or passing them on. After a redirect to
+  another origin the content is that origin's, and a 407's is a proxy's. `Retry-After` is a
+  request, not an obligation: a host bounds any wait it accepts.
 - **Unbounded input.** Descriptions, YAML aliases, reference chains, responses and
   expressions can exhaust memory or time; OA31-052 lets an implementation stop any
   evaluation at its own bound.
@@ -1705,11 +1699,9 @@ write operation's body with `"*"`.
 asserting no observable effect of the operation, and context required is
 `CONTEXT_REQUIRED` with the context document's challenge, `{message, schema}`, whose schema
 describes what §11.4 says will proceed; its titles, branches and wording are the
-implementation's. The kind identifiers are the error's code. `openbindings.openapi.status`
-carries its failure data (§10.5) as the error's `data`, whose structure the interface lets
-the rule defining a code define; `openbindings.openapi.response` carries no data. A
-refusal may carry an implementation's diagnostic, which holds no credential and no
-retrieved content.
+implementation's. The kind identifiers are the error's code, with no data, and host
+diagnostics (OA31-134) reach no error frame. A refusal may carry an implementation's
+diagnostic, which holds no credential and no retrieved content.
 An exchange failure is `ERR_EXECUTION_FAILED`, claiming nothing about effects, and
 cancellation is `ERR_CANCELLED`. Whether an output value is
 checked against the operation's `output` schema is outside this kind.
@@ -1753,7 +1745,7 @@ with its label.
 - §10.2 Reading content: OA31-119 to 122 pin.
 - §10.3 The response view: OA31-123 pin.
 - §10.4 A 401: OA31-124 to 125 pin.
-- §10.5 Failure data: OA31-134 convention.
+- §10.5 Host diagnostics: OA31-134 convention.
 - §11.1 Members: OA31-126 to 127 convention.
 - §11.2 Where credentials go: OA31-128 convention.
 - §11.3 Canonical origins: OA31-129 pin.
