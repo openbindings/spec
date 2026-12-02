@@ -343,7 +343,13 @@ covers any meaning it gives the document, not only the meaning of fields, which
   service MAY publish its OBI at `/.well-known/openbindings`; DISC-S-01 to
   DISC-S-04 bind servers and DISC-C-01 to DISC-C-03 bind clients, as separate
   conformance classes. It gives registration details for the well-known URI
-  suffix `openbindings`. Fetching supplies the document no base URI.
+  suffix `openbindings`. A successful response carrying the OBI uses `200 OK`;
+  redirects, `304 Not Modified` to a conditional request, `401`/`403` gating
+  and negotiated representations remain ordinary HTTP. The served document may
+  declare any line and conforms under the text governing it. Fetching changes
+  no document's meaning: a 0.2 document takes no base from its retrieval URI,
+  and a line whose text resolves against that URI, as 0.1's does, gets the URI
+  the document was finally retrieved from.
 - **Document conformance corpus.** `conformance/` replaces 0.1's schema-comparison,
   normalization, and operation-matching fixtures. `document/` holds validity
   fixtures, one file per rule and one per section that answers a case; each
