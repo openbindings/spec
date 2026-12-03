@@ -10230,5 +10230,333 @@
         "valuesJson": []
       }
     }
+  },
+  {
+    "id": "Q32-109",
+    "case": "FastAPI's login form in a 3.2 description: an anyOf of a string and null is text/plain, so password is sent as written, not decoded as Base64",
+    "rules": [
+      "OA32-020",
+      "OA31-078",
+      "OA31-079",
+      "OA31-081"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/token": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "requestBody": {
+                      "required": true,
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "schema": {
+                            "$ref": "#/components/schemas/Body_login_token_post"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Body_login_token_post": {
+                    "type": "object",
+                    "required": [
+                      "username",
+                      "password"
+                    ],
+                    "title": "Body_login_token_post",
+                    "properties": {
+                      "grant_type": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^password$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Grant Type"
+                      },
+                      "username": {
+                        "type": "string",
+                        "title": "Username"
+                      },
+                      "password": {
+                        "type": "string",
+                        "format": "password",
+                        "title": "Password"
+                      },
+                      "scope": {
+                        "type": "string",
+                        "title": "Scope",
+                        "default": ""
+                      },
+                      "client_id": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Client Id"
+                      },
+                      "client_secret": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "format": "password",
+                        "title": "Client Secret"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/token",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"grant_type\":\"password\",\"username\":\"johndoe\",\"password\":\"secret\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/token",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/x-www-form-urlencoded"
+            ],
+            [
+              "Content-Length",
+              "52"
+            ]
+          ],
+          "bodyHex": "6772616e745f747970653d70617373776f72642670617373776f72643d73656372657426757365726e616d653d6a6f686e646f65"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-110",
+    "case": "Multipart parts in a 3.2 description read types through anyOf and oneOf: several types follow the value, object beside null is JSON, array beside null takes its items, and an anyOf with an open entry leaves the type open, so octets",
+    "rules": [
+      "OA32-019",
+      "OA32-020",
+      "OA32-026",
+      "OA32-027",
+      "OA31-073",
+      "OA31-078",
+      "OA31-082"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "files": {
+                                "anyOf": [
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "contentMediaType": "application/octet-stream"
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "meta": {
+                                "oneOf": [
+                                  {
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "n": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "open": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "maximum": 100
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"files\":[\"AAE=\"],\"meta\":{\"a\":1},\"n\":5,\"open\":\"AAE=\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/form-data; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "470"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c6573223b2066696c656e616d653d22626c6f62220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a00010d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226d657461220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a7b2261223a317d0d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226e220d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a350d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226f70656e223b2066696c656e616d653d22626c6f62220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a00010d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
+    }
   }
 ]

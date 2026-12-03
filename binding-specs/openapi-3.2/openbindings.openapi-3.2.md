@@ -255,9 +255,21 @@ take the schema at the item's index in `prefixItems`, or that schema's `items` i
 index is beyond `prefixItems` or there is no `prefixItems`. Apply this before inspecting
 the selected item schemas through `$ref` and `allOf`. Use OA32-009 for bases and
 OAS §4.24.7 for dialect. Admit the OAS dialect in OA32-005 and JSON Schema Draft 2020-12.
-Visit a schema at the same base and dialect only once per search. Intersect applicable
-`type` constraints for the same value, counting `integer` within `number`. A schema
-without `type` gives no type constraint. An empty intersection cannot be sent. When the
+Read a schema at the same base and dialect only once per search, reusing its reading
+where it is reached again and skipping it where it is reached again while still being
+read. Intersect applicable `type` constraints for the same value, counting `integer`
+within `number`. A schema without `type` gives no type constraint. In reading a member's
+or item's type, also inspect each `anyOf` and `oneOf` in the schemas so read, as
+OAS §4.24.4.2 permits, reading each entry by this rule. Such a keyword admits the types
+at least one entry admits, an entry giving no type constraint or `true` admitting every
+type and `false` none, and that union is one more `type` constraint. The keyword is
+unambiguous only when every entry gives a type constraint. Otherwise, as with
+OAS §4.24.4.2's `anyOf: [{"type": "number"}, {"maximum": 100}]`, it is ambiguous and
+gives no type constraint, `contentEncoding` or item schema. An unambiguous keyword's
+entries supply their `contentEncoding`, and for an array member the item schemas they
+hold, taken as above. Only entries admitting an array supply item schemas, which are
+read together as the entries of an `anyOf`, and the keyword supplies none when one of
+those entries supplies none. An empty intersection cannot be sent. When the
 allowed types imply different defaults, use the type the supplied JSON value selects.
 If different defaults remain possible, refuse. For an array member, apply OA31-078's
 media defaults to the schema for the selected item instead of using its array row
@@ -277,6 +289,16 @@ branch selects its encoding without a media default or a `type` intersection.
 For styled multipart parts use the schema selection
 only to apply OA31-084, including the dynamic-schema limit. This is inspection for
 serialization within OA31-056's limits on schema validation and coercion.
+
+So FastAPI's login form field
+`anyOf: [{"type": "string", "pattern": "^password$"}, {"type": "null"}]` admits a string
+and `null`, and a supplied string is `text/plain`, as with `"type": ["string", "null"]`,
+while `anyOf: [{"type": "number", "minimum": 0}, {"type": "number", "maximum": 100}]`
+admits only numbers. Every valid value satisfies the union, so reading it resolves no
+ambiguity (OAS §4.24.4.2 forbids resolving one), and an ambiguous keyword leaves the type
+open, as a schema without `type` does. The losing reading inspects only `$ref` and
+`allOf`, finds no `type` in the FastAPI field, and decodes the string as Base64 under
+OAS §4.15.1.1's row for an absent `type`.
 
 **OA32-021 [pin]** In OA31-033's automatic media election, discard excluded
 representations only when proposing a concrete type from the remaining usable keys.
@@ -348,7 +370,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | Nested Encoding in a supplied named field, including the first level required by a full OAS implementation. | OA32-019 and OA32-030 | Defined nested value and part carriage |
 | Structured decoding of named or positional form responses. Ordinary parameters whose `content` is `application/x-www-form-urlencoded` or `multipart/form-data`. | OA31-063 and OA31-121, OA32-014 | A structured form value mapping for these positions, including per-name arrays in wire order and schema-directed positional decoding (OAS §§4.14.1, 4.14.5.1 and 4.14.5.2). The whole-query form in OA32-014 is supported. Received non-sequential forms retain OA31-121's text-with-charset or Base64 carriage. |
 | Sending modeled `application/linkset` selected by a Media Type Object, including a header parameter. Compare by media essence. | OA32-032, OA31-063 and OA31-073 | A conversion from the JSON link model to RFC 9264 text, with its HTTP field syntax for header uses (OAS §4.21.2) |
-| Dynamic property schema selection and optional inspection through `oneOf` or `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
+| Dynamic property schema selection, optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
 | Undefined style combinations and nested style values. For `deepObject`, the new `n/a` in the `explode` column means the flag has no effect. | OA31-059 and OA32-031 | A specified serialization for the remaining undefined cases |
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
 | `querystring` media other than form-urlencoded. | OA32-014 | A whole-query serialization for the additional media type, including delimiter handling |
@@ -359,7 +381,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 **OA32-027 [limit]** OA31-133 applies with its cookie item modified. Form or content
 cookies retain the one-pair limit. A cookie-style parameter can emit several pairs
 (OA32-015). The form property default applies when OA32-020 finds a property schema
-and finds no `type` through the permitted inspection. OA31-027 still excludes the
+and finds no type constraint through the permitted inspection. OA31-027 still excludes the
 template names listed in OA32-024. Neither Server `name`, Example
 Object `dataValue` and `serializedValue`, Tag `parent`, `kind` and `summary`, nor
 Response `summary` is read by this kind. In OA31-023, ignore unrecognized fields in
