@@ -295,7 +295,10 @@ excludes documents of OpenAPI lines other than 3.0, OpenAPI 2.0 and 3.1 included
 OA30-008), and nothing admits them: each line is its own kind, and a 2.0 description is
 converted to 3.0. Its row for `contentEncoding` members of `multipart/form-data` applies to
 `format` `byte` members instead (OA30-019). Its row for form members whose `contentType` is a
-list or a range leaves out those OA30-020 sends as their text.
+list or a range leaves out those OA30-020 sends as their text. The row for undefined style
+combinations covers a `style: deepObject` parameter with `explode` absent or false
+(OAS §4.7.12.2.2, OA31-059). A call supplying a value for that parameter cannot be sent.
+The refusal names `explode: true` as the fix.
 
 **OA30-026 [limit]** OA31-133 applies with one item changed: a form property schema of
 `type` `string` with `format` `binary` makes its member `application/octet-stream`, so a
@@ -361,5 +364,5 @@ OA30-007 on are the differences.
 | OA30-022 | pin | §4.7.5.1, §4.7.8.1 | Grounds OA31-090 |
 | OA30-023 | pin | §4.7.30.1 | Applies OA31-097 |
 | OA30-024 | incorporated | §4.7.27.1 | Changes OA31-098, OA31-101 and OA31-103 |
-| OA30-025 | exclusion | | Changes OA31-132 |
+| OA30-025 | exclusion | §4.7.12.2.2 | Changes OA31-132 and applies OA31-059 |
 | OA30-026 | limit | §4.7.15.1.1 | Changes OA31-133 |

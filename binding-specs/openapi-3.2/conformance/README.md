@@ -9,7 +9,7 @@ text governs each vector.
 
 | 3.1 vector | 3.1 expectation | 3.2 expectation |
 | --- | --- | --- |
-| Q020 | Refuse default `deepObject`. | Send `?q%5Bx%5D=1`. See Q32-050 to Q32-053. |
+| Q020, Q330 | Refuse a supplied `deepObject` parameter with `explode` absent or false. | Send `?q%5Bx%5D=1`. See Q32-050 to Q32-053. |
 | Q073 | Send `v=a%7Cb`. | Refuse. `pipeDelimited` cannot encode the scalar items of `v` (Q32-107). `spaceDelimited` has the same limit (Q32-108). |
 | Q158 | The exact media key wins and sends `v=a,b`. | The same key wins and sends `v=a&v=b`. Q32-059 shows the per-item encoding. |
 | Q242 | Send one `tags` part containing `a,b`. | Send two `tags` parts, containing `a` and `b` in order. See Q32-060. |

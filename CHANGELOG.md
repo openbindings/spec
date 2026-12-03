@@ -394,7 +394,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
   a form declaring a charset other than UTF-8 or US-ASCII in `_charset_`, or
   declaring US-ASCII with non-ASCII text in a part that has no charset label.
   A JSONata evaluation that must carry an exact integer as binary64 fails if
-  conversion would change that integer.
+  conversion would change that integer. In 3.0 and 3.1, a refusal for a supplied
+  `deepObject` parameter with `explode` absent or false names `explode: true`.
   `binding-specs/PROJECT-POLICY.md` (PB-01 to PB-04: exact identifiers,
   publication completeness, revisions, JSONata for transforms) governs only
   the project's own `openbindings.*` kinds. The 0.1 operation-graph companion

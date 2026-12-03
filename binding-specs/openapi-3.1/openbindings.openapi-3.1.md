@@ -888,7 +888,10 @@ Appendix C), and the styles without an RFC 6570 equivalent as OAS §4.8.12.6 sho
 
 **OA31-059 [pin]** A combination OAS marks `n/a`, and an array item or object member value that is
 itself an array, an object or null under a style, cannot be sent; OAS leaves both
-undefined (§4.8.12.6, Appendix C.1).
+undefined (§4.8.12.6, Appendix C.1). For a `style: deepObject` parameter, `explode` defaults
+to false, and the combination with false is undefined (§4.8.12.2.2). A call supplying a
+value for that parameter with `explode` absent or false cannot be sent. The refusal names
+`explode: true` as the fix.
 
 **OA31-060 [pin]** A string is its characters, a boolean `true` or `false`, and a number the plain
 decimal numeral of its exact value: an optional `-`, digits, and a fraction only when it

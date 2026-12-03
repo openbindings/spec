@@ -12,7 +12,7 @@ the incorporated rules on OpenAPI 3.1 descriptions.
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 50 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
+| [`requests.json`](requests.json) | 53 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
 | [`responses.json`](responses.json) | 5 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | The counts, and how this corpus departs from the [OpenAPI 3.1 corpus format](../../openapi-3.1/conformance/format.json) it uses |
 
@@ -58,7 +58,7 @@ Q30-001, Q30-002, Q30-012, Q30-024 and S30-001.
 | OA30-022 | pin | Q30-039 |
 | OA30-023 | pin | Q30-040 |
 | OA30-024 | incorporated | Q30-041, Q30-042 |
-| OA30-025 | exclusion | Q30-005, Q30-006, Q30-031, Q30-043, Q30-044, Q30-046 |
+| OA30-025 | exclusion | Q30-005, Q30-006, Q30-031, Q30-043, Q30-044, Q30-046, Q30-051 to Q30-053 |
 | OA30-026 | limit | Q30-026, Q30-028, Q30-047 |
 
 ## Incorporated rules these vectors also exercise
@@ -78,7 +78,8 @@ Q30-001, Q30-002, Q30-012, Q30-024 and S30-001.
 | OA31-053 | Q30-016 |
 | OA31-054 | Q30-017 |
 | OA31-055 | Q30-015, Q30-016, Q30-018 to Q30-020 |
-| OA31-058 | Q30-001 |
+| OA31-058 | Q30-001, Q30-051 to Q30-053 |
+| OA31-059 | Q30-051 to Q30-053 |
 | OA31-070 | Q30-012 |
 | OA31-071 | Q30-012, Q30-013 |
 | OA31-072 | Q30-014 |
