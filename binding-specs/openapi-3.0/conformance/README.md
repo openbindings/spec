@@ -12,8 +12,8 @@ the incorporated rules on OpenAPI 3.1 descriptions.
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 53 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
-| [`responses.json`](responses.json) | 5 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
+| [`requests.json`](requests.json) | 54 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
+| [`responses.json`](responses.json) | 6 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | The counts, and how this corpus departs from the [OpenAPI 3.1 corpus format](../../openapi-3.1/conformance/format.json) it uses |
 
 Vectors are run and compared as the OpenAPI 3.1 corpus format describes, under the 3.1
@@ -36,7 +36,7 @@ Q30-001, Q30-002, Q30-012, Q30-024 and S30-001.
 | --- | --- | --- |
 | OA30-001 | convention | None |
 | OA30-002 | convention | Q30-001, Q30-005, Q30-006 |
-| OA30-003 | convention | Q30-001, Q30-002, S30-001 to S30-004 |
+| OA30-003 | convention | Q30-001, Q30-002, Q30-054, S30-001 to S30-004, S30-006 |
 | OA30-004 | convention | None |
 | OA30-005 | convention | None |
 | OA30-006 | incorporated | None |
@@ -68,11 +68,11 @@ Q30-001, Q30-002, Q30-012, Q30-024 and S30-001.
 | OA31-012 | Q30-003, Q30-007, Q30-049, Q30-050 |
 | OA31-015 | Q30-011 |
 | OA31-020 | Q30-010 |
-| OA31-023 | Q30-008, Q30-010, Q30-021, Q30-039 |
+| OA31-023 | Q30-008, Q30-010, Q30-021, Q30-039, Q30-054 |
 | OA31-026 | Q30-007 |
 | OA31-033 | Q30-002, Q30-022 |
 | OA31-036 | Q30-002 |
-| OA31-040 | S30-003 |
+| OA31-040 | S30-003, S30-006 |
 | OA31-043 | Q30-001, Q30-002, S30-001 |
 | OA31-046 | S30-002, S30-003 |
 | OA31-053 | Q30-016 |
@@ -100,7 +100,7 @@ Q30-001, Q30-002, Q30-012, Q30-024 and S30-001.
 | OA31-103 | Q30-041 |
 | OA31-105 | Q30-001 |
 | OA31-116 | Q30-002, Q30-024 |
-| OA31-117 | S30-001 to S30-005 |
+| OA31-117 | S30-001 to S30-006 |
 | OA31-121 | S30-001, S30-002, S30-005 |
 | OA31-124 | S30-004 |
 | OA31-125 | S30-004 |

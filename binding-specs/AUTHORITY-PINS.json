@@ -4,6 +4,7 @@
   "generatedAt": "2026-09-04T03:47:31Z",
   "informativeCitations": {
     "exact": [
+      "https://{tenant}.api.example",
       "https://spec.openapis.org",
       "https://www.rfc-editor.org/info/bcp14",
       "https://json-schema.org/draft/2020-12/schema",
@@ -1198,9 +1199,9 @@
       "citedUrls": [
         "https://www.iana.org/assignments/http-status-codes/"
       ],
-      "sha256": "0a83f83eb55f1a0c514e63dc11f53c03f5b56f038bc811d3e8bd02b769b58add",
-      "bytes": 13823,
-      "retrievedAt": "2026-08-24T23:27:03Z",
+      "sha256": "de9ad5364fd04c3f434d32dea6887888b3cff1be6e43bcaadeb6961c7faa5f9a",
+      "bytes": 13278,
+      "retrievedAt": "2026-12-03T14:59:56Z",
       "status": "reference-only",
       "reason": "Historical authority bytes retained; the reduced OpenAPI candidates no longer directly cite this resource.",
       "citedBy": [],
@@ -1429,9 +1430,9 @@
       "citedUrls": [
         "https://www.iana.org/assignments/http-authschemes/"
       ],
-      "sha256": "9454650216849d7a115b339a72810e22f11137654dc39f3abb882823ee6df608",
-      "bytes": 4259,
-      "retrievedAt": "2026-08-24T23:27:03Z",
+      "sha256": "638c557e49acf5e070ce192c623101f8ad97faf5cbd09cddd535c88497d74fcd",
+      "bytes": 4162,
+      "retrievedAt": "2026-12-03T14:59:56Z",
       "status": "reference-only",
       "reason": "Historical authority bytes retained; the reduced OpenAPI candidates no longer directly cite this resource.",
       "citedBy": [],
