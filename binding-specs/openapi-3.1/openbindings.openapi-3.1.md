@@ -787,7 +787,10 @@ IEEE 754 binary64 value written as the shortest significand that reads back as t
 value, the one closest to it when several qualify and the even one on a further tie
 (ECMA-262 Number::toString with its Note 2), then without an exponent, negative zero as
 `0`. Operators, comparisons included, act on binary64 values. A number cast to a string is
-written as OA31-047 decides.
+written as OA31-047 decides. If the evaluation must carry an exact integer as binary64,
+including for a string cast, and binary64 cannot represent that integer exactly, the
+evaluation fails (OA31-052). OA31-047 still governs the suite's casts of numeric literals,
+including `$string(1e21)` and `$string(1e100)` (`function-string/case007`, `case002`).
 
 **OA31-051 [pin]** The JSONata documentation names no regular-expression dialect; rather than the
 evaluation failing, a pattern is an ECMA-262 (11th edition) `RegExp` pattern with
