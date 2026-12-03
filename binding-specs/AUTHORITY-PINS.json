@@ -4,6 +4,7 @@
   "generatedAt": "2026-09-04T03:47:31Z",
   "informativeCitations": {
     "exact": [
+      "https://{tenant}.api.example",
       "https://spec.openapis.org",
       "https://www.rfc-editor.org/info/bcp14",
       "https://json-schema.org/draft/2020-12/schema",
