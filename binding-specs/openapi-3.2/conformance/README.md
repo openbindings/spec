@@ -21,7 +21,7 @@ text governs each vector.
 
 | File | Contents |
 | --- | --- |
-| [requests.json](requests.json) | 112 complete invocations with exact request expectations or no-send outcomes |
+| [requests.json](requests.json) | 115 complete invocations with exact request expectations or no-send outcomes |
 | [responses.json](responses.json) | 24 complete invocations with scripted responses and expected outputs and outcomes |
 | [format.json](format.json) | Counts and the incorporated vector format |
 
@@ -41,9 +41,9 @@ presentation, citations or authorities.
 | OA32-006 | convention | None |
 | OA32-007 | convention | Q32-001, Q32-003, Q32-004, Q32-005 |
 | OA32-008 | pin | Q32-001, Q32-003, Q32-004, Q32-005, Q32-101, Q32-102, Q32-111, Q32-112 |
-| OA32-009 | pin | Q32-006, Q32-007, Q32-008, Q32-009, Q32-010, Q32-063, Q32-064, Q32-065, Q32-090 |
-| OA32-010 | pin | Q32-006, Q32-007, Q32-008, Q32-009, Q32-010, Q32-063, Q32-064, Q32-065, Q32-088, Q32-089, Q32-090 |
-| OA32-011 | incorporated | Q32-006, Q32-007, Q32-008, Q32-090 |
+| OA32-009 | pin | Q32-006, Q32-007, Q32-008, Q32-009, Q32-010, Q32-063, Q32-064, Q32-065, Q32-090, Q32-113, Q32-114, Q32-115 |
+| OA32-010 | pin | Q32-006, Q32-007, Q32-008, Q32-009, Q32-010, Q32-063, Q32-064, Q32-065, Q32-088, Q32-089, Q32-090, Q32-113, Q32-114, Q32-115 |
+| OA32-011 | incorporated | Q32-006, Q32-007, Q32-008, Q32-090, Q32-115 |
 | OA32-012 | pin | Q32-011, Q32-012, Q32-013, Q32-080 |
 | OA32-013 | pin | Q32-014, Q32-015, Q32-016, Q32-017, Q32-018, Q32-019, Q32-078, Q32-079, S32-021 |
 | OA32-014 | pin | Q32-020, Q32-021, Q32-022, Q32-023, Q32-024, Q32-066, Q32-067, Q32-068, Q32-076 |
@@ -52,7 +52,7 @@ presentation, citations or authorities.
 | OA32-017 | incorporated | Q32-029, Q32-030, Q32-055, Q32-057, Q32-071, Q32-087, S32-022 |
 | OA32-018 | incorporated | Q32-020, Q32-029 |
 | OA32-019 | incorporated | Q32-029, Q32-034, Q32-053, Q32-059, Q32-060, Q32-061, Q32-068, Q32-072, Q32-100, Q32-107, Q32-108, Q32-110 |
-| OA32-020 | pin | Q32-029, Q32-035, Q32-072, Q32-073, Q32-074, Q32-088, Q32-089, Q32-109, Q32-110 |
+| OA32-020 | pin | Q32-029, Q32-035, Q32-072, Q32-073, Q32-074, Q32-088, Q32-089, Q32-109, Q32-110, Q32-113, Q32-114 |
 | OA32-021 | pin | Q32-031, Q32-032, Q32-033, Q32-048, Q32-069, Q32-070, Q32-071, Q32-087, Q32-096, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-010, S32-011, S32-012, S32-016 |
 | OA32-022 | pin | Q32-036, Q32-037 |
 | OA32-023 | pin | Q32-038, Q32-039, Q32-040, S32-020 |
@@ -74,7 +74,7 @@ presentation, citations or authorities.
 | OA31-012 | Q32-003, Q32-004, Q32-005, Q32-101, Q32-102, Q32-111, Q32-112 |
 | OA31-015 | Q32-008 |
 | OA31-018 | Q32-090 |
-| OA31-019 | Q32-008, Q32-063, Q32-088 |
+| OA31-019 | Q32-008, Q32-063, Q32-088, Q32-113, Q32-114 |
 | OA31-020 | Q32-006, Q32-009, Q32-010, Q32-063, Q32-064, Q32-065 |
 | OA31-022 | Q32-036 |
 | OA31-023 | Q32-010, Q32-022, Q32-027, Q32-030, Q32-042, Q32-046, Q32-065, Q32-069, Q32-070, Q32-071, Q32-075, Q32-076, Q32-078, Q32-083, Q32-085, Q32-087, Q32-088, Q32-089, Q32-093, Q32-094, Q32-104, Q32-105 |
@@ -121,7 +121,7 @@ presentation, citations or authorities.
 | OA31-082 | Q32-047, Q32-060, Q32-074, Q32-110 |
 | OA31-084 | Q32-073 |
 | OA31-088 | Q32-044, Q32-045, Q32-091 |
-| OA31-090 | Q32-006, Q32-007, Q32-044, Q32-090 |
+| OA31-090 | Q32-006, Q32-007, Q32-044, Q32-090, Q32-115 |
 | OA31-091 | Q32-028, Q32-043 |
 | OA31-095 | Q32-008, Q32-090 |
 | OA31-098 | Q32-024, Q32-037, Q32-098 |
@@ -140,5 +140,5 @@ presentation, citations or authorities.
 | OA31-124 | S32-020, S32-021 |
 | OA31-125 | S32-020 |
 | OA31-126 | Q32-106 |
-| OA31-130 | Q32-007, Q32-040, Q32-044, Q32-091 |
+| OA31-130 | Q32-007, Q32-040, Q32-044, Q32-091, Q32-115 |
 | OA31-132 | Q32-054, Q32-106 |

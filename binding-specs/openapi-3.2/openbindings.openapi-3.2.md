@@ -111,17 +111,22 @@ The refusal names the line and path of the key and tells the author to expand th
 or quote the literal key as `"<<"`.
 
 **OA32-009 [pin]** An OpenAPI Object at a document root has the reference identity its
-`$self` gives (OAS §4.1.1). Resolve a relative `$self` against the document's retrieval URI
-after redirects, or against the address of its supplied reading under OA31-011 or
-OA31-016. Use the resulting absolute URI without its fragment as the description base
-(RFC 3986 §5.1). Register the full identity and use that base to locate the root for
-references to other fragments. Without `$self`, use the retrieval URI, if any. A malformed
-`$self` or a relative `$self` with no retrieval URI supplies neither a base nor an absolute
-identity. There is no other base from the OBI or host. Empty and fragment-only references
-can still resolve locally under OA31-020. Userinfo in a valid identity or base does not
-prevent local lookup. Dereferencing still follows OA31-020 and the acquisition policy
-of §5.3. In a Schema Object, use OA31-019 with this description base when no enclosing
-`$id` applies.
+`$self` gives (OAS §4.1.1). Its retrieval URI is the final URI after redirects or the
+address of its supplied reading under OA31-011 or OA31-016. With `document` alone, the
+embedded document has no retrieval URI. Give it a private, hierarchical base URI unique to
+the document and drawn from nowhere else, with a path ending in `/` (RFC 3986 §5.1.4).
+Resolve a relative `$self` against the retrieval URI when there is one, otherwise against
+that private base ([OAS §4.1.2.2.1](https://spec.openapis.org/oas/v3.2.1.html#establishing-the-base-uri),
+[RFC 3986 §5.1](https://www.rfc-editor.org/rfc/rfc3986.html#section-5.1)). Use the absolute URI
+without its fragment as the description base. Register the full identity and use that base
+to locate the root for references to other fragments. Without `$self`, use the retrieval URI
+if there is one. For an embedded document without either, the private base serves its Schema
+Objects. A malformed `$self` supplies neither a base nor an absolute identity. A URI derived
+from the private base can identify only a target within that document. Neither the private
+base nor such a URI is ever dereferenced. Empty and fragment-only references can still
+resolve locally under OA31-020. Userinfo in a valid identity or base does not prevent local
+lookup. Other dereferencing follows OA31-020 and the acquisition policy of §5.3. In a Schema
+Object, use OA31-019 with this description base when no enclosing `$id` applies.
 
 **OA32-010 [pin]** Fully parse the entry document and each obtained or provided description
 document before declaring a reference into them unresolvable. Look for the resolved URI
@@ -144,8 +149,8 @@ the documents supplied or obtained under §5.3.
 
 **OA32-011 [incorporated]** In OA31-090, a relative server URL uses the retrieval URI of
 the document holding its Server Object, with the retrieval URI as determined in
-OA32-009. A `$self` or `$id` supplies no server URL base. This applies also to the
-default server, whose location is the entry document's. OA31-094 and OA31-095 still
+OA32-009. The private base, `$self` and `$id` supply no server URL base. This applies also
+to the default server, whose location is the entry document's. OA31-094 and OA31-095 still
 apply to live documents.
 
 ### 4.2 Targets and methods
@@ -375,7 +380,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | Sending modeled `application/linkset` selected by a Media Type Object, including a header parameter. Compare by media essence. | OA32-032, OA31-063 and OA31-073 | A conversion from the JSON link model to RFC 9264 text, with its HTTP field syntax for header uses (OAS §4.21.2) |
 | Dynamic property schema selection, optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
 | Undefined style combinations and nested style values. For `deepObject`, the new `n/a` in the `explode` column means the flag has no effect. | OA31-059 and OA32-031 | A specified serialization for the remaining undefined cases |
-| An encapsulating format such as `multipart/related`, or an application-assigned default reference base. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
+| An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
 | `querystring` media other than form-urlencoded. | OA32-014 | A whole-query serialization for the additional media type, including delimiter handling |
 | Security Requirement keys resolved as URIs. | OA32-022 | Credential keys and authorization rules for referenced scheme identities |
 | Credential acquisition through `oauth2MetadataUrl` or the device authorization flow. An already supplied token can still be sent. | OA31-101, OA31-103 and OA31-128 | A separate flow and caller consent contract |
@@ -488,7 +493,7 @@ a convention of OpenBindings or of the kind.
 | OA32-006 | convention | As its table gives | Redirects incorporated OAS citations |
 | OA32-007 | convention | §4.1.1 | Changes OA31-010 |
 | OA32-008 | pin | §2.1, §3.1 | Changes OA31-012 and replaces OA31-013 |
-| OA32-009 | pin | §4.1.1, §4.1.2.2, Appendix F | Changes OA31-011, OA31-016 and OA31-018 to OA31-020 |
+| OA32-009 | pin | §4.1.1, §4.1.2.2.1, Appendix F.4 | Changes OA31-011, OA31-016 and OA31-018 to OA31-020 |
 | OA32-010 | pin | §4.1.1, §4.1.2.1, Appendices F and G | Changes OA31-017 and OA31-019 to OA31-021. Applies OA31-007 and OA31-023. |
 | OA32-011 | incorporated | §4.5.1 and §4.5.2 | Changes OA31-090. Applies OA31-094 and OA31-095. |
 | OA32-012 | pin | §4.9.1, §4.10.1 | Changes OA31-024, OA31-026 and OA31-055. Applies OA31-038, OA31-113, OA31-114 and OA31-124. |

@@ -1003,7 +1003,7 @@
   },
   {
     "id": "Q32-010",
-    "case": "Relative self with no usable base cannot resolve an external relative reference",
+    "case": "A reference resolving against a private self identity to an unknown resource is unusable without retrieval",
     "rules": [
       "OA32-009",
       "OA32-010",
@@ -10671,6 +10671,321 @@
           "bodyHex": ""
         }
       ]
+    }
+  },
+  {
+    "id": "Q32-113",
+    "case": "An embedded document without $self resolves a relative schema $id at its private base",
+    "rules": [
+      "OA32-009",
+      "OA32-010",
+      "OA32-020",
+      "OA31-019"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "schema": {
+                            "properties": {
+                              "b": {
+                                "$ref": "schemas/note"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Note": {
+                    "$id": "schemas/note",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"b\":\"x\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "resourceReads": [],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/x-www-form-urlencoded"
+            ],
+            [
+              "Content-Length",
+              "3"
+            ]
+          ],
+          "bodyHex": "623d78"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-114",
+    "case": "A relative $self places a relative schema $id under /api",
+    "rules": [
+      "OA32-009",
+      "OA32-010",
+      "OA32-020",
+      "OA31-019"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "schema": {
+                            "properties": {
+                              "b": {
+                                "$ref": "/api/schemas/note"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "schemas": {
+                  "Note": {
+                    "$id": "schemas/note",
+                    "type": "string"
+                  }
+                }
+              },
+              "$self": "/api/openapi"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"b\":\"x\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "resourceReads": [],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/x-www-form-urlencoded"
+            ],
+            [
+              "Content-Length",
+              "3"
+            ]
+          ],
+          "bodyHex": "623d78"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-115",
+    "case": "A private relative $self identifies a local Path Item but supplies no base for its relative server URL",
+    "rules": [
+      "OA32-009",
+      "OA32-010",
+      "OA32-011",
+      "OA31-090",
+      "OA31-130"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "../v2"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "$ref": "openapi#/components/pathItems/items"
+                }
+              },
+              "$self": "/api/openapi",
+              "components": {
+                "pathItems": {
+                  "items": {
+                    "get": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "resourceReads": [],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "server": {
+            "requireBaseUrl": true
+          }
+        }
+      }
     }
   }
 ]
