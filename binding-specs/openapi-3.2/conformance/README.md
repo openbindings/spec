@@ -21,7 +21,7 @@ text governs each vector.
 
 | File | Contents |
 | --- | --- |
-| [requests.json](requests.json) | 110 complete invocations with exact request expectations or no-send outcomes |
+| [requests.json](requests.json) | 112 complete invocations with exact request expectations or no-send outcomes |
 | [responses.json](responses.json) | 24 complete invocations with scripted responses and expected outputs and outcomes |
 | [format.json](format.json) | Counts and the incorporated vector format |
 
@@ -40,7 +40,7 @@ presentation, citations or authorities.
 | OA32-005 | convention | None |
 | OA32-006 | convention | None |
 | OA32-007 | convention | Q32-001, Q32-003, Q32-004, Q32-005 |
-| OA32-008 | pin | Q32-001, Q32-003, Q32-004, Q32-005, Q32-101, Q32-102 |
+| OA32-008 | pin | Q32-001, Q32-003, Q32-004, Q32-005, Q32-101, Q32-102, Q32-111, Q32-112 |
 | OA32-009 | pin | Q32-006, Q32-007, Q32-008, Q32-009, Q32-010, Q32-063, Q32-064, Q32-065, Q32-090 |
 | OA32-010 | pin | Q32-006, Q32-007, Q32-008, Q32-009, Q32-010, Q32-063, Q32-064, Q32-065, Q32-088, Q32-089, Q32-090 |
 | OA32-011 | incorporated | Q32-006, Q32-007, Q32-008, Q32-090 |
@@ -71,7 +71,7 @@ presentation, citations or authorities.
 
 | Rule | Vectors |
 | --- | --- |
-| OA31-012 | Q32-003, Q32-004, Q32-005, Q32-101, Q32-102 |
+| OA31-012 | Q32-003, Q32-004, Q32-005, Q32-101, Q32-102, Q32-111, Q32-112 |
 | OA31-015 | Q32-008 |
 | OA31-018 | Q32-090 |
 | OA31-019 | Q32-008, Q32-063, Q32-088 |

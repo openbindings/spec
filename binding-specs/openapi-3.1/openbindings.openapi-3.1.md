@@ -351,13 +351,14 @@ base (RFC 3986 §5.1.3), never dereferenced to obtain the entry document.
 
 **OA31-012 [pin]** These gates, and no others, make a whole source unusable before its targets are
 considered. Failing one makes embedded source data not valid, and a retrieved source
-unusable for that use:
+unusable for that use. For a plain, untagged `<<` key, the refusal names the key's line
+and path and tells the author to expand the merge or quote the literal key as `"<<"`.
 
 | Gate | Passes when |
 | --- | --- |
 | Obtaining | A `location`-only source's entry document is obtained (§5.3) |
 | Representation | The document is a JSON object, or text that is UTF-8 (a leading byte order mark ignored) and either a JSON text (RFC 8259), read as JSON, or one YAML 1.2.2 document, read as YAML |
-| Scalars and keys | YAML plain scalars resolve under the Core schema (YAML 1.2.2 §10.3) with tags limited to the JSON types, as OAS §4.2 requires; every resolved value is a JSON value (no non-finite number, no cycle); every mapping key is a scalar read as its text; no object or mapping repeats a key |
+| Scalars and keys | YAML plain scalars resolve under the Core schema (YAML 1.2.2 §10.3) with tags limited to the JSON types, as OAS §4.2 requires; every resolved value is a JSON value (no non-finite number, no cycle); every mapping key is a scalar read as its text; no object or mapping repeats a key, and no YAML mapping key is a plain, untagged `<<` |
 | Root | The document is an object |
 | Edition | Its `openapi` is a string `3.1.` followed by a patch number |
 
@@ -365,7 +366,8 @@ Under the Core schema an unmatched plain scalar is a string, so ordinary unquote
 (`type: object`, `openapi: 3.1.0`) reads as written; YAML 1.2.2's JSON schema, the losing
 reading, makes it an error. A key written `200` is read as `"200"`, a tolerance this
 document names, since OAS §4.8.16.2 requires quotes. Reading JSON text as JSON keeps it
-exact, which YAML parsers do not always do.
+exact, which YAML parsers do not always do. Some YAML readers merge mappings at a plain
+`<<` key where others read a literal key.
 
 **OA31-013 [pin]** Every document passing the edition gate is read under OAS 3.1.2, since "the
 patch version SHOULD NOT be considered by tooling" (OAS §4.1).

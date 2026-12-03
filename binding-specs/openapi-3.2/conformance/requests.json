@@ -10558,5 +10558,119 @@
         }
       ]
     }
+  },
+  {
+    "id": "Q32-111",
+    "case": "A plain untagged << key at line 6 in x-map fails the YAML gate",
+    "rules": [
+      "OA32-008",
+      "OA31-012"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": "openapi: 3.2.1\ninfo: {title: Fixture, version: \"1\"}\nservers: [{url: https://api.example}]\nx-operation: &op {get: {responses: {\"200\": {description: OK}}}}\nx-map:\n  <<: *op\npaths:\n  /items: *op\n"
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "notValid",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-112",
+    "case": "A quoted << and an explicitly string-tagged << are literal YAML keys",
+    "rules": [
+      "OA32-008",
+      "OA31-012"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": "openapi: 3.2.1\ninfo: {title: Fixture, version: \"1\"}\nservers: [{url: https://api.example}]\nx-operation: &op {get: {responses: {\"200\": {description: OK}}}}\nx-map:\n  \"<<\":\n    ? !!str <<\n    : *op\npaths:\n  /items: {$ref: \"#/x-map/%3C%3C/%3C%3C\"}\n"
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
   }
 ]

@@ -31860,5 +31860,184 @@
     }
    ]
   }
+ },
+ {
+  "id": "Q320",
+  "case": "A plain untagged << key at line 6 in x-map fails the YAML gate",
+  "rules": [
+   "OA31-012",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": "openapi: 3.1.2\ninfo: {title: Fixture, version: \"1\"}\nservers: [{url: https://api.example}]\nx-operation: &op {get: {responses: {\"200\": {description: OK}}}}\nx-map:\n  <<: *op\npaths:\n  /items: *op\n"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "notValid",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q321",
+  "case": "A location-only YAML source with a plain << key is unusable at invocation",
+  "rules": [
+   "OA31-012",
+   "OA31-014",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "location": "https://docs.example/entry.yaml"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "resources": {
+   "https://docs.example/entry.yaml": {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/yaml"
+     ]
+    ],
+    "bodyHex": "6f70656e6170693a20332e312e320a696e666f3a207b7469746c653a20466978747572652c2076657273696f6e3a202231227d0a736572766572733a205b7b75726c3a2068747470733a2f2f6170692e6578616d706c657d5d0a782d6f7065726174696f6e3a20266f70207b6765743a207b726573706f6e7365733a207b22323030223a207b6465736372697074696f6e3a204f4b7d7d7d7d0a782d6d61703a0a20203c3c3a202a6f700a70617468733a0a20202f6974656d733a202a6f700a"
+   }
+  },
+  "resourceReads": [
+   "https://docs.example/entry.yaml"
+  ],
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "unusable",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q322",
+  "case": "A quoted << and an explicitly string-tagged << are literal YAML keys",
+  "rules": [
+   "OA31-012"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": "openapi: 3.1.2\ninfo: {title: Fixture, version: \"1\"}\nservers: [{url: https://api.example}]\nx-operation: &op {get: {responses: {\"200\": {description: OK}}}}\nx-map:\n  \"<<\":\n    ? !!str <<\n    : *op\npaths:\n  /items: {$ref: \"#/x-map/%3C%3C/%3C%3C\"}\n"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
  }
 ]

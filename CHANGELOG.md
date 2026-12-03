@@ -389,6 +389,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
   written for the current document model; the OpenAPI 2.0 candidate still uses
   an earlier draft's source and binding `content`, and the others are not yet
   revised to the kind model.
+  The three OpenAPI 3.x candidates refuse an unquoted, untagged YAML `<<` key
+  and identify its line, path and two remedies.
   `binding-specs/PROJECT-POLICY.md` (PB-01 to PB-04: exact identifiers,
   publication completeness, revisions, JSONata for transforms) governs only
   the project's own `openbindings.*` kinds. The 0.1 operation-graph companion
