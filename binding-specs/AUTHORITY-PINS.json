@@ -1429,9 +1429,9 @@
       "citedUrls": [
         "https://www.iana.org/assignments/http-authschemes/"
       ],
-      "sha256": "9454650216849d7a115b339a72810e22f11137654dc39f3abb882823ee6df608",
-      "bytes": 4259,
-      "retrievedAt": "2026-08-24T23:27:03Z",
+      "sha256": "638c557e49acf5e070ce192c623101f8ad97faf5cbd09cddd535c88497d74fcd",
+      "bytes": 4162,
+      "retrievedAt": "2026-12-03T14:59:56Z",
       "status": "reference-only",
       "reason": "Historical authority bytes retained; the reduced OpenAPI candidates no longer directly cite this resource.",
       "citedBy": [],
