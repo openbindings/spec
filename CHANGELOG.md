@@ -82,6 +82,9 @@ reduced the BCP 14 paragraph to "MAY", the one key word the text uses; and
 moved the sources revision's process note from the Status section to
 `SOURCE-MODEL-DRAFT.md`. It changes no rule.
 
+OpenBindings §8.1 now says that only releases and prereleases count as published
+texts when §10 determines whether another line or prerelease governs a document.
+
 ### Binding/resources revision (2026-10-26, superseded)
 
 This unreleased revision replaces the preceding 0.2 source model. Bindings
