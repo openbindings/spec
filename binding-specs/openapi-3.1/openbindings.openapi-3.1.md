@@ -351,13 +351,14 @@ base (RFC 3986 §5.1.3), never dereferenced to obtain the entry document.
 
 **OA31-012 [pin]** These gates, and no others, make a whole source unusable before its targets are
 considered. Failing one makes embedded source data not valid, and a retrieved source
-unusable for that use:
+unusable for that use. For a plain, untagged `<<` key, the refusal names the key's line
+and path and tells the author to expand the merge or quote the literal key as `"<<"`.
 
 | Gate | Passes when |
 | --- | --- |
 | Obtaining | A `location`-only source's entry document is obtained (§5.3) |
 | Representation | The document is a JSON object, or text that is UTF-8 (a leading byte order mark ignored) and either a JSON text (RFC 8259), read as JSON, or one YAML 1.2.2 document, read as YAML |
-| Scalars and keys | YAML plain scalars resolve under the Core schema (YAML 1.2.2 §10.3) with tags limited to the JSON types, as OAS §4.2 requires; every resolved value is a JSON value (no non-finite number, no cycle); every mapping key is a scalar read as its text; no object or mapping repeats a key |
+| Scalars and keys | YAML plain scalars resolve under the Core schema (YAML 1.2.2 §10.3) with tags limited to the JSON types, as OAS §4.2 requires; every resolved value is a JSON value (no non-finite number, no cycle); every mapping key is a scalar read as its text; no object or mapping repeats a key, and no YAML mapping key is a plain, untagged `<<` |
 | Root | The document is an object |
 | Edition | Its `openapi` is a string `3.1.` followed by a patch number |
 
@@ -365,7 +366,8 @@ Under the Core schema an unmatched plain scalar is a string, so ordinary unquote
 (`type: object`, `openapi: 3.1.0`) reads as written; YAML 1.2.2's JSON schema, the losing
 reading, makes it an error. A key written `200` is read as `"200"`, a tolerance this
 document names, since OAS §4.8.16.2 requires quotes. Reading JSON text as JSON keeps it
-exact, which YAML parsers do not always do.
+exact, which YAML parsers do not always do. Some YAML readers merge mappings at a plain
+`<<` key where others read a literal key.
 
 **OA31-013 [pin]** Every document passing the edition gate is read under OAS 3.1.2, since "the
 patch version SHOULD NOT be considered by tooling" (OAS §4.1).
@@ -785,7 +787,10 @@ IEEE 754 binary64 value written as the shortest significand that reads back as t
 value, the one closest to it when several qualify and the even one on a further tie
 (ECMA-262 Number::toString with its Note 2), then without an exponent, negative zero as
 `0`. Operators, comparisons included, act on binary64 values. A number cast to a string is
-written as OA31-047 decides.
+written as OA31-047 decides. If the evaluation must carry an exact integer as binary64,
+including for a string cast, and binary64 cannot represent that integer exactly, the
+evaluation fails (OA31-052). OA31-047 still governs the suite's casts of numeric literals,
+including `$string(1e21)` and `$string(1e100)` (`function-string/case007`, `case002`).
 
 **OA31-051 [pin]** The JSONata documentation names no regular-expression dialect; rather than the
 evaluation failing, a pattern is an ECMA-262 (11th edition) `RegExp` pattern with
@@ -883,7 +888,10 @@ Appendix C), and the styles without an RFC 6570 equivalent as OAS §4.8.12.6 sho
 
 **OA31-059 [pin]** A combination OAS marks `n/a`, and an array item or object member value that is
 itself an array, an object or null under a style, cannot be sent; OAS leaves both
-undefined (§4.8.12.6, Appendix C.1).
+undefined (§4.8.12.6, Appendix C.1). For a `style: deepObject` parameter, `explode` defaults
+to false, and the combination with false is undefined (§4.8.12.2.2). A call supplying a
+value for that parameter with `explode` absent or false cannot be sent. The refusal names
+`explode: true` as the fix.
 
 **OA31-060 [pin]** A string is its characters, a boolean `true` or `false`, and a number the plain
 decimal numeral of its exact value: an optional `-`, digits, and a fraction only when it
@@ -1027,7 +1035,11 @@ either branch: the URL Standard's `application/x-www-form-urlencoded` serializer
 (§5.2), and RFC 7578 gives a part the form's charset in place of RFC 2046's default (§4.5,
 §4.6), with UTF-8 when nothing names one (§5.1.2). So is a `content` parameter's text with no
 `charset` in a path or query, which the URL carries as percent-encoded UTF-8 (RFC 3986 §2.5;
-OA31-064).
+OA31-064). In `multipart/form-data`, if the `_charset_` member names a charset other than
+`utf-8` or `us-ascii` (compared ignoring ASCII case), the form cannot be sent, whatever its
+parts hold. If it names `us-ascii`, the form cannot be sent when a text part without a
+`charset` holds non-ASCII text. This includes a style-branch part, which has no `Content-Type`
+(OA31-077). The refusal class for either conflict is `cannotBeSent` (OA31-135).
 
 **OA31-075 [pin]** Content goes with `GET`, `HEAD` and `DELETE` too when the target declares a
 request body and the native request has a `body`. OAS §4.8.10.1 permits the declaration;

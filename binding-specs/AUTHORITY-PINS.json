@@ -159,7 +159,8 @@
       "kind": "url",
       "url": "https://www.rfc-editor.org/rfc/rfc3986.txt",
       "citedUrls": [
-        "https://www.rfc-editor.org/rfc/rfc3986"
+        "https://www.rfc-editor.org/rfc/rfc3986",
+        "https://www.rfc-editor.org/rfc/rfc3986.html#section-5.1"
       ],
       "sha256": "3102dae4b68cebe40337730312fcb612297b8928547267e8b3d1ee6002b2d683",
       "bytes": 141811,
@@ -2499,7 +2500,9 @@
       "edition": "3.2.1",
       "kind": "url",
       "url": "https://spec.openapis.org/oas/v3.2.1.html",
-      "citedUrls": [],
+      "citedUrls": [
+        "https://spec.openapis.org/oas/v3.2.1.html#establishing-the-base-uri"
+      ],
       "sha256": "68a1729054df3707288f1907094de77c64b6f68107da1eb14dbbaa318dcc5e8b",
       "bytes": 678358,
       "retrievedAt": "2026-10-05T20:34:33Z",
