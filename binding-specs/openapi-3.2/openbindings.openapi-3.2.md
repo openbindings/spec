@@ -22,10 +22,10 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `60fa939e2f26` of this
+document here, as it stands at commit `940ff0c3f743` of this
 repository, the revision whose bytes have SHA-256
-`7a1b3750914fa3dd93cc7434aaaf7b41cc780e3f182b5481405cd720fa6b8935`. Its rules OA31-003
-to OA31-134, with the definitions, tables and schemas they contain, are rules of this
+`87fceca1aff07050f43ff5dde5950b758701b9d8e5a0bd644e9569cfb577c103`. Its rules OA31-003
+to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
 "this kind" and "this document" mean this kind and this document, the identifier
@@ -281,8 +281,9 @@ those entries supplies none. An empty intersection cannot be sent. When the
 allowed types imply different defaults, use the type the supplied JSON value selects.
 If different defaults remain possible, refuse. For an array member, apply OA31-078's
 media defaults to the schema for the selected item instead of using its array row
-for the whole property. Distinguish a present schema without `type` from no schema
-under the inherited defaults. OA32-030 gives the default for a nested array item.
+for the whole property. Under OA31-078, distinguish a schema that admits every type
+after this inspection from an absent property schema. OA32-030 gives the default for
+a nested array item.
 Apply OA31-084 and OA31-085 to any applicable `contentEncoding`.
 For a supplied media-branch member or multipart part, refuse if a matching `patternProperties` entry
 or an applicable `additionalProperties` object schema could supply serialization
@@ -317,8 +318,7 @@ Do not fall back to a less specific key.
 When content is to be read under OA31-119 and OA31-120, a received media type named
 in the sequential-media exclusion is unreadable under OA31-117, even if undeclared.
 Other received types follow OA31-118 and OA31-121, with no framing inferred from
-`itemSchema`. An actual upgrade (101) is an exchange failure under OA31-117.
-A string `failure` can still run on an undefined body as OA31-117 specifies.
+`itemSchema`. A string `failure` can still run on an undefined body as OA31-117 specifies.
 For OA31-105, omit an excluded media key from `Accept` when the key itself fixes an
 excluded representation. A range never makes an excluded representation readable.
 
@@ -374,7 +374,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | --- | --- | --- |
 | Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA31-063, OA31-073 and OA31-121 | For complete sequences, decide supported framing, buffering limits and malformed item handling. For item delivery, define an OpenBindings contract for cardinality, completion, cancellation and late failure. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 supplies the `itemSchema` named in the old reopen condition. |
 | Multipart requests other than named `multipart/form-data`, including positional form-data (an array value, an array-only schema or positional Encoding). | OA32-021 and OA31-073 | Admit positional input arrays and choose how callers select or decline each part's media and headers. OAS §4.14.5.2 already supplies part order and identity. |
-| Tunnels (`CONNECT`) and protocol switching. | OA32-013 and OA32-021 | A tunnel or upgrade interaction contract |
+| Tunnels (`CONNECT`) and protocol switching. | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
 | Nested Encoding in a supplied named field, including the first level required by a full OAS implementation. | OA32-019 and OA32-030 | Defined nested value and part carriage |
 | Structured decoding of named or positional form responses. Ordinary parameters whose `content` is `application/x-www-form-urlencoded` or `multipart/form-data`. | OA31-063 and OA31-121, OA32-014 | A structured form value mapping for these positions, including per-name arrays in wire order and schema-directed positional decoding (OAS §§4.14.1, 4.14.5.1 and 4.14.5.2). The whole-query form in OA32-014 is supported. Received non-sequential forms retain OA31-121's text-with-charset or Base64 carriage. |
 | Sending modeled `application/linkset` selected by a Media Type Object, including a header parameter. Compare by media essence. | OA32-032, OA31-063 and OA31-073 | A conversion from the JSON link model to RFC 9264 text, with its HTTP field syntax for header uses (OAS §4.21.2) |
@@ -388,14 +388,13 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 
 **OA32-027 [limit]** OA31-133 applies with its cookie item modified. Form or content
 cookies retain the one-pair limit. A cookie-style parameter can emit several pairs
-(OA32-015). The form property default applies when OA32-020 finds a property schema
-and finds no type constraint through the permitted inspection. OA31-027 still excludes the
+(OA32-015). A form property schema that admits every type under OA32-020 takes
+OA31-078's octet-stream default. OA31-027 still excludes the
 template names listed in OA32-024. Neither Server `name`, Example
 Object `dataValue` and `serializedValue`, Tag `parent`, `kind` and `summary`, nor
-Response `summary` is read by this kind. In OA31-023, ignore unrecognized fields in
-OAS objects. Fixed fields and entries in normative maps or patterns are still checked
-when used. OAS §5 describes extension fields. Source and binding data follow
-OA31-010 and OA31-024.
+Response `summary` is read by this kind. Fixed fields and entries in normative maps or
+patterns are still checked when used (OA31-023). OAS §5 describes extension fields.
+Source and binding data follow OA31-010 and OA31-024.
 
 **OA32-028 [pin]** In OA31-023 and OA31-105, a Response Object without
 `description` is usable if its declaration otherwise allows it (OAS §4.17.1).
@@ -436,9 +435,9 @@ admit an array or object. This follows OAS §4.14.5.1's per-item rule. The other
 reading would apply the style to the whole array as under OA31-076 in 3.1.
 For `deepObject`, omitted, false and true `explode` all have the
 same effect (OAS §§4.12.2.2, 4.12.6 and 4.15.1.2). The `n/a` for the flag in the
-example row does not mark the object encoding undefined under OA31-059. OA31-059
-still excludes nested property values. OA31-061's omission pin continues. The
-undefined column now gives `empty` for matrix and label, and `color=` for form
+example row applies only to the flag, so OA31-059's refusal for absent or false `explode`
+does not apply. OA31-059 still excludes nested property values. OA31-061's omission pin
+continues. The undefined column now gives `empty` for matrix and label, and `color=` for form
 and cookie.
 
 **OA32-032 [incorporated]** A header parameter named `Link` (ASCII case-insensitive)
@@ -487,7 +486,7 @@ a convention of OpenBindings or of the kind.
 | --- | --- | --- | --- |
 | OA32-001 | convention | | Replaces OA31-001 |
 | OA32-002 | convention | §2.1 | Replaces OA31-002 |
-| OA32-003 | convention | | Incorporates OA31-003 to OA31-134 |
+| OA32-003 | convention | | Incorporates OA31-003 to OA31-135 |
 | OA32-004 | convention | | Extends OA31-004 |
 | OA32-005 | convention | §4, §4.9.1, §4.15.3, §4.24.1, §4.24.7, Appendix E.4 | Changes OA31-008 and OA31-009 |
 | OA32-006 | convention | As its table gives | Redirects incorporated OAS citations |

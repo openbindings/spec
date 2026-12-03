@@ -23,10 +23,10 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 
 **OA30-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `60fa939e2f26` of this repository: the revision whose
+document here, as it stands at commit `940ff0c3f743` of this repository: the revision whose
 bytes have SHA-256
-`7a1b3750914fa3dd93cc7434aaaf7b41cc780e3f182b5481405cd720fa6b8935`. Its rules OA31-003
-to OA31-134, with the definitions, tables and schemas they contain, are rules of this
+`87fceca1aff07050f43ff5dde5950b758701b9d8e5a0bd644e9569cfb577c103`. Its rules OA31-003
+to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference; that rule governs where
 the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporated text,
 "this kind" and "this document" mean this kind and this document, the identifier
@@ -294,9 +294,9 @@ A scheme whose `type` is `mutualTLS` is malformed, so an alternative naming it i
 excludes documents of OpenAPI lines other than 3.0, OpenAPI 2.0 and 3.1 included (OA30-002,
 OA30-008), and nothing admits them: each line is its own kind, and a 2.0 description is
 converted to 3.0. Its row for `contentEncoding` members of `multipart/form-data` applies to
-`format` `byte` members instead (OA30-019). Its row for form members whose `contentType` is a
-list or a range leaves out those OA30-020 sends as their text. The row for undefined style
-combinations covers a `style: deepObject` parameter with `explode` absent or false
+`format` `byte` members instead (OA30-019). In the `contentType` list or range row, read
+OA30-020 for OA31-085. The row for undefined style combinations covers a
+`style: deepObject` parameter with `explode` absent or false
 (OAS §4.7.12.2.2, OA31-059). A call supplying a value for that parameter cannot be sent.
 The refusal names `explode: true` as the fix.
 
@@ -342,7 +342,7 @@ OA30-007 on are the differences.
 | --- | --- | --- | --- |
 | OA30-001 | convention | | Replaces OA31-001 |
 | OA30-002 | convention | §4.1 | Replaces OA31-002 |
-| OA30-003 | convention | | Incorporates OA31-003 to OA31-134 |
+| OA30-003 | convention | | Incorporates OA31-003 to OA31-135 |
 | OA30-004 | convention | | Extends OA31-004 |
 | OA30-005 | convention | | Changes OA31-008 and OA31-009 |
 | OA30-006 | incorporated | As its table gives | Renumbers every OAS citation |

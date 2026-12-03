@@ -402,6 +402,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
   An embedded 3.2 description has a private base for Schema Objects and for a
   relative `$self`. References can reach those local identities without a fetch.
   Relative server URLs still need a retrieval URI or caller-supplied base URL.
+  The 3.0 and 3.2 candidates now incorporate the 3.1 rules through OA31-135 at
+  `940ff0c`, including the shared charset and integer checks and refusal classes.
   `binding-specs/PROJECT-POLICY.md` (PB-01 to PB-04: exact identifiers,
   publication completeness, revisions, JSONata for transforms) governs only
   the project's own `openbindings.*` kinds. The 0.1 operation-graph companion

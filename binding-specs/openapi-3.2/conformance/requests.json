@@ -6261,7 +6261,6 @@
     "rules": [
       "OA32-009",
       "OA32-010",
-      "OA32-027",
       "OA31-020",
       "OA31-023",
       "OA31-028"
@@ -8858,7 +8857,6 @@
     "id": "Q32-093",
     "case": "Unrecognized fields on an OAS Operation Object do not change the exchange",
     "rules": [
-      "OA32-027",
       "OA31-023"
     ],
     "obi": {
