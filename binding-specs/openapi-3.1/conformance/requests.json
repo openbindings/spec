@@ -32039,5 +32039,434 @@
     }
    ]
   }
+ },
+ {
+  "id": "Q323",
+  "case": "A multipart UTF-16 default refuses the whole form even with only ASCII text",
+  "rules": [
+   "OA31-074",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "_charset_": {
+                "type": "string"
+               },
+               "note": {
+                "type": "string"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"_charset_\":\"UTF-16\",\"note\":\"AB\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q324",
+  "case": "A US-ASCII form default conflicts with non-ASCII text in a style part",
+  "rules": [
+   "OA31-074",
+   "OA31-077",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "_charset_": {
+                "type": "string"
+               },
+               "note": {
+                "type": "string"
+               }
+              }
+             },
+             "encoding": {
+              "note": {
+               "style": "form"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"_charset_\":\"Us-AsCiI\",\"note\":\"café\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q325",
+  "case": "A UTF-8 form default leaves a non-ASCII style part without Content-Type",
+  "rules": [
+   "OA31-074",
+   "OA31-077",
+   "OA31-082"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "_charset_": {
+                "type": "string"
+               },
+               "note": {
+                "type": "string"
+               }
+              }
+             },
+             "encoding": {
+              "note": {
+               "style": "form"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"_charset_\":\"UtF-8\",\"note\":\"café\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "195"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d225f636861727365745f220d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a5574462d380d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226e6f7465220d0a0d0a636166c3a90d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q326",
+  "case": "A US-ASCII form default permits non-ASCII text in a part explicitly labelled UTF-8",
+  "rules": [
+   "OA31-074",
+   "OA31-082"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "_charset_": {
+                "type": "string"
+               },
+               "note": {
+                "type": "string"
+               }
+              }
+             },
+             "encoding": {
+              "note": {
+               "contentType": "text/plain; charset=utf-8"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"_charset_\":\"US-ASCII\",\"note\":\"café\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "239"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d225f636861727365745f220d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a55532d41534349490d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226e6f7465220d0a436f6e74656e742d547970653a20746578742f706c61696e3b20636861727365743d7574662d380d0a0d0a636166c3a90d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
+  }
  }
 ]

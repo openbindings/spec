@@ -1029,7 +1029,11 @@ either branch: the URL Standard's `application/x-www-form-urlencoded` serializer
 (§5.2), and RFC 7578 gives a part the form's charset in place of RFC 2046's default (§4.5,
 §4.6), with UTF-8 when nothing names one (§5.1.2). So is a `content` parameter's text with no
 `charset` in a path or query, which the URL carries as percent-encoded UTF-8 (RFC 3986 §2.5;
-OA31-064).
+OA31-064). In `multipart/form-data`, if the `_charset_` member names a charset other than
+`utf-8` or `us-ascii` (compared ignoring ASCII case), the form cannot be sent, whatever its
+parts hold. If it names `us-ascii`, the form cannot be sent when a text part without a
+`charset` holds non-ASCII text. This includes a style-branch part, which has no `Content-Type`
+(OA31-077). The refusal class for either conflict is `cannotBeSent` (OA31-135).
 
 **OA31-075 [pin]** Content goes with `GET`, `HEAD` and `DELETE` too when the target declares a
 request body and the native request has a `body`. OAS §4.8.10.1 permits the declaration;

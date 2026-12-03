@@ -390,7 +390,9 @@ covers any meaning it gives the document, not only the meaning of fields, which
   an earlier draft's source and binding `content`, and the others are not yet
   revised to the kind model.
   The three OpenAPI 3.x candidates refuse an unquoted, untagged YAML `<<` key
-  and identify its line, path and two remedies.
+  and identify its line, path and two remedies. The shared multipart rule refuses
+  a form declaring a charset other than UTF-8 or US-ASCII in `_charset_`, or
+  declaring US-ASCII with non-ASCII text in a part that has no charset label.
   `binding-specs/PROJECT-POLICY.md` (PB-01 to PB-04: exact identifiers,
   publication completeness, revisions, JSONata for transforms) governs only
   the project's own `openbindings.*` kinds. The 0.1 operation-graph companion
