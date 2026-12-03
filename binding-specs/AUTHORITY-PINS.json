@@ -762,10 +762,7 @@
     {
       "id": "rfc7303",
       "families": [
-        "openapi-2.0",
-        "openapi-3.0",
-        "openapi-3.1",
-        "openapi-3.2"
+        "openapi-3.1"
       ],
       "name": "RFC 7303: XML Media Types",
       "kind": "url",
@@ -776,13 +773,13 @@
       "sha256": "d80c0afc29b563fd159567bf4f97829eed81b84a5c85d18a2263e763eb86b005",
       "bytes": 77654,
       "retrievedAt": "2026-08-20T17:06:56Z",
-      "citedBy": [],
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
       "matchTokens": [
         "rfc7303",
         "RFC 7303"
-      ],
-      "status": "reference-only",
-      "reason": "Historical authority bytes retained; the OpenAPI candidates no longer cite this resource after the 2026-10 rewrite."
+      ]
     },
     {
       "id": "rfc4180",

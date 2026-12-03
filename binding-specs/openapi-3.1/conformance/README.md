@@ -6,8 +6,8 @@ document differ, the document governs, and the difference is a defect in one of 
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 306 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
-| [`responses.json`](responses.json) | 99 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
+| [`requests.json`](requests.json) | 319 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
+| [`responses.json`](responses.json) | 100 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
 A request vector's expected requests are compared under the document's request equality
@@ -21,7 +21,7 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 
 ## Rules no vector covers
 
-119 of 134 rules have a vector. These have none:
+120 of 135 rules have a vector. These have none:
 
 | Rules | Why |
 | --- | --- |
@@ -47,7 +47,7 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-008 | convention | None |
 | OA31-009 | convention | None |
 | OA31-010 | convention | Q035, Q036, Q161, Q222 |
-| OA31-011 | pin | Q083, Q088, Q145, Q151, Q279 |
+| OA31-011 | pin | Q083, Q088, Q145, Q151, Q279, Q316 |
 | OA31-012 | pin | Q049, Q052 to Q054, Q227, Q235 |
 | OA31-013 | pin | Q052 |
 | OA31-014 | pin | Q097 to Q099, Q127, Q139, Q170, Q189, Q235, Q254 |
@@ -55,11 +55,11 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-016 | configuration point | None |
 | OA31-017 | pin | Q139, Q166 |
 | OA31-018 | incorporated | Q097, Q254 |
-| OA31-019 | incorporated | Q100, Q166, Q181 |
+| OA31-019 | incorporated | Q100, Q166, Q181, Q316 |
 | OA31-020 | pin | Q151, Q187, Q253 |
 | OA31-021 | limit | None |
 | OA31-022 | pin | Q100 |
-| OA31-023 | pin | Q051, Q177 |
+| OA31-023 | pin | Q051, Q177, Q312 |
 | OA31-024 | convention | Q035, Q037, Q038, Q048, Q162, Q163, Q192, Q219 |
 | OA31-025 | convention | Q284 |
 | OA31-026 | pin | Q050, Q250 |
@@ -69,14 +69,14 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-030 | pin | Q022 |
 | OA31-031 | pin | Q285 |
 | OA31-032 | incorporated | Q026 |
-| OA31-033 | pin | Q064 to Q070, Q158, Q193, Q232, Q256, Q257, Q301 to Q303, Q305 |
+| OA31-033 | pin | Q064 to Q070, Q158, Q193, Q232, Q256, Q257, Q301 to Q303, Q305, Q319 |
 | OA31-034 | incorporated | Q267 |
 | OA31-035 | pin | Q070 |
-| OA31-036 | pin | Q069, Q232, Q233, Q301 to Q305 |
+| OA31-036 | pin | Q069, Q232, Q233, Q301 to Q305, Q317, Q319 |
 | OA31-037 | convention | Q031, S010, S060 |
 | OA31-038 | pin | None |
 | OA31-039 | incorporated | None |
-| OA31-040 | convention | S011 to S019, S023, S026, S029, S034 to S037, S044 to S046, S055 to S060, S067, S071, S072, S076, S078, S086, S087, S089, S091, S093, S094, S097 |
+| OA31-040 | convention | S011 to S019, S023, S026, S029, S034 to S037, S044 to S046, S055 to S060, S067, S071, S072, S076, S078, S086, S087, S089, S091, S093, S094, S097, S100 |
 | OA31-041 | convention | Q001, Q042 to Q045, Q047, Q140, Q168, Q169, Q186, Q225, Q275 |
 | OA31-042 | convention | Q033, Q193 |
 | OA31-043 | convention | Q039 to Q041, Q142, Q193, Q236 to Q241, S076 to S079, S090 to S092, S094, S095 |
@@ -91,15 +91,15 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-052 | convention | Q047, Q140, Q225, S034 to S037 |
 | OA31-053 | convention | Q001, Q022, Q023, Q026, Q033, Q034, Q193, Q238 |
 | OA31-054 | convention | Q039 |
-| OA31-055 | pin | Q009 to Q011, Q032, Q063, Q064, Q155, Q185, Q244 |
+| OA31-055 | pin | Q009 to Q011, Q032, Q063, Q064, Q155, Q185, Q244, Q314 |
 | OA31-056 | pin | Q281 |
 | OA31-057 | convention | Q084, Q185, Q274 |
 | OA31-058 | incorporated | Q002 to Q008, Q012 to Q014, Q016 to Q018, Q020, Q142, Q239 |
-| OA31-059 | pin | Q020, Q021 |
+| OA31-059 | pin | Q020, Q021, Q313 |
 | OA31-060 | pin | Q002, Q013, Q046 |
-| OA31-061 | incorporated | Q009 to Q011, Q015, Q243, Q244 |
+| OA31-061 | incorporated | Q009 to Q011, Q015, Q243, Q244, Q314 |
 | OA31-062 | pin | Q003, Q005, Q006, Q008, Q013, Q014, Q017, Q018, Q022, Q160 |
-| OA31-063 | pin | Q027, Q029, Q079, Q157, Q172, Q261, Q287, Q292 |
+| OA31-063 | pin | Q027, Q029, Q079, Q157, Q172, Q261, Q287, Q292, Q314, Q315 |
 | OA31-064 | pin | Q002, Q012, Q016 to Q019, Q174, Q190, Q218 |
 | OA31-065 | incorporated | Q019 |
 | OA31-066 | pin | Q019, Q165, Q216 |
@@ -109,19 +109,19 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-070 | incorporated | Q022 |
 | OA31-071 | pin | Q024, Q149, Q157, Q213 |
 | OA31-072 | pin | Q027 to Q029, Q111, Q135, Q150, Q182, Q215, Q217, Q231, Q266 |
-| OA31-073 | pin | Q040, Q055, Q057, Q058, Q060, Q061, Q065 to Q067, Q071, Q168, Q178, Q193, Q233, Q238, Q275, Q284, Q301 to Q305 |
-| OA31-074 | pin | Q058, Q059, Q062, Q079, Q233, Q288 to Q292, Q304 to Q306 |
+| OA31-073 | pin | Q040, Q055, Q057, Q058, Q060, Q061, Q065 to Q067, Q071, Q168, Q178, Q193, Q233, Q238, Q275, Q284, Q301 to Q305, Q317 |
+| OA31-074 | pin | Q058, Q059, Q062, Q079, Q233, Q288 to Q292, Q304 to Q306, Q317, Q318 |
 | OA31-075 | pin | Q055 to Q057 |
 | OA31-076 | incorporated | Q073, Q158, Q179, Q242, Q257, Q295, Q296 |
 | OA31-077 | pin | Q073, Q158, Q179, Q242, Q257, Q286, Q290 |
-| OA31-078 | pin | Q072, Q074, Q180, Q181, Q194, Q242, Q263 to Q265, Q282, Q286, Q289, Q298 to Q300 |
-| OA31-079 | pin | Q181, Q263 to Q265, Q300 |
+| OA31-078 | pin | Q072, Q074, Q180, Q181, Q194, Q242, Q263 to Q265, Q282, Q286, Q289, Q298 to Q300, Q308, Q309 |
+| OA31-079 | pin | Q181, Q263 to Q265, Q300, Q308, Q309, Q316 |
 | OA31-080 | pin | Q072, Q074, Q194, Q293, Q294, Q297, Q299 |
-| OA31-081 | pin | Q072 to Q074, Q076, Q079, Q158, Q178, Q180, Q181, Q191, Q242, Q257, Q262, Q286 to Q288, Q292, Q297, Q298 |
-| OA31-082 | pin | Q074, Q077, Q141, Q179, Q194, Q220, Q242, Q263, Q289, Q290 |
+| OA31-081 | pin | Q072 to Q074, Q076, Q079, Q158, Q178, Q180, Q181, Q191, Q242, Q257, Q262, Q286 to Q288, Q292, Q297, Q298, Q307, Q308 |
+| OA31-082 | pin | Q074, Q077, Q141, Q179, Q194, Q220, Q242, Q263, Q289, Q290, Q309 |
 | OA31-083 | limit | Q283 |
 | OA31-084 | exclusion | Q075, Q293 to Q296, Q299 |
-| OA31-085 | pin | Q076, Q297 to Q299 |
+| OA31-085 | pin | Q076, Q297 to Q299, Q307 |
 | OA31-086 | incorporated | Q082 |
 | OA31-087 | pin | Q083 |
 | OA31-088 | configuration point | Q081, Q085, Q089, Q099, Q153, Q159, Q240 |
@@ -134,11 +134,11 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-095 | pin | Q100, Q145, Q221 |
 | OA31-096 | incorporated | Q125 |
 | OA31-097 | pin | Q105, Q111, Q119, Q125 |
-| OA31-098 | pin | Q117, Q121 to Q124, Q156, Q175 to Q177, Q211, Q215, Q269 to Q272 |
+| OA31-098 | pin | Q117, Q121 to Q124, Q156, Q175 to Q177, Q211, Q215, Q269 to Q272, Q310 |
 | OA31-099 | pin | Q174, Q195, Q196 |
-| OA31-100 | configuration point | Q101 to Q106, Q117, Q120 to Q124, Q156, Q164, Q175 to Q177, Q198, Q207, Q211, Q215, Q270, Q272 |
+| OA31-100 | configuration point | Q101 to Q106, Q117, Q120 to Q124, Q156, Q164, Q175 to Q177, Q198, Q207, Q211, Q215, Q270, Q272, Q310 |
 | OA31-101 | pin | Q107, Q111 to Q113, Q118, Q120, Q150, Q193, Q214, Q226, Q239, Q240, Q269, Q271, Q277 |
-| OA31-102 | pin | Q114 to Q117, Q156, Q204, Q207 |
+| OA31-102 | pin | Q114 to Q117, Q156, Q204, Q207, Q310 |
 | OA31-103 | pin | Q223, Q224 |
 | OA31-104 | pin | Q175, Q211, Q212 |
 | OA31-105 | pin | Q049, Q166, Q184, Q188, Q193, Q234, Q239, Q240, Q267 |
@@ -149,11 +149,11 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-110 | incorporated | None |
 | OA31-111 | pin | Q146, Q167 |
 | OA31-112 | convention | Q138, Q139, Q152, S056 |
-| OA31-113 | pin | Q128 to Q137, Q154, Q170, Q182, Q183, Q208, Q209, Q273, S045 to S056, S065, S067, S071, S080, S081 |
+| OA31-113 | pin | Q128 to Q137, Q154, Q170, Q182, Q183, Q208, Q209, Q273, Q311, S045 to S056, S065, S067, S071, S080, S081 |
 | OA31-114 | pin | Q128 to Q134, Q136, Q137, Q273, S054 |
-| OA31-115 | pin | Q130, Q133 to Q135, Q137, Q154, Q170, Q182, Q183, Q208, Q209 |
+| OA31-115 | pin | Q130, Q133 to Q135, Q137, Q154, Q170, Q182, Q183, Q208, Q209, Q311 |
 | OA31-116 | convention | Q040, Q055, Q057, Q065 to Q067, Q074, Q168, Q179, Q193, Q194, Q220, Q238, Q242, Q263, Q275, Q284, Q301 to Q303 |
-| OA31-117 | convention | S001 to S099 |
+| OA31-117 | convention | S001 to S100 |
 | OA31-118 | convention | S025 |
 | OA31-119 | pin | S020 to S024, S032, S062, S073, S079, S088 |
 | OA31-120 | pin | S019, S061, S062, S068 |
@@ -168,6 +168,7 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-129 | pin | Q109, Q110, Q202 to Q205 |
 | OA31-130 | convention | Q084, Q085, Q088, Q097, Q098, Q102, Q106, Q110, Q156, Q164, Q171, Q189, Q197, Q205, Q221, Q254, Q270, Q279, S039, S040, S074, S098 |
 | OA31-131 | convention | Q106, Q110, Q197 |
-| OA31-132 | exclusion | Q054, Q071, Q078 |
+| OA31-132 | exclusion | Q054, Q071, Q078, Q307, Q313 |
 | OA31-133 | limit | S041 |
 | OA31-134 | convention | None |
+| OA31-135 | convention | Q031, Q036, Q054, Q138, Q176, Q235, Q313, Q318 |

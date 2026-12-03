@@ -554,6 +554,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -621,6 +622,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "notValid",
         "valuesJson": []
       }
     }
@@ -1071,6 +1073,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -1240,6 +1243,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -1673,6 +1677,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -1754,6 +1759,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -1835,6 +1841,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -1913,6 +1920,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -2193,6 +2201,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -2272,6 +2281,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -2602,6 +2612,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -2695,6 +2706,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -3025,6 +3037,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -3234,6 +3247,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -3315,6 +3329,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -3401,6 +3416,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -3483,6 +3499,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -4193,6 +4210,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -4259,6 +4277,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -4706,6 +4725,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -5299,6 +5319,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -5391,6 +5412,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -5585,6 +5607,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -5664,6 +5687,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -5958,6 +5982,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -6037,6 +6062,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -6483,6 +6509,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -6660,6 +6687,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -6742,6 +6770,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -6821,6 +6850,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -7042,6 +7072,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -7235,6 +7266,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -7322,6 +7354,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -7587,6 +7620,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "notValid",
         "valuesJson": []
       }
     }
@@ -7772,6 +7806,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -7954,6 +7989,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -8134,6 +8170,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -8214,6 +8251,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -8420,6 +8458,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -8810,6 +8849,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -8970,6 +9010,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -9058,6 +9099,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -9136,6 +9178,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -9358,6 +9401,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -9438,6 +9482,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -9524,6 +9569,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -9637,6 +9683,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "notValid",
         "valuesJson": []
       }
     }
@@ -9814,6 +9861,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -9895,6 +9943,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -9981,6 +10030,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "excluded",
         "valuesJson": []
       }
     }
@@ -10078,6 +10128,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -10175,6 +10226,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }

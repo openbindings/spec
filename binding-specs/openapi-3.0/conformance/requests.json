@@ -629,6 +629,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "excluded",
     "valuesJson": []
    }
   }
@@ -697,6 +698,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "excluded",
     "valuesJson": []
    }
   }
@@ -758,6 +760,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "unusable",
     "valuesJson": []
    }
   }
@@ -825,6 +828,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "unusable",
     "valuesJson": []
    }
   }
@@ -1043,6 +1047,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "unusable",
     "valuesJson": []
    }
   }
@@ -1381,6 +1386,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
@@ -1655,6 +1661,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
@@ -1737,6 +1744,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "unusable",
     "valuesJson": []
    }
   }
@@ -1816,6 +1824,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
@@ -1895,6 +1904,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
@@ -1974,6 +1984,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
@@ -2805,9 +2816,10 @@
  },
  {
   "id": "Q30-028",
-  "case": "Form-urlencoded: a string with format binary sends the octets its canonical Base64 encodes",
+  "case": "Form-urlencoded: a string with format binary is sent as its Base64 text, not the octets it encodes",
   "rules": [
    "OA30-016",
+   "OA30-020",
    "OA30-026",
    "OA31-073",
    "OA31-081"
@@ -2912,7 +2924,7 @@
        "10"
       ]
      ],
-     "bodyHex": "7069633d253030253031"
+     "bodyHex": "7069633d414145253344"
     }
    ]
   }
@@ -3234,6 +3246,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "excluded",
     "valuesJson": []
    }
   }
@@ -3955,6 +3968,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
@@ -4027,6 +4041,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "unusable",
     "valuesJson": []
    }
   }
@@ -4235,6 +4250,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "unusable",
     "valuesJson": []
    }
   }
@@ -4427,6 +4443,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "excluded",
     "valuesJson": []
    }
   }
@@ -4518,6 +4535,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
+    "refusal": "excluded",
     "valuesJson": []
    }
   }
@@ -4635,6 +4653,128 @@
       ]
      ],
      "bodyHex": "69636f6e3d41414525324225324677253344253344"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q30-046",
+  "case": "OAS 3.0.4 section 4.7.15.2.2 example: a format byte member under an image contentType list is sent as its own text",
+  "rules": [
+   "OA30-018",
+   "OA30-020",
+   "OA30-025",
+   "OA31-081"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/form": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/x-www-form-urlencoded": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "icon": {
+                "type": "string",
+                "format": "byte"
+               }
+              }
+             },
+             "encoding": {
+              "icon": {
+               "contentType": "image/png, image/jpeg"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/form",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"name\":\"example\",\"icon\":\"iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAqADAAQAAAABAAAAAgAAAADO0J6QAAAAEElEQVQIHWP8zwACTGCSAQANHQEDqtPptQAAAABJRU5ErkJggg==\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/form",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "application/x-www-form-urlencoded"
+      ],
+      [
+       "Content-Length",
+       "236"
+      ]
+     ],
+     "bodyHex": "69636f6e3d6956424f5277304b47676f414141414e535568455567414141414941414141434341494141414439314a707a414141414247644254554541414c4750432532467868425141414144686c57456c6d545530414b674141414167414159647041415141414141424141414147674141414141414171414341415141414141424141414141714144414151414141414241414141416741414141444f304a36514141414145456c4551565149485750387a774143544743534151414e4851454471745070745141414141424a52553545726b4a676767253344253344266e616d653d6578616d706c65"
     }
    ]
   }
