@@ -208,13 +208,32 @@ The first four rows are OAS 3.0.4's. It gives no default for a schema without `t
 where OAS 3.1.2 gives `application/octet-stream`; the pin lets the value decide, as
 OA31-078 does for a member without a property schema.
 
-**OA30-017 [incorporated]** In place of OA31-079's reading, a member's property schema is
+**OA30-017 [pin]** In place of OA31-079's reading, a member's property schema is
 its entry in the `properties` of the Media Type Object's `schema`, and both, like `items`,
 are OAS 3.0.4 Schema Objects (§4.7.24): a Reference Object in place of one is followed
 (OA30-010) and the members beside its `$ref` are ignored; `type` is a string naming one
 type (§4.7.24.1); and `nullable` admits `null` without changing the type (§4.7.24.2).
 Schema Objects have no dialect to choose, so `jsonSchemaDialect` and `$schema` carry no
-meaning.
+meaning. Wherever this kind reads a property or item schema's `type` or `format`
+(OA30-016, OA30-019, OA30-020, OA30-026), they are those the schema states and those
+the entries of its `allOf` state, each entry read in the same way, a Reference Object
+among them followed as above, and each schema read once. Types that differ are
+intersected, `integer` lying within `number`. An array's items are read from the
+`items` of the schemas so read, taken together as `allOf` entries. For a media-branch
+member without a `contentType`, types with no value in common, or a `string` whose
+formats select different rows of OA30-016's table, give no default, and the member
+cannot be sent.
+
+OAS 3.0.4 keeps JSON Schema's `allOf` (§4.7.24, §4.7.24.1), whose entries are
+"validated independently" (§4.7.24.2.1): a value is valid only when every entry admits
+it, so a `type` or `format` an entry states holds for every valid value, and OAS 3.0.4's
+table applies to what the entries state. So a property schema
+`{"allOf": [{"$ref": "#/components/schemas/Binary"}]}`, with `Binary` a `string` of
+`format` `binary`, is `application/octet-stream`. OAS 3.0.4 does not say which
+subschemas a reader inspects; OAS 3.2.1 §4.24.4.2 later requires this inspection
+through `$ref` and `allOf`, whose schemas apply to every instance. The losing reading
+takes only the property schema's own `type` and `format`, finds no `type`, and sends
+the member's Base64 text as a `text/plain` part.
 
 **OA30-018 [pin]** OA31-081 serializes a media-branch value of
 `application/x-www-form-urlencoded` content with a space as `+` and `~` as `%7E`, citing
@@ -331,7 +350,7 @@ OA30-007 on are the differences.
 | OA30-014 | pin | §4.7.15.1.2 | Grounds OA31-076 |
 | OA30-015 | incorporated | §4.7.15.1.2 | Changes OA31-076, OA31-077 and OA31-082 |
 | OA30-016 | pin | §4.7.15.1.1 | Replaces OA31-078's table |
-| OA30-017 | incorporated | §4.7.23.1, §4.7.24 | Replaces OA31-079 |
+| OA30-017 | pin | §4.7.23.1, §4.7.24, §4.7.24.2.1 | Replaces OA31-079 |
 | OA30-018 | pin | Appendix E.1, E.3, E.3.1 | Grounds OA31-081 |
 | OA30-019 | exclusion | §4.7.15.3 | Replaces OA31-084 |
 | OA30-020 | pin | §4.4.2, §4.7.15.2.2 | Replaces OA31-085 |
