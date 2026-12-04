@@ -9843,5 +9843,101 @@
    ]
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S105",
+  "case": "Without responseMedia, the same 200 NDJSON content returns a Base64 value",
+  "rules": [
+   "OA31-117",
+   "OA31-121",
+   "OA31-133"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Rates",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "array"
+              }
+             },
+             "application/x-ndjson": {
+              "schema": {
+               "type": "string"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-ndjson"
+     ]
+    ],
+    "bodyHex": "7b2261223a317d0a7b2261223a327d0a"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"eyJhIjoxfQp7ImEiOjJ9Cg==\""
+   ]
+  },
+  "expectedRequestsSent": 1
  }
 ]
