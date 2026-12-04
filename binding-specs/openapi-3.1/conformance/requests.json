@@ -33807,5 +33807,483 @@
     "valuesJson": []
    }
   }
+ },
+ {
+  "id": "Q340",
+  "case": "A concrete vendor JSON type matches the structured-suffix key beside application/json",
+  "rules": [
+   "OA31-033",
+   "OA31-036"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/json": {},
+            "application/*+json": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post",
+      "media": "application/vnd.corpus+json"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"a\":1}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "application/vnd.corpus+json"
+      ],
+      [
+       "Content-Length",
+       "7"
+      ]
+     ],
+     "bodyHex": "7b2261223a317d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q341",
+  "case": "A suffix key outranks two tied type wildcards with more matching parameters",
+  "rules": [
+   "OA31-033",
+   "OA31-036"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/*; v=1": {},
+            "application/*; lang=en": {},
+            "*/*": {},
+            "Application/*+JSON": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post",
+      "media": "application/vnd.corpus+json; v=1; lang=en"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"a\":1}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "application/vnd.corpus+json; v=1; lang=en"
+      ],
+      [
+       "Content-Length",
+       "7"
+      ]
+     ],
+     "bodyHex": "7b2261223a317d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q342",
+  "case": "An exact subtype outranks two tied suffix keys with more matching parameters",
+  "rules": [
+   "OA31-033",
+   "OA31-036"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/*+json; v=1": {},
+            "application/*+json; lang=en": {},
+            "application/vnd.corpus+json": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post",
+      "media": "application/vnd.corpus+json; v=1; lang=en"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"a\":1}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "application/vnd.corpus+json; v=1; lang=en"
+      ],
+      [
+       "Content-Length",
+       "7"
+      ]
+     ],
+     "bodyHex": "7b2261223a317d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q343",
+  "case": "A suffix key matches neither a different top-level type nor a different suffix",
+  "rules": [
+   "OA31-033",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "text/*+json": {},
+            "application/*+xml": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post",
+      "media": "application/vnd.corpus+json"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"a\":1}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "unusable",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q344",
+  "case": "The bare subtype json has no +json suffix",
+  "rules": [
+   "OA31-033",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/*+json": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post",
+      "media": "application/json"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"a\":1}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "unusable",
+    "valuesJson": []
+   }
+  }
  }
 ]

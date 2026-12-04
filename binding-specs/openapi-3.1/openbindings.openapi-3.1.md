@@ -109,7 +109,7 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | Bearer tokens | [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750) | `bearer`, `oauth2`, `openIdConnect` credentials |
 | Basic authentication | [RFC 7617](https://www.rfc-editor.org/rfc/rfc7617) | `basic` credentials |
 | Base64 | [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648) §4 and §§3.2 to 3.5 | Octet values |
-| Media suffixes | [RFC 6839](https://www.rfc-editor.org/rfc/rfc6839) §3.1 | `+json` types |
+| Media suffixes | [RFC 6839](https://www.rfc-editor.org/rfc/rfc6839) §3.1 and §4 | `+json` types and structured syntax suffixes |
 | Form data | [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578), through OAS §4.8.15.3 | `multipart/form-data` content |
 | HTML 2.0 forms | [RFC 1866](https://www.rfc-editor.org/rfc/rfc1866) §8.2.1, through OAS Appendix E.4 | Line breaks in form-urlencoded content (§9.4) |
 | MIME transfer encodings | [RFC 2045](https://www.rfc-editor.org/rfc/rfc2045) §6.1 and §6.2 | Identity codings of multipart parts (§9.4) |
@@ -564,10 +564,12 @@ template expression, makes the target unusable.
 says the most specific matching key applies, not who chooses among keys:
 
 1. With `media`, the applicable Media Type Object is the most specific declared key
-   matching it. A key matches when its type and subtype equal `media`'s or are
-   wildcards, and `media` carries each of the key's parameters with an equal value.
-   `type/subtype` is more specific than `type/*`, which is more specific than `*/*`
-   (RFC 9110 §12.5.1); within a rank, a key with more parameters is more specific. No
+   matching it. A key matches when its type and subtype equal `media`'s or are wildcards.
+   A key `type/*+suffix` also matches a media type of the same type whose subtype ends
+   in `+suffix` (RFC 6839 §4). In every case `media` must carry each of the key's
+   parameters with an equal value. Within RFC 9110 §12.5.1's order of `type/subtype`,
+   `type/*` and `*/*`, most specific first, this kind ranks `type/*+suffix` below
+   an exact subtype and above `type/*`. Within a rank, more parameters win. No
    match, or two keys tied as most specific, makes the binding unusable when content is
    sent.
 2. Without `media`, a sole declared key, when concrete, is the media type; among several

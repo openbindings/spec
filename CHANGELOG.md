@@ -409,6 +409,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
   in another media type completes with `openbindings.openapi.response`.
   Multipart parts declaring `contentEncoding` of `7bit`, `8bit` or `binary`
   in 3.1 now carry the octets of the supplied Base64 value.
+  When matching a binding's request `media`, 3.1 ranks a structured-suffix key
+  such as `application/*+json` below an exact match and above `application/*`.
   `binding-specs/PROJECT-POLICY.md` (PB-01 to PB-04: exact identifiers,
   publication completeness, revisions, JSONata for transforms) governs only
   the project's own `openbindings.*` kinds. The 0.1 operation-graph companion
