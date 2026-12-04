@@ -148,7 +148,7 @@ or quote the literal key as `"<<"`.
 `responses` (§4.7.10.1), which OAS 3.1.2 leaves optional. A document without `paths` still
 passes the load gates (OA31-012) and has no targets (OA31-026). An Operation Object without
 `responses` lacks a required field, so its target is unusable (OA31-023); the losing
-reading sends its request with no `Accept`, as a 3.1 binding without `responseMedia` may do.
+reading sends its request with no `Accept`, as a 3.1 binding without `responseMedia` does.
 
 **OA30-010 [incorporated]** In place of OA31-019, every reference, in a Schema Object or
 elsewhere, is a Reference Object or a Path Item `$ref`, resolved as JSON Reference resolves
