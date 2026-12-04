@@ -112,6 +112,7 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | Media suffixes | [RFC 6839](https://www.rfc-editor.org/rfc/rfc6839) §3.1 | `+json` types |
 | Form data | [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578), through OAS §4.8.15.3 | `multipart/form-data` content |
 | HTML 2.0 forms | [RFC 1866](https://www.rfc-editor.org/rfc/rfc1866) §8.2.1, through OAS Appendix E.4 | Line breaks in form-urlencoded content (§9.4) |
+| MIME transfer encodings | [RFC 2045](https://www.rfc-editor.org/rfc/rfc2045) §6.1 and §6.2 | Identity codings of multipart parts (§9.4) |
 | MIME media types | [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046) | Grounds of the text charset pins (§9.4, §10.2) |
 | XML media types | [RFC 7303](https://www.rfc-editor.org/rfc/rfc7303) §3.2, §9.2 and §9.4 | The charset of `text/xml` request content (§9.4) |
 | ECMAScript | ECMA-262, 11th edition (2020), the edition OpenBindings §13.1 cites | JSONata regular expressions and number text (§8.5) |
@@ -1128,11 +1129,15 @@ sent.
 **OA31-083 [limit]** A multipart Encoding `headers` entry other than `Content-Type` is not sent,
 since nothing supplies its value, and a required one makes the request body unusable.
 
-**OA31-084 [exclusion]** A `multipart/form-data` part whose schema declares `contentEncoding`,
-read as OA31-079 reads it, cannot be sent, the schema being the member's property schema or,
-for a member whose value is an array, its `items`, whatever `type` they declare and in either
-branch (OA31-076): OAS §4.8.15.3 equates it with a `Content-Transfer-Encoding` part header,
-which RFC 7578 §4.7 deprecates, however the part's content is serialized.
+**OA31-084 [exclusion]** For a `multipart/form-data` part, read `contentEncoding` under
+OA31-079 from the member's property schema or, for an array value, its item schema,
+whatever `type` they declare and in either branch (OA31-076). If any coding so declared
+is other than `7bit`, `8bit` or `binary`, compared ignoring ASCII case, the part is
+excluded. OAS §4.8.15.3 equates the coding with a `Content-Transfer-Encoding` part
+header, which RFC 7578 §4.7 deprecates. Those three codings are identity transformations
+(RFC 2045 §6.1, §6.2). A member or item declaring one is one octet part with the member's
+name. Its value must be canonical Base64 and its content is the decoded octets, as in
+OA31-073's last row. Its headers follow OA31-082, with no `Content-Transfer-Encoding`.
 
 **OA31-085 [pin]** `application/x-www-form-urlencoded` is a text format, which carries binary
 as encoded text (OAS §4.4.2, §4.8.15.2.2). In it, a media-branch member or item whose schema,
@@ -1705,7 +1710,7 @@ refused, and a response that needs one cannot be read:
 | Signed requests OAS cannot declare, such as AWS Signature Version 4's query-string form | This row | An OpenAPI line able to declare them |
 | Requests with `multipart/*` content other than `multipart/form-data` | OA31-073 | OAS defining how schema properties correlate with unnamed parts (OAS §4.8.15.3) |
 | Form members whose `contentType` is a list or a range, other than those OA31-085 sends as their text | OA31-078 | Binding data that chooses a part's media type |
-| `contentEncoding` members of `multipart/form-data` | OA31-084 | A demonstrated need |
+| A `multipart/form-data` part declaring a `contentEncoding` other than `7bit`, `8bit` or `binary` | OA31-084 | A demonstrated need for that coding |
 | Text in a charset other than UTF-8 or US-ASCII, sent or received | OA31-074, OA31-121 | A demonstrated need |
 | Parameter values nested beyond one level under a style, and `n/a` style combinations | OA31-059 | OAS defining their serialization |
 | A supplied array under `deepObject`, such as Stripe's `expand`, whose servers read `name[]=`, `name[0]=` or a repeated name | OA31-059 | Binding data that names the array form |

@@ -407,6 +407,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
   A 3.1 binding can name `responseMedia` to request one success media type plus
   the media of responses its `failure` array selects. A final 2xx with content
   in another media type completes with `openbindings.openapi.response`.
+  Multipart parts declaring `contentEncoding` of `7bit`, `8bit` or `binary`
+  in 3.1 now carry the octets of the supplied Base64 value.
   `binding-specs/PROJECT-POLICY.md` (PB-01 to PB-04: exact identifiers,
   publication completeness, revisions, JSONata for transforms) governs only
   the project's own `openbindings.*` kinds. The 0.1 operation-graph companion

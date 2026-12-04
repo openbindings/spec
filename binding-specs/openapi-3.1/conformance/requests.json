@@ -6722,7 +6722,7 @@
  },
  {
   "id": "Q075",
-  "case": "Multipart string property has forbidden contentEncoding",
+  "case": "Multipart string property declares the excluded base64 contentEncoding",
   "rules": [
    "OA31-084"
   ],
@@ -28890,7 +28890,7 @@
  },
  {
   "id": "Q293",
-  "case": "An array member whose items declare contentEncoding cannot be sent as multipart parts",
+  "case": "An array member whose items declare the base64 contentEncoding cannot be sent as multipart parts",
   "rules": [
    "OA31-080",
    "OA31-084"
@@ -28983,7 +28983,7 @@
  },
  {
   "id": "Q294",
-  "case": "A multipart member whose untyped schema declares contentEncoding cannot be sent",
+  "case": "A multipart member whose untyped schema declares the base64 contentEncoding cannot be sent",
   "rules": [
    "OA31-080",
    "OA31-084"
@@ -29072,7 +29072,7 @@
  },
  {
   "id": "Q295",
-  "case": "A style-branch multipart member whose schema declares contentEncoding cannot be sent",
+  "case": "A style-branch multipart member whose schema declares the base64 contentEncoding cannot be sent",
   "rules": [
    "OA31-076",
    "OA31-084"
@@ -29167,7 +29167,7 @@
  },
  {
   "id": "Q296",
-  "case": "A style-branch multipart member with no type whose items declare contentEncoding cannot be sent for an array value",
+  "case": "A style-branch multipart member with no type whose items declare the base64 contentEncoding cannot be sent for an array value",
   "rules": [
    "OA31-076",
    "OA31-084"
@@ -33472,6 +33472,340 @@
      "bodyHex": ""
     }
    ]
+  }
+ },
+ {
+  "id": "Q337",
+  "case": "Multipart identity codings carry decoded octets for a binary upload, a mixed-case item coding and a styled field",
+  "rules": [
+   "OA31-073",
+   "OA31-077",
+   "OA31-078",
+   "OA31-079",
+   "OA31-082",
+   "OA31-084"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/upload": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "file": {
+                "type": "string",
+                "contentEncoding": "binary"
+               },
+               "items": {
+                "type": "array",
+                "items": {
+                 "allOf": [
+                  {
+                   "type": "string",
+                   "contentEncoding": "8BiT"
+                  }
+                 ]
+                }
+               },
+               "note": {
+                "type": "string",
+                "contentEncoding": "7bit"
+               }
+              }
+             },
+             "encoding": {
+              "items": {
+               "contentType": "image/png"
+              },
+              "note": {
+               "style": "form"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/upload",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"note\":\"T0s=\",\"items\":[\"gP8=\"],\"file\":\"AP8=\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/upload",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "327"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65223b2066696c656e616d653d22626c6f62220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a00ff0d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226974656d73223b2066696c656e616d653d22626c6f62220d0a436f6e74656e742d547970653a20696d6167652f706e670d0a0d0a80ff0d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226e6f7465220d0a0d0a4f4b0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q338",
+  "case": "A binary multipart part requires canonical Base64 even when its contentType is text/plain",
+  "rules": [
+   "OA31-073",
+   "OA31-084",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "p": {
+                "type": "string",
+                "contentEncoding": "binary"
+               }
+              }
+             },
+             "encoding": {
+              "p": {
+               "contentType": "text/plain"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"p\":\"AB==\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q339",
+  "case": "A multipart schema declaring both binary and base64 remains excluded",
+  "rules": [
+   "OA31-079",
+   "OA31-084",
+   "OA31-132",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "p": {
+                "type": "string",
+                "allOf": [
+                 {
+                  "contentEncoding": "binary"
+                 },
+                 {
+                  "contentEncoding": "base64"
+                 }
+                ]
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"p\":\"AA==\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "excluded",
+    "valuesJson": []
+   }
   }
  }
 ]
