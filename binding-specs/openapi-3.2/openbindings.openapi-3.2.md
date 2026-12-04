@@ -22,9 +22,9 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `940ff0c3f743` of this
+document here, as it stands at commit `256aae851a9a` of this
 repository, the revision whose bytes have SHA-256
-`87fceca1aff07050f43ff5dde5950b758701b9d8e5a0bd644e9569cfb577c103`. Its rules OA31-003
+`0449bd2b76be417c54901f1299de2a35ceee5a5e1a3298b41c155ffaff51172e`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -399,7 +399,7 @@ Source and binding data follow OA31-010 and OA31-024.
 **OA32-028 [pin]** In OA31-023 and OA31-105, a Response Object without
 `description` is usable if its declaration otherwise allows it (OAS §4.17.1).
 Resolve Response Object references to discover their `content` keys. Build `Accept`
-from the keys under OA31-105 and OA32-021. Do not resolve Media Type Object references
+under OA31-105 and OA32-021. Do not resolve Media Type Object references
 just to collect those keys. A broken media value leaves the key available for this
 purpose. Decoding still uses the received representation under OA31-118, OA31-121 and
 OA32-021.

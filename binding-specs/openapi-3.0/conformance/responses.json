@@ -840,5 +840,247 @@
    "code": "ERR_EXECUTION_FAILED",
    "valuesJson": []
   }
+ },
+ {
+  "id": "S30-007",
+  "case": "A complete 200 in the other declared media fails before the output map can emit a value",
+  "rules": [
+   "OA30-003",
+   "OA31-040",
+   "OA31-117"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": {
+      "type": [
+       "array",
+       "object"
+      ]
+     }
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.4",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Rates",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "array",
+               "items": {
+                "type": "object"
+               }
+              }
+             },
+             "application/x-ndjson": {
+              "schema": {
+               "type": "string"
+              }
+             }
+            }
+           },
+           "404": {
+            "description": "Fixture response",
+            "content": {
+             "application/problem+json": {}
+            }
+           },
+           "4XX": {
+            "description": "Fixture response",
+            "content": {
+             "text/plain": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseMedia": "application/json",
+      "failure": [
+       "404"
+      ],
+      "output": {
+       "body": "rates"
+      }
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-ndjson"
+     ]
+    ],
+    "bodyHex": "7b2261223a317d0a7b2261223a327d0a"
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.response",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S30-008",
+  "case": "A mapped 404 is read in its own problem media",
+  "rules": [
+   "OA30-003",
+   "OA31-046",
+   "OA31-117",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": {
+      "type": [
+       "array",
+       "object"
+      ]
+     }
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.4",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Rates",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "array",
+               "items": {
+                "type": "object"
+               }
+              }
+             },
+             "application/x-ndjson": {
+              "schema": {
+               "type": "string"
+              }
+             }
+            }
+           },
+           "404": {
+            "description": "Fixture response",
+            "content": {
+             "application/problem+json": {}
+            }
+           },
+           "4XX": {
+            "description": "Fixture response",
+            "content": {
+             "text/plain": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseMedia": "application/json",
+      "failure": [
+       "404"
+      ]
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 404,
+    "headers": [
+     [
+      "Content-Type",
+      "application/problem+json"
+     ]
+    ],
+    "bodyHex": "7b227469746c65223a226d697373696e67227d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"title\":\"missing\"}"
+   ]
+  },
+  "expectedRequestsSent": 1
  }
 ]

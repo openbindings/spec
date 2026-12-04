@@ -2263,5 +2263,218 @@
         "\"PHVybjp4PjsgcmVsPSJzZWxmIg==\""
       ]
     }
+  },
+  {
+    "id": "S32-025",
+    "case": "A readable text/plain success fails before output when the binding elected JSON",
+    "rules": [
+      "OA32-003",
+      "OA31-040",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": {
+            "type": [
+              "array",
+              "object"
+            ]
+          }
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "Rates",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "type": "array"
+                            }
+                          },
+                          "text/plain": {
+                            "schema": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "404": {
+                        "description": "Fixture response",
+                        "content": {
+                          "application/problem+json": {}
+                        }
+                      },
+                      "4XX": {
+                        "description": "Fixture response",
+                        "content": {
+                          "text/plain": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "responseMedia": "application/json",
+            "failure": [
+              "404"
+            ],
+            "output": {
+              "body": "rates"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/plain"
+          ]
+        ],
+        "bodyHex": "4f4b"
+      }
+    ],
+    "expected": {
+      "outcome": "unsuccessful",
+      "code": "openbindings.openapi.response",
+      "valuesJson": []
+    },
+    "expectedRequestsSent": 1
+  },
+  {
+    "id": "S32-026",
+    "case": "Without responseMedia, a complete NDJSON response is still unreadable",
+    "rules": [
+      "OA32-021",
+      "OA32-026",
+      "OA31-117",
+      "OA31-121"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "Rates",
+                        "content": {
+                          "application/json": {
+                            "schema": {
+                              "type": "array"
+                            }
+                          },
+                          "application/x-ndjson": {
+                            "schema": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/x-ndjson"
+          ]
+        ],
+        "bodyHex": "7b2261223a317d0a7b2261223a327d0a"
+      }
+    ],
+    "expected": {
+      "outcome": "unsuccessful",
+      "code": "openbindings.openapi.response",
+      "valuesJson": []
+    },
+    "expectedRequestsSent": 1
   }
 ]
