@@ -2473,7 +2473,9 @@
     },
     {
       "id": "rfc2045",
-      "family": "shared",
+      "families": [
+        "openapi-3.1"
+      ],
       "name": "RFC 2045: Multipurpose Internet Mail Extensions Part One",
       "kind": "url",
       "url": "https://www.rfc-editor.org/rfc/rfc2045.txt",
@@ -2483,13 +2485,13 @@
       "sha256": "9bb251635dd37fda97dcce6c08dea019432117a0f1e389051d2ecbf7b76350b0",
       "bytes": 72932,
       "retrievedAt": "2026-10-05T12:56:47Z",
-      "citedBy": [],
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
       "matchTokens": [
         "rfc2045",
         "RFC 2045"
-      ],
-      "status": "reference-only",
-      "reason": "Historical authority bytes retained; the OpenAPI candidates no longer cite this resource after the 2026-10 rewrite."
+      ]
     },
     {
       "id": "oas-3.2.1",

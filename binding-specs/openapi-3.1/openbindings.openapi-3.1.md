@@ -109,9 +109,10 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | Bearer tokens | [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750) | `bearer`, `oauth2`, `openIdConnect` credentials |
 | Basic authentication | [RFC 7617](https://www.rfc-editor.org/rfc/rfc7617) | `basic` credentials |
 | Base64 | [RFC 4648](https://www.rfc-editor.org/rfc/rfc4648) §4 and §§3.2 to 3.5 | Octet values |
-| Media suffixes | [RFC 6839](https://www.rfc-editor.org/rfc/rfc6839) §3.1 | `+json` types |
+| Media suffixes | [RFC 6839](https://www.rfc-editor.org/rfc/rfc6839) §3.1 and §4 | `+json` types and structured syntax suffixes |
 | Form data | [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578), through OAS §4.8.15.3 | `multipart/form-data` content |
 | HTML 2.0 forms | [RFC 1866](https://www.rfc-editor.org/rfc/rfc1866) §8.2.1, through OAS Appendix E.4 | Line breaks in form-urlencoded content (§9.4) |
+| MIME transfer encodings | [RFC 2045](https://www.rfc-editor.org/rfc/rfc2045) §6.1 and §6.2 | Identity codings of multipart parts (§9.4) |
 | MIME media types | [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046) | Grounds of the text charset pins (§9.4, §10.2) |
 | XML media types | [RFC 7303](https://www.rfc-editor.org/rfc/rfc7303) §3.2, §9.2 and §9.4 | The charset of `text/xml` request content (§9.4) |
 | ECMAScript | ECMA-262, 11th edition (2020), the edition OpenBindings §13.1 cites | JSONata regular expressions and number text (§8.5) |
@@ -436,13 +437,14 @@ the alternatives that name it (OA31-098).
 ### 6.1 Members
 
 **OA31-024 [convention]** Binding data is an object holding `path` and `method`, optionally
-`media`, `input`, `output` and `failure`, and meaningless `x-` members. Absent data, other
-values and any other member are not valid. It is valid only when it also satisfies the
+`media`, `responseMedia`, `input`, `output` and `failure`, and meaningless `x-` members.
+Absent data, other values and any other member are not valid. It is valid only when it also satisfies the
 schema below the table, and:
 
 - its strings are JSONata expressions where §8.5 reads them;
 - its `media` is a media type (RFC 9110 §8.3.1) with no `*`, CR, LF or `boundary`
   parameter;
+- its `responseMedia` is a media type with no `*`, CR, LF or `q` parameter (OA31-105);
 - an `output` member map's field names are tokens (RFC 9110 §5.6.2), none twice;
 - an `output` member map names no output member twice.
 
@@ -451,6 +453,7 @@ schema below the table, and:
 | `path` | A string | An exact key of the entry document's Paths Object (§6.2) |
 | `method` | `get`, `put`, `post`, `delete`, `options`, `head`, `patch` or `trace` | The Path Item field holding the target |
 | `media` | A string | The request content's media type, where §6.3 needs one |
+| `responseMedia` | A string | The media type from which to read final 2xx content (§9.7, §10.1) |
 | `input` | A member map, or a string | How the input value becomes the native request (§8.2) |
 | `output` | A member map, or a string | How a final 2xx response becomes the output value (§8.4) |
 | `failure` | A string, or an array of response keys | Which final non-2xx responses become values (§8.4) |
@@ -463,6 +466,7 @@ schema below the table, and:
     "path": {"type": "string", "pattern": "^/"},
     "method": {"enum": ["get", "put", "post", "delete", "options", "head", "patch", "trace"]},
     "media": {"type": "string"},
+    "responseMedia": {"type": "string"},
     "input": {
       "oneOf": [
         {"type": "string"},
@@ -560,10 +564,12 @@ template expression, makes the target unusable.
 says the most specific matching key applies, not who chooses among keys:
 
 1. With `media`, the applicable Media Type Object is the most specific declared key
-   matching it. A key matches when its type and subtype equal `media`'s or are
-   wildcards, and `media` carries each of the key's parameters with an equal value.
-   `type/subtype` is more specific than `type/*`, which is more specific than `*/*`
-   (RFC 9110 §12.5.1); within a rank, a key with more parameters is more specific. No
+   matching it. A key matches when its type and subtype equal `media`'s or are wildcards.
+   A key `type/*+suffix` also matches a media type of the same type whose subtype ends
+   in `+suffix` (RFC 6839 §4). In every case `media` must carry each of the key's
+   parameters with an equal value. Within RFC 9110 §12.5.1's order of `type/subtype`,
+   `type/*` and `*/*`, most specific first, this kind ranks `type/*+suffix` below
+   an exact subtype and above `type/*`. Within a rank, more parameters win. No
    match, or two keys tied as most specific, makes the binding unusable when content is
    sent.
 2. Without `media`, a sole declared key, when concrete, is the media type; among several
@@ -1125,11 +1131,15 @@ sent.
 **OA31-083 [limit]** A multipart Encoding `headers` entry other than `Content-Type` is not sent,
 since nothing supplies its value, and a required one makes the request body unusable.
 
-**OA31-084 [exclusion]** A `multipart/form-data` part whose schema declares `contentEncoding`,
-read as OA31-079 reads it, cannot be sent, the schema being the member's property schema or,
-for a member whose value is an array, its `items`, whatever `type` they declare and in either
-branch (OA31-076): OAS §4.8.15.3 equates it with a `Content-Transfer-Encoding` part header,
-which RFC 7578 §4.7 deprecates, however the part's content is serialized.
+**OA31-084 [exclusion]** For a `multipart/form-data` part, read `contentEncoding` under
+OA31-079 from the member's property schema or, for an array value, its item schema,
+whatever `type` they declare and in either branch (OA31-076). If any coding so declared
+is other than `7bit`, `8bit` or `binary`, compared ignoring ASCII case, the part is
+excluded. OAS §4.8.15.3 equates the coding with a `Content-Transfer-Encoding` part
+header, which RFC 7578 §4.7 deprecates. Those three codings are identity transformations
+(RFC 2045 §6.1, §6.2). A member or item declaring one is one octet part with the member's
+name. Its value must be canonical Base64 and its content is the decoded octets, as in
+OA31-073's last row. Its headers follow OA31-082, with no `Content-Transfer-Encoding`.
 
 **OA31-085 [pin]** `application/x-www-form-urlencoded` is a text format, which carries binary
 as encoded text (OAS §4.4.2, §4.8.15.2.2). In it, a media-branch member or item whose schema,
@@ -1380,8 +1390,19 @@ context (§10.4).
 `Content-Length` makes the target unusable. The kind applies no content coding to what it
 sends.
 
-**OA31-105 [pin]** `Accept` lists the distinct media ranges of the target's Response Objects, all
-codes and `default`, references resolved, joined by `, ` without weights. When none is
+**OA31-105 [pin]** Resolve the target's Response Object references. Without `responseMedia`,
+`Accept` lists the media ranges of all its Response Objects, all codes and `default`.
+With `responseMedia`, list that type and the media ranges of the Response Objects for
+statuses an array `failure` matches (OA31-046). An absent or string `failure` names no
+response keys. For each status the exact code takes precedence over its range, then
+`default` applies if neither is declared (OAS §4.8.16.1, §4.8.16.2).
+
+A content key of at least one Response Object for a status from 200 to 299 must match a
+supplied `responseMedia` by the media and parameter comparisons of OA31-033 to OA31-035.
+This includes a `2XX` or `default` response when it covers such a status. With no match,
+the binding is unusable.
+
+Join the distinct ranges by `, ` without weights. When none is
 declared, `Accept` is omitted or is `*/*`: both accept any media type (RFC 9110 §12.5.1),
 and HTTP stacks such as the Fetch Standard's add `*/*` to a request that has none. Each
 range is written one way: lowercase type, subtype and parameter names, a lowercase `charset`
@@ -1503,7 +1524,11 @@ equal under it are the same request:
    cannot be read presenting `$` undefined, and `failure` applies (§8.4).
 6. Otherwise, for a 2xx or a status an array `failure` lists, content is read, content
    that cannot be read completing with `openbindings.openapi.response`, and `output` or
-   `failure` applies (§8.4).
+   `failure` applies (§8.4). If a final 2xx has content (OA31-119) and the binding names
+   `responseMedia`, the received media type must have the same type and subtype and carry
+   each parameter of `responseMedia` with an equal value (OA31-007, OA31-034, OA31-035). With no
+   `Content-Type`, use `application/octet-stream` (OA31-121). A mismatch completes with
+   `openbindings.openapi.response` before `output` applies.
 
 **OA31-118 [convention]** The received response decides: declarations never change how it is read.
 
@@ -1687,7 +1712,7 @@ refused, and a response that needs one cannot be read:
 | Signed requests OAS cannot declare, such as AWS Signature Version 4's query-string form | This row | An OpenAPI line able to declare them |
 | Requests with `multipart/*` content other than `multipart/form-data` | OA31-073 | OAS defining how schema properties correlate with unnamed parts (OAS §4.8.15.3) |
 | Form members whose `contentType` is a list or a range, other than those OA31-085 sends as their text | OA31-078 | Binding data that chooses a part's media type |
-| `contentEncoding` members of `multipart/form-data` | OA31-084 | A demonstrated need |
+| A `multipart/form-data` part declaring a `contentEncoding` other than `7bit`, `8bit` or `binary` | OA31-084 | A demonstrated need for that coding |
 | Text in a charset other than UTF-8 or US-ASCII, sent or received | OA31-074, OA31-121 | A demonstrated need |
 | Parameter values nested beyond one level under a style, and `n/a` style combinations | OA31-059 | OAS defining their serialization |
 | A supplied array under `deepObject`, such as Stripe's `expand`, whose servers read `name[]=`, `name[0]=` or a repeated name | OA31-059 | Binding data that names the array form |

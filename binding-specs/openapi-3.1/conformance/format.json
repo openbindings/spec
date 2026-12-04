@@ -1,8 +1,8 @@
 {
   "title": "OpenBindings OpenAPI 3.1 kind candidate: conformance corpus, informative. The defining document governs where they differ.",
   "files": {
-    "requests.json": 330,
-    "responses.json": 100
+    "requests.json": 346,
+    "responses.json": 105
   },
   "use": [
     "Each row is independent. Invoke call.api in its complete obi. The candidate identifier selects the fixture's kind. All services, credentials, certificates and replies are synthetic. Use the supplied exchanges offline.",
