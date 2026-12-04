@@ -436,13 +436,14 @@ the alternatives that name it (OA31-098).
 ### 6.1 Members
 
 **OA31-024 [convention]** Binding data is an object holding `path` and `method`, optionally
-`media`, `input`, `output` and `failure`, and meaningless `x-` members. Absent data, other
-values and any other member are not valid. It is valid only when it also satisfies the
+`media`, `responseMedia`, `input`, `output` and `failure`, and meaningless `x-` members.
+Absent data, other values and any other member are not valid. It is valid only when it also satisfies the
 schema below the table, and:
 
 - its strings are JSONata expressions where §8.5 reads them;
 - its `media` is a media type (RFC 9110 §8.3.1) with no `*`, CR, LF or `boundary`
   parameter;
+- its `responseMedia` is a media type with no `*`, CR, LF or `q` parameter (OA31-105);
 - an `output` member map's field names are tokens (RFC 9110 §5.6.2), none twice;
 - an `output` member map names no output member twice.
 
@@ -451,6 +452,7 @@ schema below the table, and:
 | `path` | A string | An exact key of the entry document's Paths Object (§6.2) |
 | `method` | `get`, `put`, `post`, `delete`, `options`, `head`, `patch` or `trace` | The Path Item field holding the target |
 | `media` | A string | The request content's media type, where §6.3 needs one |
+| `responseMedia` | A string | The media type from which to read final 2xx content (§9.7, §10.1) |
 | `input` | A member map, or a string | How the input value becomes the native request (§8.2) |
 | `output` | A member map, or a string | How a final 2xx response becomes the output value (§8.4) |
 | `failure` | A string, or an array of response keys | Which final non-2xx responses become values (§8.4) |
@@ -463,6 +465,7 @@ schema below the table, and:
     "path": {"type": "string", "pattern": "^/"},
     "method": {"enum": ["get", "put", "post", "delete", "options", "head", "patch", "trace"]},
     "media": {"type": "string"},
+    "responseMedia": {"type": "string"},
     "input": {
       "oneOf": [
         {"type": "string"},
@@ -1380,8 +1383,19 @@ context (§10.4).
 `Content-Length` makes the target unusable. The kind applies no content coding to what it
 sends.
 
-**OA31-105 [pin]** `Accept` lists the distinct media ranges of the target's Response Objects, all
-codes and `default`, references resolved, joined by `, ` without weights. When none is
+**OA31-105 [pin]** Resolve the target's Response Object references. Without `responseMedia`,
+`Accept` lists the media ranges of all its Response Objects, all codes and `default`.
+With `responseMedia`, list that type and the media ranges of the Response Objects for
+statuses an array `failure` matches (OA31-046). An absent or string `failure` names no
+response keys. For each status the exact code takes precedence over its range, then
+`default` applies if neither is declared (OAS §4.8.16.1, §4.8.16.2).
+
+A content key of at least one Response Object for a status from 200 to 299 must match a
+supplied `responseMedia` by the media and parameter comparisons of OA31-033 to OA31-035.
+This includes a `2XX` or `default` response when it covers such a status. With no match,
+the binding is unusable.
+
+Join the distinct ranges by `, ` without weights. When none is
 declared, `Accept` is omitted or is `*/*`: both accept any media type (RFC 9110 §12.5.1),
 and HTTP stacks such as the Fetch Standard's add `*/*` to a request that has none. Each
 range is written one way: lowercase type, subtype and parameter names, a lowercase `charset`
@@ -1503,7 +1517,11 @@ equal under it are the same request:
    cannot be read presenting `$` undefined, and `failure` applies (§8.4).
 6. Otherwise, for a 2xx or a status an array `failure` lists, content is read, content
    that cannot be read completing with `openbindings.openapi.response`, and `output` or
-   `failure` applies (§8.4).
+   `failure` applies (§8.4). If a final 2xx has content (OA31-119) and the binding names
+   `responseMedia`, the received media type must have the same type and subtype and carry
+   each parameter of `responseMedia` with an equal value (OA31-007, OA31-034, OA31-035). With no
+   `Content-Type`, use `application/octet-stream` (OA31-121). A mismatch completes with
+   `openbindings.openapi.response` before `output` applies.
 
 **OA31-118 [convention]** The received response decides: declarations never change how it is read.
 
