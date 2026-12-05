@@ -132,7 +132,7 @@ Each scenario carries `id` (its file's prefix and a number, such as `VALUES-07`,
 
 | Action | Section | Given | Expected |
 |---|---|---|---|
-| `resolve-operation` | §5.1 | `document`, `name` | `resolved` with `operationKey` and `bindingKeys` (the string identifies that operation, whose bindings those are), or `not-found` |
+| `identify-operation` | §5.1 | `document`, `name` | `identified` with `operationKey` and `bindingKeys` (the string identifies that operation, whose bindings those are), or `not-found` |
 | `check-examples` | §5.1 | `document`, `operation` | per example and side the example supplies, the claim's truth: `true`, `false`, `undefined`, `external`, or `no-claim` |
 | `validate-operation-values` | §5.5 | `document`, `operation`, `side`, `values`; optional `resources` | one result per value; optional `dependsOn` |
 | `check-dependency-kind` | §5.4, §6 | `document`, `dependency`, `binding` | `meets` or `does-not-meet` |
@@ -164,7 +164,7 @@ The corpus states what the document means; a runner judges the software's answer
 | fixture, `validate-document` | every rule in `violates` violated and none in `notViolated`; a conforming text concluded conformant, or (for `validate-document` only, since fixtures carry no `dependsOn`) declined under a `dependsOn` feature the software declares unsupported | a wrong conclusion FAILs; a decline on a non-conforming text FAILs; a decline on a conforming text despite declared support is a SHORTFALL |
 | `not-assessed` | no conclusion: the software reports that this text does not assess the document | a `conformant` or `non-conformant` conclusion FAILs |
 | shared lookup `found` / `not-found` | the same outcome and, for `found`, the unchanged selected JSON value | another outcome, changed value, or decline FAILs |
-| `resolved` / `not-found`, `meets` / `does-not-meet` | the same outcome | another outcome FAILs |
+| `identified` / `not-found`, `meets` / `does-not-meet` | the same outcome | another outcome FAILs |
 
 ### Features
 

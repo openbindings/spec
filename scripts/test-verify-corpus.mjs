@@ -151,7 +151,7 @@ const NEGATIVE = [
     editJSON(NAMES, (f) => { scenario(f, "NAMES-01").expected.operationKey = "op.alias"; })],
   ["bindings that are not the operation's", "expected bindings",
     editJSON(NAMES, (f) => { scenario(f, "NAMES-01").expected.bindingKeys = ["b1"]; })],
-  ["not-found for a string that identifies an operation", "but the document says resolved",
+  ["not-found for a string that identifies an operation", "but the document says identified",
     editJSON(NAMES, (f) => { scenario(f, "NAMES-03").expected = { outcome: "not-found" }; })],
   ["a kinds outcome the document contradicts", "but the document says does-not-meet",
     editJSON(KINDS, (f) => { scenario(f, "KINDS-02").expected.outcome = "meets"; })],

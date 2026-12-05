@@ -247,7 +247,7 @@ function identify(d, name) {
   if (matches.length !== 1) return { outcome: "not-found", matches };
   const key = matches[0];
   const bindings = isObject(d.bindings) ? d.bindings : {};
-  return { outcome: "resolved", operationKey: key, bindingKeys: Object.keys(bindings).filter((b) => bindings[b]?.operation === key) };
+  return { outcome: "identified", operationKey: key, bindingKeys: Object.keys(bindings).filter((b) => bindings[b]?.operation === key) };
 }
 
 // Whether a binding meets a dependency's kinds constraint: its source's kind is listed (sections 5.4 and 6).
@@ -330,12 +330,12 @@ function verifyScenarios(file, relPath, ctx) {
         if (e.outcome !== want) err(`${label}: expected ${e.outcome}, but the document says ${want} (sections 5.4 and 6)`);
         break;
       }
-      case "resolve-operation": {
+      case "identify-operation": {
         if (!d) break;
         const got = identify(d, g.name);
         if (got.matches?.length > 1) err(`${label}: ${JSON.stringify(g.name)} is an identifier of ${got.matches.join(" and ")}, which OBI-05 forbids`);
         if (got.outcome !== e.outcome) err(`${label}: expected ${e.outcome}, but the document says ${got.outcome} (section 5.1)`);
-        else if (got.outcome === "resolved") {
+        else if (got.outcome === "identified") {
           if (e.operationKey !== got.operationKey) err(`${label}: expected operation ${e.operationKey}, but the string identifies ${got.operationKey}`);
           const a = [...(e.bindingKeys || [])].sort(), b = [...got.bindingKeys].sort();
           if (JSON.stringify(a) !== JSON.stringify(b)) err(`${label}: expected bindings ${a.join(", ")}; the operation's bindings are ${b.join(", ")}`);
