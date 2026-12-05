@@ -23,9 +23,9 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 
 **OA30-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `940ff0c3f743` of this repository: the revision whose
+document here, as it stands at commit `256aae851a9a` of this repository: the revision whose
 bytes have SHA-256
-`87fceca1aff07050f43ff5dde5950b758701b9d8e5a0bd644e9569cfb577c103`. Its rules OA31-003
+`0449bd2b76be417c54901f1299de2a35ceee5a5e1a3298b41c155ffaff51172e`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference; that rule governs where
 the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -148,7 +148,7 @@ or quote the literal key as `"<<"`.
 `responses` (§4.7.10.1), which OAS 3.1.2 leaves optional. A document without `paths` still
 passes the load gates (OA31-012) and has no targets (OA31-026). An Operation Object without
 `responses` lacks a required field, so its target is unusable (OA31-023); the losing
-reading sends its request with no `Accept`, as for a 3.1 description.
+reading sends its request with no `Accept`, as a 3.1 binding without `responseMedia` does.
 
 **OA30-010 [incorporated]** In place of OA31-019, every reference, in a Schema Object or
 elsewhere, is a Reference Object or a Path Item `$ref`, resolved as JSON Reference resolves
@@ -293,8 +293,8 @@ A scheme whose `type` is `mutualTLS` is malformed, so an alternative naming it i
 **OA30-025 [exclusion]** OA31-132's table applies with three rows changed. Its first row
 excludes documents of OpenAPI lines other than 3.0, OpenAPI 2.0 and 3.1 included (OA30-002,
 OA30-008), and nothing admits them: each line is its own kind, and a 2.0 description is
-converted to 3.0. Its row for `contentEncoding` members of `multipart/form-data` applies to
-`format` `byte` members instead (OA30-019). In the `contentType` list or range row, read
+converted to 3.0. OA30-019 replaces the multipart `contentEncoding` row with its
+exclusion for `format` `byte`. In the `contentType` list or range row, read
 OA30-020 for OA31-085. The row for undefined style combinations covers a
 `style: deepObject` parameter with `explode` absent or false
 (OAS §4.7.12.2.2, OA31-059). A call supplying a value for that parameter cannot be sent.
