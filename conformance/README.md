@@ -163,7 +163,6 @@ The corpus states what the document means; a runner judges the software's answer
 | example claim `true` / `false` | the same claim truth | as `satisfies` / `fails` |
 | fixture, `validate-document` | every rule in `violates` violated and none in `notViolated`; a conforming text concluded conformant, or (for `validate-document` only, since fixtures carry no `dependsOn`) declined under a `dependsOn` feature the software declares unsupported | a wrong conclusion FAILs; a decline on a non-conforming text FAILs; a decline on a conforming text despite declared support is a SHORTFALL |
 | `not-assessed` | no conclusion: the software reports that this text does not assess the document | a `conformant` or `non-conformant` conclusion FAILs |
-| shared lookup `found` / `not-found` | the same outcome and, for `found`, the unchanged selected JSON value | another outcome, changed value, or decline FAILs |
 | `identified` / `not-found`, `meets` / `does-not-meet` | the same outcome | another outcome FAILs |
 
 ### Features
