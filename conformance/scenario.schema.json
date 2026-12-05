@@ -30,7 +30,7 @@
       "items": {
         "oneOf": [
           {
-            "$ref": "#/$defs/resolveOperation"
+            "$ref": "#/$defs/identifyOperation"
           },
           {
             "$ref": "#/$defs/validateValues"
@@ -166,7 +166,7 @@
         "no-claim"
       ]
     },
-    "resolveOperation": {
+    "identifyOperation": {
       "description": "Which operation a string identifies, and that operation's bindings (section 5.1).",
       "type": "object",
       "allOf": [
@@ -177,7 +177,7 @@
       "unevaluatedProperties": false,
       "properties": {
         "action": {
-          "const": "resolve-operation"
+          "const": "identify-operation"
         },
         "given": {
           "type": "object",
@@ -208,7 +208,7 @@
               "additionalProperties": false,
               "properties": {
                 "outcome": {
-                  "const": "resolved"
+                  "const": "identified"
                 },
                 "operationKey": {
                   "type": "string"

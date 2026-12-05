@@ -28,7 +28,7 @@
   "actions": {
     "check-dependency-kind": 19,
     "check-examples": 7,
-    "resolve-operation": 21,
+    "identify-operation": 21,
     "validate-document": 13,
     "validate-operation-values": 75,
     "validity fixture": 373
@@ -193,7 +193,7 @@
       "format": "openbindings.document-scenarios@4",
       "scenarios": 21,
       "actions": {
-        "resolve-operation": 21
+        "identify-operation": 21
       }
     },
     {

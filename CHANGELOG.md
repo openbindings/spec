@@ -380,7 +380,9 @@ covers any meaning it gives the document, not only the meaning of fields, which
   section that answers them: which operation a string identifies, whether
   values satisfy a schema, whether a binding meets a dependency's `kinds`,
   what examples claim, and whether a document conforms or, declaring a version
-  that no published text governs, is not assessed. Each rule file quotes
+  that no published text governs, is not assessed. The `identify-operation`
+  action returns `identified` when a string equals an operation key or alias
+  (OpenBindings §5.1). Each rule file quotes
   its rule as its description, which `scripts/verify-corpus.mjs` checks. The
   corpus is reference material; the prose governs.
 - **Binding-specification candidates.** [`binding-specs/`](binding-specs/)
