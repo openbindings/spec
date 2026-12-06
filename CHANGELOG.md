@@ -418,8 +418,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
   In 3.1, `partMedia` can select one concrete media type by multipart member name from
   its declared `contentType` list or range. A choice outside the declaration is invalid
   binding data. A part needing a choice is excluded until the binding supplies one.
-  The 3.1 operation input omits optional `Accept-Encoding`, `Content-Encoding` and
-  `Content-Length` header parameters. A supplied value for one cannot be sent.
+  In 3.1, an optional `Accept-Encoding`, `Content-Encoding` or `Content-Length` header
+  parameter no longer makes the target unusable: a value supplied for one cannot be sent.
   A required parameter with one of those names still makes the target unusable.
   `binding-specs/PROJECT-POLICY.md` (PB-01 to PB-04: exact identifiers,
   publication completeness, revisions, JSONata for transforms) governs only

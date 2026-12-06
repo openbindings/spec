@@ -1402,8 +1402,7 @@ context (§10.4).
 **OA31-104 [pin]** The kind owns `Accept`, `Accept-Encoding`, `Content-Type`, `Content-Encoding` and
 `Content-Length`. A required header parameter named `Accept-Encoding`, `Content-Encoding` or
 `Content-Length` makes the target unusable, and a value supplied for an optional one cannot
-be sent. Leave an optional one out of the operation's input. The kind applies no content
-coding to what it sends.
+be sent. The kind applies no content coding to what it sends.
 
 **OA31-105 [pin]** Resolve the target's Response Object references. Without `responseMedia`,
 `Accept` lists the media ranges of all its Response Objects, all codes and `default`.
@@ -1825,9 +1824,9 @@ for any other invocation surface.
 
 **Targets offered.** A pull reads a source to list what it offers as operations and
 bindings: here, the targets of §6.2. An operation with callbacks is offered, its callbacks
-disclosed as not represented. The projected input omits the optional header parameters
-specified in OA31-104. The rest of pull's projection is the implementation's. A puller
-writing natural inputs can gather a write operation's body with `"*"`.
+disclosed as not represented. The rest of
+pull's projection is the implementation's; a puller writing natural inputs can gather a
+write operation's body with `"*"`.
 
 **Binding invocation.** In the binding invoker's realization, a refusal is `ERR_REFUSED`,
 asserting no observable effect of the operation, and context required is
