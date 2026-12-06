@@ -437,13 +437,16 @@ the alternatives that name it (OA31-098).
 ### 6.1 Members
 
 **OA31-024 [convention]** Binding data is an object holding `path` and `method`, optionally
-`media`, `responseMedia`, `input`, `output` and `failure`, and meaningless `x-` members.
+`media`, `partMedia`, `responseMedia`, `input`, `output` and `failure`, and meaningless `x-` members.
 Absent data, other values and any other member are not valid. It is valid only when it also satisfies the
 schema below the table, and:
 
 - its strings are JSONata expressions where §8.5 reads them;
 - its `media` is a media type (RFC 9110 §8.3.1) with no `*`, CR, LF or `boundary`
   parameter;
+- each `partMedia` key names a media-branch member of `multipart/form-data` whose
+  `contentType` is a list or a range. Its value is a concrete media type with no CR or LF
+  that matches that declaration under OA31-078;
 - its `responseMedia` is a media type with no `*`, CR, LF or `q` parameter (OA31-105);
 - an `output` member map's field names are tokens (RFC 9110 §5.6.2), none twice;
 - an `output` member map names no output member twice.
@@ -453,6 +456,7 @@ schema below the table, and:
 | `path` | A string | An exact key of the entry document's Paths Object (§6.2) |
 | `method` | `get`, `put`, `post`, `delete`, `options`, `head`, `patch` or `trace` | The Path Item field holding the target |
 | `media` | A string | The request content's media type, where §6.3 needs one |
+| `partMedia` | An object of strings keyed by exact form member name | The media type to send for each named multipart member (§9.4) |
 | `responseMedia` | A string | The media type from which to read final 2xx content (§9.7, §10.1) |
 | `input` | A member map, or a string | How the input value becomes the native request (§8.2) |
 | `output` | A member map, or a string | How a final 2xx response becomes the output value (§8.4) |
@@ -466,6 +470,7 @@ schema below the table, and:
     "path": {"type": "string", "pattern": "^/"},
     "method": {"enum": ["get", "put", "post", "delete", "options", "head", "patch", "trace"]},
     "media": {"type": "string"},
+    "partMedia": {"type": "object", "additionalProperties": {"type": "string"}},
     "responseMedia": {"type": "string"},
     "input": {
       "oneOf": [
@@ -1063,13 +1068,22 @@ part: in `application/x-www-form-urlencoded`, a pair as in a query; in
 content is the value's UTF-8 octets, with no `Content-Type` and no percent-encoding (OAS
 Appendix E.3).
 
-**OA31-078 [pin]** Each other member takes the media branch. Its media type is its Encoding Object's
-`contentType`, which names one concrete media type (a list or range is excluded, §12), and a
-`contentType` that is not a media type, or holds CR or LF, makes the request body unusable.
-Without one, it is OAS's default for the member's property schema (OAS §4.8.15.1.1), by the
-first row that matches. The member's content is its value under that media type by the
-content table (OA31-073), a number or boolean under text being its text (OA31-060), JSON as
-compact JSON text (OA31-063):
+**OA31-078 [pin]** Each other member takes the media branch. Read its Encoding Object's
+`contentType` as a comma-separated list of media types or ranges (OAS §4.8.15.1.1).
+A comma in a quoted parameter value belongs to that value. A malformed `contentType` or
+one holding CR or LF makes the request body unusable. A sole concrete type is the member's
+media type. For a list of alternatives or a range on a `multipart/form-data` member, use
+the type its `partMedia` entry names, as written. A binding sends one type per part.
+The choice must equal a listed concrete type, including its parameters, or match a listed
+range by OA31-033's wildcard, structured-suffix and parameter comparisons. OA31-007,
+OA31-034 and OA31-035 govern comparisons in both cases. With no match the binding data
+is not valid. A list or range without a choice is excluded (§12), except where OA31-085
+sends the member as its text.
+
+Without `contentType`, the media type is OAS's default for the member's property schema
+(OAS §4.8.15.1.1), by the first row that matches. The member's content is its value under
+that media type by the content table (OA31-073), a number or boolean under text being its
+text (OA31-060), JSON as compact JSON text (OA31-063):
 
 | Property schema (OA31-079) | Media type |
 | --- | --- |
@@ -1711,7 +1725,7 @@ refused, and a response that needs one cannot be read:
 | `http` security schemes other than `basic` and `bearer`, with the signing procedures of schemes OAS can name through `http.scheme`, such as AWS Signature Version 4's header form | OA31-098 | A demonstrated need, with the scheme's mechanics defined by its own authority |
 | Signed requests OAS cannot declare, such as AWS Signature Version 4's query-string form | This row | An OpenAPI line able to declare them |
 | Requests with `multipart/*` content other than `multipart/form-data` | OA31-073 | OAS defining how schema properties correlate with unnamed parts (OAS §4.8.15.3) |
-| Form members whose `contentType` is a list or a range, other than those OA31-085 sends as their text | OA31-078 | Binding data that chooses a part's media type |
+| Media-branch form members whose `contentType` is a list or a range, other than multipart members with a `partMedia` choice and those OA31-085 sends as their text | OA31-078 | For a multipart member, a matching `partMedia` entry |
 | A `multipart/form-data` part declaring a `contentEncoding` other than `7bit`, `8bit` or `binary` | OA31-084 | A demonstrated need for that coding |
 | Text in a charset other than UTF-8 or US-ASCII, sent or received | OA31-074, OA31-121 | A demonstrated need |
 | Parameter values nested beyond one level under a style, and `n/a` style combinations | OA31-059 | OAS defining their serialization |

@@ -415,6 +415,9 @@ covers any meaning it gives the document, not only the meaning of fields, which
   OpenAPI 3.0 uses `format: binary` for octets and excludes `format: byte` multipart parts.
   When matching a binding's request `media`, all three lines rank a structured-suffix key
   such as `application/*+json` below an exact match and above `application/*`.
+  In 3.1, `partMedia` can select one concrete media type by multipart member name from
+  its declared `contentType` list or range. A choice outside the declaration is invalid
+  binding data. A part needing a choice is excluded until the binding supplies one.
   `binding-specs/PROJECT-POLICY.md` (PB-01 to PB-04: exact identifiers,
   publication completeness, revisions, JSONata for transforms) governs only
   the project's own `openbindings.*` kinds. The 0.1 operation-graph companion
