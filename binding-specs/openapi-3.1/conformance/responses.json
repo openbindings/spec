@@ -9939,5 +9939,91 @@
    ]
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S106",
+  "case": "A suffix key admits the request, but the received 200 omits the profile responseMedia requires",
+  "rules": [
+   "OA31-033",
+   "OA31-105",
+   "OA31-117"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Items",
+            "content": {
+             "application/*+json; charset=utf-8": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseMedia": "application/item+json; profile=v1"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/item+json; charset=utf-8"
+     ]
+    ],
+    "bodyHex": "5b315d"
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.response",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
  }
 ]
