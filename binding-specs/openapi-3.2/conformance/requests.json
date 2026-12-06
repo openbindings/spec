@@ -9948,7 +9948,7 @@
   },
   {
     "id": "Q32-106",
-    "case": "A part media list is outside the kind even with old propertyMedia context",
+    "case": "A part media list is excluded when the binding supplies no choice, even with propertyMedia in context",
     "rules": [
       "OA32-026",
       "OA31-078",
@@ -11696,6 +11696,1003 @@
         "outcome": "refused",
         "code": "ERR_REFUSED",
         "refusal": "excluded",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-122",
+    "case": "The binding chooses application/octet-stream from the part list even with image/png in propertyMedia context",
+    "rules": [
+      "OA32-026",
+      "OA32-029",
+      "OA31-024",
+      "OA31-078",
+      "OA31-082",
+      "OA31-126"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "encoding": {
+                            "file": {
+                              "contentType": "image/png, application/octet-stream"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "partMedia": {
+              "file": "application/octet-stream"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"file\":\"AQI=\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "propertyMedia": {
+        "file": "image/png"
+      }
+    },
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/form-data; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "146"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65223b2066696c656e616d653d22626c6f62220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a01020d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-123",
+    "case": "partMedia selects image/webp within image/*",
+    "rules": [
+      "OA32-026",
+      "OA31-024",
+      "OA31-033",
+      "OA31-078",
+      "OA31-082"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "photo": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "encoding": {
+                            "photo": {
+                              "contentType": "image/*"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "partMedia": {
+              "photo": "image/webp"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"photo\":\"AP8=\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/form-data; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "133"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2270686f746f223b2066696c656e616d653d22626c6f62220d0a436f6e74656e742d547970653a20696d6167652f776562700d0a0d0a00ff0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-124",
+    "case": "A multipart choice outside the declared list makes the binding unusable",
+    "rules": [
+      "OA32-026",
+      "OA31-078",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "photo": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "encoding": {
+                            "photo": {
+                              "contentType": "image/png, image/jpeg"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "partMedia": {
+              "photo": "image/gif"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"photo\":\"AP8=\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-125",
+    "case": "A choice for an omitted member with a single concrete type makes the binding unusable when content is sent",
+    "rules": [
+      "OA32-019",
+      "OA32-026",
+      "OA31-078",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "photo": {
+                                "type": "string"
+                              },
+                              "caption": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "encoding": {
+                            "photo": {
+                              "contentType": "image/png"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "partMedia": {
+              "photo": "image/png"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"caption\":\"avatar\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-126",
+    "case": "With no request body, the binding sends without matching partMedia to the declaration",
+    "rules": [
+      "OA32-003",
+      "OA31-078"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "photo": {
+                                "type": "string"
+                              },
+                              "caption": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "encoding": {
+                            "photo": {
+                              "contentType": "image/png"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "partMedia": {
+              "photo": "image/png"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-127",
+    "case": "A wildcard partMedia value is invalid binding data even without a request body",
+    "rules": [
+      "OA32-003",
+      "OA31-024",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "photo": {
+                                "type": "string"
+                              },
+                              "caption": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "encoding": {
+                            "photo": {
+                              "contentType": "image/png"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "partMedia": {
+              "photo": "image/*"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "notValid",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-128",
+    "case": "Omitting the optional coding and length header parameters sends uncoded text",
+    "rules": [
+      "OA32-003",
+      "OA31-104",
+      "OA31-106"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "body"
+            ],
+            "additionalProperties": false
+          },
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "parameters": [
+                      {
+                        "name": "Content-Encoding",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                          "type": "string",
+                          "enum": [
+                            "gzip",
+                            "identity"
+                          ],
+                          "default": "identity"
+                        }
+                      },
+                      {
+                        "name": "Accept-Encoding",
+                        "in": "header",
+                        "schema": {
+                          "type": "string",
+                          "default": "gzip"
+                        }
+                      },
+                      {
+                        "name": "Content-Length",
+                        "in": "header",
+                        "schema": {
+                          "type": "integer",
+                          "default": 2048
+                        }
+                      }
+                    ],
+                    "requestBody": {
+                      "required": true,
+                      "content": {
+                        "text/plain": {
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":\"cpu value=1\"}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "text/plain"
+            ],
+            [
+              "Content-Length",
+              "11"
+            ]
+          ],
+          "bodyHex": "6370752076616c75653d31"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-129",
+    "case": "A value supplied for optional Content-Encoding cannot be sent",
+    "rules": [
+      "OA32-003",
+      "OA31-104",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "parameters": [
+                      {
+                        "name": "Content-Encoding",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                          "type": "string",
+                          "enum": [
+                            "gzip",
+                            "identity"
+                          ],
+                          "default": "identity"
+                        }
+                      }
+                    ],
+                    "requestBody": {
+                      "required": true,
+                      "content": {
+                        "text/plain": {
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":\"cpu value=1\",\"header\":{\"Content-Encoding\":\"gzip\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-130",
+    "case": "A required Content-Encoding header parameter makes the target unusable",
+    "rules": [
+      "OA32-003",
+      "OA31-104",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "parameters": [
+                      {
+                        "name": "Content-Encoding",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                          "type": "string",
+                          "enum": [
+                            "gzip",
+                            "identity"
+                          ],
+                          "default": "identity"
+                        }
+                      }
+                    ],
+                    "requestBody": {
+                      "required": true,
+                      "content": {
+                        "text/plain": {
+                          "schema": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":\"cpu value=1\",\"header\":{\"Content-Encoding\":\"gzip\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }

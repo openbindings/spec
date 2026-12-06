@@ -22,9 +22,9 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `256aae851a9a` of this
+document here, as it stands at commit `f86dd033c9bd` of this
 repository, the revision whose bytes have SHA-256
-`0449bd2b76be417c54901f1299de2a35ceee5a5e1a3298b41c155ffaff51172e`. Its rules OA31-003
+`0ce6ddf976c46e510834fe8415ffab2c5766ca0989253a535d1258b84aa34c67`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -361,10 +361,12 @@ that member.
 line restriction for 3.2. Replace its rows for multipart requests other than form-data,
 one value per streamed event, and nested or undefined style values with the corresponding
 rows below. Keep the other rows, including the part-name and transfer-encoding limits.
-OA31-082 to OA31-085 and OA31-133 still govern part headers and filenames. A part
-using the media branch cannot use a media list or range, even with the standalone
-candidate's `propertyMedia`. OAS §4.15.4.1 requires a media choice mechanism for lists in full OAS
-support. The ground for OA31-084's transfer-encoding exclusion is OAS §4.15.4.2.
+OA31-082 to OA31-085 and OA31-133 still govern part headers and filenames. For a named
+multipart member on the media branch, the binding's `partMedia` entry selects a type
+from a `contentType` list or range under OA31-078 (OAS §4.15.4.1). An Encoding entry
+that `partMedia` names is used for that check even if the member is absent (OA32-019).
+The standalone candidate's `propertyMedia` context supplies no choice. The ground
+for OA31-084's transfer-encoding exclusion is OAS §4.15.4.2.
 When at least one Encoding field applies to the media, `encoding` cannot coexist
 with `prefixEncoding` or `itemEncoding` (OAS §4.14.1), including in a URL form used as
 a whole query. Once the declaration passes this check, ignore fields inapplicable to the

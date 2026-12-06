@@ -23,9 +23,9 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 
 **OA30-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `256aae851a9a` of this repository: the revision whose
+document here, as it stands at commit `f86dd033c9bd` of this repository: the revision whose
 bytes have SHA-256
-`0449bd2b76be417c54901f1299de2a35ceee5a5e1a3298b41c155ffaff51172e`. Its rules OA31-003
+`0ce6ddf976c46e510834fe8415ffab2c5766ca0989253a535d1258b84aa34c67`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference; that rule governs where
 the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -195,9 +195,10 @@ reading gives every member the style defaults, so that no `contentType` would ap
 branch: every member takes the media branch (OA31-078), and no part is a style-branch part
 (OA31-077, OA31-082).
 
-**OA30-016 [pin]** A media-branch member without a `contentType` takes OAS 3.0.4's default
-for its property schema (§4.7.15.1.1) in place of OA31-078's table, by the first row that
-matches:
+**OA30-016 [pin]** For a multipart member with a `contentType` list or range, OA31-078
+governs the binding's `partMedia` choice. A media-branch member without a `contentType`
+takes OAS 3.0.4's default for its property schema (§4.7.15.1.1) in place of OA31-078's
+table, by the first row that matches:
 
 | Property schema | Media type |
 | --- | --- |
@@ -294,8 +295,9 @@ A scheme whose `type` is `mutualTLS` is malformed, so an alternative naming it i
 excludes documents of OpenAPI lines other than 3.0, OpenAPI 2.0 and 3.1 included (OA30-002,
 OA30-008), and nothing admits them: each line is its own kind, and a 2.0 description is
 converted to 3.0. OA30-019 replaces the multipart `contentEncoding` row with its
-exclusion for `format` `byte`. In the `contentType` list or range row, read
-OA30-020 for OA31-085. The row for undefined style combinations covers a
+exclusion for `format` `byte`. The `contentType` list or range row excludes a media-branch
+member when the binding supplies no choice under OA31-078, except a member OA30-020
+sends as its text. The row for undefined style combinations covers a
 `style: deepObject` parameter with `explode` absent or false
 (OAS §4.7.12.2.2, OA31-059). A call supplying a value for that parameter cannot be sent.
 The refusal names `explode: true` as the fix.
@@ -355,7 +357,7 @@ OA30-007 on are the differences.
 | OA30-013 | pin | §4.7.10.1 | Replaces OA31-075 |
 | OA30-014 | pin | §4.7.15.1.2 | Grounds OA31-076 |
 | OA30-015 | incorporated | §4.7.15.1.2 | Changes OA31-076, OA31-077 and OA31-082 |
-| OA30-016 | pin | §4.7.15.1.1 | Replaces OA31-078's table |
+| OA30-016 | pin | §4.7.15.1.1 | Replaces OA31-078's default table |
 | OA30-017 | pin | §4.7.23.1, §4.7.24, §4.7.24.2.1 | Replaces OA31-079 |
 | OA30-018 | pin | Appendix E.1, E.3, E.3.1 | Grounds OA31-081 |
 | OA30-019 | exclusion | §4.7.15.3 | Replaces OA31-084 |
@@ -364,5 +366,5 @@ OA30-007 on are the differences.
 | OA30-022 | pin | §4.7.5.1, §4.7.8.1 | Grounds OA31-090 |
 | OA30-023 | pin | §4.7.30.1 | Applies OA31-097 |
 | OA30-024 | incorporated | §4.7.27.1 | Changes OA31-098, OA31-101 and OA31-103 |
-| OA30-025 | exclusion | §4.7.12.2.2 | Changes OA31-132 and applies OA31-059 |
+| OA30-025 | exclusion | §4.7.12.2.2 | Changes OA31-132 and applies OA31-059 and OA31-078 |
 | OA30-026 | limit | §4.7.15.1.1 | Changes OA31-133 |
