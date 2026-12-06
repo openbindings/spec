@@ -1414,9 +1414,12 @@ response keys. For each status the exact code takes precedence over its range, t
 `default` applies if neither is declared (OAS §4.8.16.1, §4.8.16.2).
 
 A content key of at least one Response Object for a status from 200 to 299 must match a
-supplied `responseMedia` by the media and parameter comparisons of OA31-033 to OA31-035.
-This includes a `2XX` or `default` response when it covers such a status. With no match,
-the binding is unusable.
+supplied `responseMedia`. This includes a `2XX` or `default` response when it covers such a
+status. A key matches when it covers the type and subtype of `responseMedia` under OA31-033
+and each parameter named by both has an equal value under OA31-034 and OA31-035. With no
+match, the binding is unusable. Request `media` describes the content sent, while
+`responseMedia` is a range in `Accept` (RFC 9110 §12.5.1) that constrains only the
+parameters it names.
 
 Join the distinct ranges by `, ` without weights. When none is
 declared, `Accept` is omitted or is `*/*`: both accept any media type (RFC 9110 §12.5.1),

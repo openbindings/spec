@@ -410,6 +410,9 @@ covers any meaning it gives the document, not only the meaning of fields, which
   success media type plus the media of responses its `failure` array selects.
   A final 2xx with content in another media type completes with
   `openbindings.openapi.response`. The 3.2 sequential media exclusion still applies.
+  In 3.1, `responseMedia` can omit parameters of a matching success content key.
+  Parameters named by both must agree, and a final 2xx with content must still
+  carry every parameter the binding names in `responseMedia` with an equal value.
   Multipart parts declaring `contentEncoding` of `7bit`, `8bit` or `binary`
   in 3.1 and 3.2 carry the octets of the supplied canonical Base64 value.
   OpenAPI 3.0 uses `format: binary` for octets and excludes `format: byte` multipart parts.
