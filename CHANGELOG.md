@@ -416,6 +416,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
   Multipart parts declaring `contentEncoding` of `7bit`, `8bit` or `binary`
   in 3.1 and 3.2 carry the octets of the supplied canonical Base64 value.
   OpenAPI 3.0 uses `format: binary` for octets and excludes `format: byte` multipart parts.
+  OpenAPI 3.1 refuses a supplied `multipart/form-data` body that yields no part
+  as `cannotBeSent`, even when the request body is required.
   When matching a binding's request `media`, all three lines rank a structured-suffix key
   such as `application/*+json` below an exact match and above `application/*`.
   In all three lines, `partMedia` can select one concrete media type by multipart member
