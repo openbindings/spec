@@ -416,8 +416,9 @@ covers any meaning it gives the document, not only the meaning of fields, which
   When matching a binding's request `media`, all three lines rank a structured-suffix key
   such as `application/*+json` below an exact match and above `application/*`.
   In 3.1, `partMedia` can select one concrete media type by multipart member name from
-  its declared `contentType` list or range. A choice outside the declaration is invalid
-  binding data. A part needing a choice is excluded until the binding supplies one.
+  its declared `contentType` list or range. When content is sent, an entry naming no such
+  member or choosing a type outside its declaration makes the binding unusable. A part
+  needing a choice is excluded until the binding supplies one.
   In 3.1, an optional `Accept-Encoding`, `Content-Encoding` or `Content-Length` header
   parameter no longer makes the target unusable: a value supplied for one cannot be sent.
   A required parameter with one of those names still makes the target unusable.

@@ -444,9 +444,7 @@ schema below the table, and:
 - its strings are JSONata expressions where §8.5 reads them;
 - its `media` is a media type (RFC 9110 §8.3.1) with no `*`, CR, LF or `boundary`
   parameter;
-- each `partMedia` key names a media-branch member of `multipart/form-data` whose
-  `contentType` is a list or a range. Its value is a concrete media type with no CR or LF
-  that matches that declaration under OA31-078;
+- each `partMedia` value is a concrete media type with no `*`, CR or LF;
 - its `responseMedia` is a media type with no `*`, CR, LF or `q` parameter (OA31-105);
 - an `output` member map's field names are tokens (RFC 9110 §5.6.2), none twice;
 - an `output` member map names no output member twice.
@@ -1072,13 +1070,17 @@ Appendix E.3).
 `contentType` as a comma-separated list of media types or ranges (OAS §4.8.15.1.1).
 A comma in a quoted parameter value belongs to that value. A malformed `contentType` or
 one holding CR or LF makes the request body unusable. A sole concrete type is the member's
-media type. For a list of alternatives or a range on a `multipart/form-data` member, use
-the type its `partMedia` entry names, as written. A binding sends one type per part.
-The choice must equal a listed concrete type, including its parameters, or match a listed
+media type.
+
+When content is sent, check every `partMedia` entry against the selected Media Type Object
+(§6.3), even for members absent from the supplied value. The key must name a media-branch
+member of `multipart/form-data` whose `contentType` is a list of alternatives or a range.
+The value must equal a listed concrete type, including its parameters, or match a listed
 range by OA31-033's wildcard, structured-suffix and parameter comparisons. OA31-007,
-OA31-034 and OA31-035 govern comparisons in both cases. With no match the binding data
-is not valid. A list or range without a choice is excluded (§12), except where OA31-085
-sends the member as its text.
+OA31-034 and OA31-035 govern comparisons in both cases. An entry naming no such member,
+or a choice with no match, makes the binding unusable. A binding sends one type per part,
+using the chosen type as written. A list or range without a choice is excluded (§12),
+except where OA31-085 sends the member as its text.
 
 Without `contentType`, the media type is OAS's default for the member's property schema
 (OAS §4.8.15.1.1), by the first row that matches. The member's content is its value under
