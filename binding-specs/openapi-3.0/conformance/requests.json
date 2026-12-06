@@ -7185,5 +7185,378 @@
     "valuesJson": []
    }
   }
+ },
+ {
+  "id": "Q30-071",
+  "case": "A supplied multipart body with every member absent yields no part",
+  "rules": [
+   "OA30-003",
+   "OA30-015",
+   "OA31-055",
+   "OA31-082",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.4",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "note": {
+                "type": "string"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q30-072",
+  "case": "A multipart body with only a null member yields no part",
+  "rules": [
+   "OA30-003",
+   "OA30-015",
+   "OA31-080",
+   "OA31-082",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.4",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "note": {
+                "type": "string",
+                "nullable": true
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"note\":null}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q30-073",
+  "case": "A multipart body with only empty array members yields no part",
+  "rules": [
+   "OA30-003",
+   "OA30-015",
+   "OA31-080",
+   "OA31-082",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.4",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "tags": {
+                "type": "array",
+                "items": {
+                 "type": "string"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"tags\":[]}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q30-074",
+  "case": "A supplied required multipart body with no members yields no part",
+  "rules": [
+   "OA30-003",
+   "OA30-015",
+   "OA31-055",
+   "OA31-082",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.4",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "required": true,
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "note": {
+                "type": "string"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
  }
 ]

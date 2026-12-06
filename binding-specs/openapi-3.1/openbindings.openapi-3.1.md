@@ -113,7 +113,7 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | Form data | [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578), through OAS §4.8.15.3 | `multipart/form-data` content |
 | HTML 2.0 forms | [RFC 1866](https://www.rfc-editor.org/rfc/rfc1866) §8.2.1, through OAS Appendix E.4 | Line breaks in form-urlencoded content (§9.4) |
 | MIME transfer encodings | [RFC 2045](https://www.rfc-editor.org/rfc/rfc2045) §6.1 and §6.2 | Identity codings of multipart parts (§9.4) |
-| MIME media types | [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046) | Grounds of the text charset pins (§9.4, §10.2) |
+| MIME media types | [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046) | Grounds of the text charset and multipart framing pins (§9.4, §10.2) |
 | XML media types | [RFC 7303](https://www.rfc-editor.org/rfc/rfc7303) §3.2, §9.2 and §9.4 | The charset of `text/xml` request content (§9.4) |
 | ECMAScript | ECMA-262, 11th edition (2020), the edition OpenBindings §13.1 cites | JSONata regular expressions and number text (§8.5) |
 | XPath and XQuery Functions and Operators | [3.1](https://www.w3.org/TR/2017/REC-xpath-functions-31-20170321/), the W3C Recommendation of 21 March 2017, through the JSONata documentation | Picture strings of `$formatNumber`, `$formatInteger`, `$parseInteger`, `$fromMillis` and `$toMillis` (§8.5) |
@@ -1142,7 +1142,10 @@ last row, as the WHATWG XMLHttpRequest FormData convention names unnamed binary 
 `Content-Type: <media>`; a style-branch part carries none, which RFC 7578 §4.4 reads as
 `text/plain`. The boundary is the implementation's choice and occurs in no part (RFC 7578
 §4.1). A name that is not ASCII, or holds `"`, `\`, or a control character, cannot be
-sent.
+sent. A supplied `multipart/form-data` body that yields no part cannot be sent, even when the
+request body is required (refusal class `cannotBeSent`, OA31-135), because RFC 7578 §4 follows
+RFC 2046 §5.1, which requires at least one part, and the close delimiter alone supplies no part
+with the disposition and name required by RFC 7578 §4.2.
 
 **OA31-083 [limit]** A multipart Encoding `headers` entry other than `Content-Type` is not sent,
 since nothing supplies its value, and a required one makes the request body unusable.
