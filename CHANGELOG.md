@@ -405,7 +405,7 @@ covers any meaning it gives the document, not only the meaning of fields, which
   relative `$self`. References can reach those local identities without a fetch.
   Relative server URLs still need a retrieval URI or caller-supplied base URL.
   The 3.0 and 3.2 candidates now incorporate the 3.1 rules through OA31-135 at
-  `256aae8`, including the shared charset and integer checks and refusal classes.
+  `f86dd03`, including the shared charset and integer checks and refusal classes.
   A binding in any of the three lines can name `responseMedia` to request one
   success media type plus the media of responses its `failure` array selects.
   A final 2xx with content in another media type completes with
@@ -415,12 +415,12 @@ covers any meaning it gives the document, not only the meaning of fields, which
   OpenAPI 3.0 uses `format: binary` for octets and excludes `format: byte` multipart parts.
   When matching a binding's request `media`, all three lines rank a structured-suffix key
   such as `application/*+json` below an exact match and above `application/*`.
-  In 3.1, `partMedia` can select one concrete media type by multipart member name from
-  its declared `contentType` list or range. When content is sent, an entry naming no such
-  member or choosing a type outside its declaration makes the binding unusable. A part
-  needing a choice is excluded until the binding supplies one.
-  In 3.1, an optional `Accept-Encoding`, `Content-Encoding` or `Content-Length` header
-  parameter no longer makes the target unusable: a value supplied for one cannot be sent.
+  In all three lines, `partMedia` can select one concrete media type by multipart member
+  name from its declared `contentType` list or range. When content is sent, an entry naming
+  no such member or choosing a type outside its declaration makes the binding unusable.
+  A part needing a choice is excluded until the binding supplies one.
+  In all three lines, an optional `Accept-Encoding`, `Content-Encoding` or `Content-Length`
+  header parameter can be omitted. A value supplied for one cannot be sent.
   A required parameter with one of those names still makes the target unusable.
   `binding-specs/PROJECT-POLICY.md` (PB-01 to PB-04: exact identifiers,
   publication completeness, revisions, JSONata for transforms) governs only
