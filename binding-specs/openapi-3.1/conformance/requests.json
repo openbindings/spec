@@ -20830,9 +20830,10 @@
  },
  {
   "id": "Q212",
-  "case": "A header parameter naming Accept-Encoding makes the target unusable",
+  "case": "An optional Accept-Encoding parameter leaves Accept-Encoding to the kind",
   "rules": [
-   "OA31-104"
+   "OA31-104",
+   "OA31-106"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -20897,13 +20898,27 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "unusable",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
   }
  },
  {
@@ -34930,6 +34945,338 @@
     "outcome": "refused",
     "code": "ERR_REFUSED",
     "refusal": "excluded",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q351",
+  "case": "Optional Content-Encoding is left out of the input and the request carries uncoded text",
+  "rules": [
+   "OA31-104"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": {
+      "type": "object",
+      "properties": {
+       "body": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "body"
+      ],
+      "additionalProperties": false
+     },
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "Content-Encoding",
+            "in": "header",
+            "required": false,
+            "schema": {
+             "type": "string",
+             "enum": [
+              "gzip",
+              "identity"
+             ],
+             "default": "identity"
+            }
+           }
+          ],
+          "requestBody": {
+           "required": true,
+           "content": {
+            "text/plain": {
+             "schema": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"cpu value=1\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "text/plain"
+      ],
+      [
+       "Content-Length",
+       "11"
+      ]
+     ],
+     "bodyHex": "6370752076616c75653d31"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q352",
+  "case": "A value supplied for optional Content-Encoding cannot be sent",
+  "rules": [
+   "OA31-104",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "Content-Encoding",
+            "in": "header",
+            "required": false,
+            "schema": {
+             "type": "string",
+             "enum": [
+              "gzip",
+              "identity"
+             ],
+             "default": "identity"
+            }
+           }
+          ],
+          "requestBody": {
+           "required": true,
+           "content": {
+            "text/plain": {
+             "schema": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"cpu value=1\",\"header\":{\"Content-Encoding\":\"gzip\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q353",
+  "case": "A required Content-Encoding header parameter makes the target unusable",
+  "rules": [
+   "OA31-104",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "Content-Encoding",
+            "in": "header",
+            "required": true,
+            "schema": {
+             "type": "string",
+             "enum": [
+              "gzip",
+              "identity"
+             ],
+             "default": "identity"
+            }
+           }
+          ],
+          "requestBody": {
+           "required": true,
+           "content": {
+            "text/plain": {
+             "schema": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"cpu value=1\",\"header\":{\"Content-Encoding\":\"gzip\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "unusable",
     "valuesJson": []
    }
   }
