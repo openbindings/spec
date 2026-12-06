@@ -405,12 +405,12 @@ covers any meaning it gives the document, not only the meaning of fields, which
   relative `$self`. References can reach those local identities without a fetch.
   Relative server URLs still need a retrieval URI or caller-supplied base URL.
   The 3.0 and 3.2 candidates now incorporate the 3.1 rules through OA31-135 at
-  `f86dd03`, including the shared charset and integer checks and refusal classes.
+  `741028ee`, including the shared charset and integer checks and refusal classes.
   A binding in any of the three lines can name `responseMedia` to request one
   success media type plus the media of responses its `failure` array selects.
   A final 2xx with content in another media type completes with
   `openbindings.openapi.response`. The 3.2 sequential media exclusion still applies.
-  In 3.1, `responseMedia` can omit parameters of a matching success content key.
+  In all three lines, `responseMedia` can omit parameters of a matching success content key.
   Parameters named by both must agree, and a final 2xx with content must still
   carry every parameter the binding names in `responseMedia` with an equal value.
   Multipart parts declaring `contentEncoding` of `7bit`, `8bit` or `binary`

@@ -23,8 +23,8 @@ text governs each vector.
 
 | File | Contents |
 | --- | --- |
-| [requests.json](requests.json) | 130 complete invocations with exact request expectations or no-send outcomes |
-| [responses.json](responses.json) | 26 complete invocations with scripted responses and expected outputs and outcomes |
+| [requests.json](requests.json) | 132 complete invocations with exact request expectations or no-send outcomes |
+| [responses.json](responses.json) | 27 complete invocations with scripted responses and expected outputs and outcomes |
 | [format.json](format.json) | Counts and the incorporated vector format |
 
 Run the vectors as the incorporated format describes. Q32-001, Q32-002 and S32-001
@@ -37,7 +37,7 @@ presentation, citations or authorities.
 | --- | --- | --- |
 | OA32-001 | convention | None |
 | OA32-002 | convention | Q32-001, Q32-003, Q32-004, Q32-005 |
-| OA32-003 | convention | Q32-001, Q32-002, Q32-126, Q32-127, Q32-128, Q32-129, Q32-130, S32-001, S32-002, S32-003, S32-013, S32-014, S32-017, S32-025 |
+| OA32-003 | convention | Q32-001, Q32-002, Q32-126, Q32-127, Q32-128, Q32-129, Q32-130, Q32-131, Q32-132, S32-001, S32-002, S32-003, S32-013, S32-014, S32-017, S32-025, S32-027 |
 | OA32-004 | convention | None |
 | OA32-005 | convention | None |
 | OA32-006 | convention | None |
@@ -85,8 +85,8 @@ presentation, citations or authorities.
 | OA31-027 | Q32-042, Q32-043, Q32-092 |
 | OA31-028 | Q32-014, Q32-015, Q32-016, Q32-017, Q32-018, Q32-019, Q32-065, Q32-078 |
 | OA31-029 | Q32-022 |
-| OA31-033 | Q32-002, Q32-029, Q32-030, Q32-031, Q32-032, Q32-048, Q32-069, Q32-070, Q32-071, Q32-080, Q32-096, Q32-116, Q32-120, Q32-121, Q32-123 |
-| OA31-035 | Q32-096 |
+| OA31-033 | Q32-002, Q32-029, Q32-030, Q32-031, Q32-032, Q32-048, Q32-069, Q32-070, Q32-071, Q32-080, Q32-096, Q32-116, Q32-120, Q32-121, Q32-123, S32-027 |
+| OA31-035 | Q32-096, Q32-132 |
 | OA31-036 | Q32-002, Q32-011, Q32-120 |
 | OA31-037 | S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-011, S32-013 |
 | OA31-038 | S32-021 |
@@ -131,12 +131,12 @@ presentation, citations or authorities.
 | OA31-101 | Q32-001, Q32-036, Q32-039, Q32-041 |
 | OA31-103 | Q32-041 |
 | OA31-104 | Q32-128, Q32-129, Q32-130 |
-| OA31-105 | Q32-001, Q32-031, Q32-046, Q32-087, Q32-116, Q32-117 |
+| OA31-105 | Q32-001, Q32-031, Q32-046, Q32-087, Q32-116, Q32-117, Q32-131, Q32-132, S32-027 |
 | OA31-106 | Q32-128 |
 | OA31-113 | Q32-013, Q32-097 |
 | OA31-114 | Q32-013, Q32-097 |
 | OA31-116 | Q32-002 |
-| OA31-117 | S32-001, S32-002, S32-003, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-011, S32-012, S32-025, S32-026 |
+| OA31-117 | S32-001, S32-002, S32-003, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-011, S32-012, S32-025, S32-026, S32-027 |
 | OA31-118 | S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024 |
 | OA31-119 | S32-010 |
 | OA31-121 | S32-001, S32-002, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-013, S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024, S32-026 |
@@ -146,4 +146,4 @@ presentation, citations or authorities.
 | OA31-126 | Q32-106, Q32-122 |
 | OA31-130 | Q32-007, Q32-040, Q32-044, Q32-091, Q32-115 |
 | OA31-132 | Q32-054, Q32-106, Q32-119 |
-| OA31-135 | Q32-119, Q32-121, Q32-124, Q32-125, Q32-127, Q32-129, Q32-130 |
+| OA31-135 | Q32-119, Q32-121, Q32-124, Q32-125, Q32-127, Q32-129, Q32-130, Q32-132 |
