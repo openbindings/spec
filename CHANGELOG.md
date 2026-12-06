@@ -405,7 +405,7 @@ covers any meaning it gives the document, not only the meaning of fields, which
   relative `$self`. References can reach those local identities without a fetch.
   Relative server URLs still need a retrieval URI or caller-supplied base URL.
   The 3.0 and 3.2 candidates now incorporate the 3.1 rules through OA31-135 at
-  `741028ee`, including the shared charset and integer checks and refusal classes.
+  `198cc149`, including the shared charset and integer checks and refusal classes.
   A binding in any of the three lines can name `responseMedia` to request one
   success media type plus the media of responses its `failure` array selects.
   A final 2xx with content in another media type completes with
@@ -416,7 +416,7 @@ covers any meaning it gives the document, not only the meaning of fields, which
   Multipart parts declaring `contentEncoding` of `7bit`, `8bit` or `binary`
   in 3.1 and 3.2 carry the octets of the supplied canonical Base64 value.
   OpenAPI 3.0 uses `format: binary` for octets and excludes `format: byte` multipart parts.
-  OpenAPI 3.1 refuses a supplied `multipart/form-data` body that yields no part
+  All three lines refuse a supplied `multipart/form-data` body that yields no part
   as `cannotBeSent`, even when the request body is required.
   When matching a binding's request `media`, all three lines rank a structured-suffix key
   such as `application/*+json` below an exact match and above `application/*`.

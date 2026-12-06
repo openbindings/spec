@@ -12,7 +12,7 @@ the incorporated rules on OpenAPI 3.1 descriptions.
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 70 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
+| [`requests.json`](requests.json) | 74 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
 | [`responses.json`](responses.json) | 9 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | The counts, and how this corpus departs from the [OpenAPI 3.1 corpus format](../../openapi-3.1/conformance/format.json) it uses |
 
@@ -36,7 +36,7 @@ Q30-001, Q30-002, Q30-012, Q30-024 and S30-001.
 | --- | --- | --- |
 | OA30-001 | convention | None |
 | OA30-002 | convention | Q30-001, Q30-005, Q30-006 |
-| OA30-003 | convention | Q30-001, Q30-002, Q30-054 to Q30-057, Q30-060, Q30-062 to Q30-067, Q30-069, Q30-070, S30-001 to S30-004, S30-006 to S30-009 |
+| OA30-003 | convention | Q30-001, Q30-002, Q30-054 to Q30-057, Q30-060, Q30-062 to Q30-067, Q30-069, Q30-070, Q30-071, Q30-072, Q30-073, Q30-074, S30-001 to S30-004, S30-006 to S30-009 |
 | OA30-004 | convention | None |
 | OA30-005 | convention | None |
 | OA30-006 | incorporated | None |
@@ -48,7 +48,7 @@ Q30-001, Q30-002, Q30-012, Q30-024 and S30-001.
 | OA30-012 | pin | Q30-014 |
 | OA30-013 | pin | Q30-015 to Q30-022, S30-005 |
 | OA30-014 | pin | Q30-023 |
-| OA30-015 | incorporated | Q30-024, Q30-025, Q30-058 |
+| OA30-015 | incorporated | Q30-024, Q30-025, Q30-058, Q30-071, Q30-072, Q30-073, Q30-074 |
 | OA30-016 | pin | Q30-024, Q30-026 to Q30-030, Q30-034, Q30-047, Q30-048, Q30-058, Q30-059 |
 | OA30-017 | pin | Q30-009, Q30-011, Q30-030, Q30-033, Q30-034, Q30-047, Q30-048 |
 | OA30-018 | pin | Q30-023, Q30-046 |
@@ -79,7 +79,7 @@ Q30-001, Q30-002, Q30-012, Q30-024 and S30-001.
 | OA31-046 | S30-002, S30-003, S30-008 |
 | OA31-053 | Q30-016 |
 | OA31-054 | Q30-017 |
-| OA31-055 | Q30-015, Q30-016, Q30-018 to Q30-020 |
+| OA31-055 | Q30-015, Q30-016, Q30-018 to Q30-020, Q30-071, Q30-074 |
 | OA31-058 | Q30-001, Q30-051 to Q30-053 |
 | OA31-059 | Q30-051 to Q30-053 |
 | OA31-070 | Q30-012 |
@@ -89,9 +89,9 @@ Q30-001, Q30-002, Q30-012, Q30-024 and S30-001.
 | OA31-076 | Q30-023 |
 | OA31-077 | Q30-023 |
 | OA31-078 | Q30-009, Q30-011, Q30-023 to Q30-025, Q30-027, Q30-058 to Q30-063, Q30-068 |
-| OA31-080 | Q30-024, Q30-029, Q30-030 |
+| OA31-080 | Q30-024, Q30-029, Q30-030, Q30-072, Q30-073 |
 | OA31-081 | Q30-011, Q30-023, Q30-024, Q30-028, Q30-032, Q30-045, Q30-046 |
-| OA31-082 | Q30-009, Q30-024 to Q30-026, Q30-029, Q30-047, Q30-058, Q30-059 |
+| OA31-082 | Q30-009, Q30-024 to Q30-026, Q30-029, Q30-047, Q30-058, Q30-059, Q30-071, Q30-072, Q30-073, Q30-074 |
 | OA31-088 | Q30-037 |
 | OA31-089 | Q30-035 to Q30-038 |
 | OA31-090 | Q30-039 |
@@ -110,4 +110,4 @@ Q30-001, Q30-002, Q30-012, Q30-024 and S30-001.
 | OA31-125 | S30-004 |
 | OA31-130 | Q30-042, S30-004 |
 | OA31-132 | Q30-061 |
-| OA31-135 | Q30-057, Q30-060 to Q30-062, Q30-064, Q30-066 to Q30-068, Q30-070 |
+| OA31-135 | Q30-057, Q30-060 to Q30-062, Q30-064, Q30-066 to Q30-068, Q30-070, Q30-071, Q30-072, Q30-073, Q30-074 |
