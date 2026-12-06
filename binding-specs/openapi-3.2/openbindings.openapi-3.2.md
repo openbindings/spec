@@ -363,10 +363,11 @@ one value per streamed event, and nested or undefined style values with the corr
 rows below. Keep the other rows, including the part-name and transfer-encoding limits.
 OA31-082 to OA31-085 and OA31-133 still govern part headers and filenames. For a named
 multipart member on the media branch, the binding's `partMedia` entry selects a type
-from a `contentType` list or range under OA31-078 (OAS §4.15.4.1). An Encoding entry
-that `partMedia` names is used for that check even if the member is absent (OA32-019).
-The standalone candidate's `propertyMedia` context supplies no choice. The ground
-for OA31-084's transfer-encoding exclusion is OAS §4.15.4.2.
+from a `contentType` list or range under OA31-078 (OAS §4.15.4.1). That check uses the
+Encoding entry `partMedia` names even when the member is absent, which OA32-019's rule to
+ignore unused entries does not change. The standalone candidate's `propertyMedia`
+context supplies no choice. The ground for OA31-084's transfer-encoding exclusion is
+OAS §4.15.4.2.
 When at least one Encoding field applies to the media, `encoding` cannot coexist
 with `prefixEncoding` or `itemEncoding` (OAS §4.14.1), including in a URL form used as
 a whole query. Once the declaration passes this check, ignore fields inapplicable to the
