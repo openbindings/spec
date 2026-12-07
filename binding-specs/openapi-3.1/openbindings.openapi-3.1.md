@@ -85,8 +85,8 @@ as do URI schemes and hosts (RFC 3986 §3.1, §3.2.2).
 
 ## 3. Authorities
 
-**OA31-008 [convention]** Each authority is incorporated at one edition, and "OpenBindings §x", "OAS §x" and
-RFC sections cite these editions.
+**OA31-008 [convention]** "OpenBindings §x", "OAS §x" and RFC sections cite the editions below
+unless a rule names another edition.
 This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md).
 
 | Authority | Edition | Governs |
@@ -122,7 +122,8 @@ Informative: the WHATWG Fetch Standard (§9.8), the WHATWG MIME Sniffing Standar
 W3C Secure Contexts (§9.6, §13) and IEEE 754 (§8.5) are named as grounds of rules whose
 content this document states in full.
 
-**OA31-009 [convention]** Apply OpenBindings first, then OAS 3.1.2 and the authorities it incorporates.
+**OA31-009 [convention]** Apply OpenBindings first, then the OAS edition OA31-013 specifies
+and the authorities it incorporates.
 This document governs where those are silent or ambiguous, and in the tolerances it names. Where two
 incorporated authorities differ, the rule meeting the difference names its choice.
 
@@ -370,8 +371,12 @@ document names, since OAS §4.8.16.2 requires quotes. Reading JSON text as JSON 
 exact, which YAML parsers do not always do. Some YAML readers merge mappings at a plain
 `<<` key where others read a literal key.
 
-**OA31-013 [pin]** Every document passing the edition gate is read under OAS 3.1.2, since "the
-patch version SHOULD NOT be considered by tooling" (OAS §4.1).
+**OA31-013 [pin]** Read documents passing the edition gate under OAS 3.1.2, as OAS §4.1 puts the
+feature set in `major.minor`. The one exception is OA31-078's `format: binary` default, which
+follows the edition the entry document declares in `openapi`. OAS §4.1 says tooling should not
+consider the patch version, but the three editions disagree on that default (OA31-078), and
+documents written to 3.1.0 or 3.1.1, such as FastAPI's uploads, rely on their edition's
+`application/octet-stream`.
 
 ### 5.3 Obtaining a document
 
@@ -1082,19 +1087,30 @@ or a choice with no match, makes the binding unusable. A binding sends one type 
 using the chosen type as written. A list or range without a choice is excluded (§12),
 except where OA31-085 sends the member as its text.
 
-Without `contentType`, the media type is OAS's default for the member's property schema
-(OAS §4.8.15.1.1), by the first row that matches. The member's content is its value under
-that media type by the content table (OA31-073), a number or boolean under text being its
-text (OA31-060), JSON as compact JSON text (OA31-063):
+Without `contentType`, select the media type by the first row that matches the member's
+property schema. The member's content is its value under that media type by the content
+table (OA31-073), a number or boolean under text being its text (OA31-060), JSON as compact
+JSON text (OA31-063):
 
 | Property schema (OA31-079) | Media type |
 | --- | --- |
 | Admitting `object` | `application/json` |
 | Admitting `array` | Each item's, from `items` by these rows |
 | Admitting `string`, with `contentEncoding` | `application/octet-stream` |
+| Admitting only `string` apart from `null`, with `format: binary` in a `3.1.0` or `3.1.1` document | `application/octet-stream` |
 | Admitting `string`, `number` or `boolean` | `text/plain` |
 | Admitting every type | `application/octet-stream` |
-| None, or admitting several types | By the value's JSON type, as the first four rows |
+| None, or admitting several types | By the value's JSON type, using the rows for that type apart from the `format: binary` row |
+
+For the `format: binary` row, OAS 3.1.0 §4.8.15.1 gives `application/octet-stream` by its
+catch-all Encoding Object default, where §4.8.14.5 gives `text/plain` for primitives.
+OAS 3.1.1 §4.8.15.3.1 gives `application/octet-stream` in its multipart example for this schema,
+while §4.8.15.1.1's table gives `text/plain` for strings without `contentEncoding`. This
+kind follows the 3.1.0 Encoding Object and the 3.1.1 multipart example for this row. OAS
+3.1.2 §4.8.15.1.1 gives `text/plain` to a string with no `contentEncoding` regardless of
+its `format`. A `multipart/form-data` part taking the `application/octet-stream` default
+carries decoded octets from canonical Base64 with filename `blob` under OA31-073 and
+OA31-082. A URL-encoded field follows OA31-085.
 
 **OA31-079 [pin]** A member's property schema is its entry in the `properties` of the Media Type
 Object's `schema`, read under its effective dialect (OAS §4.8.24.5). The JSON types it admits
@@ -1104,10 +1120,11 @@ type its `$ref` target (§5.4) or one of its `allOf` entries does not admit, and
 that no entry of an `anyOf` or `oneOf` it holds admits. `true` admits every type and `false`
 none. A schema admitting every type takes OA31-078's octet-stream row; otherwise, with `null`
 set aside, one admitting a single type takes that type's row, and one admitting several, or
-`null` alone, the last row. `contentEncoding` counts when the schema or one it so reaches
-declares it, and an array's items are read the same way from the `items` of those schemas,
-taken together as `allOf` entries. A dialect other than OAS's own or JSON Schema 2020-12, or a
-schema admitting no type, makes the request body unusable.
+`null` alone, the last row. `contentEncoding` and, for OA31-078's edition-specific default,
+`format: binary` count when the schema or one it so reaches declares them. An array's items
+are read the same way from the `items` of those schemas, taken together as `allOf` entries.
+A dialect other than OAS's own or JSON Schema 2020-12, or a schema admitting no type,
+makes the request body unusable.
 
 So `anyOf: [{"type": "string", "pattern": "^password$"}, {"type": "null"}]`, FastAPI's login
 form field, is `text/plain`, as `"type": ["string", "null"]` is, while `{}` and a schema
@@ -1115,7 +1132,8 @@ holding only `contentMediaType` admit every type and are `application/octet-stre
 §4.8.15.1.1's "absent" `type` is a schema that leaves the type open, as OAS §4.4.2 omits `type`
 to describe raw binary; the losing reading looks only at a top-level `type` and decodes a
 string that happens to be Base64. Other keywords, such as `enum`, `const` and `not`, narrow
-nothing here, and `format` has no effect on encoding in OAS 3.1 (OAS §4.8.14.3).
+nothing here. `format` affects only the media default OA31-078 names, consistent with its
+use as a Schema Object annotation (OAS 3.1.0 §4.8.24, OAS 3.1.1 and 3.1.2 §4.8.24.3).
 
 **OA31-080 [pin]** In the media branch an array member is one field or part per item, in order, each
 with the media type OA31-078 gives it. A null member or item contributes nothing.

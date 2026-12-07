@@ -36123,5 +36123,494 @@
     "valuesJson": []
    }
   }
+ },
+ {
+  "id": "Q363",
+  "case": "OpenAPI 3.1.0 defaults a binary string member to a file part of decoded octets",
+  "rules": [
+   "OA31-013",
+   "OA31-073",
+   "OA31-078",
+   "OA31-079",
+   "OA31-082"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "required": true,
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "file": {
+                "type": "string",
+                "format": "binary"
+               }
+              },
+              "required": [
+               "file"
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"file\":\"AP8=\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "146"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65223b2066696c656e616d653d22626c6f62220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a00ff0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q364",
+  "case": "OpenAPI 3.1.1 defaults a binary string member to a file part of decoded octets",
+  "rules": [
+   "OA31-013",
+   "OA31-073",
+   "OA31-078",
+   "OA31-079",
+   "OA31-082"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.1",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "required": true,
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "file": {
+                "type": "string",
+                "format": "binary"
+               }
+              },
+              "required": [
+               "file"
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"file\":\"AP8=\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "146"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65223b2066696c656e616d653d22626c6f62220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a00ff0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q365",
+  "case": "OpenAPI 3.1.2 defaults a binary string member to a text part",
+  "rules": [
+   "OA31-013",
+   "OA31-073",
+   "OA31-078",
+   "OA31-079",
+   "OA31-082"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "required": true,
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "file": {
+                "type": "string",
+                "format": "binary"
+               }
+              },
+              "required": [
+               "file"
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"file\":\"AP8=\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "117"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65220d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a4150383d0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q366",
+  "case": "FastAPI-shaped OpenAPI 3.1.0 UploadFile and optional typeless alt_text are octet parts",
+  "rules": [
+   "OA31-013",
+   "OA31-073",
+   "OA31-078",
+   "OA31-079",
+   "OA31-081",
+   "OA31-082"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/upload": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "required": true,
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "$ref": "#/components/schemas/Body_upload_upload_post"
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "components": {
+        "schemas": {
+         "Body_upload_upload_post": {
+          "type": "object",
+          "properties": {
+           "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+           },
+           "alt_text": {
+            "title": "Alt Text"
+           }
+          },
+          "required": [
+           "file"
+          ],
+          "title": "Body_upload_upload_post"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/upload",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"file\":\"AP8=\",\"alt_text\":\"Y2F0\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/upload",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "277"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d22616c745f74657874223b2066696c656e616d653d22626c6f62220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a6361740d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65223b2066696c656e616d653d22626c6f62220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a00ff0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
+  }
  }
 ]

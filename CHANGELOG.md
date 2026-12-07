@@ -415,6 +415,10 @@ covers any meaning it gives the document, not only the meaning of fields, which
   carry every parameter the binding names in `responseMedia` with an equal value.
   Multipart parts declaring `contentEncoding` of `7bit`, `8bit` or `binary`
   in 3.1 and 3.2 carry the octets of the supplied canonical Base64 value.
+  In documents declaring OpenAPI 3.1.0 or 3.1.1, `type: string` with `format: binary`
+  defaults to `application/octet-stream` in the form media branch. Multipart parts
+  carry decoded bytes with filename `blob`. In 3.1.2, `format: binary` alone leaves
+  the string's default at `text/plain`.
   OpenAPI 3.0 uses `format: binary` for octets and excludes `format: byte` multipart parts.
   All three lines refuse a supplied `multipart/form-data` body that yields no part
   as `cannotBeSent`, even when the request body is required.
