@@ -36612,5 +36612,390 @@
     }
    ]
   }
+ },
+ {
+  "id": "Q367",
+  "case": "The optional Operation parameter overrides the required Path Item parameter and is left out of the input",
+  "rules": [
+   "OA31-023",
+   "OA31-029"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": {
+      "type": "object",
+      "properties": {
+       "page": {
+        "type": "integer"
+       }
+      },
+      "additionalProperties": false
+     },
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "$ref": "#/components/parameters/search"
+           },
+           {
+            "name": "page",
+            "in": "query",
+            "schema": {
+             "type": "integer"
+            }
+           }
+          ]
+         },
+         "parameters": [
+          {
+           "name": "q",
+           "in": "query",
+           "required": true,
+           "schema": {
+            "type": "string"
+           }
+          }
+         ]
+        }
+       },
+       "components": {
+        "parameters": {
+         "search": {
+          "name": "q",
+          "in": "query"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "input": {
+       "query": {
+        "page": "page"
+       }
+      }
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"page\":2}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?page=2",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q368",
+  "case": "A value for an optional query parameter with type beside name cannot be sent",
+  "rules": [
+   "OA31-023",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "yesterday",
+            "in": "query",
+            "required": false,
+            "type": "string"
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"query\":{\"yesterday\":\"true\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q369",
+  "case": "A required Operation parameter with neither schema nor content makes the target unusable even when a value is supplied",
+  "rules": [
+   "OA31-023",
+   "OA31-029",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "q",
+            "in": "query",
+            "required": true
+           }
+          ]
+         },
+         "parameters": [
+          {
+           "name": "q",
+           "in": "query",
+           "required": false,
+           "schema": {
+            "type": "string"
+           }
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"query\":{\"q\":\"cat\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "unusable",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q370",
+  "case": "An unresolved Parameter reference makes the target unusable even when no value is supplied",
+  "rules": [
+   "OA31-023",
+   "OA31-135"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "$ref": "#/components/parameters/missing"
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "unusable",
+    "valuesJson": []
+   }
+  }
  }
 ]
