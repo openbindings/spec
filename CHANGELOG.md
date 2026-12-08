@@ -405,7 +405,7 @@ covers any meaning it gives the document, not only the meaning of fields, which
   relative `$self`. References can reach those local identities without a fetch.
   Relative server URLs still need a retrieval URI or caller-supplied base URL.
   The 3.0 and 3.2 candidates now incorporate the 3.1 rules through OA31-135 at
-  `88c24c66`, including the shared charset and integer checks and refusal classes.
+  `3c0330ac`, including the shared charset and integer checks and refusal classes.
   A binding in any of the three lines can name `responseMedia` to request one
   success media type plus the media of responses its `failure` array selects.
   A final 2xx with content in another media type completes with
@@ -431,7 +431,7 @@ covers any meaning it gives the document, not only the meaning of fields, which
   In all three lines, an optional `Accept-Encoding`, `Content-Encoding` or `Content-Length`
   header parameter can be omitted. A value supplied for one cannot be sent.
   A required parameter with one of those names still makes the target unusable.
-  In OpenAPI 3.1, an otherwise usable target can be called without an optional parameter
+  In all three lines, an otherwise usable target can be called without an optional parameter
   that declares neither `schema` nor `content`. Pull leaves it out of the input and names
   it in an OA31-023 notice. Supplying a value for it is refused before sending.
   A required parameter missing both fields or an unresolved Parameter reference still
