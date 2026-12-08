@@ -6,7 +6,7 @@ document differ, the document governs, and the difference is a defect in one of 
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 366 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
+| [`requests.json`](requests.json) | 370 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
 | [`responses.json`](responses.json) | 106 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
@@ -59,13 +59,13 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-020 | pin | Q151, Q187, Q253 |
 | OA31-021 | limit | None |
 | OA31-022 | pin | Q100 |
-| OA31-023 | pin | Q051, Q177, Q312 |
+| OA31-023 | pin | Q051, Q177, Q312, Q367 to Q370 |
 | OA31-024 | convention | Q035, Q037, Q038, Q048, Q162, Q163, Q192, Q219, Q331, Q333 to Q335, Q345, Q347, Q348, Q356 |
 | OA31-025 | convention | Q284 |
 | OA31-026 | pin | Q050, Q250 |
 | OA31-027 | pin | Q245 to Q247, Q251 |
 | OA31-028 | pin | Q147, Q148, Q187 |
-| OA31-029 | pin | Q022, Q230, Q231 |
+| OA31-029 | pin | Q022, Q230, Q231, Q367, Q369 |
 | OA31-030 | pin | Q022 |
 | OA31-031 | pin | Q285 |
 | OA31-032 | incorporated | Q026 |
@@ -171,4 +171,4 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-132 | exclusion | Q054, Q071, Q078, Q307, Q313, Q339, Q350 |
 | OA31-133 | limit | S041, S105 |
 | OA31-134 | convention | None |
-| OA31-135 | convention | Q031, Q036, Q054, Q138, Q176, Q235, Q313, Q318, Q320, Q321, Q323, Q324, Q327, Q332 to Q334, Q338, Q339, Q343, Q344, Q349, Q350, Q352 to Q354, Q356, Q358, Q359 to Q362 |
+| OA31-135 | convention | Q031, Q036, Q054, Q138, Q176, Q235, Q313, Q318, Q320, Q321, Q323, Q324, Q327, Q332 to Q334, Q338, Q339, Q343, Q344, Q349, Q350, Q352 to Q354, Q356, Q358, Q359 to Q362, Q368 to Q370 |

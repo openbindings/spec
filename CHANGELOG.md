@@ -431,6 +431,11 @@ covers any meaning it gives the document, not only the meaning of fields, which
   In all three lines, an optional `Accept-Encoding`, `Content-Encoding` or `Content-Length`
   header parameter can be omitted. A value supplied for one cannot be sent.
   A required parameter with one of those names still makes the target unusable.
+  In OpenAPI 3.1, an otherwise usable target can be called without an optional parameter
+  that declares neither `schema` nor `content`. Pull leaves it out of the input and names
+  it in an OA31-023 notice. Supplying a value for it is refused before sending.
+  A required parameter missing both fields or an unresolved Parameter reference still
+  makes the target unusable.
   `binding-specs/PROJECT-POLICY.md` (PB-01 to PB-04: exact identifiers,
   publication completeness, revisions, JSONata for transforms) governs only
   the project's own `openbindings.*` kinds. The 0.1 operation-graph companion

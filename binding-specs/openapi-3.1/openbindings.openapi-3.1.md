@@ -430,12 +430,15 @@ recommends where it leaves the choice open.
 **OA31-023 [pin]** A defect stays with the declaration that owns it: an unresolvable reference, a
 malformed declaration or a missing field makes only that declaration unusable, and only
 what depends on it is refused. A declaration is malformed only by a defect in a field this kind
-reads; fields it does not read, fields OAS does not define included, are ignored, so an unknown
-field or a wrong `summary` changes nothing. A target depends on its Paths entry and Path Item
-chain, its Operation Object, its effective parameters, its request body when content is sent,
-the server it elects, and its Response Objects' media keys (OA31-105). An unusable server is
-never elected but still counts as effective (§11.4). A defective security scheme disables only
-the alternatives that name it (OA31-098).
+reads; fields it does not read, fields OAS does not define included, are ignored, so a `type`
+beside a parameter's `name` supplies no schema and a wrong `summary` changes nothing.
+A target depends on its Paths entry and Path Item chain, its Operation Object, its effective
+parameters, its request body when content is sent, the server it elects, and its Response
+Objects' media keys (OA31-105). A target can be used without an effective optional parameter
+(OA31-029, OA31-055) whose only defect is that it declares neither `schema` nor `content`,
+but a value supplied for that parameter cannot be sent.
+An unusable server is never elected but still counts as effective (§11.4). A defective security
+scheme disables only the alternatives that name it (OA31-098).
 
 ## 6. Binding data and target
 
@@ -1850,9 +1853,11 @@ for any other invocation surface.
 
 **Targets offered.** A pull reads a source to list what it offers as operations and
 bindings: here, the targets of §6.2. An operation with callbacks is offered, its callbacks
-disclosed as not represented. The rest of
-pull's projection is the implementation's; a puller writing natural inputs can gather a
-write operation's body with `"*"`.
+disclosed as not represented. For a target offered without an optional parameter under
+OA31-023, pull leaves that parameter out of the input. Its notice gives the parameter's
+name and location, cites OA31-023 and says the caller cannot send a value for it.
+The rest of pull's projection is the implementation's. A puller writing natural inputs
+can gather a write operation's body with `"*"`.
 
 **Binding invocation.** In the binding invoker's realization, a refusal is `ERR_REFUSED`,
 asserting no observable effect of the operation, and context required is
