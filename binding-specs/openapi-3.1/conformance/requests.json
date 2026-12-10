@@ -44431,5 +44431,253 @@
     "valuesJson": []
    }
   }
+ },
+ {
+  "id": "Q436",
+  "case": "A supplied value fills its parameter under another name of the Paths key, so the held key is not sent",
+  "rules": [
+   "OA31-069",
+   "OA31-091",
+   "OA31-098"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items?a=pre-{k}": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "a": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "k",
+            "in": "query",
+            "schema": {
+             "type": "string"
+            }
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "a": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items?a=pre-{k}",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"query\":{\"k\":\"mine\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example": {
+     "a": "held"
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?a=pre-mine",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q437",
+  "case": "Another object that emits the name of a key supplies nothing for it, so both pairs are sent",
+  "rules": [
+   "OA31-059",
+   "OA31-069",
+   "OA31-098"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "a": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "k",
+            "in": "query",
+            "schema": {
+             "type": "string"
+            }
+           },
+           {
+            "name": "filter",
+            "in": "query",
+            "schema": {
+             "type": "object",
+             "additionalProperties": {
+              "type": "string"
+             }
+            }
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "a": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"query\":{\"filter\":{\"k\":\"mine\"}}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example": {
+     "a": "held"
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?k=held&k=mine",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
  }
 ]
