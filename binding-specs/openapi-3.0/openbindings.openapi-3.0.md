@@ -23,9 +23,9 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 
 **OA30-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `3c0330acf059` of this repository: the revision whose
+document here, as it stands at commit `fc1f7be15caf` of this repository: the revision whose
 bytes have SHA-256
-`f22ac41e8cce887b552da3b2d03b4078d7af5903dd3e4824ba290b41745d046d`. Its rules OA31-003
+`5693e035eef6f215cae1af0553e3fdcace84403ca801cbc5cf7f573fc8c723fc`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference; that rule governs where
 the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -196,8 +196,9 @@ branch: every member takes the media branch (OA31-078), and no part is a style-b
 (OA31-077, OA31-082). OA31-082's `cannotBeSent` refusal for a supplied body that yields no
 part applies here, even when the request body is required.
 
-**OA30-016 [pin]** For a multipart member with a `contentType` list or range, OA31-078
-governs the binding's `partMedia` choice. A media-branch member without a `contentType`
+**OA30-016 [pin]** OAS §4.7.15.1.1 admits a `contentType` list or range. OA31-078
+governs the concrete type of a multipart part and the representation of a URL-encoded
+member, including when all listed types write it alike. A member without `contentType`
 takes OAS 3.0.4's default for its property schema (§4.7.15.1.1) in place of OA31-078's
 table, by the first row that matches:
 
@@ -248,11 +249,13 @@ content-based serialization to RFC 1866 §8.2.1 and names the URL Standard's §5
 superseding RFC 1738 for it; and Appendix E.3.1, under which an implementation needing
 historical interoperability follows RFC 1738, whose §2.2 counts `~` unsafe.
 
-**OA30-019 [exclusion]** In place of OA31-084, a `multipart/form-data` part whose schema declares
-`format` `byte` cannot be sent, the schema being the member's property schema or, for a member
-whose value is an array, its `items`, whatever `type` they declare: OAS §4.7.15.3 equates it with a
-`Content-Transfer-Encoding: base64` part header, which RFC 7578 §4.7 deprecates. A
-demonstrated need would admit it.
+**OA30-019 [pin]** OAS §4.7.15.3 equates `format: byte` on a multipart field with
+a `Content-Transfer-Encoding: base64` part header. In place of OA31-084, send the
+supplied Base64 text unchanged with that header once, despite RFC 7578 §4.7's
+recommendation against it. Read `format` from the property schema or, for an array
+value, its item schema, under OA30-017, whatever `type` it declares. OA31-082
+governs the other part headers. Pull names the part and header and explains that a
+service expecting raw octets should declare `format: binary`.
 
 **OA30-020 [pin]** In place of OA31-085, in `application/x-www-form-urlencoded`, a text
 format that carries binary only as encoded text (OAS §4.4.2, §4.7.15.2.2), a media-branch
@@ -292,16 +295,11 @@ A scheme whose `type` is `mutualTLS` is malformed, so an alternative naming it i
 
 ### 4.6 Exclusions and limits
 
-**OA30-025 [exclusion]** OA31-132's table applies with three rows changed. Its first row
-excludes documents of OpenAPI lines other than 3.0, OpenAPI 2.0 and 3.1 included (OA30-002,
-OA30-008), and nothing admits them: each line is its own kind, and a 2.0 description is
-converted to 3.0. OA30-019 replaces the multipart `contentEncoding` row with its
-exclusion for `format` `byte`. The `contentType` list or range row excludes a media-branch
-member when the binding supplies no choice under OA31-078, except a member OA30-020
-sends as its text. The row for undefined style combinations covers a
-`style: deepObject` parameter with `explode` absent or false
-(OAS §4.7.12.2.2, OA31-059). A call supplying a value for that parameter cannot be sent.
-The refusal names `explode: true` as the fix.
+**OA30-025 [exclusion]** OA31-132's first row excludes documents of OpenAPI lines
+other than 3.0 (OA30-002, OA30-008). Each line has its own kind. For URL-encoded
+members OA30-020 governs declared encoded text under OA31-078. OAS §4.7.12.2.2
+leaves `deepObject` with `explode` absent or false undefined. OA31-059 reads it
+as exploded and supplies the same `arrayFormat` choices as for the 3.1 line.
 
 **OA30-026 [limit]** OA31-133 applies with one item changed: a form property schema of
 `type` `string` with `format` `binary` makes its member `application/octet-stream`, so a
@@ -361,7 +359,7 @@ OA30-007 on are the differences.
 | OA30-016 | pin | §4.7.15.1.1 | Replaces OA31-078's default table |
 | OA30-017 | pin | §4.7.23.1, §4.7.24, §4.7.24.2.1 | Replaces OA31-079 |
 | OA30-018 | pin | Appendix E.1, E.3, E.3.1 | Grounds OA31-081 |
-| OA30-019 | exclusion | §4.7.15.3 | Replaces OA31-084 |
+| OA30-019 | pin | §4.7.15.3 | Replaces OA31-084 |
 | OA30-020 | pin | §4.4.2, §4.7.15.2.2 | Replaces OA31-085 |
 | OA30-021 | pin | §4.7.6.1 | Changes OA31-089 |
 | OA30-022 | pin | §4.7.5.1, §4.7.8.1 | Grounds OA31-090 |

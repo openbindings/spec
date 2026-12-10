@@ -22,9 +22,9 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `3c0330acf059` of this
+document here, as it stands at commit `fc1f7be15caf` of this
 repository, the revision whose bytes have SHA-256
-`f22ac41e8cce887b552da3b2d03b4078d7af5903dd3e4824ba290b41745d046d`. Its rules OA31-003
+`5693e035eef6f215cae1af0553e3fdcace84403ca801cbc5cf7f573fc8c723fc`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -196,8 +196,10 @@ fields. More than one effective `querystring`, or one alongside any effective
 same parameter at Path Item level under OA31-029.
 The supplied parameter value is a form object serialized under §9.4 of the 3.1
 document as changed here, without an outer pair or a second pass of percent-encoding.
-For this location OA31-069 and OA31-091 append `?` whenever a form object is supplied,
-even when it serializes to zero octets. An absent optional parameter appends nothing.
+With no query in the Paths key, OA31-069 and OA31-091 append `?` whenever a form
+object is supplied, even when it serializes to zero octets. Where the key supplies
+pairs, append any form pairs after them with `&`. An absent optional parameter adds
+nothing.
 An absent required parameter or a supplied non-object, including null, cannot be sent.
 Under OA31-098 a query API key makes a security alternative unusable for this
 target, even when the `querystring` is optional or omitted. A different reading
@@ -312,8 +314,9 @@ OAS §4.15.1.1's row for an absent `type`.
 **OA32-021 [pin]** In OA31-033's automatic media election, discard excluded
 representations only when proposing a concrete type from the remaining usable keys.
 For either an automatic proposal or explicit `media`, apply OA31-033's specificity
-comparison to the original map, including keys with unusable or excluded values.
-Send only if the unique winning declaration is usable and admits the selected type.
+comparison to all well-formed keys, including keys with unusable or excluded values.
+For a sole malformed key, explicit `media` selects that entry under OA31-033.
+In either case the selected representation must be usable under this kind.
 Do not fall back to a less specific key.
 When content is to be read under OA31-119 and OA31-120, a received media type named
 in the sequential-media exclusion is unreadable under OA31-117, even if undeclared.
@@ -340,12 +343,13 @@ therefore takes the ordinary 401 path.
 This gives effect to OAS §4.27.1's recommendation and lets a caller select an API's
 deprecated scheme.
 
-**OA32-024 [pin]** A Paths key must satisfy OAS §4.8.2's path-template
-grammar, and each template expression can appear only once. An empty interior segment,
-a non-ASCII literal that was left unescaped, a malformed template or a repeated
-expression makes the key's targets unusable (OA31-023 and OA31-027). OA31-027's
-guard still scans the whole key, including `?`, `#` or backslash inside braces.
-The grammar itself permits those characters in expression names.
+**OA32-024 [pin]** OAS §4.8.2's path-template grammar has no query or fragment
+component. This kind tolerates both in a Paths key under OA31-027 and OA31-091.
+Read component delimiters outside template expressions. Percent-encode literal
+characters the URL cannot carry raw as in OA31-091. The path component otherwise
+follows the grammar. An empty interior segment, malformed template, repeated
+expression or backslash makes the target unusable. A `?` or `#` inside an expression
+name also makes the target unusable, although the grammar admits both there.
 
 **OA32-025 [convention]** A Server Object whose URL template fails OAS §4.6's
 server-url-template grammar or repeats the same server variable is unusable. It
@@ -358,16 +362,12 @@ that member.
 ### 4.6 Exclusions and limits
 
 **OA32-026 [exclusion]** Replace the first row of OA31-132's table with the same
-line restriction for 3.2. Replace its rows for multipart requests other than form-data,
-one value per streamed event, and nested or undefined style values with the corresponding
-rows below. Keep the other rows, including the part-name and transfer-encoding limits.
-OA31-082 to OA31-085 and OA31-133 still govern part headers and filenames. For a named
-multipart member on the media branch, the binding's `partMedia` entry selects a type
-from a `contentType` list or range under OA31-078 (OAS §4.15.4.1). That check uses the
-Encoding entry `partMedia` names even when the member is absent, which OA32-019's rule to
-ignore unused entries does not change. The standalone candidate's `propertyMedia`
-context supplies no choice. The ground for OA31-084's transfer-encoding exclusion is
-OAS §4.15.4.2.
+line restriction for 3.2. Replace its rows for multipart requests other than form-data
+and one value per streamed event with the corresponding rows below. Keep the other
+rows, including the part-name limit. OA31-082 to OA31-085 and OA31-133 govern part
+headers and filenames. OAS §4.15.1.1 allows media lists and ranges. OA31-078 governs
+`partMedia` for named multipart and URL-encoded members. Check the named Encoding entry
+even when the member is absent. OA31-084 applies on the grounds of OAS §4.15.4.2.
 When at least one Encoding field applies to the media, `encoding` cannot coexist
 with `prefixEncoding` or `itemEncoding` (OAS §4.14.1), including in a URL form used as
 a whole query. Once the declaration passes this check, ignore fields inapplicable to the
@@ -382,7 +382,6 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | Structured decoding of named or positional form responses. Ordinary parameters whose `content` is `application/x-www-form-urlencoded` or `multipart/form-data`. | OA31-063 and OA31-121, OA32-014 | A structured form value mapping for these positions, including per-name arrays in wire order and schema-directed positional decoding (OAS §§4.14.1, 4.14.5.1 and 4.14.5.2). The whole-query form in OA32-014 is supported. Received non-sequential forms retain OA31-121's text-with-charset or Base64 carriage. |
 | Sending modeled `application/linkset` selected by a Media Type Object, including a header parameter. Compare by media essence. | OA32-032, OA31-063 and OA31-073 | A conversion from the JSON link model to RFC 9264 text, with its HTTP field syntax for header uses (OAS §4.21.2) |
 | Dynamic property schema selection, optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
-| Undefined style combinations and nested style values. For `deepObject`, the new `n/a` in the `explode` column means the flag has no effect. | OA31-059 and OA32-031 | A specified serialization for the remaining undefined cases |
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
 | `querystring` media other than form-urlencoded. | OA32-014 | A whole-query serialization for the additional media type, including delimiter handling |
 | Security Requirement keys resolved as URIs. | OA32-022 | Credential keys and authorization rules for referenced scheme identities |
@@ -392,8 +391,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 **OA32-027 [limit]** OA31-133 applies with its cookie item modified. Form or content
 cookies retain the one-pair limit. A cookie-style parameter can emit several pairs
 (OA32-015). A form property schema that admits every type under OA32-020 takes
-OA31-078's octet-stream default. OA31-027 still excludes the
-template names listed in OA32-024. Neither Server `name`, Example
+OA31-078's octet-stream default. Neither Server `name`, Example
 Object `dataValue` and `serializedValue`, Tag `parent`, `kind` and `summary`, nor
 Response `summary` is read by this kind. Fixed fields and entries in normative maps or
 patterns are still checked when used (OA31-023). OAS §5 describes extension fields.
@@ -415,17 +413,18 @@ application/octet-stream for a schema with absent `type`.
 
 **OA32-030 [pin]** In place of OA31-080's media-only array rule, use OA32-019.
 Keep OA31-061's undefined-value handling in the style branch and OA31-080's null
-omission in the media branch. Retain OA31-059's refusal of a nested null or collection
-inside a styled item. Under OA31-076 and OA31-077 the style branch for an array item
-must produce one field or part with the original member's name, or the value cannot
-be sent. This check does not restrict expansion of a top-level non-array object
+omission in the media branch. Apply OA31-059 after OA32-019's per-item selection.
+OAS §4.14.5.1 requires one encoded value with the original name per array item.
+A form that would rename or split that item cannot carry it. This restriction
+does not apply to the expansion of a top-level non-array object
 member. Under OA31-078's media defaults a nested array at the item level is
 `application/json` as one field or part (OAS §4.15.1.1). Keep OA31-081's field and
 part order.
 
 **OA32-031 [pin]** Apply the location, style and value types in OAS §4.12.3 to
 schema-based parameters under OA31-058 and OA31-070, and the query combinations to
-the Encoding style branch under OA31-076. A forbidden effective parameter declaration
+the Encoding style branch under OA31-076, with the OA31-059 readings below.
+A forbidden effective parameter declaration
 is defective under OA31-023. A supplied value of a type the selected style does not
 admit cannot be sent. A forbidden style or style/type combination for a used
 Encoding Object makes the selected form unsendable for that invocation, whether it
@@ -436,12 +435,12 @@ Under OA32-019 the table applies to each item of a top-level array member. A
 scalar item therefore cannot use `spaceDelimited` or `pipeDelimited`, which only
 admit an array or object. This follows OAS §4.14.5.1's per-item rule. The other
 reading would apply the style to the whole array as under OA31-076 in 3.1.
-For `deepObject`, omitted, false and true `explode` all have the
-same effect (OAS §§4.12.2.2, 4.12.6 and 4.15.1.2). The `n/a` for the flag in the
-example row applies only to the flag, so OA31-059's refusal for absent or false `explode`
-does not apply. OA31-059 still excludes nested property values. OA31-061's omission pin
-continues. The undefined column now gives `empty` for matrix and label, and `color=` for form
-and cookie.
+For `deepObject`, OAS §§4.12.2.2, 4.12.6 and 4.15.1.2 give the same effect
+to omitted, false and true `explode`. Apply OA31-059 to primitive values, arrays
+and nested shapes for which the style gives no representation. These tolerances
+also apply to a query-style form member after per-item selection. OA31-061 governs
+undefined top-level values. The undefined column gives `empty` for matrix and
+label, and `color=` for form and cookie.
 
 **OA32-032 [incorporated]** A header parameter named `Link` (ASCII case-insensitive)
 cannot use `application/linkset+json` content (OAS §4.21.2). Treat that as a

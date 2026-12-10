@@ -5244,11 +5244,10 @@
   },
   {
     "id": "Q32-054",
-    "case": "Nested deep-object property values remain outside the style domain",
+    "case": "A nested array under deepObject uses the chosen form",
     "rules": [
       "OA32-031",
-      "OA31-059",
-      "OA31-132"
+      "OA31-059"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -5282,7 +5281,15 @@
                         "in": "query",
                         "style": "deepObject",
                         "schema": {
-                          "type": "object"
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer"
+                              }
+                            }
+                          }
                         },
                         "explode": true
                       }
@@ -5300,7 +5307,12 @@
           "source": "api",
           "data": {
             "path": "/items",
-            "method": "get"
+            "method": "get",
+            "arrayFormat": {
+              "query": {
+                "q": "indices"
+              }
+            }
           }
         }
       }
@@ -5315,13 +5327,27 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "excluded",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?q%5Bx%5D%5B0%5D=1",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
     }
   },
   {
@@ -8176,7 +8202,7 @@
   },
   {
     "id": "Q32-086",
-    "case": "A scalar is not an admitted deep-object parameter value",
+    "case": "A primitive under deepObject sends a single named pair",
     "rules": [
       "OA32-031",
       "OA31-059"
@@ -8213,7 +8239,7 @@
                         "in": "query",
                         "style": "deepObject",
                         "schema": {
-                          "type": "object"
+                          "type": "integer"
                         },
                         "explode": true
                       }
@@ -8246,13 +8272,27 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "cannotBeSent",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?q=1",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
     }
   },
   {
@@ -11374,13 +11414,11 @@
   },
   {
     "id": "Q32-119",
-    "case": "A second multipart item declares both binary and base64 beyond prefixItems and excludes the request",
+    "case": "Conflicting binary and base64 declarations make the multipart part unusable",
     "rules": [
       "OA32-019",
       "OA32-020",
-      "OA32-026",
       "OA31-084",
-      "OA31-132",
       "OA31-135"
     ],
     "obi": {
@@ -11497,7 +11535,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
-        "refusal": "excluded",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
@@ -13242,5 +13280,104 @@
     "valuesJson": []
    }
   }
- }
+ },
+  {
+    "id": "Q32-137",
+    "case": "The exact Paths key retains a query and fragment outside the path grammar",
+    "rules": [
+      "OA32-024",
+      "OA31-027",
+      "OA31-031",
+      "OA31-091"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items?q={q}#search": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "query",
+                        "style": "deepObject",
+                        "schema": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items?q={q}#search",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"query\":{\"q\":{\"x\":1}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?q%5Bx%5D=1",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  }
 ]
