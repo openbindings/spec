@@ -881,7 +881,9 @@ equal `header` slots, makes the binding unusable.
 **OA31-055 [pin]** An absent member contributes nothing, and neither does a parameter with
 `schema` whose value is undefined (OA31-061). An absent or undefined required parameter (every
 path parameter, and any with `required: true`), an absent `body` whose Request Body Object has
-`required: true`, and a `body` for a target without one cannot be sent. `allowEmptyValue`
+`required: true`, and a `body` for a target without one cannot be sent. A required
+parameter that is also an API key can take its value from context instead
+(OA31-098). `allowEmptyValue`
 changes nothing sent: a present empty string is sent as written. A literal pair in the Paths
 key supplies its query parameter under OA31-091.
 
@@ -894,7 +896,7 @@ These conditions side by side:
 | An input a member map cannot place | A declared input member with no slot or rest slot | A supplied unplaced member or a non-object input |
 | Content for a target without a Request Body Object | A `body` slot | A `body` member |
 | Two equal header names | Two `header` slots | Two `header` members |
-| A required parameter without a value | Not checked: values arrive with the input | An absent or undefined required parameter not supplied by a literal pair |
+| A required parameter without a value | Not checked: values arrive with the input | An absent or undefined required parameter that neither a literal pair nor context supplies |
 
 **OA31-056 [pin]** The kind inspects declared shapes to select a serialization (OA31-059,
 OA31-078, OA31-079). It does not evaluate a request value against its schema: an input value is not validated, a `default` supplies
@@ -1379,8 +1381,8 @@ resolution. Build the target URL as follows.
    outside template expressions, before expanding them. Append only the expanded path component.
 3. Start the query with the key's pairs in order. A literal pair whose decoded name
    is a declared query parameter supplies that parameter, including a required one.
-   It takes no input slot or native request member. Under OA31-098 the decoded
-   name of any literal pair counts as a declared query parameter name.
+   It takes no input slot or native request member. Any literal pair also makes a
+   query API key of its decoded name unusable (OA31-098).
    If a pair's decoded name is the name of its `in: query` expression, place
    that parameter's serialized pairs there. Otherwise expand the expression
    in place, for both `in: path` and `in: query`. Keep the surrounding text
@@ -1458,7 +1460,7 @@ satisfied", all schemes of that entry must be, and `{}` is anonymous access (OAS
 §4.8.10.1, §4.8.30).
 
 **OA31-097 [pin]** All schemes of the elected alternative apply. Only their credentials
-are sent. Alternatives with the same set of scheme names are one
+are sent, with any a required parameter takes under OA31-098. Alternatives with the same set of scheme names are one
 election for sending, since scopes do not change credential placement. For sign-in,
 take the scopes from one Security Requirement Object (OA31-131). An absent or empty effective security has
 one alternative, the anonymous one.
@@ -1469,7 +1471,19 @@ same field are one group: bearer (HTTP bearer, OAuth 2 or OpenID Connect), basic
 or an API key with the same location and name. Header names compare ignoring ASCII
 case. A credential under any name of the group satisfies it. Send its field once.
 If values held for a group of the elected alternative differ, the request cannot
-be sent. Name the conflicting schemes without their values. An alternative is unusable when:
+be sent. Name the conflicting schemes without their values.
+
+An effective parameter with the location and name of an API key of the effective
+security is the same field, and the description lets either supply it. A value the native
+request gives the parameter is sent as the parameter, whatever alternative is elected,
+and satisfies the key's group. Without one, the key's credential takes the parameter's
+place in the order of fields, in the form OA31-101 gives. The credential comes from the
+elected alternative or, when the parameter is required and that alternative has no such
+key, from the other schemes of the effective security with that field, whose values
+cannot differ either. The field is sent once, and a credential the native request's
+value replaces is not read.
+
+An alternative is unusable when:
 
 - a name in it resolves to no security scheme (§5.4);
 - it names an `http` scheme whose `scheme`, compared ignoring case, is neither `basic` nor
@@ -1482,21 +1496,26 @@ be sent. Name the conflicting schemes without their values. An alternative is un
   OA31-108, names a field the kind owns, or is `Content-Language` or
   `Content-Location`, which a method change removes (OA31-114);
 - two of its schemes would place different credential forms in the same field;
-- one of its credentials would share a name with a declared parameter of its location.
+- one of its query API keys has the decoded name of a literal pair in the Paths key
+  (OA31-091).
 
 **OA31-099 [pin]** A credential of the elected alternative that would share a name only the
 input's values emit (an exploded object's members, query names after form decoding)
-makes the request one that cannot be sent. Election never depends on the input value.
+makes the request one that cannot be sent. Election depends on the input value only
+where a parameter is also an API key (OA31-098).
 
 **OA31-100 [configuration point]** The alternative is elected at the destination origin in this
 order:
 
 1. Context `security` elects the usable alternative whose scheme set it names, `[]` the
-   anonymous one; naming none, it elects nothing and step 4 applies.
+   anonymous one; naming none, it elects nothing and step 5 applies.
 2. Otherwise, of the usable alternatives that need credentials and no `mutualTLS`, the
-   only one whose every credential group has a credential under the destination origin (§11.2).
-3. Otherwise, when none is satisfied, the anonymous alternative if it exists.
-4. Otherwise context is required when some usable alternative exists (§11.4), and the
+   first whose every group's field is a parameter that is required or that the native
+   request supplies (OA31-098). Electing it adds no field to the request.
+3. Otherwise, of the same alternatives, the only one whose every group has a supplied
+   parameter or a credential under the destination origin (§11.2).
+4. Otherwise, when none is satisfied, the anonymous alternative if it exists.
+5. Otherwise context is required when some usable alternative exists (§11.4), and the
    invocation is refused when none does.
 
 **OA31-101 [pin]** A credential takes its scheme's form and placement:
@@ -1766,7 +1785,8 @@ endpoint's 401 and a domain-level 403 are answers, except that a 401 requires co
 never reaches `failure`, when both of these hold:
 
 - the target's effective security has an alternative, usable at the destination origin,
-  that needs credentials and no `mutualTLS`; and
+  that needs no `mutualTLS` and needs a credential the native request did not supply
+  (OA31-098); and
 - the 401 answers the invocation's first request, with no redirect followed, and either
   its method is safe (RFC 9110 §9.2.1: `GET`, `HEAD`, `OPTIONS`, `TRACE`), so whatever was
   resent requested no effect, or the implementation can establish that no earlier
@@ -1860,6 +1880,10 @@ the last; a context that lets the invocation proceed holds what the second colum
 | The elected alternative lacks a credential | A credential under any name of each missing group under the destination origin |
 | A 401 under §10.4 | `security` naming one usable alternative that needs credentials, and one credential per group under the destination origin |
 
+In every case a parameter the native request supplies leaves its group nothing to ask
+for, and a required parameter that is also an API key and has no supplied value needs a
+credential as a missing group does (OA31-098).
+
 **OA31-131 [convention]** A context that proceeds keeps the choices already made, such as
 `server`, except as §10.4 supersedes the security election. A challenge asks once per
 credential group and accepts any name in it. For authorization code sign-in, use the
@@ -1939,6 +1963,8 @@ hostile; context and the host belong to the caller. The rules cited carry the fo
   host only on a direct connection to a loopback address, so a configured proxy, or a
   `localhost` that resolves elsewhere, makes the bearer alternative unusable rather than
   sending the token in clear. Basic credentials and API keys travel in clear over `http`.
+- **A key can be an input.** Where a parameter is also an API key (OA31-098), a caller
+  that supplies it as input puts a secret wherever the operation's input is kept or shown.
 - **Query API keys sit in URLs**, which logs keep; a document can move a key from a header
   to the query, and a server repeating a key in a `Location` discloses it. Diagnostics and
   logs hold no credential and no URL carrying one.
@@ -1989,6 +2015,10 @@ Pull never writes such a binding. Its `--check` fails even for a kept binding, a
 `--keep` refuses it. Every invocation through the binding is refused before sending.
 The rest of pull's projection is the implementation's. A puller writing natural inputs
 can gather a write operation's body with `"*"`.
+
+For a parameter that is also an API key (OA31-098), pull offers an input member that is
+not required and says that a held credential supplies it when the caller does not.
+Diagnostics treat its value as a credential whichever supplied it.
 
 For equal templates, query or fragment components and encoded literals, pull names
 the keys, explains their reading and shows an example URL. It leaves a query
