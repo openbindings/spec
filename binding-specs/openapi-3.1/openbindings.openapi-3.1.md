@@ -1475,9 +1475,11 @@ be sent. Name the conflicting schemes without their values.
 An effective parameter with the location and name of an API key of the effective
 security is the same field, and the description lets either supply it:
 
-- A value of the native request that emits a field of that name, or a literal pair in the
-  Paths key, supplies the key's group. It is sent as the parameter, whatever alternative
-  is elected, and a credential held for the group is neither compared nor sent.
+- A value the native request gives that parameter, wherever the Paths key places it
+  (OA31-091), or a literal pair of that name in the Paths key, supplies the key's group.
+  It is sent as the parameter, whatever alternative is elected, and a credential held for
+  the group is neither compared nor sent. Another parameter whose value emits the same
+  name supplies nothing for the group: both are sent (OA31-059).
 - A parameter whose value is absent or undefined takes the credential as its value when
   it is required or the elected alternative needs the key. The request is then the one
   the same value in the native request would make: its place, serialization and checks
