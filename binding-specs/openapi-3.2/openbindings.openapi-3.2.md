@@ -22,9 +22,9 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `fc1f7be15caf` of this
+document here, as it stands at commit `da18ce3c472b` of this
 repository, the revision whose bytes have SHA-256
-`5693e035eef6f215cae1af0553e3fdcace84403ca801cbc5cf7f573fc8c723fc`. Its rules OA31-003
+`aa16e2ca4460d097e84279536a11bf9c910504a7a8cd8e9ec06678e0ad3e94ac`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -196,6 +196,9 @@ fields. More than one effective `querystring`, or one alongside any effective
 same parameter at Path Item level under OA31-029.
 The supplied parameter value is a form object serialized under §9.4 of the 3.1
 document as changed here, without an outer pair or a second pass of percent-encoding.
+In OA31-024's table and schema, `arrayFormat` also admits a `querystring`
+member with the same schema as `body`. Its keys name style-branch members of
+this form directly.
 With no query in the Paths key, OA31-069 and OA31-091 append `?` whenever a form
 object is supplied, even when it serializes to zero octets. Where the key supplies
 pairs, append any form pairs after them with `&`. An absent optional parameter adds
@@ -257,8 +260,8 @@ Apply it to the entire value of a non-array member or of an item, even when the
 item is itself an array. This selection precedes both branches (OAS §4.15).
 OA32-030 applies the kind's omission and style limits.
 
-**OA32-020 [pin]** For named forms, replace OA31-079's schema selection. Inspect the
-form schema and all schemas reached through `$ref` or `allOf` (OAS §4.24.4.2). Search for
+**OA32-020 [pin]** For named forms, replace OA31-079's schema selection.
+OA31-059 keeps its own reading of declared shapes. Inspect the form schema and all schemas reached through `$ref` or `allOf` (OAS §4.24.4.2). Search for
 the member's exact `properties` entry in each schema independently. For an array member,
 inspect its applicable property schemas through those same keywords. For each such schema
 take the schema at the item's index in `prefixItems`, or that schema's `items` if the
@@ -415,7 +418,9 @@ application/octet-stream for a schema with absent `type`.
 Keep OA31-061's undefined-value handling in the style branch and OA31-080's null
 omission in the media branch. Apply OA31-059 after OA32-019's per-item selection.
 OAS §4.14.5.1 requires one encoded value with the original name per array item.
-A form that would rename or split that item cannot carry it. This restriction
+A form that would rename or split that item cannot carry it. If no form can
+carry a declared item, the member takes no entry. Omitting that member does not invalidate the
+binding. A supplied value for it cannot be sent. This restriction
 does not apply to the expansion of a top-level non-array object
 member. Under OA31-078's media defaults a nested array at the item level is
 `application/json` as one field or part (OAS §4.15.1.1). Keep OA31-081's field and
@@ -515,7 +520,13 @@ a convention of OpenBindings or of the kind.
 | OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024 and OA31-027. |
 | OA32-028 | pin | §4.17.1 | Changes OA31-023 and OA31-105. Applies OA31-118 and OA31-121. |
 | OA32-029 | incorporated | §4.14.5.1 and §4.15.4 | Applies OA31-023, OA31-073 and OA31-078 without a required schema |
-| OA32-030 | pin | §4.14.5.1 and §4.15.1.1 | Changes OA31-076 to OA31-080. Applies OA31-059, OA31-061 and OA31-081. |
+| OA32-030 | pin | §4.14.5.1 and §4.15.1.1 | Changes OA31-059 and OA31-076 to OA31-080. Applies OA31-061 and OA31-081. |
 | OA32-031 | pin | §§4.12.2.2, 4.12.3, 4.12.6, 4.14.5.1 and 4.15.1.2 | Changes OA31-058, OA31-059, OA31-061, OA31-070, OA31-076 and OA31-077. Applies OA31-023. |
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
 | OA32-033 | pin | §§4.9.1 and 4.10.1 | Adds a send check to OA31-057 and applies OA31-098 and OA31-099. |
+
+## 14. Realization through the project's interfaces (informative)
+
+Pull keeps a member that no form can carry under OA32-030 in the offered
+operation, discloses that a supplied value cannot be sent and writes no
+`arrayFormat` entry for it.

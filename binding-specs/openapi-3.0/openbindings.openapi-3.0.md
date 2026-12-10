@@ -23,9 +23,9 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 
 **OA30-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `fc1f7be15caf` of this repository: the revision whose
+document here, as it stands at commit `da18ce3c472b` of this repository: the revision whose
 bytes have SHA-256
-`5693e035eef6f215cae1af0553e3fdcace84403ca801cbc5cf7f573fc8c723fc`. Its rules OA31-003
+`aa16e2ca4460d097e84279536a11bf9c910504a7a8cd8e9ec06678e0ad3e94ac`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference; that rule governs where
 the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -198,7 +198,7 @@ part applies here, even when the request body is required.
 
 **OA30-016 [pin]** OAS §4.7.15.1.1 admits a `contentType` list or range. OA31-078
 governs the concrete type of a multipart part and the representation of a URL-encoded
-member, including when all listed types write it alike. A member without `contentType`
+member. A member without `contentType`
 takes OAS 3.0.4's default for its property schema (§4.7.15.1.1) in place of OA31-078's
 table, by the first row that matches:
 
@@ -220,8 +220,9 @@ are OAS 3.0.4 Schema Objects (§4.7.24): a Reference Object in place of one is f
 (OA30-010) and the members beside its `$ref` are ignored; `type` is a string naming one
 type (§4.7.24.1); and `nullable` admits `null` without changing the type (§4.7.24.2).
 Schema Objects have no dialect to choose, so `jsonSchemaDialect` and `$schema` carry no
-meaning. Wherever this kind reads a property or item schema's `type` or `format`
-(OA30-016, OA30-019, OA30-020, OA30-026), they are those the schema states and those
+meaning. OA31-059 reads declared shapes under its own rule. For media selection
+and binary carriage, a property or item schema's `type` and `format`
+(OA30-016, OA30-019, OA30-020, OA30-026) are those the schema states and those
 the entries of its `allOf` state, each entry read in the same way, a Reference Object
 among them followed as above, and each schema read once. Types that differ are
 intersected, `integer` lying within `number`. An array's items are read from the
@@ -254,13 +255,15 @@ a `Content-Transfer-Encoding: base64` part header. In place of OA31-084, send th
 supplied Base64 text unchanged with that header once, despite RFC 7578 §4.7's
 recommendation against it. Read `format` from the property schema or, for an array
 value, its item schema, under OA30-017, whatever `type` it declares. OA31-082
-governs the other part headers. Pull names the part and header and explains that a
-service expecting raw octets should declare `format: binary`.
+and OA31-083 govern the other part headers. A transfer header whose schema
+requires `base64` has the same effect as `format: byte`, including for the
+default media type. A header schema that disallows the declared coding makes
+the part unusable.
 
 **OA30-020 [pin]** In place of OA31-085, in `application/x-www-form-urlencoded`, a text
 format that carries binary only as encoded text (OAS §4.4.2, §4.7.15.2.2), a media-branch
 member or item whose schema, taken as OA30-019 takes it, declares `format` `byte` is sent as
-its own text, whatever its `contentType` names, a list or range included: OAS §4.4.2 uses
+its own text, after any choice OA31-078 requires: OAS §4.4.2 uses
 `byte` for binary data embedded in a text format, and its §4.7.15.2.2 example sends a `byte`
 member under `contentType: image/png, image/jpeg` as its Base64 text. A member or item whose
 media type falls in the content table's last row, such as a `format` `binary` string
