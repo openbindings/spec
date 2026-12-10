@@ -20,14 +20,18 @@ publishes, alongside the exact comparison that OpenBindings requires for documen
 
 ## PB-02. Publication completeness
 
+A project kind represents its upstream faithfully: a call through a binding is the
+call that a client written from the same description would make.
+
 Before publishing a kind, the project requires its defining document to name
 the exact kind and give an actionable answer for every source and binding form
 it accepts. It may incorporate an upstream authority, define behavior itself,
-or name a configuration choice. Where the upstream authority or a description written under it
-settles how to carry out a case, the kind follows it. Otherwise the kind may exclude the case only if
-no binding data could state the choice, and it gives that ground. It may also exclude
-a case to protect the caller against an undeclared destination, a credential leaving its origin or hostile input exceeding a bound,
-and identifies that protection. The document must state:
+or name a configuration choice. Where the upstream authority, or a description
+written under it, settles how to carry out a case, the kind follows it. Otherwise
+the kind may exclude the case only if no binding data could state the choice, and
+it gives that ground. It may also exclude a case to protect the caller against an
+undeclared destination, a credential leaving its origin or hostile input exceeding
+a bound, and it identifies that protection. The document must state:
 
 1. Whether an artifact is involved, which representations and editions it
    accepts, and how they are distinguished.

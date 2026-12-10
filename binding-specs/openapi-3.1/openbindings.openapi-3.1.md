@@ -1995,9 +1995,10 @@ the keys, explains their reading and shows an example URL. It leaves a query
 parameter supplied by a literal pair out of the input.
 
 For a field that needs an `arrayFormat` entry, or an eligible object or array that
-declares nothing about its members or items, pull writes `brackets`. It shows the
-pairs and names `indices`, `repeat` and `comma`. It writes no entry for a field
-with no declared type. It discloses the primitive `deepObject` reading
+declares nothing about its members or items, pull writes `brackets`, or the first
+of `indices`, `repeat` and `comma` that can carry the declared shape where
+`brackets` cannot. It shows the pairs and names the other forms. It writes no entry
+for a field with no declared type. It discloses the primitive `deepObject` reading
 and the exploded reading when `explode` is absent or false. It also discloses
 undefined path, header and cookie shapes.
 
