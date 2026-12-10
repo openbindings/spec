@@ -22,9 +22,9 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `b88baf21e59a` of this
+document here, as it stands at commit `17af582191cc` of this
 repository, the revision whose bytes have SHA-256
-`040528e7277d8108d7f85f6024dcd5906a3c19162966b1827f6e6a43e683a5db`. Its rules OA31-003
+`9e267f55cdeef23859a28075e82600695ae8cd2b67d68c8923a34eead054c933`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
