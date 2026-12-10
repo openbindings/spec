@@ -881,9 +881,8 @@ equal `header` slots, makes the binding unusable.
 **OA31-055 [pin]** An absent member contributes nothing, and neither does a parameter with
 `schema` whose value is undefined (OA31-061). An absent or undefined required parameter (every
 path parameter, and any with `required: true`), an absent `body` whose Request Body Object has
-`required: true`, and a `body` for a target without one cannot be sent. A required
-parameter that is also an API key can take its value from context instead
-(OA31-098). `allowEmptyValue`
+`required: true`, and a `body` for a target without one cannot be sent. A parameter
+that is also an API key can take its value from context (OA31-098). `allowEmptyValue`
 changes nothing sent: a present empty string is sent as written. A literal pair in the Paths
 key supplies its query parameter under OA31-091.
 
@@ -916,7 +915,7 @@ OA31-006 permits may come at any point:
    (§6.3, §9.3, §9.4).
 4. A server is elected and the target URL built (§9.5).
 5. A security alternative is elected, its credential fields checked and its credentials
-   placed (§9.6).
+   placed (§9.6). A parameter that takes a credential as its value joins the request here.
 6. The fields of §9.7 are set and the request is sent; redirects follow §9.8.
 
 **OA31-135 [convention]** A refusal has exactly one of these classes, in the terms OA31-005,
@@ -1052,9 +1051,9 @@ empty segment or expansion names another resource.
 
 **OA31-069 [pin]** Pairs from the Paths key come first (OA31-091). Remaining query pairs
 follow the effective parameter order (§6.2), each parameter's pairs
-in their own order, then the elected alternative's query API keys in ascending order of
-security scheme name by UTF-16 code units. A group takes its first name in that order
-(OA31-098). Join pairs with `&` after `?`. With no pairs there is no `?`.
+in their own order, then the elected alternative's query API keys that no parameter
+supplies (OA31-098), in ascending order of security scheme name by UTF-16 code units.
+A group takes its first name in that order. Join pairs with `&` after `?`. With no pairs there is no `?`.
 
 **OA31-070 [incorporated]** A header parameter with `schema` uses `simple` style, and no header
 parameter is percent-encoded (OAS §4.8.12.2.2, Appendix D).
@@ -1068,8 +1067,8 @@ name unchanged, or cannot be sent: with `schema`, `form` style without the leadi
 percent-encoded as in a path; with `content`, its representation, not percent-encoded
 (OAS Appendix D.1). The name must be a token and the value cookie-octets (RFC 6265
 §4.1.1). A request's pairs go in one `Cookie` field, separated by `; ` (§4.2.1), in
-effective parameter order, then the elected alternative's cookie API keys ordered as query
-API keys are.
+effective parameter order, then the elected alternative's cookie API keys that no
+parameter supplies, ordered as query API keys are.
 
 This table shows a parameter named `c`:
 
@@ -1380,9 +1379,9 @@ resolution. Build the target URL as follows.
 2. Keep the exact key for lookup. Split off its fragment and then its query at delimiters
    outside template expressions, before expanding them. Append only the expanded path component.
 3. Start the query with the key's pairs in order. A literal pair whose decoded name
-   is a declared query parameter supplies that parameter, including a required one.
-   It takes no input slot or native request member. Any literal pair also makes a
-   query API key of its decoded name unusable (OA31-098).
+   is a declared query parameter supplies that parameter, including a required one,
+   and a query API key of that name (OA31-098). It takes no input slot or native
+   request member.
    If a pair's decoded name is the name of its `in: query` expression, place
    that parameter's serialized pairs there. Otherwise expand the expression
    in place, for both `in: path` and `in: query`. Keep the surrounding text
@@ -1474,14 +1473,18 @@ If values held for a group of the elected alternative differ, the request cannot
 be sent. Name the conflicting schemes without their values.
 
 An effective parameter with the location and name of an API key of the effective
-security is the same field, and the description lets either supply it. A value the native
-request gives the parameter is sent as the parameter, whatever alternative is elected,
-and satisfies the key's group. Without one, the key's credential takes the parameter's
-place in the order of fields, in the form OA31-101 gives. The credential comes from the
-elected alternative or, when the parameter is required and that alternative has no such
-key, from the other schemes of the effective security with that field, whose values
-cannot differ either. The field is sent once, and a credential the native request's
-value replaces is not read.
+security is the same field, and the description lets either supply it:
+
+- A value of the native request that emits a field of that name, or a literal pair in the
+  Paths key, supplies the key's group. It is sent as the parameter, whatever alternative
+  is elected, and a credential held for the group is neither compared nor sent.
+- A parameter whose value is absent or undefined takes the credential as its value when
+  it is required or the elected alternative needs the key. The request is then the one
+  the same value in the native request would make: its place, serialization and checks
+  are the parameter's, not OA31-101's.
+- A required parameter takes the credential of the elected alternative or, when that
+  holds none for the field, of the effective security's other schemes with that field,
+  whose values cannot differ either.
 
 An alternative is unusable when:
 
@@ -1496,10 +1499,10 @@ An alternative is unusable when:
   OA31-108, names a field the kind owns, or is `Content-Language` or
   `Content-Location`, which a method change removes (OA31-114);
 - two of its schemes would place different credential forms in the same field;
-- one of its query API keys has the decoded name of a literal pair in the Paths key
-  (OA31-091).
+- one of its query API keys has the decoded name of a literal pair in the Paths key that
+  supplies no parameter (OA31-091).
 
-**OA31-099 [pin]** A credential of the elected alternative that would share a name only the
+**OA31-099 [pin]** A credential placed under OA31-101 that would share a name only the
 input's values emit (an exploded object's members, query names after form decoding)
 makes the request one that cannot be sent. Election depends on the input value only
 where a parameter is also an API key (OA31-098).
@@ -1510,10 +1513,10 @@ order:
 1. Context `security` elects the usable alternative whose scheme set it names, `[]` the
    anonymous one; naming none, it elects nothing and step 5 applies.
 2. Otherwise, of the usable alternatives that need credentials and no `mutualTLS`, the
-   first whose every group's field is a parameter that is required or that the native
-   request supplies (OA31-098). Electing it adds no field to the request.
-3. Otherwise, of the same alternatives, the only one whose every group has a supplied
-   parameter or a credential under the destination origin (§11.2).
+   first whose every group a parameter supplies, or must because it is required and has
+   no value (OA31-098). Electing it adds nothing to the request.
+3. Otherwise, of the same alternatives, the only one whose every group a parameter
+   supplies or has a credential under the destination origin (§11.2).
 4. Otherwise, when none is satisfied, the anonymous alternative if it exists.
 5. Otherwise context is required when some usable alternative exists (§11.4), and the
    invocation is refused when none does.
@@ -1614,9 +1617,10 @@ sent:
 | `Cookie` | Cookies come from cookie parameters and API keys (OAS §4.8.12.2.1) |
 | Every name beginning `Proxy-` | Proxy fields belong to the host's proxy configuration |
 
-**OA31-109 [pin]** A `TRACE` request carrying content, a credential, a cookie or any header
-parameter cannot be sent: RFC 9110 §9.3.8 forbids content and fields holding sensitive
-data, and nothing tells which header parameters hold such data.
+**OA31-109 [pin]** A `TRACE` request carrying content, a credential, a cookie, a parameter
+that is also an API key or any header parameter cannot be sent: RFC 9110 §9.3.8 forbids
+content and fields holding sensitive data, and nothing tells which header parameters
+hold such data.
 
 **OA31-110 [incorporated]** Every `https` request, retrievals included, verifies the server's
 identity (RFC 9110 §4.3.4).
@@ -1785,8 +1789,8 @@ endpoint's 401 and a domain-level 403 are answers, except that a 401 requires co
 never reaches `failure`, when both of these hold:
 
 - the target's effective security has an alternative, usable at the destination origin,
-  that needs no `mutualTLS` and needs a credential the native request did not supply
-  (OA31-098); and
+  that needs no `mutualTLS` and has a credential group that neither the native request
+  nor the Paths key supplies (OA31-098); and
 - the 401 answers the invocation's first request, with no redirect followed, and either
   its method is safe (RFC 9110 §9.2.1: `GET`, `HEAD`, `OPTIONS`, `TRACE`), so whatever was
   resent requested no effect, or the implementation can establish that no earlier
@@ -1877,12 +1881,12 @@ the last; a context that lets the invocation proceed holds what the second colum
 | The effective server URL is relative, and has no base or resolves against its base to a URL whose scheme is not `http` or `https` | `server.baseUrl` |
 | The live-document rule (OA31-094) applies | `server.baseUrl`, or a `server.url` naming the destination as OA31-094 requires |
 | OA31-100 elects no alternative and some usable alternative exists | `security` naming one usable alternative and, unless it is anonymous, a credential under any name of each of its credential groups under the destination origin |
-| The elected alternative lacks a credential | A credential under any name of each missing group under the destination origin |
-| A 401 under §10.4 | `security` naming one usable alternative that needs credentials, and one credential per group under the destination origin |
+| The elected alternative, or a required parameter that is also an API key, lacks a credential | A credential under any name of each missing group under the destination origin |
+| A 401 under §10.4 | `security` naming one alternative that meets OA31-124's first condition, and one credential per group under the destination origin |
 
-In every case a parameter the native request supplies leaves its group nothing to ask
-for, and a required parameter that is also an API key and has no supplied value needs a
-credential as a missing group does (OA31-098).
+In every case a group that the native request or the Paths key supplies needs no
+credential, and a required parameter that is also an API key and has no value needs one
+(OA31-098).
 
 **OA31-131 [convention]** A context that proceeds keeps the choices already made, such as
 `server`, except as §10.4 supersedes the security election. A challenge asks once per

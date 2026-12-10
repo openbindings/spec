@@ -337,8 +337,8 @@ The unresolved key disables only the alternative that uses it. There is no URI
 retrieval for this purpose and no change to OA31-126's context keys.
 
 **OA32-023 [pin]** An otherwise usable alternative with a `deprecated: true` scheme
-can be elected through explicit context `security`. Skip it in OA31-100's automatic
-election. If every usable alternative needs explicit election for this reason,
+can be elected through explicit context `security`. Skip it in step 3 of OA31-100, the
+automatic election that adds credentials to the request. If every usable alternative needs explicit election for this reason,
 OA31-130 requires context and includes those choices. For a first-request 401, an alternative with a deprecated scheme can trigger
 OA31-124 or appear in the OA31-125 challenge only if it was explicitly elected for
 that request. An anonymous first request with only deprecated credential alternatives
