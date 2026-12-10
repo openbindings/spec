@@ -22,9 +22,9 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `b88baf21e59a` of this
+document here, as it stands at commit `e0eaa88068e7` of this
 repository, the revision whose bytes have SHA-256
-`040528e7277d8108d7f85f6024dcd5906a3c19162966b1827f6e6a43e683a5db`. Its rules OA31-003
+`c27c5da55fbf7f7fc449141b24e38773e8b1eec164f0be48aea96b766f4ccbc4`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -337,8 +337,8 @@ The unresolved key disables only the alternative that uses it. There is no URI
 retrieval for this purpose and no change to OA31-126's context keys.
 
 **OA32-023 [pin]** An otherwise usable alternative with a `deprecated: true` scheme
-can be elected through explicit context `security`. Skip it in OA31-100's automatic
-election. If every usable alternative needs explicit election for this reason,
+can be elected through explicit context `security`. Skip it in step 3 of OA31-100, the
+automatic election that adds credentials to the request. If every usable alternative needs explicit election for this reason,
 OA31-130 requires context and includes those choices. For a first-request 401, an alternative with a deprecated scheme can trigger
 OA31-124 or appear in the OA31-125 challenge only if it was explicitly elected for
 that request. An anonymous first request with only deprecated credential alternatives

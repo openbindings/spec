@@ -22,7 +22,7 @@ text governs each vector.
 
 | File | Contents |
 | --- | --- |
-| [requests.json](requests.json) | 142 complete invocations with exact request expectations or no-send outcomes |
+| [requests.json](requests.json) | 143 complete invocations with exact request expectations or no-send outcomes |
 | [responses.json](responses.json) | 27 complete invocations with scripted responses and expected outputs and outcomes |
 | [format.json](format.json) | Counts and the incorporated vector format |
 
@@ -56,7 +56,7 @@ presentation, citations or authorities.
 | OA32-020 | pin | Q32-029, Q32-035, Q32-072, Q32-073, Q32-074, Q32-088, Q32-089, Q32-109, Q32-110, Q32-113, Q32-114, Q32-118, Q32-119 |
 | OA32-021 | pin | Q32-031, Q32-032, Q32-033, Q32-048, Q32-069, Q32-070, Q32-071, Q32-087, Q32-096, Q32-116, Q32-117, Q32-120, Q32-121, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-010, S32-011, S32-012, S32-016, S32-026 |
 | OA32-022 | pin | Q32-036, Q32-037 |
-| OA32-023 | pin | Q32-038, Q32-039, Q32-040, S32-020 |
+| OA32-023 | pin | Q32-038, Q32-039, Q32-040, Q32-143, S32-020 |
 | OA32-024 | pin | Q32-042, Q32-043, Q32-092, Q32-137 |
 | OA32-025 | convention | Q32-044, Q32-045, Q32-091 |
 | OA32-026 | exclusion | Q32-023, Q32-031, Q32-032, Q32-033, Q32-034, Q32-035, Q32-037, Q32-041, Q32-048, Q32-049, Q32-057, Q32-058, Q32-062, Q32-069, Q32-070, Q32-073, Q32-074, Q32-075, Q32-076, Q32-077, Q32-099, Q32-100, Q32-106, Q32-110, Q32-116, Q32-117, Q32-120, Q32-121, Q32-122, Q32-123, Q32-124, Q32-125, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-010, S32-011, S32-012, S32-013, S32-015, S32-016, S32-018, S32-026 |
@@ -126,8 +126,8 @@ presentation, citations or authorities.
 | OA31-090 | Q32-006, Q32-007, Q32-044, Q32-090, Q32-115 |
 | OA31-091 | Q32-028, Q32-043, Q32-137 |
 | OA31-095 | Q32-008, Q32-090 |
-| OA31-098 | Q32-024, Q32-037, Q32-098 |
-| OA31-100 | Q32-024, Q32-037, Q32-038, Q32-039, Q32-040, Q32-098 |
+| OA31-098 | Q32-024, Q32-037, Q32-098, Q32-143 |
+| OA31-100 | Q32-024, Q32-037, Q32-038, Q32-039, Q32-040, Q32-098, Q32-143 |
 | OA31-101 | Q32-001, Q32-036, Q32-039, Q32-041 |
 | OA31-103 | Q32-041 |
 | OA31-104 | Q32-128, Q32-129, Q32-130 |
