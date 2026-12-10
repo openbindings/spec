@@ -16546,6 +16546,7 @@
   "id": "Q173",
   "case": "Query pairs follow the effective parameter order when two parameters emit one name",
   "rules": [
+   "OA31-059",
    "OA31-069"
   ],
   "obi": {
@@ -39658,7 +39659,7 @@
  },
  {
   "id": "Q394",
-  "case": "Two supplied fields expand to the same query name",
+  "case": "Two supplied fields that expand to one query name are both sent",
   "rules": [
    "OA31-059"
   ],
@@ -39755,13 +39756,27 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "cannotBeSent",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?Class=Folder&Filters%5BDocumentClass%5D=payslip&Class=Document",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
   }
  },
  {
@@ -44219,6 +44234,201 @@
       "a"
      ]
     }
+   }
+  }
+ },
+ {
+  "id": "Q434",
+  "case": "A templated path equal to a concrete key that lacks the method is sent",
+  "rules": [
+   "OA31-092"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/pets/{id}": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {}
+           }
+          ]
+         }
+        },
+        "/pets/mine": {
+         "delete": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/pets/{id}",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"path\":{\"id\":\"mine\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/pets/mine",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q435",
+  "case": "A Paths key pair with a value for only one of its expressions cannot be sent",
+  "rules": [
+   "OA31-091"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/search?range={from}-{to}": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "from",
+            "in": "query",
+            "schema": {
+             "type": "integer"
+            }
+           },
+           {
+            "name": "to",
+            "in": "query",
+            "schema": {
+             "type": "integer"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/search?range={from}-{to}",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"query\":{\"from\":1}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
    }
   }
  }

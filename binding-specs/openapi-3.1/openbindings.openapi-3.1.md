@@ -978,11 +978,9 @@ and OA31-081 govern values.
 | `comma` | `n=a,b` | Cannot represent the item |
 
 Array items retain their order. OA31-062 orders object members. A nested null,
-empty array or empty object that would yield no pair cannot be sent. If two
-supplied fields emit the same name in the same location, the request cannot be
-sent. Compare query and URL-encoded names by the octets they represent and
-multipart names as written. In a form-encoded name, `+` represents a space.
-Repeated names for items of one array keep their prescribed form. OA31-067 governs indistinguishable delimiters.
+empty array or empty object that would yield no pair cannot be sent. Where two
+supplied fields emit the same name, every pair is sent, in order. OA31-067 governs
+indistinguishable delimiters.
 
 A value with no representation cannot be sent. If an optional entry would carry
 it, the refusal gives the `arrayFormat` line to add. In path, header and cookie
@@ -1387,8 +1385,9 @@ resolution. Build the target URL as follows.
    in place, for both `in: path` and `in: query`. Keep the surrounding text
    and percent-encode everything in the expansion outside the unreserved set,
    even with `allowReserved`. OA31-068's empty and dot tests apply only in the
-   path. Omit the pair for an absent optional parameter. Append only parameters
-   not already placed, in OA31-069 order.
+   path. Omit the pair when no expression in it has a value. A pair where only some
+   have one cannot be sent. Append only parameters not already placed, in OA31-069
+   order.
 4. Percent-encode as UTF-8 octets each literal character RFC 3986 §3.3 (path)
    or §3.4 (query) does not allow there, a `%` that starts no escape, and an
    apostrophe in the query. Keep valid percent-escapes and path apostrophes.
@@ -1400,8 +1399,9 @@ For `/files/{id}#add_shared_link` the request for `id=7` has path `/files/7`. Fo
 request target is `/rest?view=fileinfo&file=a%26b` at a root server.
 
 **OA31-092 [pin]** A key with a templated path component cannot be sent if its expanded path
-equals that of a key with a concrete path component at the same server.
-OAS §4.8.8.1 matches concrete paths first.
+equals that of a key with a concrete path component at the same server whose Path
+Item Object declares the same method. OAS §4.8.8.1 matches concrete paths first, so
+the request would call that other operation.
 
 **OA31-093 [pin]** A target URL cannot be sent when the parser rejects it, when its scheme is not
 `http` or `https`, when it holds userinfo (RFC 3986 §3.2.1), or when its serialization is
