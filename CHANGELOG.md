@@ -15,6 +15,16 @@ transforms, and HTTP discovery leave this specification; kinds, dependencies,
 per-value schemas, location-independent references, and numbered conformance rules
 arrive. The specification specifies the document model only.
 
+### OpenAPI 3.0, 3.1 and 3.2 kind candidates
+
+Bindings can send one credential for schemes sharing its form and field, preserve
+queries in Paths keys, and select an array form for nested query or form data.
+Multipart parts send their declared transfer coding. URL-encoded members use their
+declared representation or a concrete `partMedia` choice. Malformed media keys leave
+usable siblings available, and `media` can supply the type for a sole malformed request
+key. Member maps must cover the operation's declared input members and refuse
+any supplied input they cannot place.
+
 ### Sources revision (2026-10-29)
 
 This unreleased revision returns `sources` to the document and removes
