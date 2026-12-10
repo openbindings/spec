@@ -23,7 +23,10 @@ Multipart parts send their declared transfer coding. URL-encoded members use the
 declared representation or a concrete `partMedia` choice. Malformed media keys leave
 usable siblings available, and `media` can supply the type for a sole malformed request
 key. Member maps must cover the operation's declared input members and refuse
-any supplied input they cannot place.
+any supplied input they cannot place. Exploded form members keep their own names
+when a nested value needs an array form. OpenAPI 3.2 whole-query forms can select
+that form per member. A download with only malformed explicit success media keys
+accepts any media type even when its default response declares JSON.
 
 ### Sources revision (2026-10-29)
 

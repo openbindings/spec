@@ -23,8 +23,8 @@ publishes, alongside the exact comparison that OpenBindings requires for documen
 Before publishing a kind, the project requires its defining document to name
 the exact kind and give an actionable answer for every source and binding form
 it accepts. It may incorporate an upstream authority, define behavior itself,
-or name a configuration choice. Where the upstream document settles how to carry
-out a case, the kind follows it. Otherwise the kind may exclude the case only if
+or name a configuration choice. Where the upstream authority or a description written under it
+settles how to carry out a case, the kind follows it. Otherwise the kind may exclude the case only if
 no binding data could state the choice, and it gives that ground. It may also exclude
 a case to protect the caller against an undeclared destination, a credential leaving its origin or hostile input exceeding a bound,
 and identifies that protection. The document must state:

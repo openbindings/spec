@@ -589,9 +589,6 @@ expression. In the path component each expression takes its declared path parame
 In the query component each expression takes the one effective path or query parameter
 of that name (OA31-091). An expression in a fragment supplies no parameter. An expression with no such parameter, one with an ambiguous
 parameter, or a path parameter with no expression to fill makes the target unusable.
-For equal templates, query or fragment components and encoded literals, pull names the keys,
-describes the reading and shows the URL built with example values. Pull leaves a
-query parameter supplied by a literal pair out of the input.
 
 **OA31-032 [incorporated]** A header parameter named `Accept`, `Content-Type` or `Authorization`
 "SHALL be ignored" (OAS §4.8.12.2.1): it is not an effective parameter.
@@ -601,8 +598,7 @@ query parameter supplied by a literal pair out of the input.
 **OA31-033 [pin]** OAS §4.8.13.1 gives precedence to the most specific matching
 key. If the sole request content key is malformed (OA31-035), `media` supplies its
 type and that entry supplies the Media Type Object, including its schema and encoding.
-Without `media` the binding is unusable. Pull leaves the operation out and shows a
-`media` line that would complete it.
+Without `media` the binding is unusable.
 
 Otherwise consider only well-formed keys. When sending content, choose its type as follows:
 
@@ -642,9 +638,9 @@ same value unquoted (RFC 9110 §5.6.6).
 **OA31-035 [pin]** Parameter values other than `charset` compare exactly unless the parameter's own
 definition says otherwise, as RFC 9110 §8.3.1 leaves case to each parameter. Two well-formed declared
 keys equal under these comparisons make the request body unusable. A malformed media
-type or range, including a key holding CR or LF, matches nothing. Pull names each
-such key. The sole-key case of OA31-033 supplies a type explicitly. A well-formed
-key carrying `boundary` makes the request body unusable.
+type or range, including a key holding CR or LF, matches nothing. The sole-key case
+of OA31-033 supplies a type explicitly. A well-formed key carrying `boundary`
+makes the request body unusable.
 
 **OA31-036 [pin]** `Content-Type` is `media` as written; else the chosen concrete key as written;
 else, for a range, `application/json`. `multipart/form-data` adds the boundary
@@ -949,23 +945,29 @@ Appendix C), and the styles without an RFC 6570 equivalent as OAS §4.8.12.6 sho
 **OA31-059 [pin]** OAS §4.8.12.6 and Appendix C.1 leave some style and value
 combinations undefined. For `deepObject`, read `explode` as true even when absent or
 false, as in [OAS 3.2.1](https://spec.openapis.org/oas/v3.2.1.html) §4.12.2.2. A primitive writes `name=value` (OA31-060).
-OA31-061 governs undefined top-level values. Pull discloses the primitive reading
-and the exploded reading when `explode` is absent or false.
+OA31-061 governs undefined top-level values.
 
-For a query parameter or a style-branch form member, a declared array or nested
-shape that the style leaves undefined needs an `arrayFormat` entry. Check the
-binding before any call. A missing entry makes the binding unusable. So does an
-entry for an unknown field or for a field whose declared shapes the style fully
-defines. The chosen form must be able to carry the declared item shape. Where the field needs a choice,
-pull writes `brackets`. Its notice shows the pairs and names the other three forms.
-An entry applies at every depth of that field and only where the style gives no
-serialization. For example, `"arrayFormat": {"query": {"expand": "brackets"},
-"body": {"items": "brackets"}}` chooses the form independently for those two fields.
+Only a style-serialized query parameter or a style-branch form member can take an
+`arrayFormat` entry. Read its declared shapes from `type`, `properties`,
+`additionalProperties` and `items`. Follow `$ref`, combine the declarations in
+`allOf` and consider every alternative in `anyOf` and `oneOf`. A reference cycle
+retains the shapes it reaches.
 
-Use the field name as the root. Each object member adds `[key]` to its parent's name.
-The following pairs show the names before encoding. In query and URL-encoded names, brackets are `%5B` and `%5D`.
-A multipart style part uses the unescaped name (OA31-077). OA31-064, OA31-066 and
-OA31-081 govern values.
+A field needs an entry when a declared shape contains a value the style leaves
+undefined. An object or array that says nothing about its members or items,
+or a field with no declared type, needs none but may have one. A field whose
+declared shapes the style fully defines takes none. A missing required entry,
+an entry where none is allowed, or a form unable to carry a declared shape
+makes the binding unusable before any call.
+
+An entry applies only where the style leaves serialization undefined. Names
+continue from the style. For a field `n`, an exploded `form` member `a` starts
+at `a`, a `deepObject` member at `n[a]` and an array item at `n`. Where the style
+would join the whole value in one pair, apply the entry to the whole value
+from `n`. Each deeper object member adds `[key]`. The table shows names before
+encoding. Query and URL-encoded names encode brackets as `%5B` and `%5D`.
+Multipart style parts use the unescaped name (OA31-077). OA31-064, OA31-066
+and OA31-081 govern values.
 
 | Form | Array of scalars | Item that is an object or array |
 | --- | --- | --- |
@@ -975,10 +977,15 @@ OA31-081 govern values.
 | `comma` | `n=a,b` | Cannot represent the item |
 
 Array items retain their order. OA31-062 orders object members. A nested null,
-empty array or empty object that would yield no pair cannot be sent. Any supplied shape for which neither the style nor the binding gives a
-representation cannot be sent. OA31-067 also bars a name or value
-indistinguishable from a delimiter. In path, header and cookie styles, nested
-values and combinations OAS leaves undefined remain excluded. Pull discloses them.
+empty array or empty object that would yield no pair cannot be sent. If two
+supplied fields emit the same name in the same location, the request cannot be
+sent. Compare query and URL-encoded names by the octets they represent and
+multipart names as written. In a form-encoded name, `+` represents a space.
+Repeated names for items of one array keep their prescribed form. OA31-067 governs indistinguishable delimiters.
+
+A value with no representation cannot be sent. If an optional entry would carry
+it, the refusal gives the `arrayFormat` line to add. In path, header and cookie
+styles, nested values and combinations OAS leaves undefined remain excluded.
 
 **OA31-060 [pin]** A string is its characters, a boolean `true` or `false`, and a number the plain
 decimal numeral of its exact value: an optional `-`, digits, and a fraction only when it
@@ -1084,7 +1091,7 @@ This table shows a parameter named `c`:
 | `"a b"` | cookie, `form` | `c=a%20b` |
 | `["x", "y"]` | cookie, `form` | Cannot be sent: two pairs, or a `,` |
 | `[["x"]]` | query, `deepObject` with `brackets` | `c%5B0%5D%5B%5D=x` |
-| `{"a":{"b":"x"}}` | query, `form` with `indices` for the undefined shape | `c%5Ba%5D%5Bb%5D=x` |
+| `{"a":{"b":"x"}}` | query, exploded `form` with `indices` for the undefined shape | `a%5Bb%5D=x` |
 | `"x"` | query, `deepObject` | `c=x` |
 | `[["x"]]` | path, header or cookie style | Cannot be sent |
 | `{"a": [1]}` | query, `content` `application/json` | `c=%7B%22a%22%3A%5B1%5D%7D` |
@@ -1162,13 +1169,11 @@ range by OA31-033's wildcard, structured-suffix and parameter comparisons. OA31-
 OA31-034 and OA31-035 govern comparisons in both cases. An entry naming no such member,
 or a choice with no match, makes the binding unusable. A binding sends one type per part,
 using the chosen type as written. A multipart list or range without a choice is excluded
-(§12). In `application/x-www-form-urlencoded`, if every listed type, including the
-types a range covers, writes the member's admitted values alike, send that common
-representation without a choice. Otherwise `partMedia` must select a matching type
-that can write the member. A choice changes only how the value is written (OA31-073,
-OA31-074, OA31-085). When a choice is needed, pull writes the first listed concrete
-type that can write the member and discloses the choice. With no such listed type,
-pull calls for a concrete type matching a range. A URL-encoded field has no media header. For example, a string
+(§12). In `application/x-www-form-urlencoded`, a range always needs a
+`partMedia` choice. A list of concrete types needs none if every type writes
+the admitted values alike. Otherwise choose a listed or matching type that can
+write the member. The choice determines the representation under OA31-073,
+OA31-074 and OA31-085. A URL-encoded field has no media header. For example, a string
 under `application/json, application/problem+json` is JSON text under either type:
 `"x"` in field `v` sends `v=%22x%22`. Under `text/plain, application/json`, choosing
 `text/plain` sends `v=x`.
@@ -1252,11 +1257,13 @@ RFC 2046 §5.1, which requires at least one part, and the close delimiter alone 
 with the disposition and name required by RFC 7578 §4.2.
 
 **OA31-083 [limit]** A multipart Encoding `headers` entry other than `Content-Type` is not sent,
-unless OA31-084 supplies its value. A required header with no value, or a transfer
+unless its value follows from OA31-084. A required header with no value, or a transfer
 header whose declaration conflicts with the declared coding, makes the request body unusable.
 
 **OA31-084 [pin]** OAS §4.8.15.3 equates a multipart field's `contentEncoding` with a
-`Content-Transfer-Encoding` part header carrying that coding. Read the coding under
+`Content-Transfer-Encoding` part header carrying that coding. If its header schema requires one coding,
+the field declares that coding even when the header is optional. Apply it as
+`contentEncoding`, including for the default media type. Read a schema coding under
 OA31-079 from the member's property schema or, for an array value, its item schema, in
 either branch. For a non-identity coding, send the supplied encoded string as its own
 text with that header once, using the declared coding as written. Base64 text stays
@@ -1264,9 +1271,7 @@ Base64 text. The declared coding warrants the exception to RFC 7578 §4.7.
 The coding must be a token suitable for that header. No binding data overrides it.
 Incompatible coding declarations make the part unusable. For example, `AP8=` with
 `contentEncoding: base64` sends the four ASCII characters `AP8=` in a part with
-`Content-Transfer-Encoding: base64`. Pull names the part and header. For a service
-expecting raw bytes, its notice gives `format: binary` with no non-identity coding
-and a binary media type where the edition requires one for octet carriage.
+`Content-Transfer-Encoding: base64`.
 
 The identity codings `7bit`, `8bit` and `binary` (RFC 2045 §6.1, §6.2, compared
 ignoring ASCII case) take canonical Base64 input and send its decoded octets as one
@@ -1276,7 +1281,7 @@ headers and the filename.
 **OA31-085 [pin]** `application/x-www-form-urlencoded` is a text format, which carries binary
 as encoded text (OAS §4.4.2, §4.8.15.2.2). In it, a media-branch member or item whose schema,
 taken as OA31-084 takes it, declares `contentEncoding` is sent as its own text, in place of
-OA31-078's media type, whatever its `contentType` names, a list or range included: OAS
+OA31-078's media type, after any choice OA31-078 requires: OAS
 §4.8.15.2.2's example sends a `base64url` member under `contentType: image/png, image/jpeg` as
 that text. A member or item whose media type falls in the content table's last row is sent as
 its Base64 text, the canonical Base64 string that row admits, not as the octets it encodes. The
@@ -1374,24 +1379,28 @@ resolution. Build the target URL as follows.
    outside template expressions, before expanding them. Append only the expanded path component.
 3. Start the query with the key's pairs in order. A literal pair whose decoded name
    is a declared query parameter supplies that parameter, including a required one.
-   It takes no input slot or native request member. Expand an `in: path` expression
-   in place in the query, percent-encoding everything outside the unreserved set,
-   even with `allowReserved`. OA31-068's empty and dot tests apply only in the path.
-   For an `in: query` expression, put that parameter's serialized pairs in place of
-   the pair containing the expression, once. Omit that pair for an absent optional
-   parameter. Append the pairs not yet placed under OA31-069.
-4. Percent-encode literal characters the path or query cannot carry raw, including
-   spaces and quotes, as their UTF-8 octets. Preserve valid percent-escapes. Read the
-   result with the URL Standard's parser (§4.4). Its serialization (§4.5) is the
+   It takes no input slot or native request member. Under OA31-098 the decoded
+   name of any literal pair counts as a declared query parameter name.
+   If a pair's decoded name is the name of its `in: query` expression, place
+   that parameter's serialized pairs there. Otherwise expand the expression
+   in place, for both `in: path` and `in: query`. Keep the surrounding text
+   and percent-encode everything in the expansion outside the unreserved set,
+   even with `allowReserved`. OA31-068's empty and dot tests apply only in the
+   path. Omit the pair for an absent optional parameter. Append only parameters
+   not already placed, in OA31-069 order.
+4. Percent-encode as UTF-8 octets each literal character RFC 3986 §3.3 (path)
+   or §3.4 (query) does not allow there, a `%` that starts no escape, and an
+   apostrophe in the query. Keep valid percent-escapes and path apostrophes.
+   Read the result with the URL Standard's parser (§4.4). Its serialization (§4.5) is the
    target URL. Any further change to the path or query cannot be sent.
 
 For `/files/{id}#add_shared_link` the request for `id=7` has path `/files/7`. For
 `/rest?view=fileinfo&file={file}` with path parameter `file` equal to `a&b`, the
 request target is `/rest?view=fileinfo&file=a%26b` at a root server.
 
-**OA31-092 [pin]** A templated `path` whose target URL has the path that a Paths key without
-templates gives with the same server cannot be sent, since OAS §4.8.8.1 matches concrete
-paths first.
+**OA31-092 [pin]** A key with a templated path component cannot be sent if its expanded path
+equals that of a key with a concrete path component at the same server.
+OAS §4.8.8.1 matches concrete paths first.
 
 **OA31-093 [pin]** A target URL cannot be sent when the parser rejects it, when its scheme is not
 `http` or `https`, when it holds userinfo (RFC 3986 §3.2.1), or when its serialization is
@@ -1459,8 +1468,8 @@ satisfied. Schemes in that alternative that place the same credential form in th
 same field are one group: bearer (HTTP bearer, OAuth 2 or OpenID Connect), basic,
 or an API key with the same location and name. Header names compare ignoring ASCII
 case. A credential under any name of the group satisfies it. Send its field once.
-If held values for a group differ, refuse the request and name the conflicting
-schemes without their values, even when anonymous access is available. An alternative is unusable when:
+If values held for a group of the elected alternative differ, the request cannot
+be sent. Name the conflicting schemes without their values. An alternative is unusable when:
 
 - a name in it resolves to no security scheme (§5.4);
 - it names an `http` scheme whose `scheme`, compared ignoring case, is neither `basic` nor
@@ -1560,10 +1569,10 @@ range is written one way: lowercase type, subtype and parameter names, a lowerca
 value, parameters in ascending order of name, each after `; `, and a value quoted, with `"`
 and `\` escaped, only when a token cannot hold it. Ranges written alike are one; they go in
 ascending order of that writing. A key that is not a media range contributes nothing.
-Pull names it. A range carrying `q` still makes the target unusable. If success responses declare content keys
-but none is a media range, omit `Accept` or send `*/*` even when error responses declare
-valid ranges. Pull writes no output schema in this case. Read the reply by its own
-`Content-Type` (OA31-118 to OA31-121).
+A range carrying `q` makes the target unusable. If the exact 2xx and `2XX`
+responses declare content keys and none is a media range, omit `Accept` or send
+`*/*`, whatever `default` and the error responses declare. Read the reply by its
+own `Content-Type` (OA31-118 to OA31-121).
 
 **OA31-106 [pin]** `Accept-Encoding` names only the content codings the implementation removes, or
 `identity`. Without it, RFC 9110 §12.5.3 makes "any content coding" acceptable.
@@ -1980,6 +1989,30 @@ Pull never writes such a binding. Its `--check` fails even for a kept binding, a
 `--keep` refuses it. Every invocation through the binding is refused before sending.
 The rest of pull's projection is the implementation's. A puller writing natural inputs
 can gather a write operation's body with `"*"`.
+
+For equal templates, query or fragment components and encoded literals, pull names
+the keys, explains their reading and shows an example URL. It leaves a query
+parameter supplied by a literal pair out of the input.
+
+For a field that needs an `arrayFormat` entry, or an eligible object or array that
+declares nothing about its members or items, pull writes `brackets`. It shows the
+pairs and names `indices`, `repeat` and `comma`. It writes no entry for a field
+with no declared type. It discloses the primitive `deepObject` reading
+and the exploded reading when `explode` is absent or false. It also discloses
+undefined path, header and cookie shapes.
+
+Pull names each malformed request or response content key. For a sole malformed
+request key it leaves the operation out and shows a `media` line that completes
+the binding. If the exact 2xx and `2XX` responses declare content keys
+and none is a media range, pull writes no output schema. When a form member needs a media choice, pull
+writes the first listed concrete type that can write the member and discloses
+that choice. With no such listed type it calls for a concrete type matching
+a range.
+
+For a multipart field sent as encoded text, pull names the part and its
+`Content-Transfer-Encoding` header. It explains that a service expecting raw
+octets should declare `format: binary` without a non-identity coding and use a
+binary media type where the edition requires one for octet carriage.
 
 **Binding invocation.** In the binding invoker's realization, a refusal is `ERR_REFUSED`,
 asserting no observable effect of the operation, and context required is
