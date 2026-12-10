@@ -8191,6 +8191,9 @@
       "input": {
        "path": {
         "taskId": "id"
+       },
+       "query": {
+        "fields": "fields"
        }
       },
       "failure": [
@@ -8338,6 +8341,9 @@
       "input": {
        "path": {
         "taskId": "id"
+       },
+       "query": {
+        "fields": "fields"
        }
       },
       "failure": [
@@ -8711,6 +8717,9 @@
       "input": {
        "path": {
         "taskId": "id"
+       },
+       "query": {
+        "fields": "fields"
        }
       },
       "failure": [
@@ -8856,6 +8865,9 @@
       "input": {
        "path": {
         "taskId": "id"
+       },
+       "query": {
+        "fields": "fields"
        }
       },
       "failure": "$status = 404 ? {'found': false}"
@@ -10025,5 +10037,97 @@
    "valuesJson": []
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S107",
+  "case": "When only error responses declare usable media, the received success type determines the value",
+  "rules": [
+   "OA31-105",
+   "OA31-118",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Items",
+            "content": {
+             "results": {}
+            }
+           },
+           "400": {
+            "description": "Problem",
+            "content": {
+             "application/json": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/octet-stream"
+     ]
+    ],
+    "bodyHex": "00ff"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"AP8=\""
+   ]
+  }
  }
 ]

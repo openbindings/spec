@@ -2497,6 +2497,7 @@
       "id": "oas-3.2.1",
       "families": [
         "openapi-2.0",
+        "openapi-3.1",
         "openapi-3.2"
       ],
       "name": "OpenAPI Specification 3.2.1",
@@ -2511,6 +2512,7 @@
       "retrievedAt": "2026-10-05T20:34:33Z",
       "citedBy": [
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
