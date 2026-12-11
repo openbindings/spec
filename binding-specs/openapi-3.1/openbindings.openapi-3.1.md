@@ -2052,8 +2052,7 @@ request key it leaves the operation out and shows a `media` line that completes
 the binding. If the exact 2xx and `2XX` responses declare content keys
 and none is a media range, pull writes no output schema. When a form member needs a media choice, pull
 writes the first listed concrete type that can write the member and discloses
-that choice. With no such listed type it calls for a concrete type matching
-a range.
+that choice.
 
 For a multipart field sent as encoded text, pull names the part and its
 `Content-Transfer-Encoding` header. It explains that a service expecting raw
