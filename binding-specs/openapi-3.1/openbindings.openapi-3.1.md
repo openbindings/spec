@@ -774,6 +774,12 @@ first and the suite where it is silent, would give an expression one result in a
 and another under jsonata-js, and would leave each place where the documentation and the
 program part to be settled here.
 
+Where the release fails with an error that carries no JSONata error code, such as a
+JavaScript `TypeError` raised by its own code, the evaluation conforms whether it fails or
+gives the result the release's documentation describes. Such an error is a defect in the
+release's code, not a rule of JSONata; requiring it would have every implementation
+reproduce the defect.
+
 The release runs on a JavaScript host, and some results are the host's. The host
 implements ECMA-262 (§3) and its local time zone is UTC. An object reaches the release with
 its members in the order of the JSON text it was read from, or for `$headers` the order of

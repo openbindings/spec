@@ -48,8 +48,10 @@ says where the two disagree. The kind keeps its rules for what an expression see
 cannot hold, exact numbers and the regular-expression dialect and bounds. A number cast to a
 string is written as that release writes it. It now says which results belong to the JavaScript
 host: a UTC local time zone, ECMAScript's member order, approximated results, the Unicode
-version for letter case, and either of the release's Base64 paths. The OpenAPI 3.0 and 3.2 kinds
-take the change through their pin to the 3.1 text.
+version for letter case, and either of the release's Base64 paths. Where the release fails with
+an error that carries no JSONata error code, such as a JavaScript `TypeError` from its own code,
+an evaluation may fail or give the result the release's documentation describes. The OpenAPI 3.0
+and 3.2 kinds take the change through their pin to the 3.1 text.
 
 ### Sources revision (2026-10-29)
 
