@@ -204,11 +204,14 @@ object is supplied, even when it serializes to zero octets. Where the key suppli
 pairs, append any form pairs after them with `&`. An absent optional parameter adds
 nothing.
 An absent required parameter or a supplied non-object, including null, cannot be sent.
-Under OA31-098 a query API key makes a security alternative unusable for this
-target, even when the `querystring` is optional or omitted. A different reading
-would allow a key when the slot is omitted and so let credentials create a query
-component on their own. Other parameters and credential locations follow the
-incorporated rules, with the cookie and emitted-name rules in OA32-015 and OA32-033.
+A query API key follows the form's pairs, as OA31-069 orders it, and is also sent when the
+form is empty or an optional one is omitted. When a form is supplied and OA32-020 finds the
+key's name in `properties` itself, OA31-098 applies to that member as to an optional `query`
+parameter. A literal pair in the Paths key supplies no form member, which leaves a key of its
+name unusable (OA31-098). OAS §4.12.1 bars only `in: "query"` parameters beside the form. The
+losing reading takes "the entire URL query string" to leave no room for a key. Other
+parameters and credential locations follow the incorporated rules, with the cookie rules in
+OA32-015.
 
 **OA32-015 [pin]** A cookie parameter's declared name must be a token, or its
 declaration is defective (OA31-023). Each emitted name must also be a token
@@ -220,8 +223,7 @@ under the declared name, or an object as pairs under its member names. Pass raw
 values without percent-encoding, decoding or automatic escaping (OAS §4.12.2.2
 and Appendix D.1). Omit undefined values under OA31-061 in both styles, including
 raw null, in preference to the `color=` undefined example. Use OA31-062 for object
-order and OA31-072 for the cookie-octet checks and for joining pairs. Apply OA31-099
-and OA32-033 to emitted-name collisions.
+order and OA31-072 for the cookie-octet checks and for joining pairs.
 
 **OA32-016 [pin]** OAS §4.12.2.2 now gives `allowReserved` scope in paths and
 form-style cookies in addition to OA31-065's cases. In a path value, the reserved
@@ -260,14 +262,23 @@ Apply it to the entire value of a non-array member or of an item, even when the
 item is itself an array. This selection precedes both branches (OAS §4.15).
 OA32-030 applies the kind's omission and style limits.
 
-**OA32-020 [pin]** For named forms, replace OA31-079's schema selection.
-OA31-059 keeps its own reading of declared shapes. Inspect the form schema and all schemas reached through `$ref` or `allOf` (OAS §4.24.4.2). Search for
-the member's exact `properties` entry in each schema independently. For an array member,
-inspect its applicable property schemas through those same keywords. For each such schema
+**OA32-020 [pin]** For named forms, replace OA31-079's schema selection. Inspect the form
+schema and all schemas reached through `$ref` or `allOf` (OAS §4.24.4.2). Search each schema
+independently for the member's exact `properties` entry and for every `patternProperties`
+entry its name matches or, where it has neither, for `additionalProperties` (JSON Schema Core
+§6.4, §10.3.2). Read each schema found as if `properties` declared the member with it, also
+where OA31-059 reads declared shapes. In the last two keywords `true`, `false` and `{}` say
+nothing, so a member with nothing else takes OA31-078's default for no property schema. The
+losing reading takes them as schemas without `type`, whose default is
+`application/octet-stream` (OAS §4.15.1.1). A request cannot be sent when a supplied member's
+schemas depend on a pattern that cannot be evaluated. For an array member,
+inspect its applicable property schemas through `$ref` and `allOf`. For each such schema
 take the schema at the item's index in `prefixItems`, or that schema's `items` if the
 index is beyond `prefixItems` or there is no `prefixItems`. Apply this before inspecting
 the selected item schemas through `$ref` and `allOf`. Use OA32-009 for bases and
 OAS §4.24.7 for dialect. Admit the OAS dialect in OA32-005 and JSON Schema Draft 2020-12.
+Any other dialect, or `$schema` outside a resource root (JSON Schema Core §8.1.1), makes
+the form unusable.
 Read a schema at the same base and dialect only once per search, reusing its reading
 where it is reached again and skipping it where it is reached again while still being
 read. Intersect applicable `type` constraints for the same value, counting `integer`
@@ -290,19 +301,10 @@ for the whole property. Under OA31-078, distinguish a schema that admits every t
 after this inspection from an absent property schema. OA32-030 gives the default for
 a nested array item.
 Apply OA31-084 and OA31-085 to any applicable `contentEncoding`.
-For a supplied media-branch member or multipart part, refuse if a matching `patternProperties` entry
-or an applicable `additionalProperties` object schema could supply serialization
-information. For each inspected schema, `additionalProperties` is applicable only where
-neither `properties` nor `patternProperties` in that schema covers the member
-(JSON Schema Core §10.3.2.3). In this dynamic search, boolean schemas and empty
-objects supply no serialization information and impose no validation. Use the
-otherwise applicable default. The other reading would treat either as a present
-schema without `type` and select `application/octet-stream` under OAS §4.15.1.1.
 Unrelated members and unused schemas do not cause refusal. The explicit style
 branch selects its encoding without a media default or a `type` intersection.
-For styled multipart parts use the schema selection
-only to apply OA31-084, including the dynamic-schema limit. This is inspection for
-serialization within OA31-056's limits on schema validation and coercion.
+For styled multipart parts use the schema selection only to apply OA31-084. This is
+inspection for serialization within OA31-056's limits on schema validation and coercion.
 
 So FastAPI's login form field
 `anyOf: [{"type": "string", "pattern": "^password$"}, {"type": "null"}]` admits a string
@@ -350,8 +352,9 @@ deprecated scheme.
 component. This kind tolerates both in a Paths key under OA31-027 and OA31-091.
 Read component delimiters outside template expressions. Percent-encode literal
 characters the URL cannot carry raw as in OA31-091. The path component otherwise
-follows the grammar. An empty interior segment, malformed template, repeated
-expression or backslash makes the target unusable. A `?` or `#` inside an expression
+follows the grammar, whose `path-segment = 1*( path-literal / template-expression )`
+allows no empty interior segment. Such a segment, a malformed template, a repeated
+expression or a backslash makes the target unusable. A `?` or `#` inside an expression
 name also makes the target unusable, although the grammar admits both there.
 
 **OA32-025 [convention]** A Server Object whose URL template fails OAS §4.6's
@@ -384,7 +387,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | Nested Encoding in a supplied named field, including the first level required by a full OAS implementation. | OA32-019 and OA32-030 | Defined nested value and part carriage |
 | Structured decoding of named or positional form responses. Ordinary parameters whose `content` is `application/x-www-form-urlencoded` or `multipart/form-data`. | OA31-063 and OA31-121, OA32-014 | A structured form value mapping for these positions, including per-name arrays in wire order and schema-directed positional decoding (OAS §§4.14.1, 4.14.5.1 and 4.14.5.2). The whole-query form in OA32-014 is supported. Received non-sequential forms retain OA31-121's text-with-charset or Base64 carriage. |
 | Sending modeled `application/linkset` selected by a Media Type Object, including a header parameter. Compare by media essence. | OA32-032, OA31-063 and OA31-073 | A conversion from the JSON link model to RFC 9264 text, with its HTTP field syntax for header uses (OAS §4.21.2) |
-| Dynamic property schema selection, optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
+| Optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
 | `querystring` media other than form-urlencoded. | OA32-014 | A whole-query serialization for the additional media type, including delimiter handling |
 | Security Requirement keys resolved as URIs. | OA32-022 | Credential keys and authorization rules for referenced scheme identities |
@@ -415,8 +418,9 @@ exists. For example a scalar string is text/plain there, while OAS §4.15.1.1 li
 application/octet-stream for a schema with absent `type`.
 
 **OA32-030 [pin]** In place of OA31-080's media-only array rule, use OA32-019.
-Keep OA31-061's undefined-value handling in the style branch and OA31-080's null
-omission in the media branch. Apply OA31-059 after OA32-019's per-item selection.
+Keep OA31-061's undefined-value handling in the style branch, ahead of OA32-031's test of
+the value's type, and OA31-080's null omission in the media branch. Apply OA31-059 after
+OA32-019's per-item selection.
 OAS §4.14.5.1 requires one encoded value with the original name per array item.
 A form that would rename or split that item cannot carry it. If no form can
 carry a declared item, the member takes no entry. Omitting that member does not invalidate the
@@ -444,7 +448,7 @@ For `deepObject`, OAS §§4.12.2.2, 4.12.6 and 4.15.1.2 give the same effect
 to omitted, false and true `explode`. Apply OA31-059 to primitive values, arrays
 and nested shapes for which the style gives no representation. These tolerances
 also apply to a query-style form member after per-item selection. OA31-061 governs
-undefined top-level values. The undefined column gives `empty` for matrix and
+undefined values. The undefined column gives `empty` for matrix and
 label, and `color=` for form and cookie.
 
 **OA32-032 [incorporated]** A header parameter named `Link` (ASCII case-insensitive)
@@ -455,15 +459,6 @@ requires conversion to RFC 9264 syntax when sending modeled `application/linkset
 OA32-026 excludes that conversion.
 Received text-format linksets still use OA31-121's opaque correspondence; OA31-123
 exposes allowed received field lines without interpreting Link and omits Set-Cookie.
-
-**OA32-033 [pin]** Before sending, refuse two distinct effective parameter
-declarations that would emit the same header, query or cookie name. Compare header
-names case-insensitively, cookie names by their wire spelling, and query names by
-the encoded octets they represent (`+` in a form-encoded name represents a space).
-OAS §§4.9.1 and 4.10.1 check the names of declarations. The other reading would
-allow distinct declarations to send the same name after expansion. Repeated pairs
-from one declaration keep their prescribed serialization. Credential collisions
-still follow OA31-098 and OA31-099.
 
 ### 4.7 Where the two texts agree (informative)
 
@@ -505,12 +500,12 @@ a convention of OpenBindings or of the kind.
 | OA32-012 | pin | §4.9.1, §4.10.1 | Changes OA31-024, OA31-026 and OA31-055. Applies OA31-038, OA31-113, OA31-114 and OA31-124. |
 | OA32-013 | pin | §4.9.1 | Changes OA31-024 to OA31-026, OA31-028, OA31-038 and OA31-124. Applies OA31-023 and OA31-039. |
 | OA32-014 | pin | §4.12.1, §4.12.2.2, §4.12.2.3, §4.12.7, §4.15.3 | Changes OA31-024, OA31-029, OA31-053 to OA31-055, OA31-063, OA31-069, OA31-091 and OA31-098 |
-| OA32-015 | pin | §4.12.2.2, §4.12.3, §4.12.6, Appendix D.1 | Changes OA31-058 and OA31-072. Applies OA31-061, OA31-062 and OA31-099. |
+| OA32-015 | pin | §4.12.2.2, §4.12.3, §4.12.6, Appendix D.1 | Changes OA31-058 and OA31-072. Applies OA31-061 and OA31-062. |
 | OA32-016 | pin | §4.12.2.2, §4.12.4, Appendix D.1 | Changes OA31-064 and OA31-065. Applies OA31-067, OA31-068, OA31-091 and OA31-093. |
 | OA32-017 | incorporated | §4.7.1, §4.12.2.3, §4.13.1, §4.17.1, §4.21.1.3, §4.23 | Applies OA31-019, OA31-023, OA31-033, OA31-063, OA31-118 and OA31-121 |
 | OA32-018 | incorporated | §4.12.4, §4.15.3, Appendix E.4 | Changes OA31-063 and OA31-081 |
 | OA32-019 | incorporated | §4.14.5.1, §4.15.1.2 | Changes OA31-076 to OA31-080 |
-| OA32-020 | pin | §4.15.1.1, §4.24.1, §4.24.4.2, §4.24.7 | Changes OA31-078 and OA31-079. Applies OA31-056, OA31-084 and OA31-085. |
+| OA32-020 | pin | §4.15.1.1, §4.24.1, §4.24.4.2, §4.24.7 | Changes OA31-078 and OA31-079. Applies OA31-056, OA31-059, OA31-084 and OA31-085. |
 | OA32-021 | pin | §4.13.1, §4.14.3, §4.14.5, §4.17.1 | Changes OA31-033, OA31-105 and OA31-121. Applies OA31-117. |
 | OA32-022 | pin | §4.1.2.3, §4.30, Appendix G.3 | Changes OA31-022 and OA31-098. Applies OA31-126. |
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
@@ -523,7 +518,6 @@ a convention of OpenBindings or of the kind.
 | OA32-030 | pin | §4.14.5.1 and §4.15.1.1 | Changes OA31-059 and OA31-076 to OA31-080. Applies OA31-061 and OA31-081. |
 | OA32-031 | pin | §§4.12.2.2, 4.12.3, 4.12.6, 4.14.5.1 and 4.15.1.2 | Changes OA31-058, OA31-059, OA31-061, OA31-070, OA31-076 and OA31-077. Applies OA31-023. |
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
-| OA32-033 | pin | §§4.9.1 and 4.10.1 | Adds a send check to OA31-057 and applies OA31-098 and OA31-099. |
 
 ## 14. Realization through the project's interfaces (informative)
 

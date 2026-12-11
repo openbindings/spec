@@ -16348,7 +16348,7 @@
  },
  {
   "id": "Q171",
-  "case": "A server.url matching duplicates whose expansions differ elects none; baseUrl or a supplied variable proceeds",
+  "case": "A server.url that servers with different variables share elects none, even with the variable supplied; baseUrl proceeds",
   "rules": [
    "OA31-089",
    "OA31-130"
@@ -16422,7 +16422,10 @@
   ],
   "context": {
    "server": {
-    "url": "https://api.example/{r}"
+    "url": "https://api.example/{r}",
+    "variables": {
+     "r": "east"
+    }
    }
   },
   "expected": {
@@ -16433,13 +16436,7 @@
     "valuesJson": [],
     "requires": {
      "server": {
-      "declaredUrls": [
-       "https://api.example/{r}"
-      ],
-      "requireVariables": [
-       "r"
-      ],
-      "allowBaseUrl": true
+      "requireBaseUrl": true
      }
     }
    }
@@ -16653,7 +16650,7 @@
   "case": "Query names are always encoded, so an exploded member named %74oken does not collide with the token key",
   "rules": [
    "OA31-064",
-   "OA31-099"
+   "OA31-069"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19001,9 +18998,11 @@
  },
  {
   "id": "Q195",
-  "case": "A query name only the input emits, equal to the elected API key name, cannot be sent",
+  "case": "A member that expands to the elected API key's name supplies no key, so both pairs are sent",
   "rules": [
-   "OA31-099"
+   "OA31-059",
+   "OA31-069",
+   "OA31-098"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19094,20 +19093,37 @@
    }
   },
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "cannotBeSent",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?api_key=evil&api_key=real",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
   }
  },
  {
   "id": "Q196",
-  "case": "The same input-emitted collision beside an anonymous alternative still cannot be sent: election never depends on the input",
+  "case": "The same member beside an anonymous alternative leaves the key's election alone, so both pairs are sent",
   "rules": [
-   "OA31-099"
+   "OA31-059",
+   "OA31-069",
+   "OA31-098",
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19199,13 +19215,27 @@
    }
   },
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "cannotBeSent",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?api_key=evil&api_key=real",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
   }
  },
  {
@@ -25078,7 +25108,7 @@
  },
  {
   "id": "Q255",
-  "case": "Duplicate server URLs are elected as one when a supplied variable makes their expansions identical",
+  "case": "Duplicate servers with equal variables are elected as one",
   "rules": [
    "OA31-089"
   ],
@@ -25113,7 +25143,7 @@
          "url": "https://api.example/{r}",
          "variables": {
           "r": {
-           "default": "west"
+           "default": "east"
           }
          }
         }
@@ -25151,10 +25181,7 @@
   ],
   "context": {
    "server": {
-    "url": "https://api.example/{r}",
-    "variables": {
-     "r": "east"
-    }
+    "url": "https://api.example/{r}"
    }
   },
   "expected": {
@@ -42786,7 +42813,6 @@
   "case": "A supplied key elects its alternative, and a credential held for another is not sent",
   "rules": [
    "OA31-098",
-   "OA31-099",
    "OA31-100"
   ],
   "obi": {
@@ -44678,6 +44704,1033 @@
      "bodyHex": ""
     }
    ]
+  }
+ },
+ {
+  "id": "Q438",
+  "case": "The request's own fields supply a required Accept-Encoding and Content-Length, 0 without content",
+  "rules": [
+   "OA31-055",
+   "OA31-104",
+   "OA31-106",
+   "OA31-116"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "delete": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "Accept-Encoding",
+            "in": "header",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           },
+           {
+            "name": "Content-Length",
+            "in": "header",
+            "required": true,
+            "schema": {
+             "type": "integer"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "delete"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "DELETE",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Length",
+       "0"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q439",
+  "case": "A null item or member is left out under form, simple and pipeDelimited, and a list of nulls contributes nothing",
+  "rules": [
+   "OA31-059",
+   "OA31-061"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "parameters": [
+           {
+            "name": "ids",
+            "in": "query",
+            "schema": {
+             "type": "array",
+             "items": {
+              "type": [
+               "string",
+               "null"
+              ]
+             }
+            }
+           },
+           {
+            "name": "none",
+            "in": "query",
+            "schema": {
+             "type": "array",
+             "items": {
+              "type": [
+               "string",
+               "null"
+              ]
+             }
+            }
+           },
+           {
+            "name": "o",
+            "in": "query",
+            "schema": {
+             "type": "object",
+             "properties": {
+              "a": {
+               "type": [
+                "string",
+                "null"
+               ]
+              },
+              "b": {
+               "type": "string"
+              }
+             }
+            }
+           },
+           {
+            "name": "p",
+            "in": "query",
+            "style": "pipeDelimited",
+            "explode": false,
+            "schema": {
+             "type": "array",
+             "items": {
+              "type": [
+               "string",
+               "null"
+              ]
+             }
+            }
+           },
+           {
+            "name": "X-L",
+            "in": "header",
+            "schema": {
+             "type": "array",
+             "items": {
+              "type": [
+               "string",
+               "null"
+              ]
+             }
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"query\":{\"ids\":[\"a\",null,\"b\"],\"none\":[null],\"o\":{\"a\":null,\"b\":\"x\"},\"p\":[\"a\",null,\"b\"]},\"header\":{\"X-L\":[\"a\",null,\"b\"]}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?ids=a&ids=b&b=x&p=a%7Cb",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "X-L",
+       "a,b"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q440",
+  "case": "A null member the style writes is left out beside a member an entry writes",
+  "rules": [
+   "OA31-024",
+   "OA31-059",
+   "OA31-061"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "QueryContext",
+            "in": "query",
+            "schema": {
+             "type": "object",
+             "properties": {
+              "Class": {
+               "type": "string"
+              },
+              "Filters": {
+               "type": "object",
+               "properties": {
+                "DocumentClass": {
+                 "type": "string"
+                }
+               }
+              }
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "arrayFormat": {
+       "query": {
+        "QueryContext": "brackets"
+       }
+      }
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"query\":{\"QueryContext\":{\"Class\":null,\"Filters\":{\"DocumentClass\":\"payslip\"}}}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?Filters%5BDocumentClass%5D=payslip",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q441",
+  "case": "A null inside a value an entry writes cannot be sent",
+  "rules": [
+   "OA31-024",
+   "OA31-059"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "QueryContext",
+            "in": "query",
+            "schema": {
+             "type": "object",
+             "properties": {
+              "Class": {
+               "type": "string"
+              },
+              "Filters": {
+               "type": "object",
+               "properties": {
+                "DocumentClass": {
+                 "type": "string"
+                }
+               }
+              }
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "arrayFormat": {
+       "query": {
+        "QueryContext": "brackets"
+       }
+      }
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"query\":{\"QueryContext\":{\"Class\":\"Folder\",\"Filters\":{\"DocumentClass\":null}}}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q442",
+  "case": "A server variable value that makes a dot segment cannot be sent",
+  "rules": [
+   "OA31-089"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "location": "https://api.example/openapi.json",
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "/{base}/api",
+         "variables": {
+          "base": {
+           "default": "v1"
+          }
+         }
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "server": {
+    "variables": {
+     "base": ".."
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q443",
+  "case": "A dot segment that a server's literal text and a variable value make together cannot be sent",
+  "rules": [
+   "OA31-089"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "location": "https://api.example/openapi.json",
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "/v/%2E{tail}/api",
+         "variables": {
+          "tail": {
+           "default": "x"
+          }
+         }
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "server": {
+    "variables": {
+     "tail": "."
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q444",
+  "case": "An empty server variable value leaves an empty path segment",
+  "rules": [
+   "OA31-089",
+   "OA31-091"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example/{base}/api",
+         "variables": {
+          "base": {
+           "default": "v1"
+          }
+         }
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "server": {
+    "variables": {
+     "base": ""
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example//api/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q445",
+  "case": "A form property schema that holds $schema without being a resource root makes the form body unusable",
+  "rules": [
+   "OA31-079"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "name": {
+                "type": "string"
+               },
+               "note": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string"
+               }
+              }
+             }
+            }
+           }
+          },
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"name\":\"Bob\",\"note\":\"x\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "unusable",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q446",
+  "case": "An empty server variable value that would turn a relative server URL into another host cannot be sent",
+  "rules": [
+   "OA31-089"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "location": "https://api.example/openapi.json",
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "/{base}/api",
+         "variables": {
+          "base": {
+           "default": "v1"
+          }
+         }
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "server": {
+    "variables": {
+     "base": ""
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q447",
+  "case": "A deepObject value holding only a null is refused, not left out",
+  "rules": [
+   "OA31-059",
+   "OA31-061"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "parameters": [
+           {
+            "name": "filter",
+            "in": "query",
+            "style": "deepObject",
+            "schema": {
+             "type": "object",
+             "properties": {
+              "a": {
+               "type": [
+                "string",
+                "null"
+               ]
+              }
+             }
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"query\":{\"filter\":{\"a\":null}}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
   }
  }
 ]
