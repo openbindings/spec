@@ -1199,9 +1199,9 @@
       "citedUrls": [
         "https://www.iana.org/assignments/http-status-codes/"
       ],
-      "sha256": "41ec0986e6b6a2407c17bdb9ced57caea4a2a871f9e5a2d323716a9ea4a9743c",
+      "sha256": "f7a65ccffd2e1ba7019971ff674eb0f8418640d076c422fc909be78e4e2c42df",
       "bytes": 13278,
-      "retrievedAt": "2026-12-11T02:15:42Z",
+      "retrievedAt": "2026-12-11T02:41:55Z",
       "status": "reference-only",
       "reason": "Historical authority bytes retained; the reduced OpenAPI candidates no longer directly cite this resource.",
       "citedBy": [],
