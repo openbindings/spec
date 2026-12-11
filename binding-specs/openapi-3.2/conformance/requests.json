@@ -14130,11 +14130,12 @@
   },
   {
     "id": "Q32-144",
-    "case": "A query API key is sent alone when the optional whole-query form is omitted",
+    "case": "With the optional whole-query form omitted, a query API key is placed on its own, even when the form declares its name",
     "rules": [
       "OA32-014",
       "OA31-069",
-      "OA31-098"
+      "OA31-098",
+      "OA31-101"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -14168,7 +14169,16 @@
                         "in": "querystring",
                         "required": false,
                         "content": {
-                          "application/x-www-form-urlencoded": {}
+                          "application/x-www-form-urlencoded": {
+                            "schema": {
+                              "type": "object",
+                              "properties": {
+                                "credential": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
                         }
                       }
                     ]
@@ -14212,7 +14222,7 @@
     "context": {
       "credentials": {
         "https://api.example": {
-          "apiKey": "key"
+          "apiKey": "x y"
         }
       }
     },
@@ -14220,7 +14230,7 @@
       "operationRequests": [
         {
           "method": "GET",
-          "targetUri": "https://api.example/items?credential=key",
+          "targetUri": "https://api.example/items?credential=x%20y",
           "headers": [
             [
               "Host",
@@ -14679,6 +14689,445 @@
         "outcome": "refused",
         "code": "ERR_REFUSED",
         "refusal": "unusable",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-149",
+    "case": "A literal query pair supplies no member of a whole-query form, so a key of its name is unusable",
+    "rules": [
+      "OA32-014",
+      "OA31-091",
+      "OA31-098"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items?credential=fixed": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "content": {
+                          "application/x-www-form-urlencoded": {
+                            "schema": {
+                              "type": "object",
+                              "properties": {
+                                "credential": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "securitySchemes": {
+                  "apiKey": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "credential"
+                  }
+                }
+              },
+              "security": [
+                {
+                  "apiKey": []
+                }
+              ]
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items?credential=fixed",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"filter\":{\"credential\":\"mine\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "apiKey": "key"
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-150",
+    "case": "A null array item is left out before its style is tested",
+    "rules": [
+      "OA32-030",
+      "OA32-031",
+      "OA31-061"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "v": {
+                                "type": "array",
+                                "items": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "note": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "encoding": {
+                            "v": {
+                              "style": "pipeDelimited",
+                              "explode": false
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"v\":[null],\"note\":\"ok\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/x-www-form-urlencoded"
+            ],
+            [
+              "Content-Length",
+              "7"
+            ]
+          ],
+          "bodyHex": "6e6f74653d6f6b"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-151",
+    "case": "A style-branch member that only patternProperties covers needs its arrayFormat entry before any call",
+    "rules": [
+      "OA32-020",
+      "OA31-059"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "note": {
+                                "type": "string"
+                              }
+                            },
+                            "patternProperties": {
+                              "^criteria$": {
+                                "type": "object",
+                                "properties": {
+                                  "tags": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "encoding": {
+                            "criteria": {
+                              "style": "deepObject"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"note\":\"x\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-152",
+    "case": "A member whose schemas depend on a pattern that cannot be evaluated is refused",
+    "rules": [
+      "OA32-020"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "schema": {
+                            "type": "object",
+                            "patternProperties": {
+                              "[": {
+                                "type": "object"
+                              }
+                            },
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"note\":\"x\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }

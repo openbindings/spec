@@ -205,11 +205,13 @@ pairs, append any form pairs after them with `&`. An absent optional parameter a
 nothing.
 An absent required parameter or a supplied non-object, including null, cannot be sent.
 A query API key follows the form's pairs, as OA31-069 orders it, and is also sent when the
-form is empty or an optional one is omitted. Where the form's schema names the key in
-`properties` (OA32-020), OA31-098 applies to that member as to an optional `query` parameter
-of that name. OAS §4.12.1 bars only `in: "query"` parameters beside the form. The losing
-reading takes "the entire URL query string" to leave no room for a key. Other parameters and
-credential locations follow the incorporated rules, with the cookie rules in OA32-015.
+form is empty or an optional one is omitted. When a form is supplied and OA32-020 finds the
+key's name in `properties` itself, OA31-098 applies to that member as to an optional `query`
+parameter. A literal pair in the Paths key supplies no form member, which leaves a key of its
+name unusable (OA31-098). OAS §4.12.1 bars only `in: "query"` parameters beside the form. The
+losing reading takes "the entire URL query string" to leave no room for a key. Other
+parameters and credential locations follow the incorporated rules, with the cookie rules in
+OA32-015.
 
 **OA32-015 [pin]** A cookie parameter's declared name must be a token, or its
 declaration is defective (OA31-023). Each emitted name must also be a token
@@ -260,15 +262,16 @@ Apply it to the entire value of a non-array member or of an item, even when the
 item is itself an array. This selection precedes both branches (OAS §4.15).
 OA32-030 applies the kind's omission and style limits.
 
-**OA32-020 [pin]** For named forms, replace OA31-079's schema selection.
-OA31-059 keeps its own reading of declared shapes. Inspect the form schema and all schemas
-reached through `$ref` or `allOf` (OAS §4.24.4.2). Search each schema independently for the
-member's exact `properties` entry and for every `patternProperties` entry its name matches
-or, where it has neither, for `additionalProperties` (JSON Schema Core §10.3.2). Read each
-schema found as if `properties` declared the member with it. In the last two keywords `true`,
-`false` and `{}` say nothing, so a member with nothing else takes OA31-078's default for no
-property schema. The losing reading takes them as schemas without `type`, whose default is
-`application/octet-stream` (OAS §4.15.1.1). For an array member,
+**OA32-020 [pin]** For named forms, replace OA31-079's schema selection. Inspect the form
+schema and all schemas reached through `$ref` or `allOf` (OAS §4.24.4.2). Search each schema
+independently for the member's exact `properties` entry and for every `patternProperties`
+entry its name matches or, where it has neither, for `additionalProperties` (JSON Schema Core
+§6.4, §10.3.2). Read each schema found as if `properties` declared the member with it, also
+where OA31-059 reads declared shapes. In the last two keywords `true`, `false` and `{}` say
+nothing, so a member with nothing else takes OA31-078's default for no property schema. The
+losing reading takes them as schemas without `type`, whose default is
+`application/octet-stream` (OAS §4.15.1.1). A request cannot be sent when a supplied member's
+schemas depend on a pattern that cannot be evaluated. For an array member,
 inspect its applicable property schemas through `$ref` and `allOf`. For each such schema
 take the schema at the item's index in `prefixItems`, or that schema's `items` if the
 index is beyond `prefixItems` or there is no `prefixItems`. Apply this before inspecting
@@ -415,8 +418,9 @@ exists. For example a scalar string is text/plain there, while OAS §4.15.1.1 li
 application/octet-stream for a schema with absent `type`.
 
 **OA32-030 [pin]** In place of OA31-080's media-only array rule, use OA32-019.
-Keep OA31-061's undefined-value handling in the style branch and OA31-080's null
-omission in the media branch. Apply OA31-059 after OA32-019's per-item selection.
+Keep OA31-061's undefined-value handling in the style branch, ahead of OA32-031's test of
+the value's type, and OA31-080's null omission in the media branch. Apply OA31-059 after
+OA32-019's per-item selection.
 OAS §4.14.5.1 requires one encoded value with the original name per array item.
 A form that would rename or split that item cannot carry it. If no form can
 carry a declared item, the member takes no entry. Omitting that member does not invalidate the
@@ -501,7 +505,7 @@ a convention of OpenBindings or of the kind.
 | OA32-017 | incorporated | §4.7.1, §4.12.2.3, §4.13.1, §4.17.1, §4.21.1.3, §4.23 | Applies OA31-019, OA31-023, OA31-033, OA31-063, OA31-118 and OA31-121 |
 | OA32-018 | incorporated | §4.12.4, §4.15.3, Appendix E.4 | Changes OA31-063 and OA31-081 |
 | OA32-019 | incorporated | §4.14.5.1, §4.15.1.2 | Changes OA31-076 to OA31-080 |
-| OA32-020 | pin | §4.15.1.1, §4.24.1, §4.24.4.2, §4.24.7 | Changes OA31-078 and OA31-079. Applies OA31-056, OA31-084 and OA31-085. |
+| OA32-020 | pin | §4.15.1.1, §4.24.1, §4.24.4.2, §4.24.7 | Changes OA31-078 and OA31-079. Applies OA31-056, OA31-059, OA31-084 and OA31-085. |
 | OA32-021 | pin | §4.13.1, §4.14.3, §4.14.5, §4.17.1 | Changes OA31-033, OA31-105 and OA31-121. Applies OA31-117. |
 | OA32-022 | pin | §4.1.2.3, §4.30, Appendix G.3 | Changes OA31-022 and OA31-098. Applies OA31-126. |
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
