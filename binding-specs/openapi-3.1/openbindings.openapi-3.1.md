@@ -354,7 +354,7 @@ base (RFC 3986 §5.1.3), never dereferenced to obtain the entry document.
 **OA31-012 [pin]** These gates, and no others, make a whole source unusable before its targets are
 considered. Failing one makes embedded source data not valid, and a retrieved source
 unusable for that use. For a plain, untagged `<<` key, the refusal names the key's line
-and path and tells the author to expand the merge or quote the literal key as `"<<"`.
+and path and tells the author to expand the merge.
 
 | Gate | Passes when |
 | --- | --- |
@@ -1493,8 +1493,10 @@ security is the same field, and the description lets either supply it:
   holds none for the field, of the effective security's other schemes with that field,
   whose values cannot differ either.
 
-Any other value that emits the key's name, such as a member of an exploded object, supplies
-nothing for the group: its pair is sent, and so is a key the elected alternative needs.
+Two values supply nothing for the group: one given to another parameter, even if it emits
+the key's name, and an exploded `form` object given to this parameter that has no defined
+member of the key's name. Their pairs are sent, and so is a key the elected alternative
+needs. An object whose style writes bracketed names after the key's name supplies it.
 
 An alternative is unusable when:
 
@@ -2019,9 +2021,9 @@ for any other invocation surface.
 bindings: here, the targets of §6.2. An operation with callbacks is offered, its callbacks
 disclosed as not represented. For a target offered without an optional parameter under
 OA31-023, pull leaves that parameter out of the input. Its notice gives the parameter's
-name and location, cites OA31-023 and says the caller cannot send a value for it.
+name and location and cites OA31-023.
 The host checks the member names under OA31-044 before use. In the project's
-command-line realization, `validate` reports an unplaced declared member and exits 1.
+command-line realization, `validate` reports an unplaced declared member.
 Pull never writes such a binding. Its `--check` fails even for a kept binding, and
 `--keep` refuses it. Every invocation through the binding is refused before sending.
 The rest of pull's projection is the implementation's. A puller writing natural inputs
@@ -2033,27 +2035,25 @@ member that is not required and says that a held credential supplies it when the
 not. Diagnostics treat its value as a credential whichever supplied it.
 
 For equal templates, query or fragment components and encoded literals, pull names
-the keys, explains their reading and shows an example URL. It leaves a query
-parameter supplied by a literal pair out of the input.
+the keys and explains how it reads them. It leaves a query parameter supplied by a
+literal pair out of the input.
 
 For a field that needs an `arrayFormat` entry, or an eligible object or array that
 declares nothing about its members or items, pull writes `brackets`, or the first
 of `indices`, `repeat` and `comma` that can carry the declared shape where
-`brackets` cannot. It shows the pairs and names the other forms. It writes no entry
-for a field with no declared type. It discloses the primitive `deepObject` reading
-and the exploded reading when `explode` is absent or false. It also discloses
-undefined path, header and cookie shapes.
+`brackets` cannot. It names the other forms. It writes no entry for a field with no
+declared type. It discloses the primitive `deepObject` reading, and with it the exploded
+reading when `explode` is absent or false. It also discloses the path, header and cookie
+shapes a style cannot write.
 
 Pull names each malformed request or response content key. For a sole malformed request key it
-leaves the operation out and shows a `media` line that completes the binding. If the exact 2xx
+leaves the operation out and says that a binding's `media` must name the type. If the exact 2xx
 and `2XX` responses declare content keys and none is a media range, pull writes no output
 schema. When a form member needs a media choice, pull writes the first listed concrete type
 that can write it, if any, and says so.
 
 For a multipart field sent as encoded text, pull names the part and its
-`Content-Transfer-Encoding` header. It explains that a service expecting raw
-octets should declare `format: binary` without a non-identity coding and use a
-binary media type where the edition requires one for octet carriage.
+`Content-Transfer-Encoding` header.
 
 **Binding invocation.** In the binding invoker's realization, a refusal is `ERR_REFUSED`,
 asserting no observable effect of the operation, and context required is
