@@ -6815,11 +6815,11 @@
  },
  {
   "id": "Q30-066",
-  "case": "A value supplied for optional Content-Encoding cannot be sent",
+  "case": "A supplied gzip Content-Encoding is sent, and the text is sent with that coding",
   "rules": [
    "OA30-003",
    "OA31-104",
-   "OA31-135"
+   "OA31-116"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6905,22 +6905,47 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "cannotBeSent",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Encoding",
+       "gzip"
+      ],
+      [
+       "Content-Type",
+       "text/plain"
+      ],
+      [
+       "Content-Length",
+       "31"
+      ]
+     ],
+     "bodyHex": "1f8b08000000000000ff4b2e2855284bcc294db5350400c292a32e0b000000"
+    }
+   ]
   }
  },
  {
   "id": "Q30-067",
-  "case": "A required Content-Encoding header parameter makes the target unusable",
+  "case": "A required Content-Encoding is an ordinary parameter, and identity leaves the text as it is",
   "rules": [
    "OA30-003",
-   "OA31-104",
-   "OA31-135"
+   "OA31-104"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6998,7 +7023,7 @@
   },
   "inputEvents": [
    {
-    "valueJson": "{\"body\":\"cpu value=1\",\"header\":{\"Content-Encoding\":\"gzip\"}}"
+    "valueJson": "{\"body\":\"cpu value=1\",\"header\":{\"Content-Encoding\":\"identity\"}}"
    },
    {
     "close": true
@@ -7006,13 +7031,39 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "unusable",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "text/plain"
+      ],
+      [
+       "Content-Length",
+       "11"
+      ]
+     ],
+     "bodyHex": "6370752076616c75653d31"
+    }
+   ]
   }
  },
  {

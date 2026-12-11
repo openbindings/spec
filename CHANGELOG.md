@@ -38,6 +38,11 @@ is refused. Under OpenAPI 3.2, a query API key follows a whole-query form,
 `patternProperties` or `additionalProperties` gives the schema of a form field that
 `properties` does not name, and two parameters that emit one name are both sent.
 
+A header parameter or header API key named `Cookie` goes first in the one `Cookie` field. A
+supplied `Content-Encoding` header parameter is sent: `gzip` compresses the content the kind
+writes, `identity` leaves it as it is, and octets the binding supplies are sent unchanged. A
+parameter whose `content` key is `*/*` or `text/*` is read as `text/plain`.
+
 ### Sources revision (2026-10-29)
 
 This unreleased revision returns `sources` to the document and removes

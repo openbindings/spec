@@ -1006,17 +1006,20 @@ terms.
 order of their names' UTF-16 code units (RFC 8785 §3.2.3). A JSON object has no member
 order (RFC 8259 §4) for implementations to agree on.
 
-**OA31-063 [pin]** A parameter with `content` is its value represented under its one media type by
-the content table (OA31-073), a number or boolean under text being its text (OA31-060). JSON
-is written as compact JSON text: no insignificant whitespace, members ordered as above,
-strings escaped per RFC 8785 §3.2.2.2 and numbers as the decimal numeral above. Its octets
-are then percent-encoded once in a path (OA31-064), serialized in a query with its name as a
-media-branch form member is (OA31-081), and sent as they are in a header or cookie. A
-`content` media type of `application/x-www-form-urlencoded` or `multipart/form-data` cannot
-be sent: its representation already holds its own encoding, and OAS defines no nesting.
-No value of a `content` parameter is undefined: `null`, `[]` and `{}` are represented like any
-other, so under `application/json` a query parameter `c` sends `c=null`, `c=%5B%5D` or
-`c=%7B%7D`, and only an absent member contributes nothing (OA31-055).
+**OA31-063 [pin]** A parameter with `content` is its value represented under its one media type
+by the content table (OA31-073), a number or boolean under text being its text (OA31-060). A key
+`*/*` or `text/*` without parameters is read as `text/plain`, though OAS §4.8.12.2.3 asks for a
+media type there; any other range is malformed (OA31-023). The losing reading takes `*/*` as
+JSON, as OA31-033 does for a body, and puts a string in quotation marks, though a parameter has
+no `Content-Type` to say so. JSON is written as compact JSON text: no insignificant whitespace,
+members ordered as above, strings escaped per RFC 8785 §3.2.2.2 and numbers as the decimal
+numeral above. Its octets are then percent-encoded once in a path (OA31-064), serialized in a
+query with its name as a media-branch form member is (OA31-081), and sent as they are in a
+header or cookie. A `content` media type of `application/x-www-form-urlencoded` or
+`multipart/form-data` cannot be sent: its representation already holds its own encoding, and OAS
+defines no nesting. No value of a `content` parameter is undefined: `null`, `[]` and `{}` are
+represented like any other, so under `application/json` a query parameter `c` sends `c=null`,
+`c=%5B%5D` or `c=%7B%7D`, and only an absent member contributes nothing (OA31-055).
 
 **OA31-064 [pin]** In a path or query, every character of a name or value outside RFC 3986's
 unreserved set (§2.3) is percent-encoded as its UTF-8 octets in uppercase hexadecimal (RFC
@@ -1063,11 +1066,13 @@ ending with space or tab (RFC 9110 §5.5); otherwise it cannot be sent.
 
 **OA31-072 [pin]** A cookie parameter expands to exactly one `name=value` pair with its declared
 name unchanged, or cannot be sent: with `schema`, `form` style without the leading `?`,
-percent-encoded as in a path; with `content`, its representation, not percent-encoded
-(OAS Appendix D.1). The name must be a token and the value cookie-octets (RFC 6265
-§4.1.1). A request's pairs go in one `Cookie` field, separated by `; ` (§4.2.1), in
-effective parameter order, then the elected alternative's cookie API keys that no
-parameter supplies, ordered as query API keys are.
+percent-encoded as in a path; with `content`, its representation, not percent-encoded (OAS
+Appendix D.1). The name must be a token and the value cookie-octets (RFC 6265 §4.1.1). A
+request's pairs go in one `Cookie` field, separated by `; ` (§4.2.1), in effective parameter
+order, then the elected alternative's cookie API keys that no parameter supplies, ordered as
+query API keys are. OAS §4.8.12.2.1 does not forbid a header parameter named `Cookie` and leaves
+its effect undefined. Its value, or that of a header API key with that name, is sent as
+supplied, first in that field; an empty one adds nothing beside pairs.
 
 This table shows a parameter named `c`:
 
@@ -1508,7 +1513,7 @@ An alternative is unusable when:
 - it needs a bearer token at a destination, or over a route, the transport rule below
   excludes;
 - an API key's name is not a token, or a header API key's name is forbidden by
-  OA31-108, names a field the kind owns, or is `Content-Language` or
+  OA31-108, names a field the kind owns, or is `Content-Encoding`, `Content-Language` or
   `Content-Location`, which a method change removes (OA31-114);
 - two of its schemes would place different credential forms in the same field;
 - one of its query API keys has the decoded name of a literal pair in the Paths key that
@@ -1571,13 +1576,16 @@ context (§10.4).
 
 ### 9.7 Fields
 
-**OA31-104 [pin]** The kind owns `Accept`, `Accept-Encoding`, `Content-Type`, `Content-Encoding` and
-`Content-Length`. A value supplied for a header parameter named `Accept-Encoding`,
-`Content-Encoding` or `Content-Length` cannot be sent. The first operation request's own field
-supplies a required `Accept-Encoding` or `Content-Length`, the latter as `0` without content,
-although RFC 9110 §8.6 advises against that in some requests. OA31-114 and OA31-115 govern
-redirects. A required `Content-Encoding` makes the target unusable. The kind applies no
-content coding to what it sends.
+**OA31-104 [pin]** The kind owns `Accept`, `Accept-Encoding`, `Content-Type` and
+`Content-Length`. A value supplied for a header parameter named `Accept-Encoding` or
+`Content-Length` cannot be sent. The first operation request's own field supplies a required
+one, `Content-Length` as `0` without content, although RFC 9110 §8.6 advises against that in
+some requests. OA31-114 and OA31-115 govern redirects. A value supplied for a header parameter
+named `Content-Encoding` is sent as supplied. The kind leaves the content as it is when there is
+none, when it is empty, or when the binding supplied its octets (the last row of OA31-073). For
+any other content the value decides, ignoring ASCII case: `identity` leaves it as it is, `gzip`
+applies that coding (RFC 9110 §8.4.1.3) to the complete content after it is serialized (OAS
+§4.4.2), and another value cannot be sent. The kind applies no other content coding.
 
 **OA31-105 [pin]** Resolve the target's Response Object references. Without `responseMedia`,
 `Accept` lists the media ranges of all its Response Objects, all codes and `default`.
@@ -1612,8 +1620,7 @@ own `Content-Type` (OA31-118 to OA31-121).
 **OA31-107 [pin]** Neither the kind nor the host adds a representation-selecting or conditional
 field of its own, such as `Accept-Language`, an `If-` field, `Range` or `Prefer`, nor a
 `Referer`, nor any field taken from an earlier request or response except as §9.8 repeats
-it. The only cookies are cookie parameters and cookie API keys; `Set-Cookie` never affects
-a later request.
+it. The only cookies are those OA31-072 places; `Set-Cookie` never affects a later request.
 
 **OA31-108 [pin]** These header names cannot be sent as a header parameter; a required parameter
 with one makes the target unusable, and a value supplied for an optional one cannot be
@@ -1624,7 +1631,6 @@ sent:
 | `Connection`, `Keep-Alive`, `Proxy-Connection` | Connection-specific fields (RFC 9110 §7.6.1) |
 | `Host` | The target URL decides it (RFC 9110 §7.2) |
 | `Transfer-Encoding`, `TE`, `Trailer`, `Upgrade`, `Expect` | Message framing and protocol negotiation |
-| `Cookie` | Cookies come from cookie parameters and API keys (OAS §4.8.12.2.1) |
 | Every name beginning `Proxy-` | Proxy fields belong to the host's proxy configuration |
 
 **OA31-109 [pin]** A `TRACE` request carrying content, a credential, a cookie, a parameter
@@ -1668,14 +1674,14 @@ method changes, content is dropped and `Content-Encoding`, `Content-Language`,
 them; this removal precedes the repetition and placement below.
 
 **OA31-115 [pin]** A credential is placed again on a redirect only while every request of the
-invocation has gone to the destination origin: header and cookie credentials and the
-`Cookie` field are placed again, and a query API key is not re-added. Once any request has
-gone to another origin, no later request carries a credential or `Cookie`, even one back
-at the destination origin. Header parameters follow the same rule: repeated while every request
-has gone to the destination origin, and carried by no later request once one has gone to
-another origin, since nothing tells which of them hold a credential and RFC 9110 §15.4 asks to
-consider removing fields the calling context added where there are security implications.
-`Accept` and content the method keeps are repeated.
+invocation has gone to the destination origin: header and cookie credentials and the `Cookie`
+field are placed again, and a query API key is not re-added. Once any request has gone to
+another origin, no later request carries a credential or `Cookie`, even one back at the
+destination origin. Header parameters other than `Content-Encoding` follow the same rule:
+repeated while every request has gone to the destination origin, and carried by no later request
+once one has gone to another origin, since nothing tells which of them hold a credential and RFC
+9110 §15.4 asks to consider removing fields the calling context added where there are security
+implications. `Accept`, content the method keeps and a supplied `Content-Encoding` are repeated.
 
 RFC 9110 §15.4 names `Authorization` and `Cookie` among the fields to "consider removing"; this
 is the Fetch Standard's rule carried to every credential and to every header parameter, as Go's
@@ -1701,7 +1707,8 @@ equal under it are the same request:
   `Content-Type` compares without its `boundary`;
 - their contents are equal: JSON content as the same JSON value, member order and
   whitespace free and numbers by exact value; `multipart/form-data` as the same parts in
-  order, whatever the boundary; anything else octet for octet.
+  order, whatever the boundary; anything else octet for octet. Content the kind encoded with
+  `gzip` compares decoded.
 
 ## 10. Responses
 
@@ -2033,6 +2040,10 @@ Pull leaves a required `Accept-Encoding` or `Content-Length` out of the input an
 request supplies it. For a parameter that is also an API key (OA31-098), pull offers an input
 member that is not required and says that a held credential supplies it when the caller does
 not. Diagnostics treat its value as a credential whichever supplied it.
+
+Pull says when it reads a parameter's media range as `text/plain`, that a header parameter
+named `Cookie` goes first in the `Cookie` field, and which `Content-Encoding` values can be
+sent with content the kind writes.
 
 For equal templates, query or fragment components and encoded literals, pull names
 the keys and explains how it reads them. It leaves a query parameter supplied by a
