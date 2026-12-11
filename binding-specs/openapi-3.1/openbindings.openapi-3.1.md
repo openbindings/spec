@@ -882,10 +882,10 @@ equal `header` slots, makes the binding unusable.
 `schema` whose value is undefined (OA31-061). An absent or undefined required parameter (every
 path parameter, and any with `required: true`), an absent `body` whose Request Body Object has
 `required: true`, and a `body` for a target without one cannot be sent. A parameter
-that is also an API key can take its value from context (OA31-098), and the request's own
-field supplies a required `Accept-Encoding` or `Content-Length` (OA31-104). `allowEmptyValue`
-changes nothing sent: a present empty string is sent as written. A literal pair in the Paths
-key supplies its query parameter under OA31-091.
+that is also an API key can take its value from context (OA31-098), and a required
+`Accept-Encoding` or `Content-Length` from the request's own field (OA31-104).
+`allowEmptyValue` changes nothing sent: a present empty string is sent as written. A literal
+pair in the Paths key supplies its query parameter under OA31-091.
 
 These conditions side by side:
 
@@ -999,9 +999,9 @@ implementation-defined.
 and contribute nothing (§3.2.1): no query pair, form field, header field line or cookie pair,
 and an empty path expansion. OAS Appendix C defines serialization through RFC 6570 only for
 these; a `content` parameter is not among them (OA31-063). A `null` item or member is
-undefined too and is left out (RFC 6570 §2.4.2, §3.2.1), under `spaceDelimited` and
-`pipeDelimited` as well (OAS Appendix C.3), and an array or object holding only nulls
-contributes nothing. OA31-059 names the nulls that cannot be sent. The empty string is not
+undefined too and is left out (RFC 6570 §2.4.2, §3.2.1), also under `spaceDelimited` and
+`pipeDelimited` (OAS Appendix C.3), and a value holding only nulls contributes nothing.
+OA31-059 names the nulls that cannot be sent. The empty string is not
 undefined: `form` sends `name=`, `simple` the empty string, `matrix` `;name` and `label` `.`.
 OAS Appendix C directs following RFC 6570; the losing reading is OAS §4.8.12.6's "undefined"
 column (`name=`, `;name`, `.`), whose note aligns it with RFC 6570's terms.
@@ -1574,10 +1574,9 @@ context (§10.4).
 **OA31-104 [pin]** The kind owns `Accept`, `Accept-Encoding`, `Content-Type`, `Content-Encoding` and
 `Content-Length`. A value supplied for a header parameter named `Accept-Encoding`,
 `Content-Encoding` or `Content-Length` cannot be sent. The request's own field supplies a
-required `Accept-Encoding` or `Content-Length`. The latter is then sent as `0` when there is no
-content or it is empty, although RFC 9110 §8.6 advises against the field in some requests
-without content. A required `Content-Encoding` makes the target unusable. The kind applies no
-content coding to what it sends.
+required `Accept-Encoding` or `Content-Length`, the latter as `0` without content, although
+RFC 9110 §8.6 advises against the field in some such requests. A required `Content-Encoding`
+makes the target unusable. The kind applies no content coding to what it sends.
 
 **OA31-105 [pin]** Resolve the target's Response Object references. Without `responseMedia`,
 `Accept` lists the media ranges of all its Response Objects, all codes and `default`.

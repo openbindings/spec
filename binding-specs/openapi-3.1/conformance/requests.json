@@ -45540,7 +45540,7 @@
   },
   "inputEvents": [
    {
-    "valueJson": "{\"body\":{\"name\":\"Bob\"}}"
+    "valueJson": "{\"body\":{\"name\":\"Bob\",\"note\":\"x\"}}"
    },
    {
     "close": true
