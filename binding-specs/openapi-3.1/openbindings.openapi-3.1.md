@@ -1485,8 +1485,7 @@ security is the same field, and the description lets either supply it:
 - A value the native request gives that parameter, wherever the Paths key places it
   (OA31-091), or a literal pair of that name in the Paths key, supplies the key's group.
   It is sent as the parameter, whatever alternative is elected, and a credential held for
-  the group is neither compared nor sent. Another parameter whose value emits the same
-  name supplies nothing for the group: both are sent (OA31-059).
+  the group is neither compared nor sent.
 - A parameter whose value is absent or undefined takes the credential as its value when
   it is required or the elected alternative needs the key. The request is then the one
   the same value in the native request would make: its place, serialization and checks
@@ -1494,6 +1493,9 @@ security is the same field, and the description lets either supply it:
 - A required parameter takes the credential of the elected alternative or, when that
   holds none for the field, of the effective security's other schemes with that field,
   whose values cannot differ either.
+
+Any other value that emits the key's name, such as a member of an exploded object, supplies
+nothing for the group: its pair and the key's are both sent (OA31-059).
 
 An alternative is unusable when:
 
@@ -1510,11 +1512,6 @@ An alternative is unusable when:
 - two of its schemes would place different credential forms in the same field;
 - one of its query API keys has the decoded name of a literal pair in the Paths key that
   supplies no parameter (OA31-091).
-
-**OA31-099 [pin]** A credential placed under OA31-101 that would share a name only the
-input's values emit (an exploded object's members, query names after form decoding)
-makes the request one that cannot be sent. Election depends on the input value only
-where a parameter is also an API key (OA31-098).
 
 **OA31-100 [configuration point]** The alternative is elected at the destination origin in this
 order:
@@ -2104,7 +2101,7 @@ with its label.
 - §9.3 Parameters: OA31-058 incorporated; OA31-059 to 060 pin; OA31-061 incorporated; OA31-062 to 064 pin; OA31-065 incorporated; OA31-066 to 069 pin; OA31-070 incorporated; OA31-071 to 072 pin.
 - §9.4 Content: OA31-073 to 075 pin; OA31-076 incorporated; OA31-077 to 082 pin; OA31-083 limit; OA31-084 to 085 pin.
 - §9.5 Servers and the destination: OA31-086 incorporated; OA31-087 pin; OA31-088 configuration point; OA31-089 to 095 pin.
-- §9.6 Security: OA31-096 incorporated; OA31-097 to 099 pin; OA31-100 configuration point; OA31-101 to 103 pin.
+- §9.6 Security: OA31-096 incorporated; OA31-097 to 098 pin; OA31-100 configuration point; OA31-101 to 103 pin.
 - §9.7 Fields: OA31-104 to 109 pin; OA31-110 incorporated; OA31-111 pin; OA31-112 convention.
 - §9.8 Redirects: OA31-113 to 115 pin.
 - §9.9 Request equality: OA31-116 convention.

@@ -16653,7 +16653,7 @@
   "case": "Query names are always encoded, so an exploded member named %74oken does not collide with the token key",
   "rules": [
    "OA31-064",
-   "OA31-099"
+   "OA31-069"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19001,9 +19001,11 @@
  },
  {
   "id": "Q195",
-  "case": "A query name only the input emits, equal to the elected API key name, cannot be sent",
+  "case": "A member that expands to the elected API key's name supplies no key, so both pairs are sent",
   "rules": [
-   "OA31-099"
+   "OA31-059",
+   "OA31-069",
+   "OA31-098"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19094,20 +19096,37 @@
    }
   },
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "cannotBeSent",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?api_key=evil&api_key=real",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
   }
  },
  {
   "id": "Q196",
-  "case": "The same input-emitted collision beside an anonymous alternative still cannot be sent: election never depends on the input",
+  "case": "The same member beside an anonymous alternative leaves the key's election alone, so both pairs are sent",
   "rules": [
-   "OA31-099"
+   "OA31-059",
+   "OA31-069",
+   "OA31-098",
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -19199,13 +19218,27 @@
    }
   },
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "cannotBeSent",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?api_key=evil&api_key=real",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
   }
  },
  {
@@ -42786,7 +42819,6 @@
   "case": "A supplied key elects its alternative, and a credential held for another is not sent",
   "rules": [
    "OA31-098",
-   "OA31-099",
    "OA31-100"
   ],
   "obi": {
