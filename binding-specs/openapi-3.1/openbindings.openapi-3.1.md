@@ -1368,7 +1368,7 @@ segment `.` or `..`, its dots percent-encoded or not, a variable context names t
 elected server lacks, and a variable without a Server Variable Object make the request one
 that cannot be sent. An empty value is allowed. OAS §4.8.6.1 says the default "SHALL be sent
 if an alternate value is not supplied". A `server.url` matching several effective servers
-elects them as one when their expansions are identical, and none otherwise; one matching no
+elects them as one when their `variables` are equal, and none otherwise; one matching no
 effective server elects none.
 
 **OA31-090 [pin]** A relative server URL resolves against the base of the document holding its
@@ -1888,7 +1888,7 @@ the last; a context that lets the invocation proceed holds what the second colum
 
 | Case | A context that proceeds holds |
 | --- | --- |
-| Several servers are effective and context names none, or its `server.url` elects none (OA31-089) | `server.url` naming one effective server, with `server.variables` making duplicates' expansions identical, or `server.baseUrl` |
+| Several servers are effective and context names none, or its `server.url` elects none (OA31-089) | A `server.url` that elects one, or `server.baseUrl` |
 | The effective server URL is relative, and has no base or resolves against its base to a URL whose scheme is not `http` or `https` | `server.baseUrl` |
 | The live-document rule (OA31-094) applies | `server.baseUrl`, or a `server.url` naming the destination as OA31-094 requires |
 | OA31-100 elects no alternative and some usable alternative exists | `security` naming one usable alternative and, unless it is anonymous, a credential under any name of each of its credential groups under the destination origin |

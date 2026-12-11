@@ -16348,7 +16348,7 @@
  },
  {
   "id": "Q171",
-  "case": "A server.url matching duplicates whose expansions differ elects none; baseUrl or a supplied variable proceeds",
+  "case": "A server.url that servers with different variables share elects none, even with the variable supplied; baseUrl proceeds",
   "rules": [
    "OA31-089",
    "OA31-130"
@@ -16422,7 +16422,10 @@
   ],
   "context": {
    "server": {
-    "url": "https://api.example/{r}"
+    "url": "https://api.example/{r}",
+    "variables": {
+     "r": "east"
+    }
    }
   },
   "expected": {
@@ -16433,13 +16436,7 @@
     "valuesJson": [],
     "requires": {
      "server": {
-      "declaredUrls": [
-       "https://api.example/{r}"
-      ],
-      "requireVariables": [
-       "r"
-      ],
-      "allowBaseUrl": true
+      "requireBaseUrl": true
      }
     }
    }
@@ -25111,7 +25108,7 @@
  },
  {
   "id": "Q255",
-  "case": "Duplicate server URLs are elected as one when a supplied variable makes their expansions identical",
+  "case": "Duplicate servers with equal variables are elected as one",
   "rules": [
    "OA31-089"
   ],
@@ -25146,7 +25143,7 @@
          "url": "https://api.example/{r}",
          "variables": {
           "r": {
-           "default": "west"
+           "default": "east"
           }
          }
         }
@@ -25184,10 +25181,7 @@
   ],
   "context": {
    "server": {
-    "url": "https://api.example/{r}",
-    "variables": {
-     "r": "east"
-    }
+    "url": "https://api.example/{r}"
    }
   },
   "expected": {
