@@ -32791,7 +32791,7 @@
  },
  {
   "id": "Q329",
-  "case": "The pinned JSONata suite gives exponent text for the literals 1e21 and 1e100",
+  "case": "The pinned jsonata-js gives exponent text for the literals 1e21 and 1e100",
   "rules": [
    "OA31-047",
    "OA31-050"

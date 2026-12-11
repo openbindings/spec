@@ -1558,7 +1558,7 @@
   },
   {
     "id": "S32-017",
-    "case": "The pinned suite supplies the undefined contains case and output succeeds empty",
+    "case": "The pinned jsonata-js gives the undefined contains case and output succeeds empty",
     "rules": [
       "OA32-003",
       "OA31-045",
