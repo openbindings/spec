@@ -50,7 +50,8 @@ string is written as that release writes it. It now says which results belong to
 host: a UTC local time zone, ECMAScript's member order, approximated results, the Unicode
 version for letter case, and either of the release's Base64 paths. Where the release fails with
 an error that carries no JSONata error code, such as a JavaScript `TypeError` from its own code,
-an evaluation may fail or give the result the release's documentation describes. The OpenAPI 3.0
+or with the `$eval` error that wraps one, an evaluation may fail or give the result the release's
+documentation describes, and fails where it describes none. The OpenAPI 3.0
 and 3.2 kinds take the change through their pin to the 3.1 text.
 
 ### Sources revision (2026-10-29)
