@@ -6,7 +6,7 @@ document differ, the document governs, and the difference is a defect in one of 
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 438 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
+| [`requests.json`](requests.json) | 441 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
 | [`responses.json`](responses.json) | 109 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
@@ -60,7 +60,7 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-021 | limit | None |
 | OA31-022 | pin | Q100 |
 | OA31-023 | pin | Q051, Q177, Q312, Q367 to Q370 |
-| OA31-024 | convention | Q035, Q037, Q038, Q048, Q162, Q163, Q192, Q219, Q313, Q331, Q333 to Q335, Q345, Q347, Q348, Q356, Q371 to Q376, Q386, Q390, Q392, Q402 |
+| OA31-024 | convention | Q035, Q037, Q038, Q048, Q162, Q163, Q192, Q219, Q313, Q331, Q333 to Q335, Q345, Q347, Q348, Q356, Q371 to Q376, Q386, Q390, Q392, Q402, Q440, Q441 |
 | OA31-025 | convention | Q284 |
 | OA31-026 | pin | Q050, Q250 |
 | OA31-027 | pin | Q245 to Q247, Q251, Q380, Q382 |
@@ -95,9 +95,9 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-056 | pin | Q281 |
 | OA31-057 | convention | Q084, Q185, Q274, Q384, Q426 |
 | OA31-058 | incorporated | Q002 to Q008, Q012 to Q014, Q016 to Q018, Q020, Q142, Q239, Q330, Q375, Q393 |
-| OA31-059 | pin | Q020, Q021, Q173, Q313, Q330, Q371 to Q376, Q392 to Q402, Q437 |
+| OA31-059 | pin | Q020, Q021, Q173, Q313, Q330, Q371 to Q376, Q392 to Q402, Q437, Q439 to Q441 |
 | OA31-060 | pin | Q002, Q013, Q046 |
-| OA31-061 | incorporated | Q009 to Q011, Q015, Q243, Q244, Q314, Q423, Q431 |
+| OA31-061 | incorporated | Q009 to Q011, Q015, Q243, Q244, Q314, Q423, Q431, Q439, Q440 |
 | OA31-062 | pin | Q003, Q005, Q006, Q008, Q013, Q014, Q017, Q018, Q022, Q160, Q393 |
 | OA31-063 | pin | Q027, Q029, Q079, Q157, Q172, Q261, Q287, Q292, Q314, Q315, Q402 |
 | OA31-064 | pin | Q002, Q012, Q016 to Q019, Q174, Q190, Q218, Q371 to Q374, Q393 |

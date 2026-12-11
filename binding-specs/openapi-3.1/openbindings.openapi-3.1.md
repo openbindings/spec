@@ -947,7 +947,7 @@ Appendix C), and the styles without an RFC 6570 equivalent as OAS §4.8.12.6 sho
 **OA31-059 [pin]** OAS §4.8.12.6 and Appendix C.1 leave some style and value
 combinations undefined. For `deepObject`, read `explode` as true even when absent or
 false, as in [OAS 3.2.1](https://spec.openapis.org/oas/v3.2.1.html) §4.12.2.2. A primitive writes `name=value` (OA31-060).
-OA31-061 governs undefined top-level values.
+OA31-061 says which values contribute nothing.
 
 Only a style-serialized query parameter or a style-branch form member can take an
 `arrayFormat` entry. Read its declared shapes from `type`, `properties`,
@@ -978,8 +978,9 @@ and OA31-081 govern values.
 | `repeat` | `n=a&n=b` | Cannot represent the item |
 | `comma` | `n=a,b` | Cannot represent the item |
 
-Array items retain their order. OA31-062 orders object members. A nested null,
-empty array or empty object that would yield no pair cannot be sent. Where two
+Array items retain their order. OA31-062 orders object members. A nested empty
+array or empty object cannot be sent. Nor can a null inside a `deepObject` value,
+inside a value an entry writes, or beside an item an entry indexes. Where two
 supplied fields emit the same name, every pair is sent, in order. OA31-067 governs
 indistinguishable delimiters.
 
@@ -997,7 +998,11 @@ implementation-defined.
 (OA31-076), a `null` value, an empty array and an empty object are undefined (RFC 6570 §2.3)
 and contribute nothing (§3.2.1): no query pair, form field, header field line or cookie pair,
 and an empty path expansion. OAS Appendix C defines serialization through RFC 6570 only for
-these; a `content` parameter is not among them (OA31-063). The empty string is not undefined:
+these; a `content` parameter is not among them (OA31-063). A `null` item or member is
+undefined too and is left out (RFC 6570 §2.4.2, §3.2.1), under `spaceDelimited` and
+`pipeDelimited` as well (OAS Appendix C.3), and an array or object holding only nulls
+contributes nothing. OA31-059 names the nulls that cannot be sent. The empty string is not
+undefined:
 `form` sends `name=`, `simple` the empty string, `matrix` `;name` and `label` `.`. OAS Appendix
 C directs following RFC 6570; the losing reading is OAS §4.8.12.6's "undefined" column
 (`name=`, `;name`, `.`), whose note aligns it with RFC 6570's terms.
@@ -1082,6 +1087,7 @@ This table shows a parameter named `c`:
 | `"a=b'"` | query, `form`, `allowReserved` | `c=a%3Db%27` |
 | `1e2`, `true` | query, `form` | `c=100`, `c=true` |
 | `["x", "y"]` | query, `form`, exploded | `c=x&c=y` |
+| `["x", null, "y"]`; `[null]` | query, `form`, exploded | `c=x&c=y`; nothing |
 | `["x", "y"]` | query, `form`, not exploded | `c=x,y` |
 | `{"b": 2, "a": 1}` | query, `form`, exploded; not exploded | `a=1&b=2`; `c=a,1,b,2` |
 | `["x", "y"]` | query, `spaceDelimited` or `pipeDelimited` | `c=x%20y`, `c=x%7Cy` |
