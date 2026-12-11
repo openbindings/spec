@@ -208,7 +208,7 @@ Under OA31-098 a query API key makes a security alternative unusable for this
 target, even when the `querystring` is optional or omitted. A different reading
 would allow a key when the slot is omitted and so let credentials create a query
 component on their own. Other parameters and credential locations follow the
-incorporated rules, with the cookie and emitted-name rules in OA32-015 and OA32-033.
+incorporated rules, with the cookie rules in OA32-015.
 
 **OA32-015 [pin]** A cookie parameter's declared name must be a token, or its
 declaration is defective (OA31-023). Each emitted name must also be a token
@@ -220,8 +220,7 @@ under the declared name, or an object as pairs under its member names. Pass raw
 values without percent-encoding, decoding or automatic escaping (OAS §4.12.2.2
 and Appendix D.1). Omit undefined values under OA31-061 in both styles, including
 raw null, in preference to the `color=` undefined example. Use OA31-062 for object
-order and OA31-072 for the cookie-octet checks and for joining pairs. Apply OA31-099
-and OA32-033 to emitted-name collisions.
+order and OA31-072 for the cookie-octet checks and for joining pairs.
 
 **OA32-016 [pin]** OAS §4.12.2.2 now gives `allowReserved` scope in paths and
 form-style cookies in addition to OA31-065's cases. In a path value, the reserved
@@ -458,15 +457,6 @@ OA32-026 excludes that conversion.
 Received text-format linksets still use OA31-121's opaque correspondence; OA31-123
 exposes allowed received field lines without interpreting Link and omits Set-Cookie.
 
-**OA32-033 [pin]** Before sending, refuse two distinct effective parameter
-declarations that would emit the same header, query or cookie name. Compare header
-names case-insensitively, cookie names by their wire spelling, and query names by
-the encoded octets they represent (`+` in a form-encoded name represents a space).
-OAS §§4.9.1 and 4.10.1 check the names of declarations. The other reading would
-allow distinct declarations to send the same name after expansion. Repeated pairs
-from one declaration keep their prescribed serialization. Credential collisions
-still follow OA31-098 and OA31-099.
-
 ### 4.7 Where the two texts agree (informative)
 
 - Both texts put the feature set in `major.minor`, accept JSON and YAML descriptions,
@@ -507,7 +497,7 @@ a convention of OpenBindings or of the kind.
 | OA32-012 | pin | §4.9.1, §4.10.1 | Changes OA31-024, OA31-026 and OA31-055. Applies OA31-038, OA31-113, OA31-114 and OA31-124. |
 | OA32-013 | pin | §4.9.1 | Changes OA31-024 to OA31-026, OA31-028, OA31-038 and OA31-124. Applies OA31-023 and OA31-039. |
 | OA32-014 | pin | §4.12.1, §4.12.2.2, §4.12.2.3, §4.12.7, §4.15.3 | Changes OA31-024, OA31-029, OA31-053 to OA31-055, OA31-063, OA31-069, OA31-091 and OA31-098 |
-| OA32-015 | pin | §4.12.2.2, §4.12.3, §4.12.6, Appendix D.1 | Changes OA31-058 and OA31-072. Applies OA31-061, OA31-062 and OA31-099. |
+| OA32-015 | pin | §4.12.2.2, §4.12.3, §4.12.6, Appendix D.1 | Changes OA31-058 and OA31-072. Applies OA31-061 and OA31-062. |
 | OA32-016 | pin | §4.12.2.2, §4.12.4, Appendix D.1 | Changes OA31-064 and OA31-065. Applies OA31-067, OA31-068, OA31-091 and OA31-093. |
 | OA32-017 | incorporated | §4.7.1, §4.12.2.3, §4.13.1, §4.17.1, §4.21.1.3, §4.23 | Applies OA31-019, OA31-023, OA31-033, OA31-063, OA31-118 and OA31-121 |
 | OA32-018 | incorporated | §4.12.4, §4.15.3, Appendix E.4 | Changes OA31-063 and OA31-081 |
@@ -525,7 +515,6 @@ a convention of OpenBindings or of the kind.
 | OA32-030 | pin | §4.14.5.1 and §4.15.1.1 | Changes OA31-059 and OA31-076 to OA31-080. Applies OA31-061 and OA31-081. |
 | OA32-031 | pin | §§4.12.2.2, 4.12.3, 4.12.6, 4.14.5.1 and 4.15.1.2 | Changes OA31-058, OA31-059, OA31-061, OA31-070, OA31-076 and OA31-077. Applies OA31-023. |
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
-| OA32-033 | pin | §§4.9.1 and 4.10.1 | Adds a send check to OA31-057 and applies OA31-098 and OA31-099. |
 
 ## 14. Realization through the project's interfaces (informative)
 

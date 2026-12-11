@@ -2409,7 +2409,6 @@
       "OA32-015",
       "OA32-016",
       "OA32-027",
-      "OA32-033",
       "OA31-061",
       "OA31-062",
       "OA31-072"
@@ -7750,10 +7749,10 @@
   },
   {
     "id": "Q32-081",
-    "case": "Distinct declarations cannot both emit the same query name",
+    "case": "Two parameters that emit one query name are both sent in order",
     "rules": [
-      "OA32-033",
-      "OA31-057",
+      "OA32-003",
+      "OA31-059",
       "OA31-069"
     ],
     "obi": {
@@ -7827,20 +7826,34 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "cannotBeSent",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?x=1&x=2",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
     }
   },
   {
     "id": "Q32-082",
-    "case": "An absent optional parameter contributes no colliding name",
+    "case": "An absent optional parameter adds no pair to the one another parameter emits",
     "rules": [
-      "OA32-033",
+      "OA32-003",
       "OA31-055",
       "OA31-069"
     ],
@@ -9055,10 +9068,9 @@
   },
   {
     "id": "Q32-095",
-    "case": "Distinct cookie declarations cannot emit the same name",
+    "case": "Two cookie parameters that emit one name are both sent in order",
     "rules": [
       "OA32-015",
-      "OA32-033",
       "OA31-072"
     ],
     "obi": {
@@ -9133,13 +9145,31 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "cannotBeSent",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Cookie",
+              "a=one; a=two"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
     }
   },
   {
