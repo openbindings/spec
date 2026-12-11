@@ -46,7 +46,9 @@ parameter whose `content` key is `*/*` or `text/*` is read as `text/plain`.
 In the OpenAPI kinds, JSONata means what jsonata-js 2.2.2 does, not what its documentation says
 where the two disagree. The kinds keep their rules for what an expression sees, results JSON
 cannot hold, exact numbers and the regular-expression dialect and bounds. A number cast to a
-string is written as that release writes it.
+string is written as that release writes it. The kinds now say which results belong to the
+JavaScript host: a UTC local time zone, ECMAScript's member order, approximated results, the
+Unicode version for letter case, and either of the release's Base64 paths.
 
 ### Sources revision (2026-10-29)
 

@@ -115,12 +115,13 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | MIME transfer encodings | [RFC 2045](https://www.rfc-editor.org/rfc/rfc2045) §6.1 and §6.2 | Identity codings of multipart parts (§9.4) |
 | MIME media types | [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046) | Grounds of the text charset and multipart framing pins (§9.4, §10.2) |
 | XML media types | [RFC 7303](https://www.rfc-editor.org/rfc/rfc7303) §3.2, §9.2 and §9.4 | The charset of `text/xml` request content (§9.4) |
-| ECMAScript | ECMA-262, 11th edition (2020), the edition OpenBindings §13.1 cites | JSONata regular expressions and number text (§8.5) |
-| XPath and XQuery Functions and Operators | [3.1](https://www.w3.org/TR/2017/REC-xpath-functions-31-20170321/), the W3C Recommendation of 21 March 2017, through the JSONata documentation | Picture strings of `$formatNumber`, `$formatInteger`, `$parseInteger`, `$fromMillis` and `$toMillis` (§8.5) |
+| ECMAScript | ECMA-262, 11th edition (2020), the edition OpenBindings §13.1 cites | JSONata's host: regular expressions, number text, member order and approximated results (§8.5) |
 
 Informative: the WHATWG Fetch Standard (§9.8), the WHATWG MIME Sniffing Standard (§6.3),
 W3C Secure Contexts (§9.6, §13) and IEEE 754 (§8.5) are named as grounds of rules whose
-content this document states in full.
+content this document states in full. The JSONata documentation cites
+[XPath and XQuery Functions and Operators 3.1](https://www.w3.org/TR/2017/REC-xpath-functions-31-20170321/)
+for picture strings; the pinned release decides them (OA31-047).
 
 **OA31-009 [convention]** Apply OpenBindings first, then the OAS edition OA31-013 specifies
 and the authorities it incorporates.
@@ -764,17 +765,25 @@ completes with `openbindings.openapi.status`. As a string, its result is the out
 
 ### 8.5 The JSONata evaluation boundary
 
-**OA31-047 [pin]** JSONata means what jsonata-js does at the pinned release (§2): an
+**OA31-047 [pin]** JSONata means what jsonata-js does at the pinned release (§3): an
 expression gives the result that release's `evaluate` gives for the same expression, input
 value and bindings, and fails where that release raises an error. OA31-048 to OA31-052 are
 the only departures. The release's documentation and test suite describe the program;
 where either disagrees with it, the program decides. The losing reading, the documentation
 first and the suite where it is silent, would give an expression one result in a binding
-and another in every other JSONata tool, and would leave each place where the
-documentation and the program part to be settled here.
+and another under jsonata-js, and would leave each place where the documentation and the
+program part to be settled here.
 
-`$now` and `$millis` read the host's clock and `$random` a random source, so their results
-may differ between evaluations.
+The release runs on a JavaScript host, and some results are the host's. The host
+implements ECMA-262 (§3) and its local time zone is UTC. An object reaches the release with
+its members in the order the value gives them, which the host arranges as ECMA-262's
+OrdinaryOwnPropertyKeys does: names that are array indices first, in ascending order.
+Where ECMA-262 lets a host approximate a result, as for `$power`, any result it permits
+conforms; letter case follows the Unicode version the host implements; and where the
+release's Node.js and browser paths differ, as `$base64encode` and `$base64decode` do for a
+character above U+00FF or text that is not Base64, either path's outcome conforms. `$now`,
+`$millis` and every function that reads the clock or a random source, `$random` and
+`$shuffle` among them, may give a different result in each evaluation.
 
 **OA31-048 [convention]** An expression sees one input value and, for the response expressions, two
 bindings, and nothing else: no context, no credential, no part of the description or the
@@ -787,7 +796,8 @@ map likewise reads only the input value or the response view:
 | `output`, a string `failure` | The response view (§10.3): `$`, `$status`, `$headers` |
 
 **OA31-049 [pin]** A result holding a function or a number that is not finite is a failed evaluation; a result of
-several values is their array.
+several values is their array. In a result, an array item with no value is `null` and an
+object member with no value is absent, as `JSON.stringify` writes them.
 
 **OA31-050 [pin]** A number keeps its exact JSON value when the evaluation places it in the result
 without arithmetic: by navigation or a variable, by constructing an array or object, by a
@@ -802,9 +812,10 @@ IEEE 754 binary64 value written as the shortest significand that reads back as t
 value, the one closest to it when several qualify and the even one on a further tie
 (ECMA-262 Number::toString with its Note 2), then without an exponent, negative zero as
 `0`. Operators, comparisons included, act on binary64 values. A number cast to a string is
-written as the pinned release writes it. If the evaluation must carry an exact integer as binary64,
-including for a string cast, and binary64 cannot represent that integer exactly, the
-evaluation fails (OA31-052).
+written as the pinned release writes it. If the evaluation must carry an exact integer from
+the input value or a binding as binary64, including for a string cast, and binary64 cannot
+represent that integer exactly, the evaluation fails (OA31-052). A number written in the
+expression is the binary64 value the release reads from it.
 
 **OA31-051 [pin]** The pinned release leaves the regular-expression dialect to its JavaScript
 host, so this document names one: a pattern is an ECMA-262 (11th edition) `RegExp` pattern with
@@ -820,7 +831,9 @@ never ends in a different result. An implementation fails an evaluation that exc
 it keeps or whose stated result it cannot give. A failed evaluation refuses the invocation
 for a string `input` and completes with `openbindings.openapi.response` for `output` and
 `failure`; an implementation that knows before sending that it will fail an evaluation
-refuses then (OA31-006). The bounds are the implementation's; this kind sets none.
+refuses then (OA31-006). The bounds are the implementation's; this kind sets none. The
+release's own limits, such as the largest range it builds (`D2014`), are its behaviour under
+OA31-047, not bounds of the implementation.
 
 ## 9. The HTTP request
 
