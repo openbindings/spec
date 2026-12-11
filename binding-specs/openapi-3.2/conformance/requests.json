@@ -2288,11 +2288,11 @@
   },
   {
     "id": "Q32-024",
-    "case": "Query credential makes its alternative unusable even with a supplied credential",
+    "case": "A query API key follows the whole-query form",
     "rules": [
       "OA32-014",
-      "OA31-098",
-      "OA31-100"
+      "OA31-069",
+      "OA31-098"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -2382,7 +2382,7 @@
       "operationRequests": [
         {
           "method": "GET",
-          "targetUri": "https://api.example/items?a=b",
+          "targetUri": "https://api.example/items?a=b&credential=key",
           "headers": [
             [
               "Host",
@@ -14079,6 +14079,246 @@
             [
               "X-Key",
               "mine"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-144",
+    "case": "A query API key is sent alone when the optional whole-query form is omitted",
+    "rules": [
+      "OA32-014",
+      "OA31-069",
+      "OA31-098"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "required": false,
+                        "content": {
+                          "application/x-www-form-urlencoded": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "components": {
+                "securitySchemes": {
+                  "apiKey": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "credential"
+                  }
+                }
+              },
+              "security": [
+                {
+                  "apiKey": []
+                }
+              ]
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "apiKey": "key"
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?credential=key",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-145",
+    "case": "A whole-query form that declares the key's own name takes the held credential as that member, once",
+    "rules": [
+      "OA32-014",
+      "OA32-020",
+      "OA31-081",
+      "OA31-098"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "required": true,
+                        "content": {
+                          "application/x-www-form-urlencoded": {
+                            "schema": {
+                              "type": "object",
+                              "properties": {
+                                "credential": {
+                                  "type": "string"
+                                },
+                                "q": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "components": {
+                "securitySchemes": {
+                  "apiKey": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "credential"
+                  }
+                }
+              },
+              "security": [
+                {
+                  "apiKey": []
+                }
+              ]
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"filter\":{\"q\":\"x\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "apiKey": "key"
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?credential=key&q=x",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
             ]
           ],
           "bodyHex": ""

@@ -204,11 +204,12 @@ object is supplied, even when it serializes to zero octets. Where the key suppli
 pairs, append any form pairs after them with `&`. An absent optional parameter adds
 nothing.
 An absent required parameter or a supplied non-object, including null, cannot be sent.
-Under OA31-098 a query API key makes a security alternative unusable for this
-target, even when the `querystring` is optional or omitted. A different reading
-would allow a key when the slot is omitted and so let credentials create a query
-component on their own. Other parameters and credential locations follow the
-incorporated rules, with the cookie rules in OA32-015.
+A query API key follows the form's pairs, as OA31-069 orders it, and is also sent when the
+form is empty or an optional one is omitted. Where the form's schema names the key in
+`properties` (OA32-020), OA31-098 applies to that member as to an optional `query` parameter
+of that name. OAS §4.12.1 bars only `in: "query"` parameters beside the form. The losing
+reading takes "the entire URL query string" to leave no room for a key. Other parameters and
+credential locations follow the incorporated rules, with the cookie rules in OA32-015.
 
 **OA32-015 [pin]** A cookie parameter's declared name must be a token, or its
 declaration is defective (OA31-023). Each emitted name must also be a token
