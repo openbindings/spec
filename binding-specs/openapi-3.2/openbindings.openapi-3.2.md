@@ -268,6 +268,7 @@ take the schema at the item's index in `prefixItems`, or that schema's `items` i
 index is beyond `prefixItems` or there is no `prefixItems`. Apply this before inspecting
 the selected item schemas through `$ref` and `allOf`. Use OA32-009 for bases and
 OAS §4.24.7 for dialect. Admit the OAS dialect in OA32-005 and JSON Schema Draft 2020-12.
+Any other dialect, or a misplaced `$schema`, makes the form unusable as under OA31-079.
 Read a schema at the same base and dialect only once per search, reusing its reading
 where it is reached again and skipping it where it is reached again while still being
 read. Intersect applicable `type` constraints for the same value, counting `integer`

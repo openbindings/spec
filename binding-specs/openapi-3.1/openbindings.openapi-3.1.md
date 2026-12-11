@@ -1220,8 +1220,9 @@ set aside, one admitting a single type takes that type's row, and one admitting 
 `null` alone, the last row. `contentEncoding` and, for OA31-078's edition-specific default,
 `format: binary` count when the schema or one it so reaches declares them. An array's items
 are read the same way from the `items` of those schemas, taken together as `allOf` entries.
-A dialect other than OAS's own or JSON Schema 2020-12, or a schema admitting no type,
-makes the request body unusable.
+A schema so read makes the request body unusable when it admits no type, when its dialect is
+neither OAS's own nor JSON Schema 2020-12, and when it holds `$schema` without being a
+resource root (JSON Schema Core §8.1.1).
 
 So `anyOf: [{"type": "string", "pattern": "^password$"}, {"type": "null"}]`, FastAPI's login
 form field, is `text/plain`, as `"type": ["string", "null"]` is, while `{}` and a schema
