@@ -30,13 +30,13 @@ accepts any media type even when its default response declares JSON. Where a des
 declares an API key and a parameter for the same field, the caller's input or a held
 credential can supply it, and a required one is always sent.
 
-A null item or member is left out of a value under the styles OpenAPI takes from RFC 6570.
-A login key is sent beside an input value that expands to its name. The request's own field
+A null item or member is left out of a value under the styles OpenAPI takes from RFC 6570. A
+login key is sent beside an input value that expands to its name. The request's own field
 satisfies a required `Accept-Encoding` or `Content-Length` header parameter. A server
-variable value that makes a dot segment is refused. Under OpenAPI 3.2, a query API key
-follows a whole-query form, `patternProperties` or `additionalProperties` gives the schema of
-a form field that `properties` does not name, and two parameters that emit one name are both
-sent.
+variable value that makes a dot segment, or turns a relative server URL into another host,
+is refused. Under OpenAPI 3.2, a query API key follows a whole-query form,
+`patternProperties` or `additionalProperties` gives the schema of a form field that
+`properties` does not name, and two parameters that emit one name are both sent.
 
 ### Sources revision (2026-10-29)
 

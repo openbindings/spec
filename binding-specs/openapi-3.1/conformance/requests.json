@@ -45287,7 +45287,7 @@
  },
  {
   "id": "Q443",
-  "case": "A server variable value that makes a percent-encoded dot segment cannot be sent",
+  "case": "A dot segment that a server's literal text and a variable value make together cannot be sent",
   "rules": [
    "OA31-089"
   ],
@@ -45312,10 +45312,10 @@
        },
        "servers": [
         {
-         "url": "/{base}/api",
+         "url": "/v/%2E{tail}/api",
          "variables": {
-          "base": {
-           "default": "v1"
+          "tail": {
+           "default": "x"
           }
          }
         }
@@ -45354,7 +45354,7 @@
   "context": {
    "server": {
     "variables": {
-     "base": ".%2E"
+     "tail": "."
     }
    }
   },
@@ -45553,6 +45553,182 @@
     "outcome": "refused",
     "code": "ERR_REFUSED",
     "refusal": "unusable",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q446",
+  "case": "An empty server variable value that would turn a relative server URL into another host cannot be sent",
+  "rules": [
+   "OA31-089"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "location": "https://api.example/openapi.json",
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "/{base}/api",
+         "variables": {
+          "base": {
+           "default": "v1"
+          }
+         }
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "server": {
+    "variables": {
+     "base": ""
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q447",
+  "case": "A deepObject value holding only a null is refused, not left out",
+  "rules": [
+   "OA31-059",
+   "OA31-061"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "parameters": [
+           {
+            "name": "filter",
+            "in": "query",
+            "style": "deepObject",
+            "schema": {
+             "type": "object",
+             "properties": {
+              "a": {
+               "type": [
+                "string",
+                "null"
+               ]
+              }
+             }
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"query\":{\"filter\":{\"a\":null}}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
