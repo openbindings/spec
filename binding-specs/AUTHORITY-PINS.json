@@ -2246,14 +2246,14 @@
       ]
     },
     {
-      "id": "jsonata-js-2.2.2-docs",
-      "name": "JSONata documentation and test suite at jsonata-js 2.2.2",
-      "edition": "jsonata-js 2.2.2 documentation and test suite",
+      "id": "jsonata-js-2.2.2",
+      "name": "jsonata-js 2.2.2: program, documentation and test suite",
+      "edition": "jsonata-js 2.2.2 program, documentation and test suite",
       "kind": "git-tree",
       "repo": "jsonata-js/jsonata",
       "tag": "v2.2.2",
       "commit": "6c7e95fdbf4405a1e741852a7cd8cd985b4305bb",
-      "path": "docs and test/test-suite",
+      "path": "src, docs and test/test-suite",
       "probe": {
         "path": "docs/overview.md",
         "sha256": "e03a5a4fceda7ca2b16fdd1a04449ab405983b931d723c046929023e844c1470",

@@ -93,7 +93,7 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | --- | --- | --- |
 | OpenBindings | 0.2.0, above | The document model |
 | OpenAPI Specification | [3.1.2](https://spec.openapis.org/oas/v3.1.2.html) | The description: paths, parameters, media, servers, security |
-| JSONata | jsonata-js at tag v2.2.2, commit `6c7e95fdbf4405a1e741852a7cd8cd985b4305bb`: the documentation in [`docs`](https://github.com/jsonata-js/jsonata/tree/6c7e95fdbf4405a1e741852a7cd8cd985b4305bb/docs) and the test suite in [`test/test-suite`](https://github.com/jsonata-js/jsonata/tree/6c7e95fdbf4405a1e741852a7cd8cd985b4305bb/test/test-suite) | String `input`, `output` and `failure` (§8.5) |
+| JSONata | jsonata-js at tag v2.2.2, commit `6c7e95fdbf4405a1e741852a7cd8cd985b4305bb`: the program in [`src`](https://github.com/jsonata-js/jsonata/tree/6c7e95fdbf4405a1e741852a7cd8cd985b4305bb/src), published to npm as `jsonata` 2.2.2, with its documentation in [`docs`](https://github.com/jsonata-js/jsonata/tree/6c7e95fdbf4405a1e741852a7cd8cd985b4305bb/docs) and its test suite in [`test/test-suite`](https://github.com/jsonata-js/jsonata/tree/6c7e95fdbf4405a1e741852a7cd8cd985b4305bb/test/test-suite) | String `input`, `output` and `failure` (§8.5) |
 | YAML | [1.2.2](https://yaml.org/spec/1.2.2/) | Description text (§5.2) |
 | JSON | [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259); [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) §3.2.2.2 and §3.2.3 | Values; member order and escapes where octets depend on them (§9.3) |
 | JSON Schema | Draft 2020-12, [Core](https://json-schema.org/draft/2020-12/json-schema-core.html) and [Validation](https://json-schema.org/draft/2020-12/json-schema-validation.html), the dialect OAS §4.8.24 incorporates | Data schemas, Schema Object references, form property schemas |
@@ -764,59 +764,21 @@ completes with `openbindings.openapi.status`. As a string, its result is the out
 
 ### 8.5 The JSONata evaluation boundary
 
-**OA31-047 [pin]** JSONata means what the pinned documentation says. Where it is silent, the
-pinned test suite decides; where both are silent, the evaluation fails. The losing
-reading, the behaviour of jsonata-js itself, would make one implementation an authority.
+**OA31-047 [pin]** JSONata means what jsonata-js does at the pinned release (§2): an
+expression gives the result that release's `evaluate` gives for the same expression, input
+value and bindings, and fails where that release raises an error. OA31-048 to OA31-052 are
+the only departures. The release's documentation and test suite describe the program;
+where either disagrees with it, the program decides. The losing reading, the documentation
+first and the suite where it is silent, would give an expression one result in a binding
+and another in every other JSONata tool, and would leave each place where the
+documentation and the program part to be settled here.
 
-The documentation casts a value to a string with `JSON.stringify` (`$string`, and `&`
-through it) but does not say at what precision a number is written; the suite does
-(`function-string/case001`, `case008`; `function-average/case002`). This document decides:
-a number that is not an integer, wherever it stands in the value cast, is first rounded to
-15 significant digits, an exact tie going to the even digit, read back as a binary64 value,
-and then written as `JSON.stringify` writes a number, exponent form included. So
-`$string(22/7)` is `"3.14285714285714"`, `$string({"a": 0.1 + 0.2})` is
-`"{\"a\":0.3}"` and `$string(1e21)` is `"1e+21"`. The losing readings: `JSON.stringify`
-of the value itself, which gives `"3.142857142857143"` and
-`"{\"a\":0.30000000000000004}"`; and ECMA-262 `Number.prototype.toPrecision(15)`, which
-breaks an exact tie toward the larger significand.
-
-The documentation says `$keys`, `$spread`, `$each`, `$filter` and `$match` return "an
-array" and does not say what they return for one value or none. This document decides
-that the result is a sequence in the sense of `docs/processing.md`: nothing when there is
-no value and the value itself when there is exactly one, wherever the result is used. The
-suite shows this for `$keys` (`function-keys/case002`, `case003`) and `$filter`
-(`hof-filter/case002`); for `$spread`, `$each` and `$match` the decision is this
-document's. The losing reading, a JSON array of any length, gives `[]` and a one-element
-array. The functions the suite shows keeping a one-element or empty array keep it:
-`$split` (`function-split/case001`, `case009`), `$sort` (`function-sort/case001`),
-`$reverse` (`function-reverse/case003`), `$shuffle` (`function-shuffle/case003`),
-`$distinct` of an array (`function-distinct/distinct.json`) and `$zip`
-(`function-zip/case005`).
-
-Where the function given to `$map` or `$each` returns several values, they are one item of
-the result, as `docs/higher-order-functions.md` ("an array containing the results of
-applying the `function` parameter to each value") and `docs/object-functions.md` ("an array
-containing the values return by the `function`") read:
-`$map([1, 2], function($v){$keys({"a": $v, "b": $v})})` is `[["a","b"],["a","b"]]`. The
-losing reading flattens them under `docs/processing.md`'s rule that a sequence never
-contains child sequences, giving `["a","b","a","b"]`, where the suite has no case.
-
-Where a suite case contradicts the documentation, or XPath and XQuery Functions and
-Operators 3.1 where the documentation defers to it for a picture string, this document
-decides each known case for the suite: `$append(1, notexist)` is `1`
-(`function-append/case003`), where the documentation's "returns an array" gives `[1]`;
-`$distinct('hello')` is `"hello"` (`function-distinct/distinct.json`), where it gives
-`["hello"]`; a year written with a width modifier and no maximum, `[Y,2]`, is its last two
-digits, `23/03/18` (`function-fromMillis/formatDateTime.json`, case 27), where that
-standard's §9.8.4.2 reads `,2` as a minimum width and gives `23/03/2018`; and a width
-modifier with a maximum takes precedence over the digits of the year's presentation,
-`[Y0001,2-2]` giving `18` (case 30), where the standard's §§9.8.4.3 and 9.8.4.4 give `0018`.
-
-So `$now`, `$millis` and `$random` may differ between evaluations.
+`$now` and `$millis` read the host's clock and `$random` a random source, so their results
+may differ between evaluations.
 
 **OA31-048 [convention]** An expression sees one input value and, for the response expressions, two
 bindings, and nothing else: no context, no credential, no part of the description or the
-OBI, and no function beyond JSONata's built-in functions at the pinned edition. A member
+OBI, and no function beyond JSONata's built-in functions at the pinned release. A member
 map likewise reads only the input value or the response view:
 
 | Expression | Sees |
@@ -840,13 +802,12 @@ IEEE 754 binary64 value written as the shortest significand that reads back as t
 value, the one closest to it when several qualify and the even one on a further tie
 (ECMA-262 Number::toString with its Note 2), then without an exponent, negative zero as
 `0`. Operators, comparisons included, act on binary64 values. A number cast to a string is
-written as OA31-047 decides. If the evaluation must carry an exact integer as binary64,
+written as the pinned release writes it. If the evaluation must carry an exact integer as binary64,
 including for a string cast, and binary64 cannot represent that integer exactly, the
-evaluation fails (OA31-052). OA31-047 still governs the suite's casts of numeric literals,
-including `$string(1e21)` and `$string(1e100)` (`function-string/case007`, `case002`).
+evaluation fails (OA31-052).
 
-**OA31-051 [pin]** The JSONata documentation names no regular-expression dialect; rather than the
-evaluation failing, a pattern is an ECMA-262 (11th edition) `RegExp` pattern with
+**OA31-051 [pin]** The pinned release leaves the regular-expression dialect to its JavaScript
+host, so this document names one: a pattern is an ECMA-262 (11th edition) `RegExp` pattern with
 JSONata's `i` and `m` flags and without `u`, with the pattern syntax and semantics of that
 edition's Annex B (B.1.4), which this document requires of every host though the edition
 requires it only of web browsers. The losing readings: Unicode semantics as OpenBindings §5.5 reads

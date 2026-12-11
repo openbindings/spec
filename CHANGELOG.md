@@ -43,6 +43,11 @@ supplied `Content-Encoding` header parameter is sent: `gzip` compresses the cont
 writes, `identity` leaves it as it is, and octets the binding supplies are sent unchanged. A
 parameter whose `content` key is `*/*` or `text/*` is read as `text/plain`.
 
+In the OpenAPI kinds, JSONata means what jsonata-js 2.2.2 does, not what its documentation says
+where the two disagree. The kinds keep their rules for what an expression sees, results JSON
+cannot hold, exact numbers and the regular-expression dialect and bounds. A number cast to a
+string is written as that release writes it.
+
 ### Sources revision (2026-10-29)
 
 This unreleased revision returns `sources` to the document and removes
