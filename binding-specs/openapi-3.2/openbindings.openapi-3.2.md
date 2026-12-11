@@ -261,9 +261,15 @@ item is itself an array. This selection precedes both branches (OAS §4.15).
 OA32-030 applies the kind's omission and style limits.
 
 **OA32-020 [pin]** For named forms, replace OA31-079's schema selection.
-OA31-059 keeps its own reading of declared shapes. Inspect the form schema and all schemas reached through `$ref` or `allOf` (OAS §4.24.4.2). Search for
-the member's exact `properties` entry in each schema independently. For an array member,
-inspect its applicable property schemas through those same keywords. For each such schema
+OA31-059 keeps its own reading of declared shapes. Inspect the form schema and all schemas
+reached through `$ref` or `allOf` (OAS §4.24.4.2). Search each schema independently for the
+member's exact `properties` entry and for every `patternProperties` entry its name matches
+or, where it has neither, for `additionalProperties` (JSON Schema Core §10.3.2). Read each
+schema found as if `properties` declared the member with it. In the last two keywords `true`,
+`false` and `{}` say nothing, so a member with nothing else takes OA31-078's default for no
+property schema. The losing reading takes them as schemas without `type`, whose default is
+`application/octet-stream` (OAS §4.15.1.1). For an array member,
+inspect its applicable property schemas through `$ref` and `allOf`. For each such schema
 take the schema at the item's index in `prefixItems`, or that schema's `items` if the
 index is beyond `prefixItems` or there is no `prefixItems`. Apply this before inspecting
 the selected item schemas through `$ref` and `allOf`. Use OA32-009 for bases and
@@ -291,19 +297,10 @@ for the whole property. Under OA31-078, distinguish a schema that admits every t
 after this inspection from an absent property schema. OA32-030 gives the default for
 a nested array item.
 Apply OA31-084 and OA31-085 to any applicable `contentEncoding`.
-For a supplied media-branch member or multipart part, refuse if a matching `patternProperties` entry
-or an applicable `additionalProperties` object schema could supply serialization
-information. For each inspected schema, `additionalProperties` is applicable only where
-neither `properties` nor `patternProperties` in that schema covers the member
-(JSON Schema Core §10.3.2.3). In this dynamic search, boolean schemas and empty
-objects supply no serialization information and impose no validation. Use the
-otherwise applicable default. The other reading would treat either as a present
-schema without `type` and select `application/octet-stream` under OAS §4.15.1.1.
 Unrelated members and unused schemas do not cause refusal. The explicit style
 branch selects its encoding without a media default or a `type` intersection.
-For styled multipart parts use the schema selection
-only to apply OA31-084, including the dynamic-schema limit. This is inspection for
-serialization within OA31-056's limits on schema validation and coercion.
+For styled multipart parts use the schema selection only to apply OA31-084. This is
+inspection for serialization within OA31-056's limits on schema validation and coercion.
 
 So FastAPI's login form field
 `anyOf: [{"type": "string", "pattern": "^password$"}, {"type": "null"}]` admits a string
@@ -386,7 +383,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | Nested Encoding in a supplied named field, including the first level required by a full OAS implementation. | OA32-019 and OA32-030 | Defined nested value and part carriage |
 | Structured decoding of named or positional form responses. Ordinary parameters whose `content` is `application/x-www-form-urlencoded` or `multipart/form-data`. | OA31-063 and OA31-121, OA32-014 | A structured form value mapping for these positions, including per-name arrays in wire order and schema-directed positional decoding (OAS §§4.14.1, 4.14.5.1 and 4.14.5.2). The whole-query form in OA32-014 is supported. Received non-sequential forms retain OA31-121's text-with-charset or Base64 carriage. |
 | Sending modeled `application/linkset` selected by a Media Type Object, including a header parameter. Compare by media essence. | OA32-032, OA31-063 and OA31-073 | A conversion from the JSON link model to RFC 9264 text, with its HTTP field syntax for header uses (OAS §4.21.2) |
-| Dynamic property schema selection, optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
+| Optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
 | `querystring` media other than form-urlencoded. | OA32-014 | A whole-query serialization for the additional media type, including delimiter handling |
 | Security Requirement keys resolved as URIs. | OA32-022 | Credential keys and authorization rules for referenced scheme identities |
