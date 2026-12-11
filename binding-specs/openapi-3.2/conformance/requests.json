@@ -15131,5 +15131,313 @@
         "valuesJson": []
       }
     }
+  },
+  {
+    "id": "Q32-153",
+    "case": "Incompatible matching pattern types cannot be sent",
+    "rules": [
+      "OA32-020"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "required": true,
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "patternProperties": {
+                              "^a": {
+                                "type": "string"
+                              },
+                              "a$": {
+                                "type": "number"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "responses": {
+                      "204": {
+                        "description": "Empty"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"a\":\"x\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-154",
+    "case": "A whole-query form's members are sent in ascending order of their names",
+    "rules": [
+      "OA32-014",
+      "OA31-081"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "required": true,
+                        "content": {
+                          "application/x-www-form-urlencoded": {
+                            "schema": {
+                              "type": "object",
+                              "properties": {
+                                "z": {
+                                  "type": "string"
+                                },
+                                "a": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "responses": {
+                      "204": {
+                        "description": "Empty"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"filter\":{\"z\":\"1\",\"a\":\"2\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?a=2&z=1",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-155",
+    "case": "A whole-query member whose schemas have no type in common cannot be sent",
+    "rules": [
+      "OA32-014",
+      "OA32-020"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "required": true,
+                        "content": {
+                          "application/x-www-form-urlencoded": {
+                            "schema": {
+                              "type": "object",
+                              "allOf": [
+                                {
+                                  "properties": {
+                                    "a": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                {
+                                  "properties": {
+                                    "a": {
+                                      "type": "number"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "responses": {
+                      "204": {
+                        "description": "Empty"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"filter\":{\"a\":\"x\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
   }
 ]

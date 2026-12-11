@@ -141,8 +141,7 @@ followed by a patch number. In place of OA31-013, every document passing it is r
 OAS 3.0.4, since "the patch version SHOULD NOT be considered by tooling" (OAS §4.1), so a
 document declaring `3.0.0` to `3.0.3` is read under the 3.0.4 text.
 A plain, untagged YAML mapping key `<<` fails the scalars and keys gate.
-The refusal names the line and path of the key and tells the author to expand the merge
-or quote the literal key as `"<<"`.
+The refusal names the line and path of the key and tells the author to expand the merge.
 
 **OA30-009 [pin]** OAS 3.0.4 requires `paths` (§4.7.1.1) and an Operation Object's
 `responses` (§4.7.10.1), which OAS 3.1.2 leaves optional. A document without `paths` still
