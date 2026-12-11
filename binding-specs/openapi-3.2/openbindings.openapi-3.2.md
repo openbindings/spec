@@ -446,7 +446,7 @@ For `deepObject`, OAS §§4.12.2.2, 4.12.6 and 4.15.1.2 give the same effect
 to omitted, false and true `explode`. Apply OA31-059 to primitive values, arrays
 and nested shapes for which the style gives no representation. These tolerances
 also apply to a query-style form member after per-item selection. OA31-061 governs
-undefined top-level values. The undefined column gives `empty` for matrix and
+undefined values. The undefined column gives `empty` for matrix and
 label, and `color=` for form and cookie.
 
 **OA32-032 [incorporated]** A header parameter named `Link` (ASCII case-insensitive)
