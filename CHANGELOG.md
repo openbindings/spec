@@ -30,6 +30,14 @@ accepts any media type even when its default response declares JSON. Where a des
 declares an API key and a parameter for the same field, the caller's input or a held
 credential can supply it, and a required one is always sent.
 
+A null item or member is left out of a value under the styles OpenAPI takes from RFC 6570.
+A login key is sent beside an input value that expands to its name. The request's own field
+satisfies a required `Accept-Encoding` or `Content-Length` header parameter. A server
+variable value that makes a dot segment is refused. Under OpenAPI 3.2, a query API key
+follows a whole-query form, `patternProperties` or `additionalProperties` gives the schema of
+a form field that `properties` does not name, and two parameters that emit one name are both
+sent.
+
 ### Sources revision (2026-10-29)
 
 This unreleased revision returns `sources` to the document and removes
@@ -445,7 +453,7 @@ covers any meaning it gives the document, not only the meaning of fields, which
   A part needing a choice is excluded until the binding supplies one.
   In all three lines, an optional `Accept-Encoding`, `Content-Encoding` or `Content-Length`
   header parameter can be omitted. A value supplied for one cannot be sent.
-  A required parameter with one of those names still makes the target unusable.
+  A required `Content-Encoding` parameter still makes the target unusable.
   In all three lines, an otherwise usable target can be called without an optional parameter
   that declares neither `schema` nor `content`. Pull leaves it out of the input and names
   it in an OA31-023 notice. Supplying a value for it is refused before sending.
