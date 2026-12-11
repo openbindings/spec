@@ -107,7 +107,8 @@ recommendation (OAS §3.1 and [RFC 9512](https://www.rfc-editor.org/rfc/rfc9512)
 does not impose OA31-012's tag restriction. Keep that restriction and its
 JSON-value, key and representation gates as kind pins.
 A plain, untagged YAML mapping key `<<` fails the scalars and keys gate.
-The refusal names the line and path of the key and tells the author to expand the merge.
+In place of OA31-012's advice for this key, the refusal names its line and path and tells
+the author to expand the merge.
 
 **OA32-009 [pin]** An OpenAPI Object at a document root has the reference identity its
 `$self` gives (OAS §4.1.1). Its retrieval URI is the final URI after redirects or the

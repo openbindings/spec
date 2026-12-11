@@ -45829,7 +45829,7 @@
  },
  {
   "id": "Q449",
-  "case": "A value for the key's own parameter is sent as that parameter's pairs, whatever names its style gives them, and the held key is not sent",
+  "case": "A deepObject value for the key's own parameter supplies the key through a bracketed name, and the held key is not sent",
   "rules": [
    "OA31-059",
    "OA31-098"

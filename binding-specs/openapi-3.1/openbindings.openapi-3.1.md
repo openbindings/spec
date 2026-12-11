@@ -1482,9 +1482,9 @@ An effective parameter with the location and name of an API key of the effective
 security is the same field, and the description lets either supply it:
 
 - A value the native request gives that parameter, wherever the Paths key places it
-  (OA31-091), or a literal pair of that name in the Paths key, supplies the key's group,
-  whatever names the parameter's style writes. It is sent as the parameter, whatever
-  alternative is elected, and a credential held for the group is neither compared nor sent.
+  (OA31-091), or a literal pair of that name in the Paths key, supplies the key's group.
+  It is sent as the parameter, whatever alternative is elected, and a credential held for
+  the group is neither compared nor sent.
 - A parameter whose value is absent or undefined takes the credential as its value when
   it is required or the elected alternative needs the key. The request is then the one
   the same value in the native request would make: its place, serialization and checks
@@ -1493,8 +1493,10 @@ security is the same field, and the description lets either supply it:
   holds none for the field, of the effective security's other schemes with that field,
   whose values cannot differ either.
 
-Another parameter's value that emits the key's name, such as a member of an exploded object,
-supplies nothing for the group: its pair is sent, and so is a key the elected alternative needs.
+Two values supply nothing for the group: one given to another parameter, even if it emits
+the key's name, and an exploded `form` object given to this parameter that has no defined
+member of the key's name. Their pairs are sent, and so is a key the elected alternative
+needs. An object whose style writes bracketed names after the key's name supplies it.
 
 An alternative is unusable when:
 
@@ -2033,15 +2035,16 @@ member that is not required and says that a held credential supplies it when the
 not. Diagnostics treat its value as a credential whichever supplied it.
 
 For equal templates, query or fragment components and encoded literals, pull names
-the keys and their reading. It leaves a query parameter supplied by a literal pair out
-of the input.
+the keys and explains how it reads them. It leaves a query parameter supplied by a
+literal pair out of the input.
 
 For a field that needs an `arrayFormat` entry, or an eligible object or array that
 declares nothing about its members or items, pull writes `brackets`, or the first
 of `indices`, `repeat` and `comma` that can carry the declared shape where
 `brackets` cannot. It names the other forms. It writes no entry for a field with no
-declared type. It discloses the primitive `deepObject` reading and the path, header and
-cookie shapes a style cannot write.
+declared type. It discloses the primitive `deepObject` reading, and with it the exploded
+reading when `explode` is absent or false. It also discloses the path, header and cookie
+shapes a style cannot write.
 
 Pull names each malformed request or response content key. For a sole malformed request key it
 leaves the operation out and says that a binding's `media` must name the type. If the exact 2xx
