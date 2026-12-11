@@ -882,7 +882,8 @@ equal `header` slots, makes the binding unusable.
 `schema` whose value is undefined (OA31-061). An absent or undefined required parameter (every
 path parameter, and any with `required: true`), an absent `body` whose Request Body Object has
 `required: true`, and a `body` for a target without one cannot be sent. A parameter
-that is also an API key can take its value from context (OA31-098). `allowEmptyValue`
+that is also an API key can take its value from context (OA31-098), and the request's own
+field supplies a required `Accept-Encoding` or `Content-Length` (OA31-104). `allowEmptyValue`
 changes nothing sent: a present empty string is sent as written. A literal pair in the Paths
 key supplies its query parameter under OA31-091.
 
@@ -895,7 +896,7 @@ These conditions side by side:
 | An input a member map cannot place | A declared input member with no slot or rest slot | A supplied unplaced member or a non-object input |
 | Content for a target without a Request Body Object | A `body` slot | A `body` member |
 | Two equal header names | Two `header` slots | Two `header` members |
-| A required parameter without a value | Not checked: values arrive with the input | An absent or undefined required parameter that neither a literal pair nor context supplies |
+| A required parameter without a value | Not checked: values arrive with the input | An absent or undefined required parameter that no literal pair, context or field of OA31-104 supplies |
 
 **OA31-056 [pin]** The kind inspects declared shapes to select a serialization (OA31-059,
 OA31-078, OA31-079). It does not evaluate a request value against its schema: an input value is not validated, a `default` supplies
@@ -1567,9 +1568,12 @@ context (§10.4).
 ### 9.7 Fields
 
 **OA31-104 [pin]** The kind owns `Accept`, `Accept-Encoding`, `Content-Type`, `Content-Encoding` and
-`Content-Length`. A required header parameter named `Accept-Encoding`, `Content-Encoding` or
-`Content-Length` makes the target unusable, and a value supplied for an optional one cannot
-be sent. The kind applies no content coding to what it sends.
+`Content-Length`. A value supplied for a header parameter named `Accept-Encoding`,
+`Content-Encoding` or `Content-Length` cannot be sent. The request's own field supplies a
+required `Accept-Encoding` or `Content-Length`. The latter is then sent as `0` when there is no
+content or it is empty, although RFC 9110 §8.6 advises against the field in some requests
+without content. A required `Content-Encoding` makes the target unusable. The kind applies no
+content coding to what it sends.
 
 **OA31-105 [pin]** Resolve the target's Response Object references. Without `responseMedia`,
 `Accept` lists the media ranges of all its Response Objects, all codes and `default`.
@@ -1687,6 +1691,7 @@ equal under it are the same request:
 - their header fields are equal as a multiset of name, compared ignoring case, and value,
   compared exactly, leaving out `Accept-Encoding`, `Host`, `Connection`, `Content-Length`,
   `Transfer-Encoding`, `TE`, and `User-Agent` unless a parameter or credential supplies it;
+  a `Content-Length` a required parameter names must be present (OA31-104);
   an `Accept` of `*/*` compares as no `Accept` (OA31-105); a `multipart/form-data`
   `Content-Type` compares without its `boundary`;
 - their contents are equal: JSON content as the same JSON value, member order and
