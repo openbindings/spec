@@ -776,12 +776,14 @@ program part to be settled here.
 
 The release runs on a JavaScript host, and some results are the host's. The host
 implements ECMA-262 (§3) and its local time zone is UTC. An object reaches the release with
-its members in the order the value gives them, which the host arranges as ECMA-262's
-OrdinaryOwnPropertyKeys does: names that are array indices first, in ascending order.
-Where ECMA-262 lets a host approximate a result, as for `$power`, any result it permits
-conforms; letter case follows the Unicode version the host implements; and where the
-release's Node.js and browser paths differ, as `$base64encode` and `$base64decode` do for a
-character above U+00FF or text that is not Base64, either path's outcome conforms. `$now`,
+its members in the order of the JSON text it was read from, or for `$headers` the order of
+their first field lines, which the host arranges as ECMA-262's OrdinaryOwnPropertyKeys
+does: names that are array indices first, in ascending order. Where ECMA-262 leaves a
+result to the host, as it does for `$power`, for a number `$formatBase` writes in another
+base and for a date `$toMillis` reads outside ECMA-262's own date format, any result it
+permits conforms; letter case follows the Unicode version the host implements; and where
+the release's Node.js and browser paths differ, as `$base64encode` and `$base64decode` do
+for a character above U+00FF or text that is not Base64, either path's outcome conforms. `$now`,
 `$millis` and every function that reads the clock or a random source, `$random` and
 `$shuffle` among them, may give a different result in each evaluation.
 
