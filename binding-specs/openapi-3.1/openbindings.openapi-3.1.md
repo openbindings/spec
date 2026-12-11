@@ -1363,10 +1363,11 @@ one effective server and no `server` in context, that server is elected with its
 variables' defaults. §11.4 says when `server` is required.
 
 **OA31-089 [pin]** A variable `{name}` takes the value context supplies, inserted as written, else
-its `default`. A supplied value outside a declared `enum`, a variable context names that
-the elected server lacks, and a variable without a Server Variable Object make the
-request one that cannot be sent; OAS §4.8.6.1 says the default "SHALL be sent if an
-alternate value is not supplied". A `server.url` matching several effective servers
+its `default`. A supplied value outside a declared `enum`, a value that makes a path
+segment `.` or `..`, its dots percent-encoded or not, a variable context names that the
+elected server lacks, and a variable without a Server Variable Object make the request one
+that cannot be sent. An empty value is allowed. OAS §4.8.6.1 says the default "SHALL be sent
+if an alternate value is not supplied". A `server.url` matching several effective servers
 elects them as one when their expansions are identical, and none otherwise; one matching no
 effective server elects none.
 

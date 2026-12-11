@@ -1,7 +1,7 @@
 {
   "title": "OpenBindings OpenAPI 3.1 kind candidate: conformance corpus, informative. The defining document governs where they differ.",
   "files": {
-    "requests.json": 441,
+    "requests.json": 444,
     "responses.json": 109
   },
   "use": [

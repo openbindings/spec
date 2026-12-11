@@ -350,8 +350,9 @@ deprecated scheme.
 component. This kind tolerates both in a Paths key under OA31-027 and OA31-091.
 Read component delimiters outside template expressions. Percent-encode literal
 characters the URL cannot carry raw as in OA31-091. The path component otherwise
-follows the grammar. An empty interior segment, malformed template, repeated
-expression or backslash makes the target unusable. A `?` or `#` inside an expression
+follows the grammar, whose `path-segment = 1*( path-literal / template-expression )`
+allows no empty interior segment. Such a segment, a malformed template, a repeated
+expression or a backslash makes the target unusable. A `?` or `#` inside an expression
 name also makes the target unusable, although the grammar admits both there.
 
 **OA32-025 [convention]** A Server Object whose URL template fails OAS §4.6's
