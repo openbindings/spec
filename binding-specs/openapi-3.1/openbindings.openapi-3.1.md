@@ -1002,10 +1002,9 @@ these; a `content` parameter is not among them (OA31-063). A `null` item or memb
 undefined too and is left out (RFC 6570 §2.4.2, §3.2.1), under `spaceDelimited` and
 `pipeDelimited` as well (OAS Appendix C.3), and an array or object holding only nulls
 contributes nothing. OA31-059 names the nulls that cannot be sent. The empty string is not
-undefined:
-`form` sends `name=`, `simple` the empty string, `matrix` `;name` and `label` `.`. OAS Appendix
-C directs following RFC 6570; the losing reading is OAS §4.8.12.6's "undefined" column
-(`name=`, `;name`, `.`), whose note aligns it with RFC 6570's terms.
+undefined: `form` sends `name=`, `simple` the empty string, `matrix` `;name` and `label` `.`.
+OAS Appendix C directs following RFC 6570; the losing reading is OAS §4.8.12.6's "undefined"
+column (`name=`, `;name`, `.`), whose note aligns it with RFC 6570's terms.
 
 **OA31-062 [pin]** Object members, and the pairs an exploded object contributes, follow ascending
 order of their names' UTF-16 code units (RFC 8785 §3.2.3). A JSON object has no member
