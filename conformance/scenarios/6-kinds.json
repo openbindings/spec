@@ -711,6 +711,50 @@
       "expected": {
         "outcome": "does-not-meet"
       }
+    },
+    {
+      "id": "KINDS-20",
+      "description": "Binding c names source t, whose kind satisfies the same constraint binding b fails in KINDS-18 (section 6).",
+      "action": "check-dependency-kind",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {}
+          },
+          "sources": {
+            "s": {
+              "kind": "example.openapi@1"
+            },
+            "t": {
+              "kind": "example.grpc@1"
+            }
+          },
+          "bindings": {
+            "b": {
+              "operation": "op",
+              "source": "s"
+            },
+            "c": {
+              "operation": "op",
+              "source": "t"
+            }
+          },
+          "dependencies": {
+            "d": {
+              "operation": "op",
+              "kinds": [
+                "example.grpc@1"
+              ]
+            }
+          }
+        },
+        "dependency": "d",
+        "binding": "c"
+      },
+      "expected": {
+        "outcome": "meets"
+      }
     }
   ]
 }

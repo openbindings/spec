@@ -1,0 +1,282 @@
+{
+  "format": "openbindings.document-scenarios@4",
+  "section": "7.4",
+  "description": "Dynamic resolution depends on the initial anchor and the outermost matching resource (§7.4).",
+  "scenarios": [
+    {
+      "id": "DYNAMIC-01",
+      "description": "The child resolves to the outermost matching dynamic anchor and requires tag. (§§5.5, 7.2, 7.4 and JSON Schema Core §8.2.3.2).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "schemas": {
+            "Tree": {
+              "$id": "https://example.invalid/tree",
+              "$dynamicAnchor": "node",
+              "type": "object",
+              "properties": {
+                "child": {
+                  "$dynamicRef": "#node"
+                }
+              }
+            }
+          },
+          "operations": {
+            "op": {
+              "input": {
+                "$id": "https://example.invalid/outer",
+                "$dynamicAnchor": "node",
+                "$ref": "https://example.invalid/tree",
+                "required": [
+                  "tag"
+                ]
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          {
+            "tag": 0
+          },
+          {
+            "tag": 0,
+            "child": {}
+          },
+          {
+            "tag": 0,
+            "child": {
+              "tag": 1
+            }
+          },
+          {},
+          {
+            "tag": 0,
+            "child": 42
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "fails",
+          "satisfies",
+          "fails",
+          "fails"
+        ],
+        "dependsOn": [
+          "recursive-references"
+        ]
+      }
+    },
+    {
+      "id": "DYNAMIC-02",
+      "description": "An ordinary reference keeps the initial target and the child needs no tag. (§§5.5, 7.2, 7.4 and JSON Schema Core §8.2.3.2).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "schemas": {
+            "Tree": {
+              "$id": "https://example.invalid/tree",
+              "$dynamicAnchor": "node",
+              "type": "object",
+              "properties": {
+                "child": {
+                  "$ref": "#node"
+                }
+              }
+            }
+          },
+          "operations": {
+            "op": {
+              "input": {
+                "$id": "https://example.invalid/outer",
+                "$dynamicAnchor": "node",
+                "$ref": "https://example.invalid/tree",
+                "required": [
+                  "tag"
+                ]
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          {
+            "tag": 0
+          },
+          {
+            "tag": 0,
+            "child": {}
+          },
+          {
+            "tag": 0,
+            "child": {
+              "tag": 1
+            }
+          },
+          {},
+          {
+            "tag": 0,
+            "child": 42
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "satisfies",
+          "satisfies",
+          "fails",
+          "fails"
+        ],
+        "dependsOn": [
+          "recursive-references"
+        ]
+      }
+    },
+    {
+      "id": "DYNAMIC-03",
+      "description": "The initial target uses $anchor. The child therefore follows the static target and needs no tag (§7.4).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "schemas": {
+            "Tree": {
+              "$id": "https://example.invalid/tree",
+              "$anchor": "node",
+              "type": "object",
+              "properties": {
+                "child": {
+                  "$dynamicRef": "#node"
+                }
+              }
+            }
+          },
+          "operations": {
+            "op": {
+              "input": {
+                "$id": "https://example.invalid/outer",
+                "$dynamicAnchor": "node",
+                "$ref": "https://example.invalid/tree",
+                "required": [
+                  "tag"
+                ]
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          {
+            "tag": 0,
+            "child": {}
+          },
+          {
+            "tag": 0,
+            "child": 42
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "fails"
+        ],
+        "dependsOn": [
+          "recursive-references"
+        ]
+      }
+    },
+    {
+      "id": "DYNAMIC-04",
+      "description": "Across three resources the child must satisfy both the outer and middle constraints because the outermost matching dynamic anchor wins (§7.4).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "schemas": {
+            "Tree": {
+              "$id": "https://example.invalid/tree",
+              "$dynamicAnchor": "node",
+              "type": "object",
+              "properties": {
+                "child": {
+                  "$dynamicRef": "#node"
+                }
+              }
+            },
+            "Middle": {
+              "$id": "https://example.invalid/middle",
+              "$dynamicAnchor": "node",
+              "$ref": "https://example.invalid/tree",
+              "required": [
+                "middle"
+              ]
+            }
+          },
+          "operations": {
+            "op": {
+              "input": {
+                "$id": "https://example.invalid/outer",
+                "$dynamicAnchor": "node",
+                "$ref": "https://example.invalid/middle",
+                "required": [
+                  "tag"
+                ]
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          {
+            "tag": 0,
+            "middle": 0,
+            "child": {
+              "middle": 1
+            }
+          },
+          {
+            "tag": 0,
+            "middle": 0,
+            "child": {
+              "tag": 1
+            }
+          },
+          {
+            "tag": 0,
+            "middle": 0,
+            "child": {
+              "tag": 1,
+              "middle": 1
+            }
+          },
+          {
+            "tag": 0,
+            "middle": 0,
+            "child": {}
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          "fails",
+          "fails",
+          "satisfies",
+          "fails"
+        ],
+        "dependsOn": [
+          "recursive-references"
+        ]
+      }
+    }
+  ]
+}
