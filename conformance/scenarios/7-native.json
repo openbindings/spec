@@ -1,0 +1,739 @@
+{
+  "format": "openbindings.document-scenarios@4",
+  "section": "7",
+  "description": "Observable consequences of native resolution for consumer-local declarations and schema evaluation (§7).",
+  "scenarios": [
+    {
+      "id": "NATIVE-01",
+      "description": "The adopted alias identifies the consumer key and its adopted binding (§5.1).",
+      "action": "identify-operation",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "run": {
+              "$ref": "https://example.test/a#/operations/published"
+            }
+          },
+          "bindings": {
+            "use": {
+              "$ref": "https://example.test/a#/bindings/b"
+            }
+          },
+          "sources": {
+            "api": {
+              "$ref": "https://example.test/b"
+            }
+          },
+          "dependencies": {
+            "need": {
+              "$ref": "https://example.test/a#/dependencies/d"
+            }
+          }
+        },
+        "nativeResources": [
+          {
+            "uri": "https://example.test/a",
+            "document": {
+              "openbindings": "0.2.0",
+              "operations": {
+                "published": {
+                  "aliases": [
+                    "alternate"
+                  ],
+                  "input": {
+                    "type": "integer"
+                  },
+                  "examples": {
+                    "sample": {
+                      "$ref": "#/x-example"
+                    }
+                  }
+                }
+              },
+              "bindings": {
+                "b": {
+                  "operation": "run",
+                  "source": "api"
+                }
+              },
+              "dependencies": {
+                "d": {
+                  "operation": "run",
+                  "kinds": [
+                    "demo"
+                  ]
+                }
+              },
+              "x-example": {
+                "input": "string",
+                "output": {
+                  "$ref": "#/literal"
+                }
+              }
+            }
+          },
+          {
+            "uri": "https://example.test/b",
+            "document": {
+              "kind": "demo"
+            }
+          }
+        ],
+        "name": "alternate"
+      },
+      "expected": {
+        "outcome": "identified",
+        "operationKey": "run",
+        "bindingKeys": [
+          "use"
+        ]
+      }
+    },
+    {
+      "id": "NATIVE-02",
+      "description": "No alias is inferred from the physical publisher key (§5.1).",
+      "action": "identify-operation",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "run": {
+              "$ref": "https://example.test/a#/operations/published"
+            }
+          },
+          "bindings": {
+            "use": {
+              "$ref": "https://example.test/a#/bindings/b"
+            }
+          },
+          "sources": {
+            "api": {
+              "$ref": "https://example.test/b"
+            }
+          },
+          "dependencies": {
+            "need": {
+              "$ref": "https://example.test/a#/dependencies/d"
+            }
+          }
+        },
+        "nativeResources": [
+          {
+            "uri": "https://example.test/a",
+            "document": {
+              "openbindings": "0.2.0",
+              "operations": {
+                "published": {
+                  "aliases": [
+                    "alternate"
+                  ],
+                  "input": {
+                    "type": "integer"
+                  },
+                  "examples": {
+                    "sample": {
+                      "$ref": "#/x-example"
+                    }
+                  }
+                }
+              },
+              "bindings": {
+                "b": {
+                  "operation": "run",
+                  "source": "api"
+                }
+              },
+              "dependencies": {
+                "d": {
+                  "operation": "run",
+                  "kinds": [
+                    "demo"
+                  ]
+                }
+              },
+              "x-example": {
+                "input": "string",
+                "output": {
+                  "$ref": "#/literal"
+                }
+              }
+            }
+          },
+          {
+            "uri": "https://example.test/b",
+            "document": {
+              "kind": "demo"
+            }
+          }
+        ],
+        "name": "published"
+      },
+      "expected": {
+        "outcome": "not-found"
+      }
+    },
+    {
+      "id": "NATIVE-03",
+      "description": "The adopted example makes a false input claim and no output claim (§5.1).",
+      "action": "check-examples",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "run": {
+              "$ref": "https://example.test/a#/operations/published"
+            }
+          },
+          "bindings": {
+            "use": {
+              "$ref": "https://example.test/a#/bindings/b"
+            }
+          },
+          "sources": {
+            "api": {
+              "$ref": "https://example.test/b"
+            }
+          },
+          "dependencies": {
+            "need": {
+              "$ref": "https://example.test/a#/dependencies/d"
+            }
+          }
+        },
+        "nativeResources": [
+          {
+            "uri": "https://example.test/a",
+            "document": {
+              "openbindings": "0.2.0",
+              "operations": {
+                "published": {
+                  "aliases": [
+                    "alternate"
+                  ],
+                  "input": {
+                    "type": "integer"
+                  },
+                  "examples": {
+                    "sample": {
+                      "$ref": "#/x-example"
+                    }
+                  }
+                }
+              },
+              "bindings": {
+                "b": {
+                  "operation": "run",
+                  "source": "api"
+                }
+              },
+              "dependencies": {
+                "d": {
+                  "operation": "run",
+                  "kinds": [
+                    "demo"
+                  ]
+                }
+              },
+              "x-example": {
+                "input": "string",
+                "output": {
+                  "$ref": "#/literal"
+                }
+              }
+            }
+          },
+          {
+            "uri": "https://example.test/b",
+            "document": {
+              "kind": "demo"
+            }
+          }
+        ],
+        "operation": "run"
+      },
+      "expected": {
+        "examples": {
+          "sample": {
+            "input": "false",
+            "output": "no-claim"
+          }
+        }
+      }
+    },
+    {
+      "id": "NATIVE-04",
+      "description": "The adopted binding names the consumer's supplied source. Its kind meets the adopted constraint (§6).",
+      "action": "check-dependency-kind",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "run": {
+              "$ref": "https://example.test/a#/operations/published"
+            }
+          },
+          "bindings": {
+            "use": {
+              "$ref": "https://example.test/a#/bindings/b"
+            }
+          },
+          "sources": {
+            "api": {
+              "$ref": "https://example.test/b"
+            }
+          },
+          "dependencies": {
+            "need": {
+              "$ref": "https://example.test/a#/dependencies/d"
+            }
+          }
+        },
+        "nativeResources": [
+          {
+            "uri": "https://example.test/a",
+            "document": {
+              "openbindings": "0.2.0",
+              "operations": {
+                "published": {
+                  "aliases": [
+                    "alternate"
+                  ],
+                  "input": {
+                    "type": "integer"
+                  },
+                  "examples": {
+                    "sample": {
+                      "$ref": "#/x-example"
+                    }
+                  }
+                }
+              },
+              "bindings": {
+                "b": {
+                  "operation": "run",
+                  "source": "api"
+                }
+              },
+              "dependencies": {
+                "d": {
+                  "operation": "run",
+                  "kinds": [
+                    "demo"
+                  ]
+                }
+              },
+              "x-example": {
+                "input": "string",
+                "output": {
+                  "$ref": "#/literal"
+                }
+              }
+            }
+          },
+          {
+            "uri": "https://example.test/b",
+            "document": {
+              "kind": "demo"
+            }
+          }
+        ],
+        "binding": "use",
+        "dependency": "need"
+      },
+      "expected": {
+        "outcome": "meets"
+      }
+    },
+    {
+      "id": "NATIVE-05",
+      "description": "Changing just the consumer's source kind defeats the same constraint (§6).",
+      "action": "check-dependency-kind",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "run": {
+              "$ref": "https://example.test/a#/operations/published"
+            }
+          },
+          "bindings": {
+            "use": {
+              "$ref": "https://example.test/a#/bindings/b"
+            }
+          },
+          "sources": {
+            "api": {
+              "$ref": "https://example.test/b"
+            }
+          },
+          "dependencies": {
+            "need": {
+              "$ref": "https://example.test/a#/dependencies/d"
+            }
+          }
+        },
+        "nativeResources": [
+          {
+            "uri": "https://example.test/a",
+            "document": {
+              "openbindings": "0.2.0",
+              "operations": {
+                "published": {
+                  "aliases": [
+                    "alternate"
+                  ],
+                  "input": {
+                    "type": "integer"
+                  },
+                  "examples": {
+                    "sample": {
+                      "$ref": "#/x-example"
+                    }
+                  }
+                }
+              },
+              "bindings": {
+                "b": {
+                  "operation": "run",
+                  "source": "api"
+                }
+              },
+              "dependencies": {
+                "d": {
+                  "operation": "run",
+                  "kinds": [
+                    "demo"
+                  ]
+                }
+              },
+              "x-example": {
+                "input": "string",
+                "output": {
+                  "$ref": "#/literal"
+                }
+              }
+            }
+          },
+          {
+            "uri": "https://example.test/b",
+            "document": {
+              "kind": "other"
+            }
+          }
+        ],
+        "binding": "use",
+        "dependency": "need"
+      },
+      "expected": {
+        "outcome": "does-not-meet"
+      }
+    },
+    {
+      "id": "NATIVE-06",
+      "description": "The publisher's anchor wins in its own schema environment (§7).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "run": {
+              "$ref": "https://example.test/a#/operations/email"
+            }
+          },
+          "schemas": {
+            "T": {
+              "$anchor": "message",
+              "type": "integer"
+            }
+          }
+        },
+        "nativeResources": [
+          {
+            "uri": "https://example.test/a",
+            "document": {
+              "operations": {
+                "email": {
+                  "input": {
+                    "$ref": "#message"
+                  }
+                }
+              },
+              "schemas": {
+                "T": {
+                  "$anchor": "message",
+                  "type": "string"
+                }
+              },
+              "openbindings": "0.2.0"
+            }
+          }
+        ],
+        "operation": "run",
+        "side": "input",
+        "values": [
+          "a",
+          1
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "NATIVE-07",
+      "description": "The publisher's identified resource also wins over the consumer's identical ID (§7).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "run": {
+              "$ref": "https://example.test/a#/operations/email"
+            }
+          },
+          "schemas": {
+            "T": {
+              "$id": "https://example.test/b",
+              "type": "integer"
+            }
+          }
+        },
+        "nativeResources": [
+          {
+            "uri": "https://example.test/a",
+            "document": {
+              "openbindings": "0.2.0",
+              "operations": {
+                "email": {
+                  "input": {
+                    "$ref": "https://example.test/b"
+                  }
+                }
+              },
+              "schemas": {
+                "T": {
+                  "$id": "https://example.test/b",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "operation": "run",
+        "side": "input",
+        "values": [
+          "a",
+          1
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "NATIVE-08",
+      "description": "The selected catalog operation keeps the pointer and relative base of the target schema (§7).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "run": {
+              "$ref": "https://example.test/a#/email"
+            }
+          }
+        },
+        "nativeResources": [
+          {
+            "uri": "https://example.test/a",
+            "document": {
+              "email": {
+                "input": {
+                  "$ref": "#/email/output/$defs/T"
+                },
+                "output": {
+                  "$id": "https://example.test/b",
+                  "$defs": {
+                    "T": {
+                      "$ref": "#/$defs/S"
+                    },
+                    "S": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "operation": "run",
+        "side": "input",
+        "values": [
+          "a",
+          1
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "NATIVE-09",
+      "description": "The native representation supplies a schema reference, leaving its value result external (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "run": {
+              "$ref": "https://example.test/a"
+            }
+          }
+        },
+        "nativeResources": [
+          {
+            "uri": "https://example.test/a",
+            "document": {
+              "input": {
+                "$ref": "https://example.test/b"
+              }
+            }
+          }
+        ],
+        "operation": "run",
+        "side": "input",
+        "values": [
+          "a",
+          1
+        ]
+      },
+      "expected": {
+        "results": [
+          "external",
+          "external"
+        ]
+      }
+    },
+    {
+      "id": "NATIVE-10",
+      "description": "Only the separate external schema input settles that value result (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "run": {
+              "$ref": "https://example.test/a"
+            }
+          }
+        },
+        "nativeResources": [
+          {
+            "uri": "https://example.test/a",
+            "document": {
+              "input": {
+                "$ref": "https://example.test/b"
+              }
+            }
+          }
+        ],
+        "operation": "run",
+        "side": "input",
+        "values": [
+          "a",
+          1
+        ],
+        "resources": [
+          {
+            "uri": "https://example.test/b",
+            "document": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "fails"
+        ],
+        "dependsOn": [
+          "supplied-resources"
+        ]
+      }
+    },
+    {
+      "id": "NATIVE-11",
+      "description": "The outer dynamic anchor still captures the child after adoption (§7.4).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "run": {
+              "$ref": "https://example.test/a"
+            }
+          }
+        },
+        "nativeResources": [
+          {
+            "uri": "https://example.test/a",
+            "document": {
+              "input": {
+                "$id": "https://example.test/b",
+                "$dynamicAnchor": "n",
+                "$ref": "urn:example:tree",
+                "required": [
+                  "tag"
+                ]
+              },
+              "output": {
+                "$id": "urn:example:tree",
+                "$dynamicAnchor": "n",
+                "type": "object",
+                "properties": {
+                  "child": {
+                    "$dynamicRef": "#n"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "operation": "run",
+        "side": "input",
+        "values": [
+          {
+            "tag": 1,
+            "child": {
+              "tag": 2
+            }
+          },
+          {
+            "tag": 1,
+            "child": {}
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "fails"
+        ],
+        "dependsOn": [
+          "recursive-references"
+        ]
+      }
+    }
+  ]
+}

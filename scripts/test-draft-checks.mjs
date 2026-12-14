@@ -40,7 +40,8 @@ shape({ ...base(), resources: {} }, false, "removed resources");
 shape({ ...base(), schemas: {} }, true, "empty schemas map");
 shape({ ...base(), schemas: { Task: { type: "object" }, Never: false } }, true, "schemas entries in object and boolean form");
 for (const entry of [null, 3, "text", []]) shape({ ...base(), schemas: { bad: entry } }, false, "schemas entries are schemas");
-shape({ ...base(), schemas: { "invalid/key": {} } }, false, "schema entry key syntax");
+shape({ ...base(), schemas: { "": {} } }, false, "empty schema key");
+shape({ ...base(), schemas: { "a/b": {} }, operations: { "a/input": { aliases: ["a/input", "x", "x"] } } }, true, "opaque names and repeated identifiers");
 shape({ ...base(), schemas: { old: { $schema: "http://json-schema.org/draft-07/schema#" } } }, false, "a schemas entry's top-level $schema names 2020-12");
 for (const kind of [undefined, null, "", 1]) {
   const document = base();
@@ -56,12 +57,12 @@ for (const field of ["kind", "content"]) {
 const noSource = base();
 delete noSource.bindings.local.source;
 shape(noSource, false, "a binding's source is required");
-for (const source of [null, "", 1, "invalid/key"]) {
+for (const source of [null, "", 1]) {
   const document = base();
   document.bindings.local.source = source;
   shape(document, false, "a binding's source is a name");
 }
-shape({ ...base(), sources: { ...base().sources, "invalid/key": { kind: "k" } } }, false, "source entry key syntax");
+shape({ ...base(), sources: { ...base().sources, "a/b": { kind: "k" } } }, true, "source entry key syntax");
 shape({ ...base(), sources: { local: { kind: "example.local@1", data: { "unconstrained/key": true } } } }, true, "member names inside data are data");
 shape({ ...base(), sources: { local: { kind: "example.local@1", data: { type: 42 } } } }, true, "structure does not interpret schemas inside data");
 shape({ ...base(), sources: { local: { kind: "example.local@1", description: "A local tool." } } }, true, "a source may carry a description");

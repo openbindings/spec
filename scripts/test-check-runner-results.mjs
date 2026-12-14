@@ -4,7 +4,8 @@
 //
 // Usage: node scripts/test-check-runner-results.mjs
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { cpSync, readFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { compare, corpusCases } from "./check-runner-results.mjs";
@@ -43,6 +44,30 @@ const changedDigest = corpusCases(dir).digest;
 if (firstDigest === changedDigest) throw new Error("corpus digest ignored a rewritten case");
 const miscounted = { ...corpusCases(dir), digest: DIGEST };
 rmSync(dir, { recursive: true, force: true });
+
+// The runner identity includes the evidence bytes even with an unchanged
+// consumer, outcome, case count and set of IDs.
+const nativeRoot = mkdtempSync(join(tmpdir(), "check-native-results-"));
+try {
+  const source = new URL("../conformance/", import.meta.url);
+  for (const path of ["manifest.json", "fixture.schema.json", "scenario.schema.json", "document", "scenarios"]) {
+    cpSync(new URL(path, source), join(nativeRoot, path), { recursive: true });
+  }
+  const original = corpusCases(nativeRoot);
+  assert.deepEqual(original.problems, []);
+  assert.equal(new Set(original.ids).size, original.ids.length);
+  assert.ok(original.ids.includes("document/section-10.json#/tests/0"));
+  assert.ok(original.ids.includes("NATIVE-01"));
+  const path = join(nativeRoot, "document", "section-10.json");
+  const bytes = readFileSync(path, "utf8");
+  const kind = JSON.parse(bytes).tests[0].nativeResources[0].document.kind;
+  writeFileSync(path, bytes.replace(`"kind": "${kind}"`, '"kind": "changed"'));
+  const changed = corpusCases(nativeRoot);
+  assert.deepEqual(changed.ids, original.ids);
+  assert.notEqual(changed.digest, original.digest);
+} finally {
+  rmSync(nativeRoot, { recursive: true, force: true });
+}
 
 const controls = [
   ["results without a corpus identity are stale", results([...ordinary, fail("CONFORMANCE-06", SIG)], { corpusDigest: undefined }), corpus, ["results name no corpus SHA-256 digest"]],

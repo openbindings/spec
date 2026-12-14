@@ -1,8 +1,8 @@
 {
   "rule": "OBI-02",
   "section": "10",
-  "description": "Is valid against the derived JSON Schema published with this text (openbindings.schema.json, $id https://openbindings.com/schema/openbindings-0.2.0.json), its pattern values read as ECMA-262 regular expressions. Where the schema and the prose disagree, the schema governs this rule until a patch release corrects the erratum. Each release publishes its schema under an $id naming that release, and https://openbindings.com/schema/openbindings-0.2.json serves the latest release of the line's.",
-  "notes": "OBI-02 covers structural failures (missing required fields, wrong value types, malformed sub-objects) that the schema expresses but no more specific rule names. Violations the schema expresses that DO have a specific rule (e.g., OBI-04 name pattern, OBI-03 SemVer) are listed under that rule, not OBI-02. A reference outside the name grammar lists OBI-02 beside the rule the reference concerns: the schema expresses the name syntax of the references OBI-06, OBI-07, and OBI-08 concern, and those rules require only that the reference names a key (section 10). Structural negatives cover the current model, including source kinds, source data, and binding data; removing additionalProperties: true from the schema object form changes nothing, since true is JSON Schema's default.",
+  "description": "Is valid against the derived JSON Schema published with this text (openbindings.schema.json, $id https://openbindings.com/schema/openbindings-0.2.0.json), its pattern values read as ECMA-262 regular expressions. Each native reference also satisfies its NativeReference definition, and each terminal value satisfies the by-value definition for the referring entry. Where the schema and the prose disagree, the schema governs this rule until a patch release corrects the erratum. Each release publishes its schema under an $id naming that release, and https://openbindings.com/schema/openbindings-0.2.json serves the latest release of the line's.",
+  "notes": "OBI-02 covers structural failures (missing required fields, wrong value types, malformed sub-objects) that the schema expresses but no more specific rule names. Violations the schema expresses that DO have a specific rule (e.g., OBI-04 nonempty name, OBI-03 SemVer) are listed under that rule, not OBI-02. An empty reference fails OBI-02 even if a corresponding empty key exists. A nonempty reference to an absent key fails the applicable lookup rule alone. the schema expresses the name syntax of the references OBI-06, OBI-07, and OBI-08 concern, and those rules require only that the reference names a key (section 10). Structural negatives cover the current model, including source kinds, source data, and binding data; removing additionalProperties: true from the schema object form changes nothing, since true is JSON Schema's default.",
   "tests": [
     {
       "description": "minimal valid document",
@@ -1200,7 +1200,7 @@
       ]
     },
     {
-      "description": "binding operation value outside the name grammar fails the derived schema, which carries the name syntax OBI-06 checks, and names no operation key",
+      "description": "binding names an absent operation key",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -1220,7 +1220,6 @@
       },
       "valid": false,
       "violates": [
-        "OBI-02",
         "OBI-06"
       ]
     },
@@ -1275,7 +1274,7 @@
       ]
     },
     {
-      "description": "dependency operation value outside the name grammar fails the derived schema, which carries the name syntax OBI-08 checks, and names no operation key",
+      "description": "dependency names an absent operation key",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -1289,7 +1288,6 @@
       },
       "valid": false,
       "violates": [
-        "OBI-02",
         "OBI-08"
       ]
     },
@@ -1492,7 +1490,7 @@
       ]
     },
     {
-      "description": "binding source value outside the name grammar fails the derived schema, which carries the name syntax OBI-07 checks, and names no source key",
+      "description": "binding names an absent source key",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -1512,7 +1510,6 @@
       },
       "valid": false,
       "violates": [
-        "OBI-02",
         "OBI-07"
       ]
     },
@@ -1752,7 +1749,7 @@
       ]
     },
     {
-      "description": "A source key outside the name grammar fails the derived schema, which expresses OBI-04 (§5.2, §10).",
+      "description": "source keys allow whitespace",
       "document": {
         "openbindings": "0.2.0",
         "operations": {},
@@ -1762,11 +1759,7 @@
           }
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-02",
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
       "description": "A non-empty kind is an opaque string without a name grammar (§6): white space, a prototype-like name, and a URI-shaped string are kinds.",

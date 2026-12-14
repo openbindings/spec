@@ -1,0 +1,1864 @@
+{
+  "section": "10",
+  "description": "Document assessment with fixed native evidence. A known violation decides the outcome even when other evidence is missing.",
+  "tests": [
+    {
+      "description": "The standalone source supplies kind. These same consumer bytes open the next three cases.",
+      "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{},\"sources\":{\"api\":{\"$ref\":\"https://example.test/a\"}}}",
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "kind": "demo"
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "The supplied source omits kind.",
+      "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{},\"sources\":{\"api\":{\"$ref\":\"https://example.test/a\"}}}",
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {}
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "No representation is available to establish or disprove the source requirements.",
+      "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{},\"sources\":{\"api\":{\"$ref\":\"https://example.test/a\"}}}",
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "undetermined"
+    },
+    {
+      "description": "The supplied JSON null is an existing value of the wrong type.",
+      "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{},\"sources\":{\"api\":{\"$ref\":\"https://example.test/a\"}}}",
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": null
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ],
+      "notViolated": [
+        "OBI-16"
+      ]
+    },
+    {
+      "description": "A repeated member in the supplied representation prevents an unambiguous selection, even with escaped spelling.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "sources": {
+          "api": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "documentText": "{\"kind\":\"a\",\"k\\u0069nd\":\"b\"}"
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-01"
+      ]
+    },
+    {
+      "description": "A BOM precedes the external JSON object.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "sources": {
+          "api": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "documentBase64": "77u/eyJraW5kIjoiZGVtbyJ9"
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-01"
+      ]
+    },
+    {
+      "description": "An unpaired surrogate outside the selected entry still invalidates the supplied text.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/ok"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "documentText": "{\"ok\":{},\"other\":\"\\ud800\"}"
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-01"
+      ]
+    },
+    {
+      "description": "An unavailable second source cannot excuse a missing kind in the first.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "sources": {
+          "bad": {
+            "$ref": "https://example.test/a"
+          },
+          "other": {
+            "$ref": "https://example.test/b"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {}
+        },
+        {
+          "uri": "https://example.test/b",
+          "unavailable": true
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "A known bad binding key wins even though the named source is unavailable.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {}
+        },
+        "sources": {
+          "api": {
+            "$ref": "https://example.test/a"
+          }
+        },
+        "bindings": {
+          "use": {
+            "operation": "gone",
+            "source": "api"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-06"
+      ]
+    },
+    {
+      "description": "Local alias duplication is decisive while another operation is unknown.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "aliases": [
+              "same"
+            ]
+          },
+          "b": {
+            "aliases": [
+              "same"
+            ]
+          },
+          "c": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-05"
+      ]
+    },
+    {
+      "description": "Two supplied operations declare the same alias.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "$ref": "https://example.test/a"
+          },
+          "b": {
+            "$ref": "https://example.test/b"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "aliases": [
+              "same"
+            ]
+          }
+        },
+        {
+          "uri": "https://example.test/b",
+          "document": {
+            "aliases": [
+              "same"
+            ]
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-05"
+      ]
+    },
+    {
+      "description": "An adopted alias can repeat its consumer key.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/operations/original"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "openbindings": "0.2.0",
+            "operations": {
+              "original": {
+                "aliases": [
+                  "run"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "A shared target contributes its explicit alias twice.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "$ref": "https://example.test/a"
+          },
+          "b": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "aliases": [
+              "same"
+            ]
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-05"
+      ],
+      "notViolated": [
+        "OBI-16"
+      ]
+    },
+    {
+      "description": "Adopted aliases can use nonempty strings.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "aliases": [
+              "bad/key"
+            ]
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "An adopted operation can have an example with whitespace in its name.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "examples": {
+              "bad/key": {}
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "No binding can name a key in an empty operations map.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "sources": {
+          "api": {
+            "kind": "demo"
+          }
+        },
+        "bindings": {
+          "use": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "invalid"
+    },
+    {
+      "description": "No binding can name a key in an absent sources map.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {}
+        },
+        "bindings": {
+          "use": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "invalid"
+    },
+    {
+      "description": "An unresolved dependency has no possible operation in the empty map.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "dependencies": {
+          "use": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "invalid"
+    },
+    {
+      "description": "Both required maps are empty.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "bindings": {
+          "use": {
+            "$ref": "https://example.test/a"
+          }
+        },
+        "sources": {}
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "invalid"
+    },
+    {
+      "description": "Nonempty maps leave both fields of the unavailable binding unknown.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {}
+        },
+        "sources": {
+          "api": {
+            "kind": "demo"
+          }
+        },
+        "bindings": {
+          "use": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "undetermined"
+    },
+    {
+      "description": "An unknown dependency could name the consumer operation.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {}
+        },
+        "dependencies": {
+          "use": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "undetermined"
+    },
+    {
+      "description": "No default operation fields can be assumed.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "undetermined"
+    },
+    {
+      "description": "The operation's local example is itself external and unavailable.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "examples": {
+              "e": {
+                "$ref": "https://example.test/b"
+              }
+            }
+          }
+        },
+        {
+          "uri": "https://example.test/b",
+          "unavailable": true
+        }
+      ],
+      "assessment": "undetermined"
+    },
+    {
+      "description": "Binding fields name consumer keys, even when the publisher lacks them. The consumer adopts the idempotence claim.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {}
+        },
+        "sources": {
+          "api": {
+            "kind": "demo"
+          }
+        },
+        "bindings": {
+          "use": {
+            "$ref": "https://example.test/a#/bindings/b"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "openbindings": "0.2.0",
+            "operations": {},
+            "bindings": {
+              "b": {
+                "operation": "run",
+                "source": "api",
+                "idempotent": true
+              }
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "A publisher's operation and source are never imported with its binding.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {}
+        },
+        "sources": {
+          "api": {
+            "kind": "demo"
+          }
+        },
+        "bindings": {
+          "use": {
+            "$ref": "https://example.test/a#/bindings/b"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "openbindings": "0.2.0",
+            "operations": {
+              "other": {}
+            },
+            "sources": {
+              "remote": {
+                "kind": "demo"
+              }
+            },
+            "bindings": {
+              "b": {
+                "operation": "other",
+                "source": "remote"
+              }
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-06",
+        "OBI-07"
+      ]
+    },
+    {
+      "description": "A standalone binding cannot use a consumer alias as its operation key.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "here": {
+            "aliases": [
+              "run"
+            ]
+          }
+        },
+        "sources": {
+          "api": {
+            "kind": "demo"
+          }
+        },
+        "bindings": {
+          "use": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "operation": "run",
+            "source": "api"
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-06"
+      ]
+    },
+    {
+      "description": "A standalone dependency cannot use a consumer alias either.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "here": {
+            "aliases": [
+              "run"
+            ]
+          }
+        },
+        "dependencies": {
+          "use": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "operation": "run"
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-08"
+      ]
+    },
+    {
+      "description": "The dependency names a consumer operation. No provider need satisfy the kinds constraint.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {}
+        },
+        "dependencies": {
+          "use": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "operation": "run",
+            "kinds": [
+              "no-provider"
+            ]
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "A standalone binding cannot omit source.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {}
+        },
+        "sources": {
+          "api": {
+            "kind": "demo"
+          }
+        },
+        "bindings": {
+          "use": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "operation": "run"
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "A standalone dependency cannot omit operation.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {}
+        },
+        "dependencies": {
+          "use": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "kinds": [
+              "demo"
+            ]
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "An example may supply a value that fails its schema. Its output makes no claim.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "input": false,
+            "examples": {
+              "bad": {
+                "$ref": "https://example.test/a"
+              }
+            }
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": null,
+            "output": {
+              "$ref": "#/missing"
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "The selected example disallows operation-only members.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "examples": {
+              "sample": {
+                "$ref": "https://example.test/a"
+              }
+            }
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "deprecated": true
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "Selecting the same object as operation and example gives input two roles. A number is a value but no schema.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "$ref": "https://example.test/a"
+          },
+          "b": {
+            "examples": {
+              "e": {
+                "$ref": "https://example.test/a"
+              }
+            }
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": 4
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "The number is valid as an example value alone.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "examples": {
+              "sample": {
+                "$ref": "https://example.test/a"
+              }
+            }
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": 4
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "All five positions, local example in the defining document, opaque literal payloads, and no matching provider.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/op"
+          }
+        },
+        "sources": {
+          "api": {
+            "$ref": "https://example.test/a#/src"
+          }
+        },
+        "bindings": {
+          "use": {
+            "$ref": "https://example.test/a#/b"
+          }
+        },
+        "dependencies": {
+          "need": {
+            "$ref": "https://example.test/a#/d"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "op": {
+              "input": false,
+              "examples": {
+                "bad": {
+                  "$ref": "#/e"
+                }
+              }
+            },
+            "src": {
+              "kind": "demo",
+              "data": {
+                "$ref": "#/missing"
+              }
+            },
+            "b": {
+              "operation": "run",
+              "source": "api",
+              "idempotent": true,
+              "data": {
+                "$ref": "bad"
+              }
+            },
+            "d": {
+              "operation": "run",
+              "kinds": [
+                "other"
+              ]
+            },
+            "e": {
+              "input": {
+                "$ref": "https://example.test/b"
+              }
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "An object reference cannot supply the root.",
+      "document": {
+        "$ref": "#/x-doc",
+        "x-doc": {
+          "openbindings": "0.2.0",
+          "operations": {}
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02",
+        "OBI-03"
+      ]
+    },
+    {
+      "description": "An object reference cannot supply an operations map.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "$ref": "#/x-map"
+        },
+        "x-map": {
+          "run": {}
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "An object reference cannot supply the kind string.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "sources": {
+          "api": {
+            "kind": {
+              "$ref": "#/x-kind"
+            }
+          }
+        },
+        "x-kind": "demo"
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "A literal example value, source data, binding data and extensions do not start native chains.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "examples": {
+              "e": {
+                "input": {
+                  "$ref": "https://example.test/a"
+                }
+              }
+            }
+          }
+        },
+        "sources": {
+          "api": {
+            "kind": "demo",
+            "data": {
+              "$ref": "https://example.test/a"
+            }
+          }
+        },
+        "bindings": {
+          "b": {
+            "operation": "run",
+            "source": "api",
+            "data": {
+              "$ref": "https://example.test/a"
+            }
+          }
+        },
+        "x-other": {
+          "$ref": "https://example.test/a"
+        }
+      },
+      "nativeResources": [],
+      "assessment": "valid"
+    },
+    {
+      "description": "A schema position retains JSON Schema siblings. No native evidence or instance evaluation is needed.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": {
+              "$ref": "https://example.test/b",
+              "type": "string"
+            },
+            "output": {
+              "$id": "urn:test:out",
+              "$ref": "#"
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "A schema pointer to an adopted input at the reference site has no physical schema target.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          },
+          "caller": {
+            "input": {
+              "$ref": "#/operations/run/input"
+            }
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": true
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-12"
+      ]
+    },
+    {
+      "description": "The standalone operation's input refers to its own output.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": {
+              "$ref": "#/output"
+            },
+            "output": true
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "An ordinary catalog preserves physical coordinates.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/email"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "email": {
+              "input": {
+                "$ref": "#/email/output"
+              },
+              "output": true
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "A catalog entry is not relocated to the root.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/email"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "email": {
+              "input": {
+                "$ref": "#/output"
+              },
+              "output": true
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-12"
+      ]
+    },
+    {
+      "description": "A schema-shaped sibling of a selected operation supplies no anchor.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/email"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "email": {
+              "input": {
+                "$ref": "#message"
+              }
+            },
+            "other": {
+              "$anchor": "message"
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-12"
+      ]
+    },
+    {
+      "description": "A same-line patch declaration activates the carrier inventory despite a broken binding and an unselected native entry.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/operations/email"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "operations": {
+              "email": {
+                "input": {
+                  "$ref": "#message"
+                }
+              },
+              "unused": {
+                "$ref": "https://example.test/b"
+              }
+            },
+            "schemas": {
+              "T": {
+                "$anchor": "message",
+                "type": "string"
+              }
+            },
+            "openbindings": "0.2.5",
+            "bindings": {
+              "bad": {}
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "The same names without a model declaration supply no schema environment.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/operations/email"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "operations": {
+              "email": {
+                "input": {
+                  "$ref": "#message"
+                }
+              }
+            },
+            "schemas": {
+              "T": {
+                "$anchor": "message",
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-12"
+      ]
+    },
+    {
+      "description": "A carrier on another line is ordinary JSON here.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/operations/email"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "operations": {
+              "email": {
+                "input": {
+                  "$ref": "#message"
+                }
+              }
+            },
+            "schemas": {
+              "T": {
+                "$anchor": "message",
+                "type": "string"
+              }
+            },
+            "openbindings": "0.3.0"
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-12"
+      ]
+    },
+    {
+      "description": "A prerelease declaration also selects no released-line inventory.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/operations/email"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "operations": {
+              "email": {
+                "input": {
+                  "$ref": "#message"
+                }
+              }
+            },
+            "schemas": {
+              "T": {
+                "$anchor": "message",
+                "type": "string"
+              }
+            },
+            "openbindings": "0.2.0-rc.1"
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-12"
+      ]
+    },
+    {
+      "description": "An annotation outside the physical operation map gets no automatic OBI inventory.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/x-op"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "openbindings": "0.2.0",
+            "operations": {},
+            "x-op": {
+              "input": {
+                "$ref": "#message"
+              }
+            },
+            "schemas": {
+              "T": {
+                "$anchor": "message",
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-12"
+      ]
+    },
+    {
+      "description": "The consumer's declaration cannot repair a missing anchor in an adopted operation.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        },
+        "schemas": {
+          "T": {
+            "$anchor": "message",
+            "type": "string"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": {
+              "$ref": "#message"
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-12"
+      ]
+    },
+    {
+      "description": "The carrier inventory includes unselected physical operation schemas.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/operations/email"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "openbindings": "0.2.0",
+            "operations": {
+              "email": {},
+              "unused": {
+                "input": {
+                  "type": 42
+                }
+              }
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-10"
+      ]
+    },
+    {
+      "description": "An adopted schema's nested dialect declaration is checked.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": {
+              "$defs": {
+                "x": {
+                  "$schema": "https://example.test/wrong"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-09"
+      ]
+    },
+    {
+      "description": "A standalone operation gives no base for a relative schema reference at its input.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": {
+              "$ref": "other"
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-11"
+      ]
+    },
+    {
+      "description": "An identified schema resolves a nested pointer from its own resource.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": {
+              "$id": "https://example.test/b",
+              "$defs": {
+                "x": true
+              },
+              "$ref": "#/$defs/x"
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "A missing pointer in that identified schema violates the schema rule alone.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": {
+              "$id": "https://example.test/b",
+              "$ref": "#/$defs/x"
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-12"
+      ],
+      "notViolated": [
+        "OBI-16"
+      ]
+    },
+    {
+      "description": "The two positions in one ordinary operation share an anchor namespace.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": {
+              "$anchor": "n"
+            },
+            "output": {
+              "$anchor": "n"
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-13"
+      ]
+    },
+    {
+      "description": "A dynamic anchor in a standalone operation without an identified schema is in the document resource.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "output": {
+              "$dynamicAnchor": "n"
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-14"
+      ]
+    },
+    {
+      "description": "Repeated selection shares one inventory. The consumer's own identical ID is in a distinct environment.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "$ref": "https://example.test/a"
+          },
+          "b": {
+            "$ref": "https://example.test/a"
+          }
+        },
+        "schemas": {
+          "T": {
+            "$id": "https://example.test/b"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": {
+              "$id": "https://example.test/b"
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "A schema pointer into an opaque location remains invalid even when that location supplies an operation explicitly.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "$ref": "#/x-op"
+          },
+          "b": {
+            "input": {
+              "$ref": "#/x-op/output"
+            }
+          }
+        },
+        "x-op": {
+          "output": true
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-12"
+      ]
+    },
+    {
+      "description": "One unavailable target cannot both require kind as a source and forbid it as an operation. No successful continuation could satisfy both uses.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        },
+        "sources": {
+          "api": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "invalid"
+    },
+    {
+      "description": "In contrast, a single unavailable target could supply both an operation and an example, for instance an empty object.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          },
+          "b": {
+            "examples": {
+              "e": {
+                "$ref": "https://example.test/a"
+              }
+            }
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "undetermined"
+    },
+    {
+      "description": "Different pointers into the same unavailable document can supply different object types.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        },
+        "sources": {
+          "api": {
+            "$ref": "https://example.test/a#/x-api"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "undetermined"
+    },
+    {
+      "description": "A shared ordinary catalog establishes separate schema environments for its two selected operations.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "$ref": "https://example.test/a#/a"
+          },
+          "b": {
+            "$ref": "https://example.test/a#/b"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "a": {
+              "input": {
+                "$anchor": "n"
+              }
+            },
+            "b": {
+              "input": {
+                "$anchor": "n"
+              }
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "An explicit selection from schema data supplies an operation whose two physical schema positions are independent of that data's original role.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/schemas/Literal/const"
+          }
+        },
+        "schemas": {
+          "Literal": {
+            "const": {
+              "input": {
+                "$ref": "#/schemas/Literal/const/output"
+              },
+              "output": true
+            }
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "valid"
+    },
+    {
+      "description": "A supplied binding omitting operation fails structure alone for that omission, even with no operation keys.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "sources": {
+          "s": {
+            "kind": "demo"
+          }
+        },
+        "bindings": {
+          "b": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "source": "s"
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ],
+      "notViolated": [
+        "OBI-06"
+      ]
+    },
+    {
+      "description": "A supplied dependency omitting operation makes no failing lookup.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "dependencies": {
+          "d": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {}
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ],
+      "notViolated": [
+        "OBI-08"
+      ]
+    },
+    {
+      "description": "A supplied binding omitting source makes no failing source lookup.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {}
+        },
+        "bindings": {
+          "b": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "operation": "run"
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ],
+      "notViolated": [
+        "OBI-07"
+      ]
+    }
+  ]
+}

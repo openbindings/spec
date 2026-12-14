@@ -1,15 +1,24 @@
 {
   "rule": "OBI-05",
   "section": "10",
-  "description": "Has no string occurring more than once among all operations' keys and aliases entries taken together.",
+  "description": "Has no operation identifier (key or alias) that identifies more than one operation in the consumer.",
   "tests": [
     {
       "description": "operations with distinct keys and distinct aliases",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
-          "createTask": { "aliases": ["addTask", "newTask"] },
-          "listTasks": { "aliases": ["getTasks"] }
+          "createTask": {
+            "aliases": [
+              "addTask",
+              "newTask"
+            ]
+          },
+          "listTasks": {
+            "aliases": [
+              "getTasks"
+            ]
+          }
         }
       },
       "valid": true
@@ -19,46 +28,69 @@
       "document": {
         "openbindings": "0.2.0",
         "operations": {
-          "createTask": { "aliases": ["listTasks"] },
+          "createTask": {
+            "aliases": [
+              "listTasks"
+            ]
+          },
           "listTasks": {}
         }
       },
       "valid": false,
-      "violates": ["OBI-05"]
+      "violates": [
+        "OBI-05"
+      ]
     },
     {
       "description": "two operations sharing an alias",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
-          "createTask": { "aliases": ["addItem"] },
-          "createPost": { "aliases": ["addItem"] }
+          "createTask": {
+            "aliases": [
+              "addItem"
+            ]
+          },
+          "createPost": {
+            "aliases": [
+              "addItem"
+            ]
+          }
         }
       },
       "valid": false,
-      "violates": ["OBI-05"]
+      "violates": [
+        "OBI-05"
+      ]
     },
     {
       "description": "operation with duplicate aliases in its own array",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
-          "createTask": { "aliases": ["addTask", "addTask"] }
+          "createTask": {
+            "aliases": [
+              "addTask",
+              "addTask"
+            ]
+          }
         }
       },
-      "valid": false,
-      "violates": ["OBI-05"]
+      "valid": true
     },
     {
       "description": "operation whose alias matches its own key",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
-          "createTask": { "aliases": ["createTask"] }
+          "createTask": {
+            "aliases": [
+              "createTask"
+            ]
+          }
         }
       },
-      "valid": false,
-      "violates": ["OBI-05"]
+      "valid": true
     },
     {
       "description": "operation keys that differ only in case are distinct identifiers: names are equal only as exact strings (section 5)",

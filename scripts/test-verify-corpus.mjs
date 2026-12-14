@@ -22,6 +22,8 @@ const SPEC_ROOT = resolve(__dirname, "..");
 const VERIFIER = join(__dirname, "verify-corpus.mjs");
 const COPIED = [
   "openbindings.md",
+  "openbindings.schema.json",
+  "conformance/manifest.json",
   "conformance/README.md",
   "conformance/fixture.schema.json",
   "conformance/scenario.schema.json",
@@ -54,6 +56,12 @@ const VALUES = "conformance/scenarios/5.5-values.json";
 const KINDS = "conformance/scenarios/6-kinds.json";
 const CONFORMANCE = "conformance/scenarios/10-conformance.json";
 const OBI02 = "conformance/document/OBI-02.json";
+
+const ASSESSMENTS = "conformance/document/section-10.json";
+const CHAINS = "conformance/document/OBI-16.json";
+const NATIVE = "conformance/scenarios/7-native.json";
+const MANIFEST = "conformance/manifest.json";
+const assess = (i, edit) => editJSON(ASSESSMENTS, f => edit(f.tests[i]));
 
 const NEGATIVE = [
   // Spec text and citations
@@ -100,6 +108,75 @@ const NEGATIVE = [
     editJSON(OBI02, (f) => { f.tests[4].notViolated = []; })],
   ["two input carriages", "exactly one of document, documentText, or documentBase64",
     editJSON(OBI02, (f) => { f.tests[0].documentText = "{}"; })],
+  // Native assessments. Check independent defects, not just manifest drift.
+  ["mixed boolean and assessment", "does not match fixture.schema.json",
+    assess(0, t => { t.valid = true; })],
+  ["an assessment without an evidence list", "does not match fixture.schema.json",
+    assess(0, t => { delete t.nativeResources; })],
+  ["a native assessment without an outcome", "does not match fixture.schema.json",
+    assess(0, t => { delete t.assessment; })],
+  ["a foreign outcome for an assessment", "does not match fixture.schema.json",
+    assess(2, t => { t.assessment = "not-assessed"; })],
+  ["two native carriages", "does not match fixture.schema.json",
+    assess(0, t => { t.nativeResources[0].documentText = "{}"; })],
+  ["supplied and unavailable", "does not match fixture.schema.json",
+    assess(0, t => { t.nativeResources[0].unavailable = true; })],
+  ["absent and unavailable", "does not match fixture.schema.json",
+    assess(2, t => { t.nativeResources[0].absent = true; })],
+  ["resource with no carriage or status", "does not match fixture.schema.json",
+    assess(0, t => { delete t.nativeResources[0].document; })],
+  ["relative native URI", "native resource URI must be absolute",
+    assess(0, t => { t.nativeResources[0].uri = "a"; })],
+  ["fragment in a native URI", "fragment-free",
+    assess(0, t => { t.nativeResources[0].uri += "#"; })],
+  ["duplicate native URI", "duplicate native resource URI",
+    assess(0, t => t.nativeResources.push(t.nativeResources[0]))],
+  ["noncanonical external bytes", "noncanonical base64",
+    assess(5, t => { t.nativeResources[0].documentBase64 = "Zh=="; })],
+  ["supplied representation changed under identical consumer", "known violation OBI-02",
+    assess(0, t => { delete t.nativeResources[0].document.kind; })],
+  ["ambiguous representation repaired", "evidence does not establish OBI-01",
+    assess(4, t => { t.nativeResources[0].documentText = '{"kind":"demo"}'; })],
+  ["missing continuation evidence", "no explicit native evidence",
+    editJSON(CHAINS, f => f.tests[18].nativeResources.pop())],
+  ["schema resource accidentally supplied as native evidence", "unused native evidence",
+    assess(39, t => t.nativeResources.push({ uri: "https://example.test/b", document: true }))],
+  ["undetermined despite full evidence", "undetermined requires missing evidence",
+    assess(0, t => { t.assessment = "undetermined"; })],
+  ["valid despite unavailable source", "valid with missing evidence",
+    assess(2, t => { t.assessment = "valid"; })],
+  ["known conflict with another target unavailable", "known violation OBI-05",
+    assess(9, t => { t.assessment = "undetermined"; delete t.violates; })],
+  ["empty local map mistaken for uncertainty", "no possible completion",
+    assess(15, t => { t.assessment = "undetermined"; })],
+  ["invented lookup failure with an unknown binding", "evidence does not establish OBI-06",
+    assess(15, t => { t.violates = ["OBI-06"]; })],
+  ["incompatible roles mistaken for uncertainty", "no possible completion",
+    assess(60, t => { t.assessment = "undetermined"; })],
+  ["cycle repaired without changing outcome", "evidence does not establish OBI-16",
+    editJSON(CHAINS, f => { f.tests[17].nativeResources[1].document = {}; })],
+  ["undetermined with prohibited rule claims", "does not match fixture.schema.json",
+    assess(2, t => { t.violates = ["OBI-16"]; })],
+  ["adopted alias changed", "expected identified, but the document says not-found",
+    editJSON(NATIVE, f => { f.scenarios[0].given.nativeResources[0].document.operations.published.aliases = []; })],
+  ["adopted example gains an unaccounted side", "expectations cover",
+    editJSON(NATIVE, f => { delete f.scenarios[2].expected.examples.sample.output; })],
+  ["an adopted binding is unreachable", "semantic scenario needs resolved entries",
+    editJSON(NATIVE, f => { delete f.scenarios[3].given.nativeResources[0].document.bindings; })],
+  ["an impossible target cannot be reported as available", "evidence does not establish OBI-16",
+    editJSON(CHAINS, f => { f.tests[22].nativeResources[0] = { uri: "https://example.test/a", unavailable: true }; })],
+  ["a minimum violation list has the wrong type", "does not match fixture.schema.json",
+    assess(1, t => { t.violates = {}; })],
+  ["adopted source kind changed", "but the document says does-not-meet",
+    editJSON(NATIVE, f => { f.scenarios[3].given.nativeResources[1].document.kind = "other"; })],
+  ["semantic scenario with unavailable evidence", "does not match scenario.schema.json",
+    editJSON(NATIVE, f => { f.scenarios[0].given.nativeResources[0].unavailable = true; })],
+  ["stale assessment totals", "stale totals inventory",
+    editJSON(MANIFEST, f => { f.totals.undetermined = 0; })],
+  ["stale native fixture counts", "stale files inventory",
+    editJSON(MANIFEST, f => { delete f.files.find(x => x.rule === "OBI-16").nativeAssessments; })],
+  ["native scenario file dropped", "stale scenarioFiles inventory",
+    editJSON(MANIFEST, f => { f.scenarioFiles = f.scenarioFiles.filter(x => x.path !== "scenarios/7-native.json"); })],
   // Scenarios: format and vocabulary
   ["an unknown scenario format", "unsupported format",
     editJSON(KINDS, (f) => { f.format = "openbindings.core-tool-scenarios@2"; })],
@@ -172,6 +249,12 @@ const NEGATIVE = [
 
 const POSITIVE = [
   ["the unmodified corpus passes", () => {}],
+  ["evidence order is immaterial", assess(7, t => t.nativeResources.reverse())],
+  ["an equivalent exact external carriage", assess(0, t => {
+    const r = t.nativeResources[0];
+    r.documentText = JSON.stringify(r.document);
+    delete r.document;
+  })],
 ];
 
 function run(root) {

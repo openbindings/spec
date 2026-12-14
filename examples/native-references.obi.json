@@ -1,0 +1,31 @@
+{
+  "openbindings": "0.2.0",
+  "name": "Text preview",
+  "operations": {
+    "preview": {
+      "$ref": "#/x-library/preview",
+      "x-owner": "editor"
+    }
+  },
+  "sources": {
+    "local": {"$ref": "#/x-library/echo"}
+  },
+  "bindings": {
+    "preview.local": {"operation": "preview", "source": "local"}
+  },
+  "dependencies": {
+    "editorPreview": {"$ref": "#/x-library/editor"}
+  },
+  "x-library": {
+    "preview": {
+      "input": {"$ref": "#/x-library/preview/output"},
+      "output": {"type": "string"},
+      "examples": {
+        "short": {"$ref": "#/x-library/sample"}
+      }
+    },
+    "sample": {"input": "Hello", "output": "Hello"},
+    "echo": {"kind": "example.echo@1"},
+    "editor": {"operation": "preview"}
+  }
+}

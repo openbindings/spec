@@ -26,49 +26,61 @@
     },
     "operations": {
       "type": "object",
-      "description": "Map of operation keys to operation objects (§5.1).",
+      "description": "Map of operation keys to operation objects supplied by value or by reference (§5.1).",
       "propertyNames": {
-        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+        "minLength": 1
       },
       "additionalProperties": {
-        "$ref": "#/$defs/Operation"
+        "oneOf": [
+          { "$ref": "#/$defs/Operation" },
+          { "$ref": "#/$defs/NativeReference" }
+        ]
       }
     },
     "sources": {
       "type": "object",
-      "description": "Map of source keys to source objects (§5.2).",
+      "description": "Map of source keys to source objects supplied by value or by reference (§5.2).",
       "propertyNames": {
-        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+        "minLength": 1
       },
       "additionalProperties": {
-        "$ref": "#/$defs/SourceEntry"
+        "oneOf": [
+          { "$ref": "#/$defs/SourceEntry" },
+          { "$ref": "#/$defs/NativeReference" }
+        ]
       }
     },
     "bindings": {
       "type": "object",
-      "description": "Map of binding keys to binding objects (§5.3).",
+      "description": "Map of binding keys to binding objects supplied by value or by reference (§5.3).",
       "propertyNames": {
-        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+        "minLength": 1
       },
       "additionalProperties": {
-        "$ref": "#/$defs/BindingEntry"
+        "oneOf": [
+          { "$ref": "#/$defs/BindingEntry" },
+          { "$ref": "#/$defs/NativeReference" }
+        ]
       }
     },
     "dependencies": {
       "type": "object",
-      "description": "Map of dependency keys to dependency objects (§5.4).",
+      "description": "Map of dependency keys to dependency objects supplied by value or by reference (§5.4).",
       "propertyNames": {
-        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+        "minLength": 1
       },
       "additionalProperties": {
-        "$ref": "#/$defs/DependencyEntry"
+        "oneOf": [
+          { "$ref": "#/$defs/DependencyEntry" },
+          { "$ref": "#/$defs/NativeReference" }
+        ]
       }
     },
     "schemas": {
       "type": "object",
       "description": "Map of schema keys to JSON Schemas (§5.5).",
       "propertyNames": {
-        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+        "minLength": 1
       },
       "additionalProperties": {
         "$ref": "#/$defs/JSONSchema"
@@ -78,6 +90,20 @@
   "patternProperties": { "^x-": true },
   "additionalProperties": false,
   "$defs": {
+    "NativeReference": {
+      "type": "object",
+      "description": "Supplies the object required at this entry (§7.6). OBI-15 checks the full URI and pointer syntax. OBI-16 checks selection and termination.",
+      "required": ["$ref"],
+      "properties": {
+        "$ref": {
+          "type": "string",
+          "pattern": "^(?:#|[A-Za-z][A-Za-z0-9+.-]*:)",
+          "description": "Fragment alone or absolute URI. A nonempty fragment encodes a JSON Pointer."
+        }
+      },
+      "patternProperties": { "^x-": true },
+      "additionalProperties": false
+    },
     "JSONSchema": {
       "description": "A JSON Schema 2020-12 schema, object or boolean (§5.5).",
       "anyOf": [
@@ -119,10 +145,9 @@
         "aliases": {
           "type": "array",
           "description": "Additional names for the operation (§5.1).",
-          "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+            "minLength": 1
           }
         },
         "input": {
@@ -135,12 +160,15 @@
         },
         "examples": {
           "type": "object",
-          "description": "Map of example names to example objects (§5.1).",
+          "description": "Map of example names to example objects supplied by value or by reference (§5.1).",
           "propertyNames": {
-            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+            "minLength": 1
           },
           "additionalProperties": {
-            "$ref": "#/$defs/OperationExample"
+            "oneOf": [
+              { "$ref": "#/$defs/OperationExample" },
+              { "$ref": "#/$defs/NativeReference" }
+            ]
           }
         }
       },
@@ -171,7 +199,7 @@
       "properties": {
         "operation": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+          "minLength": 1,
           "description": "Key into the document's operations map (§5.4)."
         },
         "kinds": {
@@ -198,12 +226,12 @@
       "properties": {
         "operation": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+          "minLength": 1,
           "description": "Key into the document's operations map (§5.3)."
         },
         "source": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+          "minLength": 1,
           "description": "Key into the document's sources map (§5.3)."
         },
         "data": {

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openbindings.com/conformance/fixture.schema.json",
   "title": "OpenBindings Conformance Fixture",
-  "description": "JSON Schema describing the format of a conformance fixture file. A file cites either one rule of openbindings.md section 10 (rule, with section \"10\") or a section whose text answers its tests (section, with no rule). Each test gives a text and whether it conforms.",
+  "description": "JSON Schema describing the format of a conformance fixture file. A file cites either one rule of openbindings.md section 10 (rule, with section \"10\") or a section whose text answers its tests (section, with no rule). Each test gives a text and whether it conforms or the assessment possible given specified native resources.",
   "type": "object",
   "required": [
     "section",
@@ -44,8 +44,7 @@
       "items": {
         "type": "object",
         "required": [
-          "description",
-          "valid"
+          "description"
         ],
         "additionalProperties": false,
         "properties": {
@@ -72,7 +71,7 @@
           },
           "violates": {
             "type": "array",
-            "description": "When valid is false, the minimum set of rules the text violates: it violates at least these, and may violate others.",
+            "description": "When valid is false or assessment is invalid, the minimum set of rules the text violates: it violates at least these, and may violate others.",
             "items": {
               "type": "string",
               "pattern": "^OBI-[0-9]{2}$"
@@ -86,7 +85,72 @@
               "type": "string",
               "pattern": "^OBI-[0-9]{2}$"
             },
-            "description": "When valid is false, rules the text does not violate although it violates another: the rule holds, holds vacuously, or does not apply to the text. The mirror of violates, and disjoint from it."
+            "description": "When valid is false or assessment is invalid, rules the text does not violate although it violates another: the rule holds, holds vacuously, or does not apply to the text. The mirror of violates, and disjoint from it."
+          },
+          "nativeResources": {
+            "description": "Exact native evidence for this assessment. Use [] for local-only cases.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "uri"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "uri": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^#\\s]*$"
+                },
+                "document": {},
+                "documentText": {
+                  "type": "string"
+                },
+                "documentBase64": {
+                  "type": "string",
+                  "contentEncoding": "base64"
+                },
+                "unavailable": {
+                  "const": true
+                },
+                "absent": {
+                  "const": true
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "document"
+                  ]
+                },
+                {
+                  "required": [
+                    "documentText"
+                  ]
+                },
+                {
+                  "required": [
+                    "documentBase64"
+                  ]
+                },
+                {
+                  "required": [
+                    "unavailable"
+                  ]
+                },
+                {
+                  "required": [
+                    "absent"
+                  ]
+                }
+              ]
+            }
+          },
+          "assessment": {
+            "enum": [
+              "valid",
+              "invalid",
+              "undetermined"
+            ]
           }
         },
         "oneOf": [
@@ -105,7 +169,53 @@
               "documentBase64"
             ]
           }
-        ]
+        ],
+        "if": {
+          "required": [
+            "nativeResources"
+          ]
+        },
+        "then": {
+          "required": [
+            "assessment"
+          ],
+          "not": {
+            "required": [
+              "valid"
+            ]
+          },
+          "if": {
+            "properties": {
+              "assessment": {
+                "const": "invalid"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "violates": {
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "violates": false,
+              "notViolated": false
+            }
+          }
+        },
+        "else": {
+          "required": [
+            "valid"
+          ],
+          "not": {
+            "required": [
+              "assessment"
+            ]
+          }
+        }
       }
     }
   },

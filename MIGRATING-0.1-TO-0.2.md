@@ -1,7 +1,7 @@
-# Migrating to the 0.2 sources draft
+# Migrating to the 0.2 working draft
 
 Version 0.2.0 remains unreleased. This guide covers released 0.1 documents and
-the two preceding 0.2 working drafts: the earlier source model, whose sources
+earlier 0.2 working drafts, including the source model whose sources
 and bindings carried `content`, and the binding/resources draft of 2026-10-26
 to 2026-10-28, which removed sources. Changing only the version string is
 insufficient. Released snapshots are unchanged.
@@ -14,6 +14,22 @@ non-empty `kind` and may carry `data`, any JSON value. Each binding requires an
 kind governs both its data and the data of the bindings naming it, and defines
 how they combine. `sources`, `bindings`, `dependencies`, and `schemas` are optional. There
 is no `resources` map and no binding `kind` or `content`.
+
+## From the by-value sources draft
+
+Existing conformant documents need no changes. To share an operation, source,
+binding, dependency or example, replace its whole entry value with a
+[native reference](openbindings.md#76-native-references). Use a fragment such
+as `#/x-library/preview` or an absolute URI such as
+`https://example.com/preview.json`. Only `x-` fields can accompany `$ref`.
+Keep any extensions that a pointer selects.
+
+Use the referring OBI's operation and source keys in bindings and dependencies.
+Check adopted aliases against all local identifiers. When moving an operation
+into a standalone file, recheck its schema pointers. For example, a reference
+to its output might change from `#/operations/preview/output` to `#/output`.
+[The local example](examples/native-references.obi.json) keeps its operation
+and example at explicit locations in the same document.
 
 ## From the binding/resources draft
 
@@ -84,10 +100,14 @@ schemas (§5.5).
 
 A `$dynamicAnchor` in a schema with no enclosing `$id` violates OBI-14; place
 each one inside a schema that declares `$id`. An absolute `$id` keeps a
-standalone schema's internal references scoped to its schema resource. Nothing
-in a source's or a binding's data becomes one of the document's schemas.
+standalone schema's internal references scoped to its schema resource. Source
+and binding data establish no schemas. An operation explicitly selected there
+has its own schema environment (§7).
 
-Aliases share one namespace with operation keys. Correspondence, realization,
+Names can be any nonempty strings. Existing 0.2 draft names need no rewriting.
+Aliases share one namespace with operation keys. Repeat occurrences on one
+operation are allowed. A cross-document match alone implies no adoption.
+Correspondence under an adoption convention, realization,
 consumption, examples, and binding idempotency remain author claims. Neither
 conformance nor a matching kind establishes runtime availability or trust.
 
@@ -128,6 +148,13 @@ names, a leading byte-order mark, and escapes that denote unpaired surrogates
 identity, and dynamic-anchor checks defined by OpenBindings, and check that
 each binding names a source (OBI-07). Check source and binding data separately,
 under the source's kind.
+
+For native references check each representation, chain and supplied object
+(OBI-01, OBI-02, OBI-15 and OBI-16). Check schemas in their original
+environments. Missing evidence leaves the assessment undetermined unless a
+violation is already established. A supplied document missing the target
+proves a violation.
+
 The focused draft checks are documented
 in [conformance/draft-checks/README.md](conformance/draft-checks/README.md).
 Existing SDKs, family candidates, and earlier corpora are not presumed to

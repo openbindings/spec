@@ -15,6 +15,29 @@ transforms, and HTTP discovery leave this specification; kinds, dependencies,
 per-value schemas, location-independent references, and numbered conformance rules
 arrive. The specification specifies the document model only.
 
+### Unicode in operation schemas
+
+- [§5.5](openbindings.md#55-schemas) fixes the ECMA-262 edition and permits
+  different Unicode character data versions across evaluators. A single
+  evaluation uses one version, including for referenced schemas. A change in
+  character classification can affect which values satisfy a schema. No OBI
+  field, conformance rule or exact Unicode version requirement is added.
+
+### Native references in the working draft
+
+- An operation, source, binding, dependency or example can be supplied by
+  value or by [native reference](openbindings.md#76-native-references).
+  OBI-15 governs the closed object and URI syntax. OBI-16 requires existing
+  selections and terminating chains. OBI-01 covers the addressed JSON texts
+  and OBI-02 checks supplied objects against their entry definitions.
+- The referring OBI adopts declarations and claims under its own keys.
+  Aliases and binding and dependency lookups participate in OBI-04 through
+  OBI-08. References retain their defining context. OBI-09 through OBI-14
+  apply separately in each [schema environment](openbindings.md#7-reference-resolution).
+- Invariant 5 now fixes the representations used in an assessment. Missing
+  evidence can leave an assessment undetermined. Any proven violation
+  establishes invalidity. Conformant by-value OBIs need no migration.
+
 ### OpenAPI 3.0, 3.1 and 3.2 kind candidates
 
 Bindings can send one credential for schemes sharing its form and field, preserve
@@ -183,7 +206,7 @@ covers any meaning it gives the document, not only the meaning of fields, which
 - **Invariants.** [§2](openbindings.md#2-invariants) states the six
   invariants the model rests on: per-value schemas, declaration not
   availability, bounded interpretation, location-independent references,
-  self-contained conformance, and decentralized naming.
+  conformance against fixed resources, and decentralized naming.
 - **Named operation dependencies.** The optional `dependencies` map
   ([§5.4](openbindings.md#54-dependencies)) declares named points where the
   software described by the OBI consumes a realization of an operation. An entry
@@ -220,10 +243,10 @@ covers any meaning it gives the document, not only the meaning of fields, which
   and with the resource the same rules decide. When a schema is absent, there is
   no schema to evaluate for that direction.
 - **Numbered conformance rules.** [§10](openbindings.md#10-conformance)
-  defines conformance by rules OBI-01 to OBI-14, ordered by subject, which
-  govern texts that declare a version of the 0.2 line or none. Whether a
-  document conforms depends only on the document and that release's text,
-  derived schema, and normative references, the JSON Schema 2020-12
+  defines conformance by rules OBI-01 to OBI-16, which govern texts that
+  declare a version of the 0.2 line or none. Conformance depends on the
+  document, the representations addressed by its native references and the
+  governing text, derived schema and normative references, the JSON Schema 2020-12
   meta-schemas among them (invariant 5). The specification gives meaning only
   to conformant documents. Text marked *Note* in a rule, and a paragraph that
   begins with **Note**, is informative.
@@ -248,9 +271,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
 - **`data` replaces `location`, `content`, and `ref`.** Source data holds
   whatever the kind reads from the source: an embedded artifact, an address, a
   descriptor, or nothing, where the kind needs only the source's name. Binding
-  data holds what the kind reads from the binding. OpenBindings never reads
-  either as schemas: a schema reference into `sources` identifies no schema the
-  document contains, and identifiers in data are not registered (§§5.2, 7).
+  data holds what the kind reads from the binding. Neither establishes
+  schemas in the OBI's own environment (§§5.2, 7).
 - **`priority` becomes `preference`.** The binding's `priority` (a number,
   lower preferred, with a source-level default) is replaced by `preference`,
   an integer from -9007199254740991 to 9007199254740991 where higher means
@@ -273,28 +295,20 @@ covers any meaning it gives the document, not only the meaning of fields, which
   value the operation returns, error-shaped values included, not only
   successful results. Declaring an operation does not by itself claim that a
   realization is available.
-- **Aliases form one namespace and carry correspondence.** Keys and aliases
-  form one flat, document-unique namespace (OBI-05). A string identifies an
-  operation exactly when it equals its key or one of its aliases, and the
-  operation's bindings are those whose `operation` holds its key
-  ([§5.1](openbindings.md#51-operations)). Authors may publish sets of
-  operations for adoption, including as interfaces described by OBIs. Carrying
-  a published name as a key or alias claims correspondence with the operation
-  that name identifies in each published set the reader holds that includes it
-  ([§5.1](openbindings.md#51-operations)); the claim demonstrates no schema
-  compatibility. The order of `aliases` carries no meaning, nor does that of
-  `tags`, where a repeated tag adds nothing.
-- **Names have a grammar.** Operation, dependency, binding, schema, source,
-  and example keys, and aliases, match `^[A-Za-z0-9_][A-Za-z0-9_.-]*$` and
-  compare as exact strings (OBI-04); strings are equal when their UTF-16 code
-  units are ([§5](openbindings.md#5-document-model)). 0.1 left operation keys unconstrained.
+- **Identifiers have one owner per consumer.** A key can be its own alias
+  and an alias can repeat on one operation. References still use keys.
+  Across documents a match suggests potential correspondence. A convention
+  can establish a claim of adoption ([§5.1](openbindings.md#51-operations)).
+- **Names are nonempty strings.** Keys and aliases compare exactly, without
+  normalization ([§5](openbindings.md#5-document-model)). Earlier draft
+  names retain their spelling and identity.
 - **Objects are closed except for `x-` fields.** Each OBI-defined object
-  carries only the fields its table lists and fields beginning with `x-`; any
+  carries only its defined fields and fields beginning with `x-`; any
   other field violates OBI-02 ([§12](openbindings.md#12-extensions)), so a
   removed 0.1 member left in place makes a 0.2 document non-conformant. Keys
   inside the document's maps are entry names, not fields. Presence is
-  distinct from value, and an `x-` field, an extension, never changes any
-  meaning that OpenBindings gives the document.
+  distinct from value. An extension cannot override a declaration. A native
+  reference may explicitly select a value in an extension.
 - **An OBI is UTF-8 JSON.** Invalid UTF-8, malformed JSON, duplicate object
   keys, a leading byte-order mark, and an escape that denotes an unpaired
   surrogate (such as `"\ud800"`) make a document non-conformant (OBI-01).
@@ -320,8 +334,9 @@ covers any meaning it gives the document, not only the meaning of fields, which
   the document resource, and no `$id` by two schemas (OBI-13). No
   `$dynamicAnchor` appears in the document resource, where it would capture
   `$dynamicRef`s throughout the document (OBI-14). A schema that declares `$id`
-  begins its own resource, resolved as JSON Schema defines. Reference cycles
-  are permitted, and external resources never affect conformance. In 0.1, relative
+  begins its own resource, resolved as JSON Schema defines. Schema reference
+  cycles are permitted. External schemas needed only for instance evaluation
+  do not affect document conformance. In 0.1, relative
   references resolved against the document's location and cycles failed
   closed.
 - **Versions are read by line.** A document means what the text of the

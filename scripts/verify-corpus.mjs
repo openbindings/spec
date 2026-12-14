@@ -27,6 +27,9 @@
 //      listing exactly the files that cite it; every rule has a row, and a
 //      rule row without files is marked deferred.
 //
+//   6. Native evidence is explicit and consistent with selection, local
+//      relationships and the stated assessment. Manifest inventory matches.
+//
 // Exits 0 on success, 1 on any drift, 2 on usage/IO error.
 //
 // Usage: node scripts/verify-corpus.mjs [--spec-root DIR]
@@ -36,6 +39,9 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { isDeepStrictEqual } from "node:util";
+import { nativeChecks } from "./native-evidence.mjs";
+import { buildManifest } from "./generate-conformance-manifest.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 let SPEC_ROOT = resolve(__dirname, "..");
@@ -226,14 +232,30 @@ function verifyFixture(fixture, relPath, ctx) {
     if ("documentBase64" in t && !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(t.documentBase64)) {
       err(`${label}: documentBase64 is not canonical base64 text`);
     }
+    if ("nativeResources" in t) {
+      const { unavailable, violations, impossible } = checkEvidence(t, msg => err(`${label}: ${msg}`));
+      if (impossible && t.assessment !== "invalid") err(`${label}: no possible completion, expected invalid`);
+      if (t.assessment === "invalid" && !impossible && !t.violates?.length) err(`${label}: expected minimum violations`);
+      if (t.assessment === "undetermined" && !unavailable) err(`${label}: undetermined requires missing evidence`);
+      if (t.assessment === "valid" && unavailable) err(`${label}: valid with missing evidence`);
+      if (t.assessment !== "invalid" && violations.size) err(`${label}: known violation ${[...violations].join(", ")} requires invalid`);
+      for (const rule of violations) {
+        if (Array.isArray(t.notViolated) && t.notViolated.includes(rule)) err(`${label}: evidence contradicts notViolated for ${rule}`);
+      }
+      for (const rule of Array.isArray(t.violates) ? t.violates : []) {
+        if (["OBI-01", "OBI-02", "OBI-05", "OBI-06", "OBI-07", "OBI-08", "OBI-15", "OBI-16"].includes(rule) && !violations.has(rule)) {
+          err(`${label}: evidence does not establish ${rule}`);
+        }
+      }
+    }
     for (const member of ["violates", "notViolated"]) {
       if (!(member in t)) continue;
-      if (t.valid !== false) err(`${label}: ${member} is meaningful only when valid is false`);
-      for (const v of t[member] || []) {
+      if (t.valid !== false && t.assessment !== "invalid") err(`${label}: ${member} is meaningful only when valid is false or assessment is invalid`);
+      for (const v of Array.isArray(t[member]) ? t[member] : []) {
         if (!ctx.specRules.has(v)) err(`${label}: ${member} names ${v}, which openbindings.md section 10 does not define`);
       }
     }
-    const both = (t.violates || []).filter((v) => (t.notViolated || []).includes(v));
+    const both = (Array.isArray(t.violates) ? t.violates : []).filter(v => Array.isArray(t.notViolated) && t.notViolated.includes(v));
     if (both.length) err(`${label}: ${both.join(", ")} is listed both in violates and in notViolated`);
     ctx.fixtureCases.set(label, t);
   });
@@ -278,7 +300,14 @@ function verifyScenarios(file, relPath, ctx) {
     ctx.scenarioCases.set(s.id, { scenario: s, file: relPath });
     const g = isObject(s.given) ? s.given : {};
     const e = isObject(s.expected) ? s.expected : {};
-    const d = isObject(g.document) ? g.document : null;
+    let d = isObject(g.document) ? g.document : null;
+    if ("nativeResources" in g) {
+      const before = errors.length;
+      const { effective, unavailable, violations } = checkEvidence(g, msg => err(`${label}: ${msg}`));
+      if (unavailable || violations.size) err(`${label}: semantic scenario needs resolved entries (${[...violations].join(", ")})`);
+      if (errors.length !== before) continue;
+      d = effective;
+    }
     const operations = d && isObject(d.operations) ? d.operations : {};
     switch (s.action) {
       case "validate-operation-values": {
@@ -360,6 +389,7 @@ function verifyScenarios(file, relPath, ctx) {
 // ---------------------------------------------------------------- main
 
 const md = readText(SPEC_MD);
+const checkEvidence = nativeChecks(JSON.parse(readText(join(SPEC_ROOT, "openbindings.schema.json"))));
 const readme = readText(README);
 const specRules = extractSpecRules(md);
 const sections = extractSections(md);
@@ -405,6 +435,14 @@ for (const { relPath, absPath } of scenarioFiles) {
 }
 
 runSchemaJobs();
+
+if (!errors.length) {
+  const indexed = loadJSON(join(CONFORMANCE_ROOT, "manifest.json"), "manifest.json");
+  const actual = buildManifest(SPEC_ROOT);
+  for (const field of ["files", "scenarioFiles", "actions", "totals"]) {
+    if (!isDeepStrictEqual(indexed?.[field], actual[field])) err(`manifest.json: stale ${field} inventory`);
+  }
+}
 
 // README coverage table: one row per citation, listing exactly its files.
 const rows = extractCoverageRows(readme);
