@@ -1,8 +1,8 @@
 {
   "rule": "OBI-04",
   "section": "10",
-  "description": "Has every map key this specification defines (operation, source, binding, dependency, schema, and example keys) and every entry of an operation's aliases array a string matching ^[A-Za-z0-9_][A-Za-z0-9_.-]*$. The pattern is an ECMA-262 regular expression matched against the whole name. Property names inside JSON Schema objects are schema content, not map keys, and are unconstrained by this rule.",
-  "notes": "The grammar permits a leading digit (2fa.verify): names are opaque data labels, not host-language identifiers. Only the start character is constrained to an alphanumeric or underscore; a leading dot or hyphen, embedded whitespace, slashes, non-ASCII characters, and the empty string remain rejected.",
+  "description": "Has every map key this specification defines (operation, source, binding, dependency, schema, and example keys) and every entry of an operation's aliases array a nonempty string. Property names inside JSON Schema objects are schema content, not map keys, and are unconstrained by this rule.",
+  "notes": "All nonempty names are accepted. A reference still has to name a key in the appropriate map.",
   "tests": [
     {
       "description": "operation key with simple alphanumeric identifier",
@@ -66,7 +66,7 @@
       "valid": true
     },
     {
-      "description": "operation alias matching identifier pattern",
+      "description": "simple operation alias",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -82,7 +82,7 @@
       "valid": true
     },
     {
-      "description": "operation key starting with digit (the grammar permits a leading digit)",
+      "description": "operation key starting with digit",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -109,10 +109,7 @@
           "-createTask": {}
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
       "description": "operation key containing whitespace",
@@ -122,10 +119,7 @@
           "create task": {}
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
       "description": "operation key containing slash",
@@ -135,10 +129,7 @@
           "create/task": {}
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
       "description": "operation key with non-ASCII Unicode",
@@ -148,13 +139,10 @@
           "créerTâche": {}
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
-      "description": "operation alias starting with digit (the grammar permits a leading digit)",
+      "description": "operation alias starting with digit",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -168,7 +156,7 @@
       "valid": true
     },
     {
-      "description": "Source keys follow the name grammar; whitespace is forbidden (§5.2, OBI-04).",
+      "description": "source name with whitespace",
       "document": {
         "openbindings": "0.2.0",
         "operations": {},
@@ -179,13 +167,10 @@
           }
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
-      "description": "schema key starting with digit (the grammar permits a leading digit)",
+      "description": "schema key starting with digit",
       "document": {
         "openbindings": "0.2.0",
         "schemas": {
@@ -200,7 +185,7 @@
       "valid": true
     },
     {
-      "description": "empty string operation key (regex requires at least one character)",
+      "description": "empty string operation key",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -233,7 +218,7 @@
       "valid": true
     },
     {
-      "description": "operation key with trailing hyphen (allowed; only start-char is constrained)",
+      "description": "operation key with trailing hyphen",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -243,7 +228,7 @@
       "valid": true
     },
     {
-      "description": "operation key with trailing dot (allowed; only start-char is constrained)",
+      "description": "operation key with trailing dot",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -253,7 +238,7 @@
       "valid": true
     },
     {
-      "description": "multi-violation isolation: the document violates both OBI-04 (a name with a leading hyphen) and OBI-06 (a binding references a missing operation). violates is a minimum set (README): the document violates at least these rules.",
+      "description": "leading hyphen is permitted but the operation reference is unresolved",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -273,12 +258,11 @@
       },
       "valid": false,
       "violates": [
-        "OBI-04",
         "OBI-06"
       ]
     },
     {
-      "description": "dependency key matching the identifier pattern",
+      "description": "simple dependency key",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -305,10 +289,7 @@
           }
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
       "description": "a non-string entry of an operation's aliases array violates OBI-04 as well as OBI-02",
@@ -328,17 +309,14 @@
       ]
     },
     {
-      "description": "operation key ending in a newline: the pattern is an ECMA-262 regular expression matched against the whole name, so a trailing newline fails it (section 5)",
+      "description": "trailing newline is part of the operation name",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
           "createTask\n": {}
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
       "description": "operation alias containing whitespace",
@@ -352,10 +330,7 @@
           }
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
       "description": "binding key containing whitespace",
@@ -376,10 +351,7 @@
           }
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
       "description": "schema key starting with hyphen",
@@ -394,10 +366,7 @@
           "createTask": {}
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
       "description": "example key containing whitespace",
@@ -411,10 +380,7 @@
           }
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
       "description": "Source key \"x-data\" is an ordinary entry name, including x- names (§5.2, §12).",
@@ -445,7 +411,7 @@
       "valid": true
     },
     {
-      "description": "Source key \"x-/data\" is an ordinary entry name, including x- names, and fails the grammar like any other (§5.2, §12, OBI-04).",
+      "description": "source name with a slash and an extension-like prefix",
       "document": {
         "openbindings": "0.2.0",
         "operations": {},
@@ -456,14 +422,10 @@
           }
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-02",
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
-      "description": "Source key \"tail\\n\" is an ordinary entry name, and fails the grammar like any other (§5.2, OBI-04).",
+      "description": "source name ending in newline",
       "document": {
         "openbindings": "0.2.0",
         "operations": {},
@@ -474,11 +436,7 @@
           }
         }
       },
-      "valid": false,
-      "violates": [
-        "OBI-02",
-        "OBI-04"
-      ]
+      "valid": true
     },
     {
       "description": "Member names inside a source's data are unconstrained (§5.2).",

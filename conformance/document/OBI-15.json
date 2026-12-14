@@ -1,0 +1,345 @@
+{
+  "rule": "OBI-15",
+  "section": "10",
+  "description": "Has every native reference in the closed object form of §7.6, with a string $ref that is a fragment alone or an absolute URI and whose fragment, if present, decodes to an empty string or a JSON Pointer as specified there.",
+  "tests": [
+    {
+      "description": "Only the occurrence carries the extension. Its contents are opaque.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/x-op",
+            "x-note": {
+              "$ref": "bad"
+            }
+          }
+        },
+        "x-op": {
+          "x-note": 1
+        }
+      },
+      "nativeResources": [],
+      "assessment": "valid"
+    },
+    {
+      "description": "An absolute opaque URI can identify a standalone operation.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "urn:example:op#"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "urn:example:op",
+          "document": {}
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "The fragment marker alone selects the OBI root. That value is not an operation.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ],
+      "notViolated": [
+        "OBI-15",
+        "OBI-16"
+      ]
+    },
+    {
+      "description": "The reference must be a string.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": false
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "An empty string supplies neither an absolute URI nor a fragment marker.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": ""
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "A relative path has no specified base.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "next.json#/entry"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "A network-path reference still needs a scheme.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "//example.test/op"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "A bare name is not a pointer.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#anchor"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ],
+      "notViolated": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "The tilde escape is malformed.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/x-~2"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ],
+      "notViolated": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "The percent escape is malformed.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/x-%ZZ"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ],
+      "notViolated": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "The decoded pointer must be UTF-8.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/x-%FF"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ],
+      "notViolated": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "A literal space is not a URI character.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/x-bad name"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ],
+      "notViolated": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "An absolute URI cannot contain a space either.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a b"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ],
+      "notViolated": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "The fragment has two unescaped number signs.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/x-#bad"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ],
+      "notViolated": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "A context selector is not a reference member.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/x-op",
+            "$context": "root"
+          }
+        },
+        "x-op": {}
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "A description cannot overlay a selected operation.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/x-op",
+            "description": "overlay"
+          }
+        },
+        "x-op": {}
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "A selected intermediary must itself be a closed reference.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "$ref": "https://example.test/b",
+            "deprecated": true
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "Malformed syntax is decisive even with an unrelated unavailable operation.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "bad": {
+            "$ref": "#anchor"
+          },
+          "other": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ]
+    }
+  ]
+}

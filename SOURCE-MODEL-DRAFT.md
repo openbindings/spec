@@ -11,6 +11,17 @@ and no binding `kind`. Corpora and kind candidates written for earlier 0.2
 drafts were not migrated wholesale, and those not yet migrated are not evidence
 for this model; the coverage table below says which have been.
 
+## Subsequent native reference revision
+
+This note and the coverage table describe the sources revision. The
+[current draft](openbindings.md#76-native-references) also admits native
+references at operation, source, binding, dependency and example entries.
+A binding still names a local source, including when either object comes
+from another document. Data remains opaque in its original role. A native
+pointer may select a value there explicitly. A selected operation has the
+schema environment defined by [§7](openbindings.md#7-reference-resolution).
+The earlier coverage below makes no claim about native reference support.
+
 ## Decisions in this draft
 
 - `sources` returns to the document. A source carries `kind` and optional
@@ -57,7 +68,7 @@ kind.
 
 Where a value sits decides how OpenBindings reads it. The document's schemas are
 each operation's `input` and `output`, each `schemas` entry, and their subschemas
-through the schema keywords (§7). Following a reference never adds to them.
+through the schema keywords (§7). Following a schema reference never adds to them.
 
 An intermediate form of the preceding revision dropped `schemas` and recognized
 a schema in `resources` when an operation schema pointed at it. That let an

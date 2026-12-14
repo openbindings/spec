@@ -6,14 +6,17 @@
   ],
   "corpusVersion": "0.2.0",
   "totals": {
-    "files": 23,
-    "fixtureFiles": 17,
-    "scenarioFiles": 6,
-    "tests": 373,
-    "scenarios": 140,
-    "positives": 149,
-    "negatives": 224,
-    "rulesCoveredDocument": 14,
+    "files": 27,
+    "fixtureFiles": 20,
+    "scenarioFiles": 7,
+    "tests": 483,
+    "scenarios": 152,
+    "positives": 195,
+    "negatives": 279,
+    "undetermined": 9,
+    "nativeAssessments": 110,
+    "nativeScenarios": 11,
+    "rulesCoveredDocument": 16,
     "rulesPartialDocument": 0,
     "sectionsCited": [
       "5",
@@ -21,18 +24,19 @@
       "5.2",
       "5.5",
       "6",
+      "7",
       "7.4",
       "10",
       "12"
     ]
   },
   "actions": {
-    "check-dependency-kind": 20,
-    "check-examples": 7,
-    "identify-operation": 21,
-    "validate-document": 13,
-    "validate-operation-values": 79,
-    "validity fixture": 373
+    "check-dependency-kind": 22,
+    "check-examples": 8,
+    "identify-operation": 23,
+    "validate-document": 14,
+    "validate-operation-values": 85,
+    "validity fixture": 483
   },
   "files": [
     {
@@ -48,8 +52,8 @@
       "rule": "OBI-02",
       "section": "10",
       "tests": 84,
-      "positives": 14,
-      "negatives": 70
+      "positives": 15,
+      "negatives": 69
     },
     {
       "path": "document/OBI-03.json",
@@ -64,16 +68,16 @@
       "rule": "OBI-04",
       "section": "10",
       "tests": 34,
-      "positives": 18,
-      "negatives": 16
+      "positives": 31,
+      "negatives": 3
     },
     {
       "path": "document/OBI-05.json",
       "rule": "OBI-05",
       "section": "10",
       "tests": 6,
-      "positives": 2,
-      "negatives": 4
+      "positives": 4,
+      "negatives": 2
     },
     {
       "path": "document/OBI-06.json",
@@ -148,6 +152,35 @@
       "negatives": 4
     },
     {
+      "path": "document/OBI-15.json",
+      "rule": "OBI-15",
+      "section": "10",
+      "tests": 18,
+      "positives": 2,
+      "negatives": 16,
+      "nativeAssessments": 18,
+      "undetermined": 0
+    },
+    {
+      "path": "document/OBI-16.json",
+      "rule": "OBI-16",
+      "section": "10",
+      "tests": 24,
+      "positives": 10,
+      "negatives": 12,
+      "nativeAssessments": 24,
+      "undetermined": 2
+    },
+    {
+      "path": "document/section-10.json",
+      "section": "10",
+      "tests": 68,
+      "positives": 18,
+      "negatives": 43,
+      "nativeAssessments": 68,
+      "undetermined": 7
+    },
+    {
       "path": "document/section-12.json",
       "section": "12",
       "tests": 5,
@@ -174,9 +207,9 @@
       "path": "scenarios/10-conformance.json",
       "section": "10",
       "format": "openbindings.document-scenarios@4",
-      "scenarios": 8,
+      "scenarios": 9,
       "actions": {
-        "validate-document": 8
+        "validate-document": 9
       }
     },
     {
@@ -214,6 +247,19 @@
       "scenarios": 20,
       "actions": {
         "check-dependency-kind": 20
+      }
+    },
+    {
+      "path": "scenarios/7-native.json",
+      "section": "7",
+      "format": "openbindings.document-scenarios@4",
+      "scenarios": 11,
+      "nativeScenarios": 11,
+      "actions": {
+        "check-dependency-kind": 2,
+        "check-examples": 1,
+        "identify-operation": 2,
+        "validate-operation-values": 6
       }
     },
     {

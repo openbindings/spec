@@ -57,7 +57,7 @@ behavior.
 - **Sources** name what bindings realize operations through. Each requires a
   `kind` and may carry `data`: an embedded artifact, an address, a descriptor,
   or nothing. The kind names how the source's data and its bindings' data are
-  read. OpenBindings never reads data as schemas.
+  read. The data itself establishes no operation schemas.
 - **Bindings** declare realizations. Each requires `operation` and `source`,
   with optional `data` read under the source's kind: a target in an artifact,
   a method name, an adaptation of values, or nothing.
@@ -66,17 +66,40 @@ behavior.
 - **Schemas** are optional named JSON Schema 2020-12 schemas that operation
   schemas share. Every entry is one of the document's schemas, used or not.
 - **Aliases** give an operation additional names, including names adopted
-  from published sets of operations. Correspondence is an author claim, with no
-  trust or compatibility proof attached.
+  from published sets of operations. A shared name suggests a possible
+  match. An adoption convention can give it the force of an author claim.
+  Each identifier may name only one operation within an OBI. Repeating it
+  for that operation is harmless.
+
+### Authoring for portability
+
+Names are nonempty strings. Choose spellings your intended tools can carry.
+For instance, a key `a/b` is written `a~1b` in a JSON Pointer token. Keep the
+literal `a/b` in binding and dependency fields.
+
+Start with the environments that need to use the interface.
+
+- For an offline reader, include the required declarations or supply the referenced representations alongside the interface. Moving a file leaves its fragment pointers anchored in the document where they appear.
+- For a binding others will use, share the definition of its kind. Matching a kind name alone tells a reader nothing about how to use its data.
+- For an input that requires the letters A through Z in either case, the JSON pattern `"^[A-Za-z]+$"` says exactly that. For letters across scripts, `"^\\p{L}+$"` expresses a different requirement. Membership can change as Unicode evolves. Test representative inputs and property names on the evaluators you support. An explicit range is appropriate only when it describes the intended characters.
+
+See [schema evaluation](openbindings.md#55-schemas) and [sharing a kind](openbindings.md#6-kinds).
 
 ### Sharing and references
 
-An operation schema uses a shared schema with `{"$ref":"#/schemas/Task"}`.
-Where a value sits decides how OpenBindings reads it: a schema reference cannot
-reach into `sources`, so an embedded artifact's own schemas, identifiers, and
-references are never read as the document's. What source and binding data refer
-to is the kind's to define. OpenBindings never scans data for references, and
-never expands them.
+An operation, source, binding, dependency or example can be written in place
+or supplied by a [native reference](openbindings.md#76-native-references).
+For example, `"send": {"$ref": "https://example.com/catalog.json#/email"}`
+in `operations` gives the selected operation the key `send`. A binding uses
+`"operation": "send"`. The operation keeps its explicit aliases and resolves
+its own references in the catalog. The [walkthrough](openbindings.md#4-overview-informative)
+shows both documents.
+
+The [local example](examples/native-references.obi.json) uses only fragment
+references. Follow `#/x-library/preview` to the operation. Its `input` uses a
+JSON Schema reference to its `output`. Its `short` example uses a native
+reference to a sample. OpenBindings does not scan extensions or source and
+binding data for references. Only the kind defines how to interpret data.
 
 The [reference chapter](openbindings.md#7-reference-resolution) defines the
 document's schemas and resource boundaries. The
@@ -105,13 +128,13 @@ credential handling are outside it.
 
 ## Status
 
-The current specification is the **unreleased 0.2.0 sources draft**; 0.1.0
-remains the latest release. This revision returns the `sources` map, with each
-source carrying `kind` and optional `data`, has each binding name its source
-and carry optional `data`, keeps `schemas`, and removes `resources`.
+The **0.2.0 working draft** is unreleased. The latest release remains 0.1.0.
+[Conformance](openbindings.md#10-conformance) is assessed with fixed representations
+of native targets. An unavailable target can leave validity undetermined.
+A proven violation always makes the assessment invalid.
 
-The [OpenBindings conformance corpus](conformance/README.md) tests this document
-model, including the binding's source reference (OBI-07), source data,
+The [OpenBindings conformance corpus](conformance/README.md) includes checks
+for the binding's source reference (OBI-07), source data,
 contained schema references and OBI-14. No SDK qualification result is asserted
 for this baseline. The OpenAPI 3.0, 3.1 and 3.2 kind candidates use this model;
 the other family candidates still require migration. The focused draft checks

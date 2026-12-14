@@ -137,6 +137,24 @@
           "repeated-member-detection"
         ]
       }
+    },
+    {
+      "id": "CONFORMANCE-09",
+      "description": "A foreign line is outside assessment before any native-looking entry is interpreted (§10).",
+      "action": "validate-document",
+      "given": {
+        "document": {
+          "openbindings": "0.3.0",
+          "operations": {
+            "run": {
+              "$ref": "https://example.test/a"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "not-assessed"
+      }
     }
   ]
 }

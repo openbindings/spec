@@ -1,0 +1,623 @@
+{
+  "rule": "OBI-16",
+  "section": "10",
+  "description": "Has every well-formed native reference select an existing JSON value and every native reference chain terminate after finitely many selections (§7.6).",
+  "tests": [
+    {
+      "description": "An array and arbitrary object keys reached through local source data, including empty and escaped tokens.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/sources/s/data/0//a~1b/~01/%E2%98%83%20%25"
+          }
+        },
+        "sources": {
+          "s": {
+            "kind": "demo",
+            "data": [
+              {
+                "": {
+                  "a/b": {
+                    "~1": {
+                      "☃ %": {}
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "valid"
+    },
+    {
+      "description": "An explicit selection inside an example value leaves that value literal.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "examples": {
+              "e": {
+                "input": {
+                  "target": {}
+                }
+              }
+            }
+          },
+          "b": {
+            "$ref": "#/operations/a/examples/e/input/target"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "valid"
+    },
+    {
+      "description": "An explicit selection inside opaque binding data can itself start a chain.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/bindings/b/data"
+          }
+        },
+        "sources": {
+          "api": {
+            "kind": "demo"
+          }
+        },
+        "bindings": {
+          "b": {
+            "operation": "run",
+            "source": "api",
+            "data": {
+              "$ref": "https://example.test/a"
+            }
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {}
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "An encoded initial slash and an encoded percent are each decoded once.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#%2F%252F"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "%2F": {}
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "The fragment-only step is relative to the external representation, then an absolute step changes documents again.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/start"
+          }
+        },
+        "x-end": null
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "start": {
+              "$ref": "#/x-end"
+            },
+            "x-end": {
+              "$ref": "https://example.test/b"
+            }
+          }
+        },
+        {
+          "uri": "https://example.test/b",
+          "document": {}
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "Returning to a different target in the first document terminates.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/start"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "start": {
+              "$ref": "https://example.test/b"
+            },
+            "end": {}
+          }
+        },
+        {
+          "uri": "https://example.test/b",
+          "document": {
+            "$ref": "https://example.test/a#/end"
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "Two siblings share a chain without sharing its active path.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "$ref": "https://example.test/a"
+          },
+          "b": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "$ref": "https://example.test/b"
+          }
+        },
+        {
+          "uri": "https://example.test/b",
+          "document": {}
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "No implicit hop through a reference while walking a physical pointer.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/start/child"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "start": {
+              "$ref": "#/other"
+            },
+            "other": {
+              "child": {}
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-16"
+      ],
+      "notViolated": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "A pointer may traverse the physical extension of a reference without following it.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/start/x-item"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "start": {
+              "$ref": "https://example.test/b",
+              "x-item": {}
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "The supplied document lacks the selected location.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/target"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {}
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-16"
+      ],
+      "notViolated": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "The same pointer into an unavailable document establishes no violation.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/target"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "undetermined"
+    },
+    {
+      "description": "Array indices cannot have leading zeroes.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/00"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": [
+            {}
+          ]
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-16"
+      ],
+      "notViolated": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "The same token is an ordinary object key.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/00"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "00": {}
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "No inherited member is a JSON target.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/constructor"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {}
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-16"
+      ],
+      "notViolated": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "The case of the resource URI is significant.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "$ref": "https://example.test/a"
+          },
+          "b": {
+            "$ref": "https://EXAMPLE.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {}
+        },
+        {
+          "uri": "https://EXAMPLE.test/a",
+          "document": null
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ]
+    },
+    {
+      "description": "A reference to its own entry never terminates.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/operations/run"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-16"
+      ],
+      "notViolated": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "A local chain of two entries cycles.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "$ref": "#/operations/b"
+          },
+          "b": {
+            "$ref": "#/operations/a"
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-16"
+      ],
+      "notViolated": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "An empty fragment and absent fragment select the same root in a cross-document cycle.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "$ref": "https://example.test/b"
+          }
+        },
+        {
+          "uri": "https://example.test/b",
+          "document": {
+            "$ref": "https://example.test/a#"
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-16"
+      ],
+      "notViolated": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "An unresolved continuation is not proof of a cycle.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "$ref": "https://example.test/b"
+          }
+        },
+        {
+          "uri": "https://example.test/b",
+          "unavailable": true
+        }
+      ],
+      "assessment": "undetermined"
+    },
+    {
+      "description": "A local cycle remains decisive with a different continuation unavailable.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "$ref": "#/operations/a"
+          },
+          "b": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "unavailable": true
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-16"
+      ],
+      "notViolated": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "A nested example starts its own native chain at the operation's physical document.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "examples": {
+              "e": {
+                "$ref": "#/examples/e"
+              }
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-16"
+      ],
+      "notViolated": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "A schema can recurse through a static anchor without starting another native hop.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "input": {
+              "$anchor": "node",
+              "properties": {
+                "child": {
+                  "$ref": "#node"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "assessment": "valid"
+    },
+    {
+      "description": "The address is established to have no resource, unlike a representation the reader has not obtained.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/target"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "absent": true
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-16"
+      ],
+      "notViolated": [
+        "OBI-15"
+      ]
+    },
+    {
+      "description": "Query strings are part of the exact address.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "$ref": "https://example.test/a?v=1"
+          },
+          "b": {
+            "$ref": "https://example.test/a?v=2"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a?v=1",
+          "document": {}
+        },
+        {
+          "uri": "https://example.test/a?v=2",
+          "document": null
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02"
+      ]
+    }
+  ]
+}

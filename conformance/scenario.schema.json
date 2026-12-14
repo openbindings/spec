@@ -192,6 +192,9 @@
             },
             "name": {
               "type": "string"
+            },
+            "nativeResources": {
+              "$ref": "#/$defs/nativeResources"
             }
           }
         },
@@ -296,6 +299,9 @@
                   "document": {}
                 }
               }
+            },
+            "nativeResources": {
+              "$ref": "#/$defs/nativeResources"
             }
           }
         },
@@ -351,6 +357,9 @@
             },
             "binding": {
               "type": "string"
+            },
+            "nativeResources": {
+              "$ref": "#/$defs/nativeResources"
             }
           }
         },
@@ -397,6 +406,9 @@
             },
             "operation": {
               "type": "string"
+            },
+            "nativeResources": {
+              "$ref": "#/$defs/nativeResources"
             }
           }
         },
@@ -516,6 +528,26 @@
               }
             }
           ]
+        }
+      }
+    },
+    "nativeResources": {
+      "description": "Supplied native object representations, separate from external schemas. Semantic scenarios require all native evidence.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "uri",
+          "document"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "uri": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^#\\s]*$"
+          },
+          "document": {}
         }
       }
     }
