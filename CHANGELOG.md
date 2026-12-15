@@ -15,6 +15,12 @@ transforms, and HTTP discovery leave this specification; kinds, dependencies,
 per-value schemas, location-independent references, and numbered conformance rules
 arrive. The specification specifies the document model only.
 
+### Malformed native references
+
+- [§7.6](openbindings.md#76-native-references) clarifies that an OBI-15
+  violation ends the affected chain before target selection. Independent
+  chains still contribute evidence.
+
 ### Meta-schemas in value evaluation
 
 - [§5.5](openbindings.md#55-schemas) makes the eight published OBI-10

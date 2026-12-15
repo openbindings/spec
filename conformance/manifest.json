@@ -9,12 +9,12 @@
     "files": 27,
     "fixtureFiles": 20,
     "scenarioFiles": 7,
-    "tests": 485,
+    "tests": 486,
     "scenarios": 164,
     "positives": 195,
-    "negatives": 280,
+    "negatives": 281,
     "undetermined": 10,
-    "nativeAssessments": 111,
+    "nativeAssessments": 112,
     "nativeScenarios": 12,
     "rulesCoveredDocument": 16,
     "rulesPartialDocument": 0,
@@ -36,7 +36,7 @@
     "identify-operation": 23,
     "validate-document": 14,
     "validate-operation-values": 97,
-    "validity fixture": 485
+    "validity fixture": 486
   },
   "files": [
     {
@@ -155,10 +155,10 @@
       "path": "document/OBI-15.json",
       "rule": "OBI-15",
       "section": "10",
-      "tests": 18,
+      "tests": 19,
       "positives": 2,
-      "negatives": 16,
-      "nativeAssessments": 18,
+      "negatives": 17,
+      "nativeAssessments": 19,
       "undetermined": 0
     },
     {
