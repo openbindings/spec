@@ -9,13 +9,13 @@
     "files": 27,
     "fixtureFiles": 20,
     "scenarioFiles": 7,
-    "tests": 483,
-    "scenarios": 152,
+    "tests": 485,
+    "scenarios": 164,
     "positives": 195,
-    "negatives": 279,
-    "undetermined": 9,
-    "nativeAssessments": 110,
-    "nativeScenarios": 11,
+    "negatives": 280,
+    "undetermined": 10,
+    "nativeAssessments": 111,
+    "nativeScenarios": 12,
     "rulesCoveredDocument": 16,
     "rulesPartialDocument": 0,
     "sectionsCited": [
@@ -35,8 +35,8 @@
     "check-examples": 8,
     "identify-operation": 23,
     "validate-document": 14,
-    "validate-operation-values": 85,
-    "validity fixture": 483
+    "validate-operation-values": 97,
+    "validity fixture": 485
   },
   "files": [
     {
@@ -115,9 +115,9 @@
       "path": "document/OBI-10.json",
       "rule": "OBI-10",
       "section": "10",
-      "tests": 27,
+      "tests": 28,
       "positives": 13,
-      "negatives": 14
+      "negatives": 15
     },
     {
       "path": "document/OBI-11.json",
@@ -165,11 +165,11 @@
       "path": "document/OBI-16.json",
       "rule": "OBI-16",
       "section": "10",
-      "tests": 24,
+      "tests": 25,
       "positives": 10,
       "negatives": 12,
-      "nativeAssessments": 24,
-      "undetermined": 2
+      "nativeAssessments": 25,
+      "undetermined": 3
     },
     {
       "path": "document/section-10.json",
@@ -234,10 +234,10 @@
       "path": "scenarios/5.5-values.json",
       "section": "5.5",
       "format": "openbindings.document-scenarios@4",
-      "scenarios": 80,
+      "scenarios": 91,
       "actions": {
         "validate-document": 5,
-        "validate-operation-values": 75
+        "validate-operation-values": 86
       }
     },
     {
@@ -253,13 +253,13 @@
       "path": "scenarios/7-native.json",
       "section": "7",
       "format": "openbindings.document-scenarios@4",
-      "scenarios": 11,
-      "nativeScenarios": 11,
+      "scenarios": 12,
+      "nativeScenarios": 12,
       "actions": {
         "check-dependency-kind": 2,
         "check-examples": 1,
         "identify-operation": 2,
-        "validate-operation-values": 6
+        "validate-operation-values": 7
       }
     },
     {

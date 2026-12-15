@@ -546,6 +546,31 @@
       "violates": [
         "OBI-10"
       ]
+    },
+    {
+      "description": "A contained schema using the dialect identifier cannot disable validation against the published meta-schemas.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "op": {
+            "input": {
+              "$ref": "https://json-schema.org/draft/2020-12/schema"
+            }
+          }
+        },
+        "schemas": {
+          "local": {
+            "$id": "https://json-schema.org/draft/2020-12/schema"
+          },
+          "malformed": {
+            "type": 42
+          }
+        }
+      },
+      "valid": false,
+      "violates": [
+        "OBI-10"
+      ]
     }
   ]
 }

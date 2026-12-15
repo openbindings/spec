@@ -734,6 +734,62 @@
           "recursive-references"
         ]
       }
+    },
+    {
+      "id": "NATIVE-12",
+      "description": "A reference to a default identifier uses the operation owner's contained schema, independently of the consumer (§5.5, §7.2).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {
+              "$ref": "urn:service#/operations/op"
+            }
+          },
+          "schemas": {
+            "outer": {
+              "$id": "https://json-schema.org/draft/2020-12/schema",
+              "type": "integer"
+            }
+          }
+        },
+        "nativeResources": [
+          {
+            "uri": "urn:service",
+            "document": {
+              "openbindings": "0.2.0",
+              "operations": {
+                "op": {
+                  "input": {
+                    "$ref": "https://json-schema.org/draft/2020-12/schema"
+                  }
+                }
+              },
+              "schemas": {
+                "inner": {
+                  "$id": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "operation": "op",
+        "side": "input",
+        "values": [
+          "x",
+          7,
+          true
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "fails",
+          "fails"
+        ]
+      }
     }
   ]
 }

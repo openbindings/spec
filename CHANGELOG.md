@@ -15,6 +15,14 @@ transforms, and HTTP discovery leave this specification; kinds, dependencies,
 per-value schemas, location-independent references, and numbered conformance rules
 arrive. The specification specifies the document model only.
 
+### Meta-schemas in value evaluation
+
+- [§5.5](openbindings.md#55-schemas) makes the eight published OBI-10
+  meta-schemas available as defaults when checking values. A contained
+  schema with a matching identifier takes precedence in its environment,
+  even for a reference from a default. OBI-10 continues to use the
+  published definitions. Native reference lookup remains separate.
+
 ### Unicode in operation schemas
 
 - [§5.5](openbindings.md#55-schemas) fixes the ECMA-262 edition and permits

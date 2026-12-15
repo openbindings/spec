@@ -2967,6 +2967,363 @@
           "external"
         ]
       }
+    },
+    {
+      "id": "VALUES-81",
+      "description": "The published dialect is available for value evaluation without a supplied schema (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {
+              "input": {
+                "$ref": "https://json-schema.org/draft/2020-12/schema"
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          true,
+          {
+            "type": 42
+          },
+          42
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "fails",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "VALUES-82",
+      "description": "A dynamic reference can also use the published dialect (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {
+              "input": {
+                "$dynamicRef": "https://json-schema.org/draft/2020-12/schema"
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          false,
+          {
+            "type": "integer"
+          },
+          "x"
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "satisfies",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "VALUES-83",
+      "description": "A contained schema takes precedence over a default for values (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {
+              "input": {
+                "$ref": "https://json-schema.org/draft/2020-12/schema"
+              }
+            }
+          },
+          "schemas": {
+            "local": {
+              "$id": "https://json-schema.org/draft/2020-12/schema",
+              "type": "integer"
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          7,
+          false
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "VALUES-84",
+      "description": "A reference from the default dialect uses the contained validation resource (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {
+              "input": {
+                "$ref": "https://json-schema.org/draft/2020-12/schema"
+              }
+            }
+          },
+          "schemas": {
+            "local": {
+              "$id": "https://json-schema.org/draft/2020-12/meta/validation",
+              "type": "boolean"
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          {},
+          true,
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "expected": {
+        "results": [
+          "fails",
+          "satisfies",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "VALUES-85",
+      "description": "The core vocabulary meta-schema is available by its own identifier (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {
+              "input": {
+                "$ref": "https://json-schema.org/draft/2020-12/meta/core"
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          {},
+          false,
+          42
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "satisfies",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "VALUES-86",
+      "description": "The applicator vocabulary meta-schema is available by its own identifier (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {
+              "input": {
+                "$ref": "https://json-schema.org/draft/2020-12/meta/applicator"
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          {},
+          false,
+          42
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "satisfies",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "VALUES-87",
+      "description": "The unevaluated vocabulary meta-schema is available by its own identifier (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {
+              "input": {
+                "$ref": "https://json-schema.org/draft/2020-12/meta/unevaluated"
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          {},
+          false,
+          42
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "satisfies",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "VALUES-88",
+      "description": "The validation vocabulary meta-schema is available by its own identifier (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {
+              "input": {
+                "$ref": "https://json-schema.org/draft/2020-12/meta/validation"
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          {},
+          false,
+          42
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "satisfies",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "VALUES-89",
+      "description": "The meta-data vocabulary meta-schema is available by its own identifier (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {
+              "input": {
+                "$ref": "https://json-schema.org/draft/2020-12/meta/meta-data"
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          {},
+          false,
+          42
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "satisfies",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "VALUES-90",
+      "description": "The format-annotation vocabulary meta-schema is available by its own identifier (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {
+              "input": {
+                "$ref": "https://json-schema.org/draft/2020-12/meta/format-annotation"
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          {},
+          false,
+          42
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "satisfies",
+          "fails"
+        ]
+      }
+    },
+    {
+      "id": "VALUES-91",
+      "description": "The content vocabulary meta-schema is available by its own identifier (§5.5).",
+      "action": "validate-operation-values",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "op": {
+              "input": {
+                "$ref": "https://json-schema.org/draft/2020-12/meta/content"
+              }
+            }
+          }
+        },
+        "operation": "op",
+        "side": "input",
+        "values": [
+          {},
+          false,
+          42
+        ]
+      },
+      "expected": {
+        "results": [
+          "satisfies",
+          "satisfies",
+          "fails"
+        ]
+      }
     }
   ]
 }
