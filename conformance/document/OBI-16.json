@@ -618,6 +618,36 @@
       "violates": [
         "OBI-02"
       ]
+    },
+    {
+      "description": "The default dialect supplies no native binding target.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "op": {
+            "input": {
+              "$ref": "https://json-schema.org/draft/2020-12/schema"
+            }
+          }
+        },
+        "bindings": {
+          "b": {
+            "$ref": "https://json-schema.org/draft/2020-12/schema"
+          }
+        },
+        "sources": {
+          "s": {
+            "kind": "example.local"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://json-schema.org/draft/2020-12/schema",
+          "unavailable": true
+        }
+      ],
+      "assessment": "undetermined"
     }
   ]
 }

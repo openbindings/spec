@@ -340,6 +340,26 @@
       "violates": [
         "OBI-15"
       ]
+    },
+    {
+      "description": "A forbidden sibling ends the chain before selection. The missing target does not violate OBI-16.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "#/x-missing",
+            "deprecated": true
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-15"
+      ],
+      "notViolated": [
+        "OBI-16"
+      ]
     }
   ]
 }
