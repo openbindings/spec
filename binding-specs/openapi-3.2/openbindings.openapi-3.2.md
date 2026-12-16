@@ -22,9 +22,9 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `19cbb1166b75` of this
+document here, as it stands at commit `07c6936178bb` of this
 repository, the revision whose bytes have SHA-256
-`c271e709b4e402085b2f2447e28a65b83ab472e269268e5740b243546831f0d3`. Its rules OA31-003
+`7bc9e21d88b34cc1d80855b13ec08f285ee54828083d4d1dbcb2fe76e60fe8f9`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -48,7 +48,7 @@ incorporated rules. OA31-008's table applies with these changes.
 | Authority | Edition | Governs |
 | --- | --- | --- |
 | OpenAPI Specification | [3.2.1](https://spec.openapis.org/oas/v3.2.1.html), in place of 3.1.2 | The description |
-| JSON Schema | Draft 2020-12 as in OA31-008, and for an OAS Schema Object the OAS [3.2 dialect dated 2025-09-17](https://spec.openapis.org/oas/3.2/dialect/2025-09-17), with its [base vocabulary meta-schema](https://spec.openapis.org/oas/3.2/meta/2025-09-17) | Data schemas, Schema Object references and form property schemas. The OAS document schemas are informative (OAS §4). |
+| JSON Schema | Draft 2020-12 as in OA31-008, and by default the OAS [3.2 dialect dated 2026-02-26](https://spec.openapis.org/oas/3.2/dialect/2026-02-26) with its [base vocabulary meta-schema](https://spec.openapis.org/oas/3.2/meta/2026-02-26). Explicit selection of [2025-09-17](https://spec.openapis.org/oas/3.2/dialect/2025-09-17) retains its [corresponding vocabulary meta-schema](https://spec.openapis.org/oas/3.2/meta/2025-09-17) | Data schemas, Schema Object references and form property schemas. The OAS document schemas are informative (OAS §4). |
 | URL Standard | The frozen edition OA31-008 names | Target URLs and hosts, and form-urlencoded serialization under OAS §4.15.3 and Appendix E.4 |
 | HTTP QUERY | [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html), through OAS §4.9.1 | The QUERY method |
 | HTML 2.0 forms | The edition OA31-008 names as historical background | Appendix E.4.1 describes its use in earlier OAS editions (OA32-018). |
@@ -276,9 +276,10 @@ inspect its applicable property schemas through `$ref` and `allOf`. For each suc
 take the schema at the item's index in `prefixItems`, or that schema's `items` if the
 index is beyond `prefixItems` or there is no `prefixItems`. Apply this before inspecting
 the selected item schemas through `$ref` and `allOf`. Use OA32-009 for bases and
-OAS §4.24.7 for dialect. Admit the OAS dialect in OA32-005 and JSON Schema Draft 2020-12.
-Any other dialect, or `$schema` outside a resource root (JSON Schema Core §8.1.1), makes
-the form unusable.
+OAS §4.24.7 for dialect. Keep OA31-079's resource, declaration and interpretation
+rules for this inspection, with OA32-005 supplying the default OAS dialect.
+An explicit OAS 3.1 dialect also retains its own meaning. A `$schema` outside a
+resource root (JSON Schema Core §8.1.1) makes the form unusable.
 Read a schema at the same base and dialect only once per search, reusing its reading
 where it is reached again and skipping it where it is reached again while still being
 read. Intersect applicable `type` constraints for the same value, counting `integer`
@@ -323,8 +324,11 @@ comparison to all well-formed keys, including keys with unusable or excluded val
 For a sole malformed key, explicit `media` selects that entry under OA31-033.
 In either case the selected representation must be usable under this kind.
 Do not fall back to a less specific key.
-When content is to be read under OA31-119 and OA31-120, a received media type named
-in the sequential-media exclusion is unreadable under OA31-117, even if undeclared.
+When OA31-119 and OA31-120 give a complete representation with zero decoded
+octets of `application/json-seq` or a subtype ending in `+json-seq`, read it as one
+empty ordered array (RFC 7464 §2.2 and OAS §4.14.3.1). The absence of content
+still gives no body value. Other representations in the sequential-media
+exclusion are unreadable under OA31-117, even if undeclared.
 Other received types follow OA31-118 and OA31-121, with no framing inferred from
 `itemSchema`. A string `failure` can still run on an undefined body as OA31-117 specifies.
 For OA31-105, omit an excluded media key from `Accept` when the key itself fixes an
@@ -354,8 +358,9 @@ Read component delimiters outside template expressions. Percent-encode literal
 characters the URL cannot carry raw as in OA31-091. The path component otherwise
 follows the grammar, whose `path-segment = 1*( path-literal / template-expression )`
 allows no empty interior segment. Such a segment, a malformed template, a repeated
-expression or a backslash makes the target unusable. A `?` or `#` inside an expression
-name also makes the target unusable, although the grammar admits both there.
+expression or a backslash makes the target unusable. A `?` or `#` in a path template expression
+belongs to the parameter name. Match the name as written before expanding its
+value. Neither character in the name starts a query or fragment.
 
 **OA32-025 [convention]** A Server Object whose URL template fails OAS §4.6's
 server-url-template grammar or repeats the same server variable is unusable. It
@@ -381,7 +386,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 
 | Excluded | Applied by | Reopened by |
 | --- | --- | --- |
-| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA31-063, OA31-073 and OA31-121 | For complete sequences, decide supported framing, buffering limits and malformed item handling. For item delivery, define an OpenBindings contract for cardinality, completion, cancellation and late failure. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 supplies the `itemSchema` named in the old reopen condition. |
+| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-021 makes an exception for received, complete empty JSON text sequences. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA31-063, OA31-073 and OA31-121 | For complete sequences, decide supported framing, buffering limits and malformed item handling. For item delivery, define an OpenBindings contract for cardinality, completion, cancellation and late failure. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 supplies the `itemSchema` named in the old reopen condition. |
 | Multipart requests other than named `multipart/form-data`, including positional form-data (an array value, an array-only schema or positional Encoding). | OA32-021 and OA31-073 | Admit positional input arrays and choose how callers select or decline each part's media and headers. OAS §4.14.5.2 already supplies part order and identity. |
 | Tunnels (`CONNECT`) and protocol switching. | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
 | Nested Encoding in a supplied named field, including the first level required by a full OAS implementation. | OA32-019 and OA32-030 | Defined nested value and part carriage |

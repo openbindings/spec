@@ -8868,7 +8868,7 @@
   },
   {
     "id": "Q32-092",
-    "case": "The inherited path guard still excludes a question mark in a template name",
+    "case": "A question mark inside the path parameter name is not a query delimiter",
     "rules": [
       "OA32-024",
       "OA32-027",
@@ -8939,13 +8939,27 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "unusable",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items/value",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
     }
   },
   {
@@ -15489,6 +15503,468 @@
         "refusal": "cannotBeSent",
         "valuesJson": []
       }
+    }
+  },
+  {
+    "id": "Q32-156",
+    "case": "The explicitly declared September 2025 dialect still selects a text part",
+    "rules": [
+      "OA32-020",
+      "OA31-078",
+      "OA31-079"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "requestBody": {
+                      "required": true,
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "file": {
+                                "type": "string",
+                                "format": "binary"
+                              }
+                            },
+                            "required": [
+                              "file"
+                            ],
+                            "$schema": "https://spec.openapis.org/oas/3.2/dialect/2025-09-17"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"file\":\"AP8=\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/form-data; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "117"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65220d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a4150383d0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-157",
+    "case": "The explicit February 2026 dialect overrides an unknown document default at the form root",
+    "rules": [
+      "OA32-020",
+      "OA31-078",
+      "OA31-079"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "requestBody": {
+                      "required": true,
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "file": {
+                                "type": "string",
+                                "format": "binary"
+                              }
+                            },
+                            "required": [
+                              "file"
+                            ],
+                            "$schema": "https://spec.openapis.org/oas/3.2/dialect/2026-02-26"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "jsonSchemaDialect": "https://example.com/custom-dialect"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"file\":\"AP8=\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/form-data; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "117"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65220d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a4150383d0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
+    },
+    "host": {
+      "unsupportedSchemaDialects": [
+        "https://example.com/custom-dialect"
+      ]
+    }
+  },
+  {
+    "id": "Q32-158",
+    "case": "The 3.1 dialect in a child resource keeps the 3.2 text part default",
+    "rules": [
+      "OA32-020",
+      "OA31-078",
+      "OA31-079"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "requestBody": {
+                      "required": true,
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "file": {
+                                "type": "string",
+                                "format": "binary",
+                                "$id": "https://api.example/file",
+                                "$schema": "https://spec.openapis.org/oas/3.1/dialect/base"
+                              }
+                            },
+                            "required": [
+                              "file"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"file\":\"AP8=\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/form-data; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "117"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65220d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a4150383d0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-159",
+    "case": "The fixture has no interpretation for the unrecognized 3.2 dialect URI ending in base",
+    "rules": [
+      "OA32-020",
+      "OA31-078",
+      "OA31-079"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Fixture",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "responses": {
+                      "200": {
+                        "description": "Fixture response"
+                      }
+                    },
+                    "requestBody": {
+                      "required": true,
+                      "content": {
+                        "multipart/form-data": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "file": {
+                                "type": "string",
+                                "format": "binary"
+                              }
+                            },
+                            "required": [
+                              "file"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "jsonSchemaDialect": "https://spec.openapis.org/oas/3.2/dialect/base"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"file\":\"AP8=\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "notSupported",
+        "valuesJson": []
+      }
+    },
+    "host": {
+      "unsupportedSchemaDialects": [
+        "https://spec.openapis.org/oas/3.2/dialect/base"
+      ]
     }
   }
 ]
