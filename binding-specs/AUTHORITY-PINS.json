@@ -1149,7 +1149,8 @@
     {
       "id": "oas-3.2-meta-2026-02-26",
       "families": [
-        "openapi-3.1"
+        "openapi-3.1",
+        "openapi-3.2"
       ],
       "name": "OpenAPI 3.2 vocabulary meta-schema, revision 2026-02-26",
       "edition": "3.2 meta 2026-02-26",
@@ -1160,7 +1161,8 @@
       "bytes": 2485,
       "retrievedAt": "2026-12-16T03:01:36Z",
       "citedBy": [
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
         "spec.openapis.org/oas/3.2/meta/2026-02-26"
@@ -1191,7 +1193,8 @@
     {
       "id": "oas-3.2-dialect-2026-02-26",
       "families": [
-        "openapi-3.1"
+        "openapi-3.1",
+        "openapi-3.2"
       ],
       "name": "OpenAPI 3.2 base dialect, revision 2026-02-26",
       "edition": "3.2 dialect 2026-02-26",
@@ -1202,7 +1205,8 @@
       "bytes": 1029,
       "retrievedAt": "2026-12-16T03:01:39Z",
       "citedBy": [
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
         "spec.openapis.org/oas/3.2/dialect/2026-02-26"
