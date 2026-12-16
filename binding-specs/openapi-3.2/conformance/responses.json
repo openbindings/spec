@@ -551,10 +551,9 @@
   },
   {
     "id": "S32-004",
-    "case": "A complete application/jsonl final response is unreadable",
+    "case": "A complete application/jsonl final response yields one ordered array",
     "rules": [
       "OA32-021",
-      "OA32-026",
       "OA31-037",
       "OA31-117",
       "OA31-121"
@@ -621,17 +620,18 @@
       }
     ],
     "expected": {
-      "outcome": "unsuccessful",
-      "code": "openbindings.openapi.response",
-      "valuesJson": []
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[1,2]"
+      ]
     }
   },
   {
     "id": "S32-005",
-    "case": "A complete application/x-ndjson final response is unreadable",
+    "case": "A complete application/x-ndjson final response yields one ordered array",
     "rules": [
       "OA32-021",
-      "OA32-026",
       "OA31-037",
       "OA31-117",
       "OA31-121"
@@ -698,17 +698,18 @@
       }
     ],
     "expected": {
-      "outcome": "unsuccessful",
-      "code": "openbindings.openapi.response",
-      "valuesJson": []
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[{}]"
+      ]
     }
   },
   {
     "id": "S32-006",
-    "case": "A complete application/json-seq final response is unreadable",
+    "case": "A complete application/json-seq final response yields one ordered array",
     "rules": [
       "OA32-021",
-      "OA32-026",
       "OA31-037",
       "OA31-117",
       "OA31-121"
@@ -775,17 +776,18 @@
       }
     ],
     "expected": {
-      "outcome": "unsuccessful",
-      "code": "openbindings.openapi.response",
-      "valuesJson": []
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[1]"
+      ]
     }
   },
   {
     "id": "S32-007",
-    "case": "A complete application/geo+json-seq final response is unreadable",
+    "case": "A complete application/geo+json-seq final response yields one ordered array",
     "rules": [
       "OA32-021",
-      "OA32-026",
       "OA31-037",
       "OA31-117",
       "OA31-121"
@@ -852,9 +854,11 @@
       }
     ],
     "expected": {
-      "outcome": "unsuccessful",
-      "code": "openbindings.openapi.response",
-      "valuesJson": []
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[{}]"
+      ]
     }
   },
   {
@@ -1165,10 +1169,9 @@
   },
   {
     "id": "S32-012",
-    "case": "A string failure can map a status with an unreadable sequential body",
+    "case": "A string failure sees the complete sequence as one array",
     "rules": [
       "OA32-021",
-      "OA32-026",
       "OA31-046",
       "OA31-117",
       "OA31-123"
@@ -1239,7 +1242,7 @@
       "outcome": "success",
       "code": null,
       "valuesJson": [
-        "{\"code\":422,\"read\":false}"
+        "{\"code\":422,\"read\":true}"
       ]
     }
   },
@@ -2384,10 +2387,9 @@
   },
   {
     "id": "S32-026",
-    "case": "Without responseMedia, a complete NDJSON response is still unreadable",
+    "case": "Without responseMedia, a complete NDJSON response yields one ordered array",
     "rules": [
       "OA32-021",
-      "OA32-026",
       "OA31-117",
       "OA31-121"
     ],
@@ -2471,9 +2473,11 @@
       }
     ],
     "expected": {
-      "outcome": "unsuccessful",
-      "code": "openbindings.openapi.response",
-      "valuesJson": []
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[{\"a\":1},{\"a\":2}]"
+      ]
     },
     "expectedRequestsSent": 1
   },
