@@ -3043,7 +3043,7 @@
   },
   {
     "id": "Q32-031",
-    "case": "Automatic media election and Accept omit the excluded sequential media key",
+    "case": "Request election excludes sequential media while Accept includes readable JSON Lines",
     "rules": [
       "OA32-021",
       "OA32-026",
@@ -3143,7 +3143,7 @@
             ],
             [
               "Accept",
-              "application/json"
+              "application/json, application/jsonl"
             ],
             [
               "Content-Type",
@@ -3335,10 +3335,10 @@
   },
   {
     "id": "Q32-034",
-    "case": "A named form part cannot carry nested multipart encoding",
+    "case": "A scalar outer item cannot supply the array of a nested mixed part",
     "rules": [
       "OA32-019",
-      "OA32-026",
+      "OA32-030",
       "OA31-078"
     ],
     "obi": {
@@ -3415,7 +3415,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
-        "refusal": "excluded",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -5567,10 +5567,9 @@
   },
   {
     "id": "Q32-057",
-    "case": "Link header does not emit application/linkset as an ordinary content parameter",
+    "case": "Convert the RFC 9264 model to a Link header",
     "rules": [
       "OA32-017",
-      "OA32-026",
       "OA32-032",
       "OA31-063",
       "OA31-071"
@@ -5650,20 +5649,37 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "excluded",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "lInK",
+              "<https://api.example/next>; rel=\"next\"; anchor=\"https://api.example/items\""
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
     }
   },
   {
     "id": "Q32-058",
-    "case": "Body handling for the modeled application/linkset representation",
+    "case": "Convert the RFC 9264 model to an application/linkset body",
     "rules": [
-      "OA32-026",
       "OA32-032",
       "OA31-073"
     ],
@@ -5730,13 +5746,35 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "excluded",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/linkset"
+            ],
+            [
+              "Content-Length",
+              "74"
+            ]
+          ],
+          "bodyHex": "3c68747470733a2f2f6170692e6578616d706c652f6e6578743e3b2072656c3d226e657874223b20616e63686f723d2268747470733a2f2f6170692e6578616d706c652f6974656d7322"
+        }
+      ]
     }
   },
   {
@@ -9613,10 +9651,10 @@
   },
   {
     "id": "Q32-100",
-    "case": "A named multipart field cannot apply nested URL form encoding",
+    "case": "A named multipart field carries a nested URL form",
     "rules": [
       "OA32-019",
-      "OA32-026",
+      "OA32-030",
       "OA31-078"
     ],
     "obi": {
@@ -9689,13 +9727,35 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "excluded",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/form-data; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "140"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d22696e6e6572220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f782d7777772d666f726d2d75726c656e636f6465640d0a0d0a613d620d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
     }
   },
   {
@@ -11114,7 +11174,7 @@
   },
   {
     "id": "Q32-116",
-    "case": "Accept lists the elected type matched by a response range and the readable media of the named failure",
+    "case": "Accept includes the selected type and both JSON representations of the named failure",
     "rules": [
       "OA32-017",
       "OA32-021",
@@ -11234,7 +11294,7 @@
             ],
             [
               "Accept",
-              "application/problem+json, application/vnd.corpus+json"
+              "application/problem+json, application/vnd.corpus+json, application/x-ndjson"
             ]
           ],
           "bodyHex": ""
@@ -11244,7 +11304,7 @@
   },
   {
     "id": "Q32-117",
-    "case": "Without responseMedia, Accept omits NDJSON and lists JSON",
+    "case": "Without responseMedia, Accept lists JSON and NDJSON",
     "rules": [
       "OA32-021",
       "OA32-026",
@@ -11337,7 +11397,7 @@
             ],
             [
               "Accept",
-              "application/json"
+              "application/json, application/x-ndjson"
             ]
           ],
           "bodyHex": ""
@@ -15964,6 +16024,300 @@
     "host": {
       "unsupportedSchemaDialects": [
         "https://spec.openapis.org/oas/3.2/dialect/base"
+      ]
+    }
+  },
+  {
+    "id": "Q32-160",
+    "case": "JSON occupies the whole query with no outer name",
+    "rules": [
+      "OA32-014",
+      "OA31-053",
+      "OA31-062",
+      "OA31-063",
+      "OA31-064",
+      "OA31-091"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "required": true,
+                        "content": {
+                          "application/json": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"filter\":{\"numbers\":[1,2],\"flag\":null}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?%7B%22flag%22%3Anull%2C%22numbers%22%3A%5B1%2C2%5D%7D",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-161",
+    "case": "JSON null occupies the whole query",
+    "rules": [
+      "OA32-014",
+      "OA31-053",
+      "OA31-062",
+      "OA31-063",
+      "OA31-064",
+      "OA31-091"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "required": true,
+                        "content": {
+                          "application/json": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"filter\":null}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?null",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-162",
+    "case": "Whole-query JSON encodes delimiters and percent signs once",
+    "rules": [
+      "OA32-014",
+      "OA31-053",
+      "OA31-062",
+      "OA31-063",
+      "OA31-064",
+      "OA31-091"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "required": true,
+                        "content": {
+                          "application/json": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"filter\":\"a&b=+ ?#%2F\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?%22a%26b%3D%2B%20%3F%23%252F%22",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
       ]
     }
   }

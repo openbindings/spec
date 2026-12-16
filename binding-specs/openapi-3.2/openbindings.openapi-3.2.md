@@ -86,7 +86,7 @@ text differs.
 The two ordinary calls in the 3.1 overview use the same binding data, context and
 exchange with an OpenAPI 3.2 description. The new targets use `method: "query"` for
 `query` and `additionalMethod` for an exact key of `additionalOperations`. The
-`querystring` slot supplies the whole query as a form object. The source's `location`
+`querystring` slot supplies the whole query as a form object or JSON value. The source's `location`
 still says where a document was obtained. A `$self` can give that document a different
 identity and reference base. The invocation still yields at most one value, after the
 complete final response, as in the 3.1 document's §7.
@@ -190,11 +190,29 @@ first 401 can require context if the no-earlier-processing condition holds.
 **OA32-014 [pin]** A `querystring` parameter adds a `querystring` location to
 OA31-024's input-map schema and OA31-053 to OA31-055. Its value there is an object
 keyed by the declared parameter name, as for `query`. It admits only a `content` map
-with one concrete `application/x-www-form-urlencoded` entry, and no `schema` or style
+with one concrete form-urlencoded or JSON entry (OA31-073), and no `schema` or style
 fields. More than one effective `querystring`, or one alongside any effective
 `query`, makes the target unusable (OA31-023). An Operation Object can override the
 same parameter at Path Item level under OA31-029.
-The supplied parameter value is a form object serialized under §9.4 of the 3.1
+
+For a JSON media type, write the supplied parameter value as compact JSON
+under OA31-062 and OA31-063. Append `?` and that text percent-encoded once
+under OA31-064. Keep only RFC 3986 unreserved characters as written.
+Include no parameter name, equals sign or other pair. This covers every JSON
+value, including null. For example, `{"a":1}` gives `?%7B%22a%22%3A1%7D`
+(OAS §4.12.7). An absent optional parameter contributes nothing. A missing
+required value cannot be sent. A JSON value cannot be sent with a Paths key
+that supplies a query or with an elected query credential, since appending
+a pair changes the single JSON text. For that invocation, an alternative
+requiring a query API key is unusable under OA31-098, OA31-100 and OA31-130,
+including when offering alternatives after a 401. A JSON object member
+does not supply a query API key. An explicit election of an unusable
+alternative goes to OA31-100 step 5. Do not silently elect another.
+An absent optional JSON parameter leaves any independent query or
+credential in place.
+
+For `application/x-www-form-urlencoded`, the supplied parameter value is a
+form object serialized under §9.4 of the 3.1
 document as changed here, without an outer pair or a second pass of percent-encoding.
 In OA31-024's table and schema, `arrayFormat` also admits a `querystring`
 member with the same schema as `body`. Its keys name style-branch members of
@@ -203,7 +221,7 @@ With no query in the Paths key, OA31-069 and OA31-091 append `?` whenever a form
 object is supplied, even when it serializes to zero octets. Where the key supplies
 pairs, append any form pairs after them with `&`. An absent optional parameter adds
 nothing.
-An absent required parameter or a supplied non-object, including null, cannot be sent.
+For this form branch an absent required parameter or a supplied non-object, including null, cannot be sent.
 A query API key follows the form's pairs, as OA31-069 orders it, and is also sent when the
 form is empty or an optional one is omitted. When a form is supplied and OA32-020 finds the
 key's name in `properties` itself, OA31-098 applies to that member as to an optional `query`
@@ -324,11 +342,30 @@ comparison to all well-formed keys, including keys with unusable or excluded val
 For a sole malformed key, explicit `media` selects that entry under OA31-033.
 In either case the selected representation must be usable under this kind.
 Do not fall back to a less specific key.
-When OA31-119 and OA31-120 give a complete representation with zero decoded
-octets of `application/json-seq` or a subtype ending in `+json-seq`, read it as one
-empty ordered array (RFC 7464 §2.2 and OAS §4.14.3.1). The absence of content
-still gives no body value. Other representations in the sequential-media
-exclusion are unreadable under OA31-117, even if undeclared.
+When OA31-119 and OA31-120 give a complete response representation in one
+of the JSON sequence formats below, read it as one ordered array of all its
+items (OAS §§4.14.3.1 and 4.14.3.1.1). Zero decoded octets give an empty array.
+Absence of content still gives no body value. Compare media essences without
+parameters, ignoring ASCII case. Read each item as one UTF-8 JSON text under
+OA31-122, without a byte order mark.
+
+- For `application/jsonl` ([JSON Lines](https://jsonlines.org/)), each line
+  holds one item. Separate lines by LF. The last LF is optional.
+- For `application/x-ndjson` ([NDJSON §3](https://github.com/ndjson/ndjson-spec)),
+  each item ends with LF or CR LF and contains neither CR nor LF.
+  Neither line format admits a blank line.
+- For `application/json-seq` and subtypes ending in `+json-seq`, use the
+  parser framing in [RFC 7464 §§2.1 and 2.4](https://www.rfc-editor.org/rfc/rfc7464#section-2.1).
+  One or more RS octets precede each item. A number, boolean or null requires
+  trailing JSON whitespace. A final RS without an item is incomplete.
+
+A malformed or incomplete item makes the complete representation unreadable
+under OA31-117. Never skip a bad record or emit an item prefix. Apply an output
+or failure mapping once to the response view (OA31-123). Where schemas are
+projected, `schema` describes the complete array and `itemSchema` independently
+describes each item. Neither changes how the response is decoded (OA31-118).
+Other representations in the sequential-media exclusion are unreadable
+under OA31-117, even if undeclared.
 Other received types follow OA31-118 and OA31-121, with no framing inferred from
 `itemSchema`. A string `failure` can still run on an undefined body as OA31-117 specifies.
 For OA31-105, omit an excluded media key from `Accept` when the key itself fixes an
@@ -386,15 +423,15 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 
 | Excluded | Applied by | Reopened by |
 | --- | --- | --- |
-| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-021 makes an exception for received, complete empty JSON text sequences. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA31-063, OA31-073 and OA31-121 | For complete sequences, decide supported framing, buffering limits and malformed item handling. For item delivery, define an OpenBindings contract for cardinality, completion, cancellation and late failure. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 supplies the `itemSchema` named in the old reopen condition. |
-| Multipart requests other than named `multipart/form-data`, including positional form-data (an array value, an array-only schema or positional Encoding). | OA32-021 and OA31-073 | Admit positional input arrays and choose how callers select or decline each part's media and headers. OAS §4.14.5.2 already supplies part order and identity. |
+| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-021 admits complete response representations in the JSON-based sequence formats listed there. OA32-030 admits a nested mixed part in a named form. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA31-063, OA31-073 and OA31-121 | For complete event streams and mixed multipart bodies, define framing and item handling. For item delivery, define an OpenBindings contract for cardinality, completion, cancellation and late failure. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 supplies the `itemSchema` named in the old reopen condition. |
+| Top-level multipart requests other than named `multipart/form-data`, including positional form-data (an array value, an array-only schema or positional Encoding). | OA32-021 and OA31-073 | Admit positional input arrays and choose how callers select or decline each part's media and headers. OAS §4.14.5.2 already supplies part order and identity. |
 | Tunnels (`CONNECT`) and protocol switching. | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
-| Nested Encoding in a supplied named field, including the first level required by a full OAS implementation. | OA32-019 and OA32-030 | Defined nested value and part carriage |
+| Nested Encoding beyond OA32-030, including other first-level formats and all additional levels. | OA32-019 and OA32-030 | Defined nested multipart and positional carriage for the remaining required first-level formats (OAS §4.15.2). Deeper nesting is optional. |
 | Structured decoding of named or positional form responses. Ordinary parameters whose `content` is `application/x-www-form-urlencoded` or `multipart/form-data`. | OA31-063 and OA31-121, OA32-014 | A structured form value mapping for these positions, including per-name arrays in wire order and schema-directed positional decoding (OAS §§4.14.1, 4.14.5.1 and 4.14.5.2). The whole-query form in OA32-014 is supported. Received non-sequential forms retain OA31-121's text-with-charset or Base64 carriage. |
-| Sending modeled `application/linkset` selected by a Media Type Object, including a header parameter. Compare by media essence. | OA32-032, OA31-063 and OA31-073 | A conversion from the JSON link model to RFC 9264 text, with its HTTP field syntax for header uses (OAS §4.21.2) |
+| Sending modeled `application/linkset` outside a request body or header parameter | OA32-032, OA31-063 | Placement-specific encodings of the RFC 9264 representation |
 | Optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
-| `querystring` media other than form-urlencoded. | OA32-014 | A whole-query serialization for the additional media type, including delimiter handling |
+| `querystring` media other than form-urlencoded or JSON. | OA32-014 | A whole-query serialization for the additional media type, including delimiter handling |
 | Security Requirement keys resolved as URIs. | OA32-022 | Credential keys and authorization rules for referenced scheme identities |
 | Credential acquisition through `oauth2MetadataUrl` or the device authorization flow. An already supplied token can still be sent. | OA31-101, OA31-103 and OA31-128 | A separate flow and caller consent contract |
 | Interpretation of XML through `nodeType` and related XML modeling, and schema selection through Discriminator `defaultMapping`. | OA31-056, OA31-073, OA31-121 and OA32-020 | An XML value mapping, or an admitted use that requires discriminator-based schema selection, respectively |
@@ -435,6 +472,32 @@ member. Under OA31-078's media defaults a nested array at the item level is
 `application/json` as one field or part (OAS §4.15.1.1). Keep OA31-081's field and
 part order.
 
+A named media-branch part in `multipart/form-data` with one concrete
+`application/x-www-form-urlencoded` contentType and a nested `encoding` map
+takes an object per part. Write that object's named fields by the URL form
+rules of this kind using the nested map and the object's schema. The resulting
+form bytes are the part content, without a leading question mark, a second
+percent-encoding pass, or a synthesized filename. An array on the outer member
+still contributes one part per non-null item. The same request limits apply
+across all parts and fields. OA32-026 limits the remaining formats.
+
+For a named media-branch `multipart/form-data` part with one concrete
+`multipart/mixed` contentType and positional Encoding, each supplied part value
+is a non-empty array. Write its elements in order as unnamed MIME body parts.
+Apply the corresponding `prefixEncoding` entry at each covered position and
+`itemEncoding` thereafter. Ignore excess entries (OAS §4.14.5.2). Preserve each
+JSON element as a whole, including a nested array or null under JSON media.
+Generate collision-free boundaries for each level. For example, `{"file":[[1]]}`
+contributes one named part with one inner part. With the same declaration,
+`{"file":[1]}` supplies a number where that part requires an array and cannot
+be sent.
+
+This rule covers positional entries with a single concrete JSON, `text/plain`
+or `application/octet-stream` content type, no additional part headers and
+no further encoding. Ignore `Content-Type` in the Encoding Object's headers.
+This does not admit a top-level positional request, streamed parts, authored
+boundaries or implicit choices for unspecified media.
+
 **OA32-031 [pin]** Apply the location, style and value types in OAS §4.12.3 to
 schema-based parameters under OA31-058 and OA31-070, and the query combinations to
 the Encoding style branch under OA31-076, with the OA31-059 readings below.
@@ -461,7 +524,13 @@ cannot use `application/linkset+json` content (OAS §4.21.2). Treat that as a
 defective declaration under OA31-023. Compare these media by essence.
 `application/linkset+json` uses ordinary JSON carriage in a body. OAS §4.21.2
 requires conversion to RFC 9264 syntax when sending modeled `application/linkset`.
-OA32-026 excludes that conversion.
+For a request body or header parameter the logical value is the RFC 9264 §4.2
+JSON model. Send one RFC 9264 §4.1 representation without line breaks. Emit a
+link for each target in context and target array order, preserving its relation,
+explicit anchor and target attributes. Do not invent an absent anchor. Encode
+internationalized attributes per RFC 8187. For a header use that text as the field
+value, without a media label. Other placements remain excluded by OA32-026.
+A value that cannot be represented without loss cannot be sent.
 Received text-format linksets still use OA31-121's opaque correspondence; OA31-123
 exposes allowed received field lines without interpreting Link and omits Set-Cookie.
 
@@ -504,7 +573,7 @@ a convention of OpenBindings or of the kind.
 | OA32-011 | incorporated | §4.5.1 and §4.5.2 | Changes OA31-090. Applies OA31-094 and OA31-095. |
 | OA32-012 | pin | §4.9.1, §4.10.1 | Changes OA31-024, OA31-026 and OA31-055. Applies OA31-038, OA31-113, OA31-114 and OA31-124. |
 | OA32-013 | pin | §4.9.1 | Changes OA31-024 to OA31-026, OA31-028, OA31-038 and OA31-124. Applies OA31-023 and OA31-039. |
-| OA32-014 | pin | §4.12.1, §4.12.2.2, §4.12.2.3, §4.12.7, §4.15.3 | Changes OA31-024, OA31-029, OA31-053 to OA31-055, OA31-063, OA31-069, OA31-091 and OA31-098 |
+| OA32-014 | pin | §4.12.1, §4.12.2.2, §4.12.2.3, §4.12.7, §4.15.3 | Changes OA31-024, OA31-029, OA31-053 to OA31-055, OA31-063, OA31-069, OA31-091, OA31-098, OA31-100 and OA31-130 |
 | OA32-015 | pin | §4.12.2.2, §4.12.3, §4.12.6, Appendix D.1 | Changes OA31-058 and OA31-072. Applies OA31-061 and OA31-062. |
 | OA32-016 | pin | §4.12.2.2, §4.12.4, Appendix D.1 | Changes OA31-064 and OA31-065. Applies OA31-067, OA31-068, OA31-091 and OA31-093. |
 | OA32-017 | incorporated | §4.7.1, §4.12.2.3, §4.13.1, §4.17.1, §4.21.1.3, §4.23 | Applies OA31-019, OA31-023, OA31-033, OA31-063, OA31-118 and OA31-121 |
