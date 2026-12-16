@@ -590,13 +590,13 @@
       "sha256": "647f32dfff64949d5020a28ecd1af4ffeffb1e9c695f861a52255a8004e07460",
       "bytes": 1027,
       "retrievedAt": "2026-08-21T23:11:57Z",
-      "citedBy": [],
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
       "matchTokens": [
         "spec.openapis.org/oas/3.1/dialect/base",
         "spec.openapis.org/oas/3.1/dialect/2024-11-10"
-      ],
-      "status": "reference-only",
-      "reason": "Historical authority bytes retained; the OpenAPI 3.1 kind candidate reads no Schema Object as a schema and no longer cites the dialect."
+      ]
     },
     {
       "id": "oas-3.2.0",
@@ -1127,6 +1127,7 @@
     {
       "id": "oas-3.2-meta-2025-09-17",
       "families": [
+        "openapi-3.1",
         "openapi-3.2"
       ],
       "name": "OpenAPI 3.2 vocabulary meta-schema, revision 2025-09-17",
@@ -1138,6 +1139,7 @@
       "bytes": 2433,
       "retrievedAt": "2026-08-24T23:27:03Z",
       "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
@@ -1145,8 +1147,29 @@
       ]
     },
     {
+      "id": "oas-3.2-meta-2026-02-26",
+      "families": [
+        "openapi-3.1"
+      ],
+      "name": "OpenAPI 3.2 vocabulary meta-schema, revision 2026-02-26",
+      "edition": "3.2 meta 2026-02-26",
+      "kind": "url",
+      "url": "https://spec.openapis.org/oas/3.2/meta/2026-02-26",
+      "citedUrls": [],
+      "sha256": "f444d02ef7d36f30293983fad8118c823a3c70a49a8e5aa6f1afe21215e35417",
+      "bytes": 2485,
+      "retrievedAt": "2026-12-16T03:01:36Z",
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
+      "matchTokens": [
+        "spec.openapis.org/oas/3.2/meta/2026-02-26"
+      ]
+    },
+    {
       "id": "oas-3.2-dialect-2025-09-17",
       "families": [
+        "openapi-3.1",
         "openapi-3.2"
       ],
       "name": "OpenAPI 3.2 base dialect, revision 2025-09-17",
@@ -1158,10 +1181,31 @@
       "bytes": 1029,
       "retrievedAt": "2026-08-24T23:27:03Z",
       "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
         "spec.openapis.org/oas/3.2/dialect/2025-09-17"
+      ]
+    },
+    {
+      "id": "oas-3.2-dialect-2026-02-26",
+      "families": [
+        "openapi-3.1"
+      ],
+      "name": "OpenAPI 3.2 base dialect, revision 2026-02-26",
+      "edition": "3.2 dialect 2026-02-26",
+      "kind": "url",
+      "url": "https://spec.openapis.org/oas/3.2/dialect/2026-02-26",
+      "citedUrls": [],
+      "sha256": "9375b7042aa0b01848403f0a9ebf12a3425e01a9e24337ce12624f10fea73833",
+      "bytes": 1029,
+      "retrievedAt": "2026-12-16T03:01:39Z",
+      "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+      ],
+      "matchTokens": [
+        "spec.openapis.org/oas/3.2/dialect/2026-02-26"
       ]
     },
     {

@@ -26037,7 +26037,7 @@
  },
  {
   "id": "Q264",
-  "case": "A document dialect other than the OAS dialect or JSON Schema 2020-12 makes a form body unusable",
+  "case": "The fixture cannot interpret the custom document dialect needed for this form",
   "rules": [
    "OA31-078",
    "OA31-079"
@@ -26120,9 +26120,14 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
-    "refusal": "unusable",
+    "refusal": "notSupported",
     "valuesJson": []
    }
+  },
+  "host": {
+   "unsupportedSchemaDialects": [
+    "https://example.com/custom-dialect"
+   ]
   }
  },
  {
@@ -47169,6 +47174,459 @@
      ],
      "bodyHex": ""
     }
+   ]
+  }
+ },
+ {
+  "id": "Q460",
+  "case": "A 3.2 document-level schema dialect leaves the 3.1.0 binary part default intact",
+  "rules": [
+   "OA31-078",
+   "OA31-079"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "required": true,
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "file": {
+                "type": "string",
+                "format": "binary"
+               }
+              },
+              "required": [
+               "file"
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "jsonSchemaDialect": "https://spec.openapis.org/oas/3.2/dialect/2026-02-26"
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"file\":\"AP8=\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "146"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65223b2066696c656e616d653d22626c6f62220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a0d0a00ff0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q461",
+  "case": "An explicit September 2025 resource dialect leaves the 3.1.2 text part default intact",
+  "rules": [
+   "OA31-078",
+   "OA31-079"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "required": true,
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "file": {
+                "type": "string",
+                "format": "binary"
+               }
+              },
+              "required": [
+               "file"
+              ],
+              "$schema": "https://spec.openapis.org/oas/3.2/dialect/2025-09-17"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"file\":\"AP8=\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "117"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65220d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a4150383d0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q462",
+  "case": "A 3.2 child resource keeps the 3.1.2 text part default under a 3.1 document dialect",
+  "rules": [
+   "OA31-078",
+   "OA31-079"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "required": true,
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "file": {
+                "type": "string",
+                "format": "binary",
+                "$id": "https://api.example/file",
+                "$schema": "https://spec.openapis.org/oas/3.2/dialect/2026-02-26"
+               }
+              },
+              "required": [
+               "file"
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base"
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"file\":\"AP8=\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "117"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65220d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a4150383d0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q463",
+  "case": "The fixture has no interpretation for the unrecognized 3.2 dialect URI ending in base",
+  "rules": [
+   "OA31-078",
+   "OA31-079"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "required": true,
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "file": {
+                "type": "string",
+                "format": "binary"
+               }
+              },
+              "required": [
+               "file"
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "jsonSchemaDialect": "https://spec.openapis.org/oas/3.2/dialect/base"
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"file\":\"AP8=\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "notSupported",
+    "valuesJson": []
+   }
+  },
+  "host": {
+   "unsupportedSchemaDialects": [
+    "https://spec.openapis.org/oas/3.2/dialect/base"
    ]
   }
  }
