@@ -1641,7 +1641,7 @@
  },
  {
   "id": "S021",
-  "case": "No octets on 200, even when labeled JSON",
+  "case": "An empty application/json representation holds no JSON text",
   "rules": [
    "OA31-117",
    "OA31-119"
@@ -1714,8 +1714,8 @@
    }
   ],
   "expected": {
-   "outcome": "success",
-   "code": null,
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.response",
    "valuesJson": []
   }
  },
@@ -5527,7 +5527,7 @@
  },
  {
   "id": "S062",
-  "case": "Zero octets after removal of gzip",
+  "case": "Gzip decodes to zero octets, which cannot be read as JSON",
   "rules": [
    "OA31-117",
    "OA31-119",
@@ -5610,8 +5610,8 @@
    }
   ],
   "expected": {
-   "outcome": "success",
-   "code": null,
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.response",
    "valuesJson": []
   }
  },
@@ -6525,7 +6525,7 @@
  },
  {
   "id": "S073",
-  "case": "Zero octets yield no value whatever the Content-Type fields",
+  "case": "Conflicting Content-Type fields are unreadable even at zero octets",
   "rules": [
    "OA31-117",
    "OA31-119"
@@ -6602,8 +6602,8 @@
    }
   ],
   "expected": {
-   "outcome": "success",
-   "code": null,
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.response",
    "valuesJson": []
   }
  },
@@ -10368,6 +10368,257 @@
     "responseDerivedData": false,
     "credentialDerivedData": false
    }
+  }
+ },
+ {
+  "id": "S110",
+  "case": "Empty text is one empty string",
+  "rules": [
+   "OA31-045",
+   "OA31-117",
+   "OA31-119",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "bodyHex": ""
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"\""
+   ]
+  }
+ },
+ {
+  "id": "S111",
+  "case": "Empty octets in Base64 give one empty string",
+  "rules": [
+   "OA31-045",
+   "OA31-117",
+   "OA31-119",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/octet-stream"
+     ]
+    ],
+    "bodyHex": ""
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"\""
+   ]
+  }
+ },
+ {
+  "id": "S112",
+  "case": "A binding can discard an empty string for a false output schema",
+  "rules": [
+   "OA31-045",
+   "OA31-117",
+   "OA31-119",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": false
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "output": "()"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "bodyHex": ""
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": []
   }
  }
 ]

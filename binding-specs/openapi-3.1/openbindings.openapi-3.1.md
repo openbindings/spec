@@ -96,7 +96,7 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | JSONata | jsonata-js at tag v2.2.2, commit `6c7e95fdbf4405a1e741852a7cd8cd985b4305bb`: the program in [`src`](https://github.com/jsonata-js/jsonata/tree/6c7e95fdbf4405a1e741852a7cd8cd985b4305bb/src), published to npm as `jsonata` 2.2.2, with its documentation in [`docs`](https://github.com/jsonata-js/jsonata/tree/6c7e95fdbf4405a1e741852a7cd8cd985b4305bb/docs) and its test suite in [`test/test-suite`](https://github.com/jsonata-js/jsonata/tree/6c7e95fdbf4405a1e741852a7cd8cd985b4305bb/test/test-suite) | String `input`, `output` and `failure` (§8.5) |
 | YAML | [1.2.2](https://yaml.org/spec/1.2.2/) | Description text (§5.2) |
 | JSON | [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259); [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) §3.2.2.2 and §3.2.3 | Values; member order and escapes where octets depend on them (§9.3) |
-| JSON Schema | Draft 2020-12, [Core](https://json-schema.org/draft/2020-12/json-schema-core.html) and [Validation](https://json-schema.org/draft/2020-12/json-schema-validation.html), the dialect OAS §4.8.24 incorporates | Data schemas, Schema Object references, form property schemas |
+| JSON Schema | Draft 2020-12, [Core](https://json-schema.org/draft/2020-12/json-schema-core.html) and [Validation](https://json-schema.org/draft/2020-12/json-schema-validation.html), the OAS [3.1 dialect](https://spec.openapis.org/oas/3.1/dialect/base) of OAS §4.8.24 ([2024-11-10](https://spec.openapis.org/oas/3.1/dialect/2024-11-10)) | Data schemas, Schema Object references, form property schemas |
 | URI | [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986) | `location`, references, target URLs |
 | URI templates | [RFC 6570](https://www.rfc-editor.org/rfc/rfc6570), through OAS Appendix C | Parameter styles |
 | JSON Pointer | [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901), through OAS §4.6 | Reference fragments |
@@ -408,8 +408,9 @@ to the host's destination policy.
 
 **OA31-019 [incorporated]** An OpenAPI reference (a Reference Object or a Path Item `$ref`)
 resolves against the base of the document holding it, and a reference inside a Schema
-Object follows JSON Schema 2020-12: the nearest enclosing `$id`, then the document's base,
-with plain-name fragments naming anchors (OAS §4.6).
+Object follows its effective dialect. Under JSON Schema 2020-12 and the OAS dialects
+in OA31-079, use the nearest enclosing `$id`, then the document's base, with plain-name
+fragments naming anchors (OAS §4.6).
 
 **OA31-020 [pin]** A fragment of an OpenAPI reference into a JSON or YAML resource is a JSON
 Pointer (RFC 6901); OAS §4.6 says SHOULD. A reference that is empty or a fragment alone
@@ -756,6 +757,12 @@ of three forms:
 - **A string.** Its result is the output value; an undefined result is success with no
   value.
 
+For example, an operation with `"output": false` admits no JSON value.
+With `"output": "()"` in the binding data, the JSONata expression returns
+undefined and a readable success completes without a value. A missing operation
+schema imposes no such constraint. Neither the schema nor the expression skips
+the response checks in §10.1.
+
 **OA31-046 [convention]** `failure` applies to the complete final non-2xx responses §10.1 passes to
 it. As an array of response keys in OAS Responses syntax (`"404"`, `"4XX"`), a status
 matching one is success with the value §10.2 reads, none without content; any other
@@ -909,7 +916,7 @@ OA31-006 and OA31-132 use:
 | Unusable | `unusable` | A source, the binding, the target or a declaration it depends on that is unusable, a retrieved source that is not obtained or fails a load gate included, or the lack of any usable security alternative (OA31-100) |
 | Excluded | `excluded` | A request needing what a row of OA31-132 names, whatever the rule applying the row calls it |
 | Cannot be sent | `cannotBeSent` | A condition of this invocation's request: a second input value (OA31-037), the native request, a supplied value, the context, or a string `input` whose evaluation fails as this document states |
-| Not supported | `notSupported` | A refusal OA31-006 permits where no rule requires one: the host's policy and bounds (OA31-112), or an evaluation the implementation fails under OA31-052 |
+| Not supported | `notSupported` | A refusal OA31-006 permits where no rule requires one: an unsupported dialect needed for form inspection (OA31-079), the host's policy and bounds (OA31-112), or an evaluation the implementation fails under OA31-052 |
 
 Where several hold, the class is that of the condition OA31-057 places first, and within one
 step, the condition the step names first. An implementation that tells its host why it refused
@@ -1203,9 +1210,29 @@ set aside, one admitting a single type takes that type's row, and one admitting 
 `null` alone, the last row. `contentEncoding` and, for OA31-078's edition-specific default,
 `format: binary` count when the schema or one it so reaches declares them. An array's items
 are read the same way from the `items` of those schemas, taken together as `allOf` entries.
-A schema so read makes the request body unusable if it admits no type, uses a dialect other
-than OAS's own or JSON Schema 2020-12, or holds `$schema` outside a resource root (JSON
-Schema Core §8.1.1).
+A schema so read makes the request body unusable if it admits no type or holds
+`$schema` outside a resource root (JSON Schema Core §8.1.1).
+
+For each schema resource inspected, its root `$schema` overrides the applicable default.
+Apply the containing OpenAPI document's `jsonSchemaDialect` where it supplies that
+default, otherwise the OAS dialect. Follow the OAS dialect rules also for separate
+documents. A reference selects the target in its own schema environment. The
+description's edition still governs form serialization (OA31-078).
+
+The inspection above applies to JSON Schema Draft 2020-12 and the OAS 3.1 dialect,
+and to explicitly selected OAS 3.2 dialects dated
+[2025-09-17](https://spec.openapis.org/oas/3.2/dialect/2025-09-17) or
+[2026-02-26](https://spec.openapis.org/oas/3.2/dialect/2026-02-26)
+([September vocabulary meta-schema](https://spec.openapis.org/oas/3.2/meta/2025-09-17),
+[February vocabulary meta-schema](https://spec.openapis.org/oas/3.2/meta/2026-02-26)).
+An explicit selection can come from either declaration. Another dialect can be used
+where its semantics determine the facts this inspection needs, including reference
+resolution and the meanings of the keywords inspected. Do not infer those meanings
+from spelling alone or substitute the default for an explicit declaration.
+An implementation that cannot interpret the effective dialect for a needed fact
+refuses before sending (`notSupported`, OA31-006 and OA31-135). This does not establish
+a defect in the description. A malformed declaration or a misplaced `$schema` makes
+only the dependent form unusable (OA31-023).
 
 So `anyOf: [{"type": "string", "pattern": "^password$"}, {"type": "null"}]`, FastAPI's login
 form field, is `text/plain`, as `"type": ["string", "null"]` is, while `{}` and a schema
@@ -1722,9 +1749,14 @@ equal under it are the same request:
 
 ### 10.2 Reading content
 
-**OA31-119 [pin]** A response without content yields no value: a 204, a 304, a response to `HEAD`,
-or zero octets once codings are removed, whatever its `Content-Type`. Content on a 205
-cannot be read; RFC 9110 §15.3.6 forbids it and framing does not prevent it.
+**OA31-119 [pin]** A 204, a 304 and a response to `HEAD` have no content and give
+no body value. An empty 205 also gives no body value. Content on a 205 cannot
+be read (RFC 9110 §15.3.6). For other responses, remove any content codings
+(OA31-120). Zero decoded octets without a `Content-Type` give no body value.
+With a `Content-Type`, apply OA31-121 even to zero decoded octets. Thus an
+empty `text/plain` or `application/octet-stream` representation gives the
+empty string, while an empty `application/json` representation cannot be read.
+The output mapping in §8.4 determines what crosses the caller-facing boundary.
 
 **OA31-120 [pin]** Content codings named in `Content-Encoding` are removed in the reverse of the
 order listed, since RFC 9110 §8.4 lists them in the order applied; content in a coding the
