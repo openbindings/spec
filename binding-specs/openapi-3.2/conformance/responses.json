@@ -2646,5 +2646,259 @@
         "[]"
       ]
     }
+  },
+  {
+    "id": "S32-029",
+    "case": "Explicit anonymous access with a missing scheme keeps a first 401 as an ordinary response",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-124",
+      "OA31-125"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "failure": [
+              "401"
+            ]
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": []
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "{\"message\":\"login\"}"
+      ]
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    },
+    "responses": [
+      {
+        "status": 401,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyHex": "7b226d657373616765223a226c6f67696e227d"
+      }
+    ]
+  },
+  {
+    "id": "S32-030",
+    "case": "Only the explicitly elected scheme can challenge on a first 401 with a resource missing",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-124",
+      "OA31-125"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {},
+                {
+                  "other": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  },
+                  "other": {
+                    "type": "http",
+                    "scheme": "bearer"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "failure": [
+              "401"
+            ]
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": [
+        "auth.key"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "outcome": "contextRequired",
+      "code": "CONTEXT_REQUIRED",
+      "valuesJson": [],
+      "requires": {
+        "securityChoices": [
+          [
+            "auth.key"
+          ]
+        ],
+        "credentialSchemes": [
+          "auth.key"
+        ],
+        "credentialOrigin": "https://api.example",
+        "responseDerivedData": false,
+        "credentialDerivedData": false
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    },
+    "responses": [
+      {
+        "status": 401,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyHex": "7b226d657373616765223a226c6f67696e227d"
+      }
+    ]
   }
 ]

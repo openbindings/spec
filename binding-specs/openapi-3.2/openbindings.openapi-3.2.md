@@ -373,11 +373,43 @@ excluded representation. A range never makes an excluded representation readable
 
 ### 4.5 Security, Paths and servers
 
-**OA32-022 [pin]** Under OA31-022, resolve a Security Requirement key by exact
-component name in the entry document, even if the name looks like a URI. When there
-is no matching name, the URI alternative OAS §4.30 allows is excluded (OA32-026).
-The unresolved key disables only the alternative that uses it. There is no URI
-retrieval for this purpose and no change to OA31-126's context keys.
+**OA32-022 [pin]** Resolve each Security Requirement key first by exact name in
+`components.securitySchemes` of the entry document, even for a requirement in another
+document (OA31-022, OAS §6.3). A matching name wins even if it looks like a URI or
+its declaration is unusable. Otherwise resolve the key as a URI reference to a
+Security Scheme Object from the document containing the requirement (OA32-009,
+OA32-010 and OA31-020). For example, with a component named `auth.key`, use
+`./auth.key` to refer to a separate resource (OAS §4.30).
+
+Use the key as written for election and credentials (OA31-126), including when it
+is a URI reference. Resolving it grants no authority to retrieve a resource or
+send credentials. Acquisition follows §5.3 of the 3.1 document. Credentials remain
+bound to the request's destination origin (OA31-128).
+
+**OA32-033 [convention]** If a scheme in the effective security declaration needs
+a base it lacks or its reference is ambiguous, refuse before sending (`unusable`
+under OA31-135). If the only obstacle to resolving schemes is the unavailability
+of one or more external resources, apply the following rules instead of automatic
+election. These rules do not excuse malformed declarations or waive other
+dependencies of the target.
+
+- Require explicit `security` in context. Its set of keys must match a complete
+  alternative exactly. Every scheme of that alternative must resolve. All matching
+  requirements must agree on the set of scopes or roles for each key, regardless
+  of order. An empty set selects only a declared `{}`. If any of these conditions
+  fails, refuse before sending (`unusable` under OA31-135).
+- Apply the usual checks to the elected alternative. Never substitute another.
+  Check the form of credentials for resolved schemes under OA31-127 even if
+  unelected. Only the elected alternative's credentials can supply a required
+  parameter under OA31-098. An ordinary parameter value still supplies it.
+  Where neither the elected schemes nor another source in OA31-055 can supply
+  it, the request cannot be sent.
+- Ask for missing credentials only for the elected alternative (OA31-130).
+  For a first-request 401, consider only that alternative under OA31-124 and
+  OA31-125. An anonymous election therefore keeps the 401 as an ordinary response.
+
+With every scheme resolved, OA31-097 and OA31-100 continue to apply as modified
+by OA32-023.
 
 **OA32-023 [pin]** An otherwise usable alternative with a `deprecated: true` scheme
 can be elected through explicit context `security`. Skip it in step 3 of OA31-100, the
@@ -432,7 +464,6 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | Optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
 | `querystring` media other than form-urlencoded or JSON. | OA32-014 | A whole-query serialization for the additional media type, including delimiter handling |
-| Security Requirement keys resolved as URIs. | OA32-022 | Credential keys and authorization rules for referenced scheme identities |
 | Credential acquisition through `oauth2MetadataUrl` or the device authorization flow. An already supplied token can still be sent. | OA31-101, OA31-103 and OA31-128 | A separate flow and caller consent contract |
 | Interpretation of XML through `nodeType` and related XML modeling, and schema selection through Discriminator `defaultMapping`. | OA31-056, OA31-073, OA31-121 and OA32-020 | An XML value mapping, or an admitted use that requires discriminator-based schema selection, respectively |
 
@@ -581,20 +612,26 @@ a convention of OpenBindings or of the kind.
 | OA32-019 | incorporated | §4.14.5.1, §4.15.1.2 | Changes OA31-076 to OA31-080 |
 | OA32-020 | pin | §4.15.1.1, §4.24.1, §4.24.4.2, §4.24.7 | Changes OA31-078 and OA31-079. Applies OA31-056, OA31-059, OA31-084 and OA31-085. |
 | OA32-021 | pin | §4.13.1, §4.14.3, §4.14.5, §4.17.1 | Changes OA31-033, OA31-105 and OA31-121. Applies OA31-117. |
-| OA32-022 | pin | §4.1.2.3, §4.30, Appendix G.3 | Changes OA31-022 and OA31-098. Applies OA31-126. |
+| OA32-022 | pin | §4.1.2.2, §4.1.2.3, §4.30, §6.3, Appendix G.3 | Changes OA31-022. Applies OA31-020, OA31-126 and OA31-128. |
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
 | OA32-024 | pin | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
 | OA32-025 | convention | §4.6 | Changes OA31-090 and OA31-130. Applies OA31-023 and OA31-088. |
-| OA32-026 | exclusion | §§4.9.1, 4.12.7, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.30 | Changes OA31-132. Applies OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
+| OA32-026 | exclusion | §§4.9.1, 4.12.7, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.29 | Changes OA31-132. Applies OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
 | OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024 and OA31-027. |
 | OA32-028 | pin | §4.17.1 | Changes OA31-023 and OA31-105. Applies OA31-118 and OA31-121. |
 | OA32-029 | incorporated | §4.14.5.1 and §4.15.4 | Applies OA31-023, OA31-073 and OA31-078 without a required schema |
 | OA32-030 | pin | §4.14.5.1 and §4.15.1.1 | Changes OA31-059 and OA31-076 to OA31-080. Applies OA31-061 and OA31-081. |
 | OA32-031 | pin | §§4.12.2.2, 4.12.3, 4.12.6, 4.14.5.1 and 4.15.1.2 | Changes OA31-058, OA31-059, OA31-061, OA31-070, OA31-076 and OA31-077. Applies OA31-023. |
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
+| OA32-033 | convention | §4.30 and §6.3 | Changes OA31-023, OA31-097, OA31-098, OA31-100, OA31-124, OA31-125 and OA31-130. Applies OA31-055, OA31-127, OA31-128 and OA31-135. |
 
 ## 14. Realization through the project's interfaces (informative)
 
 Pull keeps a member that no form can carry under OA32-030 in the offered
 operation, discloses that a supplied value cannot be sent and writes no
 `arrayFormat` entry for it.
+
+A host can supply `{"security":["auth.key"]}` in the context for this binding,
+with a credential for the destination origin, as in Q32-163. It can do this
+without exposing the service's security scheme to the application. The operation
+and its input are the same when the host elects anonymous access in Q32-164.
