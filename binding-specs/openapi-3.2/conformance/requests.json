@@ -3634,12 +3634,14 @@
   },
   {
     "id": "Q32-037",
-    "case": "A key without a component match does not retrieve a scheme by URI",
+    "case": "A relative security key with no matching component or public base cannot silently select anonymous access",
     "rules": [
       "OA32-022",
-      "OA32-026",
-      "OA31-098",
-      "OA31-100"
+      "OA32-033",
+      "OA32-009",
+      "OA31-020",
+      "OA31-100",
+      "OA31-135"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -3705,27 +3707,13 @@
     },
     "resourceReads": [],
     "expected": {
-      "operationRequests": [
-        {
-          "method": "GET",
-          "targetUri": "https://api.example/items",
-          "headers": [
-            [
-              "Host",
-              "api.example"
-            ],
-            [
-              "User-Agent",
-              "Corpus/1"
-            ],
-            [
-              "Accept-Encoding",
-              "identity"
-            ]
-          ],
-          "bodyHex": ""
-        }
-      ]
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
     }
   },
   {
@@ -16319,6 +16307,2499 @@
           "bodyHex": ""
         }
       ]
+    }
+  },
+  {
+    "id": "Q32-163",
+    "case": "Only an explicit choice can use the local key when another scheme resource is unavailable",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-098"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": [
+        "auth.key"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-Key",
+              "secret"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-164",
+    "case": "An explicit empty choice selects the declared anonymous alternative despite an unavailable scheme",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-096"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": []
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-165",
+    "case": "A local credential alone elects nothing when another scheme resource is unavailable",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      }
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-166",
+    "case": "An unavailable elected scheme cannot fall back to a local scheme or anonymous access",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-098"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": [
+        "auth.json#/components/securitySchemes/key"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-167",
+    "case": "Electing a conjunction requires both the available and the unavailable scheme",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-098"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.key": [],
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": [
+        "auth.key",
+        "auth.json#/components/securitySchemes/key"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-168",
+    "case": "An explicit empty choice cannot create anonymous access",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-096"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": []
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-169",
+    "case": "The same security keys with different roles do not identify a single requirement when an alternative is unavailable",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-097"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": [
+                    "read"
+                  ]
+                },
+                {
+                  "auth.key": [
+                    "write"
+                  ]
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": [
+        "auth.key"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-170",
+    "case": "Reordered equivalent role sets still identify a single requirement",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-097"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": [
+                    "read",
+                    "audit"
+                  ]
+                },
+                {
+                  "auth.key": [
+                    "audit",
+                    "read"
+                  ]
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": [
+        "auth.key"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-Key",
+              "secret"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-171",
+    "case": "A required parameter cannot draw a credential from an unelected alternative when a scheme is unavailable",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-055",
+      "OA31-098"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "X-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": []
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-172",
+    "case": "An ordinary parameter value remains usable under explicit anonymous access with a scheme unavailable",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-055",
+      "OA31-098"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "X-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"header\":{\"X-Key\":\"input-value\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": []
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-Key",
+              "input-value"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-173",
+    "case": "An explicit election still needs the selected credential at the actual destination",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-128",
+      "OA31-130"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://elsewhere.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": [
+        "auth.key"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
+            [
+              "auth.key"
+            ]
+          ],
+          "credentialSchemes": [
+            "auth.key"
+          ],
+          "credentialOrigin": "https://api.example"
+        }
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-174",
+    "case": "An unavailable external target of a component reference affects only an unelected alternative",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-022",
+      "OA31-098"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "remote": []
+                },
+                {
+                  "auth.key": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  },
+                  "remote": {
+                    "$ref": "auth.json#/components/securitySchemes/key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": [
+        "auth.key"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-Key",
+              "secret"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-175",
+    "case": "A relative URI selects a scheme against the description base using the original key in context",
+    "rules": [
+      "OA32-022",
+      "OA31-100",
+      "OA32-009",
+      "OA32-010",
+      "OA31-126",
+      "OA31-128"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.json#/components/securitySchemes/key": "token"
+        }
+      },
+      "security": [
+        "auth.json#/components/securitySchemes/key"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Authorization",
+              "Bearer token"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyHex": "7b226f70656e617069223a22332e322e31222c22696e666f223a7b227469746c65223a225365637572697479222c2276657273696f6e223a2231227d2c227061746873223a7b7d2c22636f6d706f6e656e7473223a7b227365637572697479536368656d6573223a7b226b6579223a7b2274797065223a2268747470222c22736368656d65223a22626561726572227d7d7d7d"
+      }
+    }
+  },
+  {
+    "id": "Q32-176",
+    "case": "A fragment-only security reference resolves within the embedded description",
+    "rules": [
+      "OA32-022",
+      "OA31-100",
+      "OA31-020",
+      "OA31-126"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "#/components/securitySchemes/key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "key": {
+                    "type": "http",
+                    "scheme": "bearer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "#/components/securitySchemes/key": "token"
+        }
+      }
+    },
+    "resourceReads": [],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Authorization",
+              "Bearer token"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-177",
+    "case": "A name in a referenced Path Item resolves in the entry document despite a matching name in the second document",
+    "rules": [
+      "OA32-022",
+      "OA31-100",
+      "OA31-022",
+      "OA31-020",
+      "OA31-096"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "$ref": "parts/path.json#/components/pathItems/items"
+                }
+              },
+              "security": [
+                {
+                  "auth.key": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": [
+        "auth.key"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/parts/path.json"
+    ],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-Key",
+              "secret"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    },
+    "resources": {
+      "https://docs.example/parts/path.json": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyHex": "7b226f70656e617069223a22332e322e31222c22696e666f223a7b227469746c65223a225365637572697479222c2276657273696f6e223a2231227d2c227061746873223a7b7d2c22636f6d706f6e656e7473223a7b227365637572697479536368656d6573223a7b22617574682e6b6579223a7b2274797065223a2268747470222c22736368656d65223a22626561726572227d7d2c22706174684974656d73223a7b226974656d73223a7b22676574223a7b227365637572697479223a5b7b22617574682e6b6579223a5b5d7d5d7d7d7d7d7d"
+      }
+    }
+  },
+  {
+    "id": "Q32-178",
+    "case": "A fragment key in a referenced Path Item resolves in its own document",
+    "rules": [
+      "OA32-022",
+      "OA31-100",
+      "OA31-022",
+      "OA31-020",
+      "OA31-096"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "$ref": "parts/path.json#/components/pathItems/items"
+                }
+              },
+              "security": [
+                {
+                  "auth.key": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "#/components/securitySchemes/auth.key": "token"
+        }
+      },
+      "security": [
+        "#/components/securitySchemes/auth.key"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/parts/path.json"
+    ],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Authorization",
+              "Bearer token"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    },
+    "resources": {
+      "https://docs.example/parts/path.json": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyHex": "7b226f70656e617069223a22332e322e31222c22696e666f223a7b227469746c65223a225365637572697479222c2276657273696f6e223a2231227d2c227061746873223a7b7d2c22636f6d706f6e656e7473223a7b227365637572697479536368656d6573223a7b22617574682e6b6579223a7b2274797065223a2268747470222c22736368656d65223a22626561726572227d7d2c22706174684974656d73223a7b226974656d73223a7b22676574223a7b227365637572697479223a5b7b22232f636f6d706f6e656e74732f7365637572697479536368656d65732f617574682e6b6579223a5b5d7d5d7d7d7d7d7d"
+      }
+    }
+  },
+  {
+    "id": "Q32-179",
+    "case": "Host refusal to provide an unselected scheme grants no authority to retrieve it",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-017"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      },
+      "security": [
+        "auth.key"
+      ]
+    },
+    "resourceReads": [],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-Key",
+              "secret"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyHex": "7b226f70656e617069223a22332e322e31222c22696e666f223a7b227469746c65223a225365637572697479222c2276657273696f6e223a2231227d2c227061746873223a7b7d2c22636f6d706f6e656e7473223a7b227365637572697479536368656d6573223a7b226b6579223a7b2274797065223a2268747470222c22736368656d65223a22626561726572227d7d7d7d"
+      }
+    },
+    "host": {
+      "deniedResolvedUrls": [
+        "https://docs.example/auth.json"
+      ]
+    }
+  },
+  {
+    "id": "Q32-180",
+    "case": "An implicit election still works with all scheme resources available",
+    "rules": [
+      "OA32-022",
+      "OA31-100",
+      "OA31-097"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      }
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-Key",
+              "secret"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyHex": "7b226f70656e617069223a22332e322e31222c22696e666f223a7b227469746c65223a225365637572697479222c2276657273696f6e223a2231227d2c227061746873223a7b7d2c22636f6d706f6e656e7473223a7b227365637572697479536368656d6573223a7b226b6579223a7b2274797065223a2268747470222c22736368656d65223a22626561726572227d7d7d7d"
+      }
+    }
+  },
+  {
+    "id": "Q32-181",
+    "case": "An explicit OpenID Connect name cannot disambiguate different scopes when a scheme is unavailable",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-097",
+      "OA31-101"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "oid": [
+                    "openid",
+                    "items:read"
+                  ]
+                },
+                {
+                  "oid": [
+                    "openid",
+                    "items:write"
+                  ]
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "oid": {
+                    "type": "openIdConnect",
+                    "openIdConnectUrl": "https://id.example/.well-known/openid-configuration"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "oid": "token"
+        }
+      },
+      "security": [
+        "oid"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-182",
+    "case": "Reordered OpenID Connect scopes identify one choice despite an unavailable scheme",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-097",
+      "OA31-101"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "oid": [
+                    "openid",
+                    "items:read"
+                  ]
+                },
+                {
+                  "oid": [
+                    "items:read",
+                    "openid"
+                  ]
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "oid": {
+                    "type": "openIdConnect",
+                    "openIdConnectUrl": "https://id.example/.well-known/openid-configuration"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "oid": "token"
+        }
+      },
+      "security": [
+        "oid"
+      ]
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Authorization",
+              "Bearer token"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-183",
+    "case": "An explicit anonymous election still refuses a mistyped credential for a resolved bearer scheme",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-100",
+      "OA31-127"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "http",
+                    "scheme": "bearer"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": 7
+        }
+      },
+      "security": []
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
     }
   }
 ]
