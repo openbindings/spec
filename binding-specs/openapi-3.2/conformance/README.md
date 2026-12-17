@@ -18,17 +18,73 @@ text governs each vector.
 | Q392 | The form sends indexed names for `items`. | A named array member applies its encoding to each item. The 3.1 entry makes the 3.2 binding unusable. Without it, omitting the member permits the call and supplying it refuses the request (Q32-138 to Q32-140). |
 | S010 | A complete `text/event-stream` 200 response succeeds with its whole body as one string. | The response is unreadable and completes unsuccessfully with `openbindings.openapi.response` (OA32-021, OA32-026). See S32-008. |
 | S075 | A complete `multipart/mixed` 200 response succeeds with its body as one Base64 string. | The response is unreadable and completes unsuccessfully with `openbindings.openapi.response` (OA32-021, OA32-026). See S32-009. |
-| S105 | Without `responseMedia`, a complete NDJSON 200 yields the body as Base64. | The response yields one ordered array under OA32-021 (S32-026). |
+| S105 | Without `responseMedia`, a complete NDJSON 200 yields the body as Base64. | The response yields one singleton array per record, in order, under OA32-034 (S32-026). |
 
 | File | Contents |
 | --- | --- |
 | [requests.json](requests.json) | 183 complete invocations with exact request expectations or no-send outcomes |
-| [responses.json](responses.json) | 30 complete invocations with scripted responses and expected outputs and outcomes |
-| [format.json](format.json) | Counts and the incorporated vector format |
+| [responses.json](responses.json) | 39 complete invocations with scripted responses and expected outputs and outcomes |
+| [format.json](format.json) | Counts, the incorporated vector format and its sequence extension |
 
 Run the vectors as the incorporated format describes. Q32-001, Q32-002 and S32-001
-exercise the ordinary examples. Rules with no vectors concern the candidate's
-presentation, citations or authorities.
+exercise the ordinary examples. OA32-001 and OA32-004 to OA32-006 have no vectors
+and concern the candidate's presentation, citations or authorities. OA32-035 and
+OA32-036 have no vectors either. The informative
+[sequence value examples](sequence-values.md) illustrate them.
+
+## Sequence records
+
+OA32-034 changes how a 2xx JSON Lines, NDJSON or JSON text sequence response
+is read. Each logical record is mapped on its own and yields at most one value.
+Unmapped, that value is the singleton array holding the record. No value gathers
+the records of a 2xx sequence. A sequence with zero records yields no value. An
+`output` member map or string applies to each singleton separately, with the
+response's `$status` and `$headers`. The end of the content adds no evaluation.
+It can end a last JSON Lines or JSON text sequence record, which is then mapped
+like any other. `application/json` content, including an array,
+stays one value. A `failure` mapping on a non-2xx response still sees all
+records as one array.
+
+Where the transport gives incremental access to the content, each record is
+mapped once framing ends it, without waiting for later
+records or end of stream. A host whose transport presents only complete content
+still maps each record individually. The vectors script complete responses and
+check the values, their order and the terminal outcome. They assert nothing
+about when the server sent a record or when the host received it.
+
+A malformed record or a failed evaluation after valid records keeps the values
+already emitted, then completes with `openbindings.openapi.response`. The
+failure requires no value for a record the transport did not make available. In
+these vectors every record before the failing one is available, so its value is
+expected.
+
+The earlier candidate reading, now withdrawn, produced one array of every record
+for a 2xx sequence. No vector asserts that reading. These vectors changed:
+
+| Vector | Earlier candidate expectation, withdrawn | Current expectation |
+| --- | --- | --- |
+| S32-004 | `[1,2]` | `[1]`, then `[2]` |
+| S32-026 | `[{"a":1},{"a":2}]` | `[{"a":1}]`, then `[{"a":2}]` |
+| S32-028 | `[]` | No value |
+| S32-005, S32-006, S32-007 | One array of all records | One singleton array per record. Each has one record, so the value is the same. It is not evidence for the earlier reading. |
+
+S32-012 and S32-013 keep their expectations and now cite OA32-034 for its limits.
+These vectors were added:
+
+| Vector | Shows |
+| --- | --- |
+| S32-031 | `$sum(n)` gives `2` then `5`, not one `7` |
+| S32-032 | An empty sequence under `$count($)` gives no value, not `0` |
+| S32-033 | A malformed tail keeps `[{"a":1}]`, then fails |
+| S32-034 | An evaluation failing on the second record keeps `2`, then fails |
+| S32-035 | `$` returns each singleton unchanged, including `[[2]]` and `[null]` |
+| S32-036 | A member map with a `header` entry applies to each singleton |
+| S32-037 | A string sees each singleton with `$status` and `$headers`. `$count($)` is 1 for each record. |
+| S32-038, S32-039 | String and array `failure` on a non-2xx sequence see one array of all records |
+
+[format.json](format.json) records the corpus extension. A non-success outcome
+with non-empty `valuesJson` means those values were produced, in order, before
+that terminal. Every 3.1 failure vector has no values.
 
 ## Candidate rules
 
@@ -54,7 +110,7 @@ presentation, citations or authorities.
 | OA32-018 | incorporated | Q32-020, Q32-029 |
 | OA32-019 | incorporated | Q32-029, Q32-034, Q32-053, Q32-059, Q32-060, Q32-061, Q32-068, Q32-072, Q32-100, Q32-107, Q32-108, Q32-110, Q32-118, Q32-119, Q32-125, Q32-134, Q32-135, Q32-138, Q32-139 |
 | OA32-020 | pin | Q32-029, Q32-035, Q32-072, Q32-073, Q32-074, Q32-088, Q32-089, Q32-109, Q32-110, Q32-113, Q32-114, Q32-118, Q32-119, Q32-145, Q32-146, Q32-147, Q32-148, Q32-151, Q32-152, Q32-153, Q32-155, Q32-156, Q32-157, Q32-158, Q32-159 |
-| OA32-021 | pin | Q32-031, Q32-032, Q32-033, Q32-048, Q32-069, Q32-070, Q32-071, Q32-087, Q32-096, Q32-116, Q32-117, Q32-120, Q32-121, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-010, S32-011, S32-012, S32-016, S32-026, S32-028 |
+| OA32-021 | pin | Q32-031, Q32-032, Q32-033, Q32-048, Q32-069, Q32-070, Q32-071, Q32-087, Q32-096, Q32-116, Q32-117, Q32-120, Q32-121, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-010, S32-011, S32-012, S32-016, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039 |
 | OA32-022 | pin | Q32-036, Q32-037, Q32-163, Q32-164, Q32-165, Q32-166, Q32-167, Q32-168, Q32-169, Q32-170, Q32-171, Q32-172, Q32-173, Q32-174, Q32-175, Q32-176, Q32-177, Q32-178, Q32-179, Q32-180, Q32-181, Q32-182, Q32-183, S32-029, S32-030 |
 | OA32-023 | pin | Q32-038, Q32-039, Q32-040, Q32-143, S32-020 |
 | OA32-024 | pin | Q32-042, Q32-043, Q32-092, Q32-137 |
@@ -67,6 +123,9 @@ presentation, citations or authorities.
 | OA32-031 | pin | Q32-050, Q32-051, Q32-052, Q32-053, Q32-054, Q32-084, Q32-085, Q32-086, Q32-107, Q32-108, Q32-150 |
 | OA32-032 | incorporated | Q32-055, Q32-056, Q32-057, Q32-058, S32-019, S32-024 |
 | OA32-033 | convention | Q32-037, Q32-163, Q32-164, Q32-165, Q32-166, Q32-167, Q32-168, Q32-169, Q32-170, Q32-171, Q32-172, Q32-173, Q32-174, Q32-179, Q32-181, Q32-182, Q32-183, S32-029, S32-030 |
+| OA32-034 | convention | S32-004, S32-005, S32-006, S32-007, S32-012, S32-013, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039 |
+| OA32-035 | convention | None |
+| OA32-036 | convention | None |
 
 ## Incorporated rules
 
@@ -93,10 +152,11 @@ presentation, citations or authorities.
 | OA31-038 | S32-021 |
 | OA31-040 | S32-003, S32-025 |
 | OA31-043 | Q32-001, Q32-002, S32-001 |
-| OA31-045 | S32-017, S32-028 |
-| OA31-046 | Q32-116, S32-002, S32-003, S32-012, S32-020, S32-023 |
-| OA31-047 | S32-014, S32-017 |
-| OA31-048 | S32-014 |
+| OA31-045 | S32-017, S32-028, S32-031, S32-032, S32-034, S32-035, S32-036, S32-037 |
+| OA31-046 | Q32-116, S32-002, S32-003, S32-012, S32-020, S32-023, S32-038, S32-039 |
+| OA31-047 | S32-014, S32-017, S32-031, S32-034, S32-035, S32-037 |
+| OA31-048 | S32-014, S32-037 |
+| OA31-052 | S32-034 |
 | OA31-053 | Q32-020, Q32-160, Q32-161, Q32-162 |
 | OA31-055 | Q32-012, Q32-021, Q32-066, Q32-067, Q32-082, Q32-103, Q32-133, Q32-136, Q32-171, Q32-172 |
 | OA31-056 | Q32-035, Q32-049 |
@@ -138,11 +198,11 @@ presentation, citations or authorities.
 | OA31-113 | Q32-013, Q32-097 |
 | OA31-114 | Q32-013, Q32-097 |
 | OA31-116 | Q32-002, Q32-129 |
-| OA31-117 | S32-001, S32-002, S32-003, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-011, S32-012, S32-025, S32-026, S32-027, S32-028 |
+| OA31-117 | S32-001, S32-002, S32-003, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-011, S32-012, S32-025, S32-026, S32-027, S32-028, S32-031, S32-032, S32-033, S32-034, S32-038, S32-039 |
 | OA31-118 | S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024 |
-| OA31-119 | S32-010, S32-028 |
+| OA31-119 | S32-010, S32-028, S32-032 |
 | OA31-121 | S32-001, S32-002, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-013, S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024, S32-026, S32-028 |
-| OA31-123 | S32-012, S32-014 |
+| OA31-123 | S32-012, S32-014, S32-031, S32-035, S32-036, S32-037, S32-038 |
 | OA31-124 | S32-020, S32-021, S32-029, S32-030 |
 | OA31-125 | S32-020, S32-029, S32-030 |
 | OA31-126 | Q32-106, Q32-122, Q32-175, Q32-176 |
