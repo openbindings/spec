@@ -551,9 +551,10 @@
   },
   {
     "id": "S32-004",
-    "case": "A complete application/jsonl final response yields one ordered array",
+    "case": "A complete application/jsonl final response yields one singleton array per line, in order",
     "rules": [
       "OA32-021",
+      "OA32-034",
       "OA31-037",
       "OA31-117",
       "OA31-121"
@@ -623,15 +624,17 @@
       "outcome": "success",
       "code": null,
       "valuesJson": [
-        "[1,2]"
+        "[1]",
+        "[2]"
       ]
     }
   },
   {
     "id": "S32-005",
-    "case": "A complete application/x-ndjson final response yields one ordered array",
+    "case": "A complete application/x-ndjson final response yields one singleton array for its one record",
     "rules": [
       "OA32-021",
+      "OA32-034",
       "OA31-037",
       "OA31-117",
       "OA31-121"
@@ -707,9 +710,10 @@
   },
   {
     "id": "S32-006",
-    "case": "A complete application/json-seq final response yields one ordered array",
+    "case": "A complete application/json-seq final response yields one singleton array for its one record",
     "rules": [
       "OA32-021",
+      "OA32-034",
       "OA31-037",
       "OA31-117",
       "OA31-121"
@@ -785,9 +789,10 @@
   },
   {
     "id": "S32-007",
-    "case": "A complete application/geo+json-seq final response yields one ordered array",
+    "case": "A complete application/geo+json-seq final response yields one singleton array for its one record",
     "rules": [
       "OA32-021",
+      "OA32-034",
       "OA31-037",
       "OA31-117",
       "OA31-121"
@@ -1172,6 +1177,7 @@
     "case": "A string failure sees the complete sequence as one array",
     "rules": [
       "OA32-021",
+      "OA32-034",
       "OA31-046",
       "OA31-117",
       "OA31-123"
@@ -1252,6 +1258,7 @@
     "rules": [
       "OA32-003",
       "OA32-026",
+      "OA32-034",
       "OA31-037",
       "OA31-121"
     ],
@@ -2387,9 +2394,10 @@
   },
   {
     "id": "S32-026",
-    "case": "Without responseMedia, a complete NDJSON response yields one ordered array",
+    "case": "Without responseMedia, a complete NDJSON response yields one singleton array per record, in order",
     "rules": [
       "OA32-021",
+      "OA32-034",
       "OA31-117",
       "OA31-121"
     ],
@@ -2476,7 +2484,8 @@
       "outcome": "success",
       "code": null,
       "valuesJson": [
-        "[{\"a\":1},{\"a\":2}]"
+        "[{\"a\":1}]",
+        "[{\"a\":2}]"
       ]
     },
     "expectedRequestsSent": 1
@@ -2570,13 +2579,14 @@
   },
   {
     "id": "S32-028",
-    "case": "A complete empty JSON text sequence yields one empty array",
+    "case": "A complete empty JSON text sequence yields no value",
     "rules": [
       "OA31-045",
       "OA31-117",
       "OA31-119",
       "OA31-121",
-      "OA32-021"
+      "OA32-021",
+      "OA32-034"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -2642,9 +2652,7 @@
     "expected": {
       "outcome": "success",
       "code": null,
-      "valuesJson": [
-        "[]"
-      ]
+      "valuesJson": []
     }
   },
   {
@@ -2900,5 +2908,737 @@
         "bodyHex": "7b226d657373616765223a226c6f67696e227d"
       }
     ]
+  },
+  {
+    "id": "S32-031",
+    "case": "A string output applies to each JSON Lines record's singleton array, giving 2 then 5 rather than one sum of 7",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-045",
+      "OA31-047",
+      "OA31-117",
+      "OA31-123"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "output": "$sum(n)"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/jsonl"
+          ]
+        ],
+        "bodyHex": "7b226e223a327d0a7b226e223a357d0a"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "2",
+        "5"
+      ]
+    }
+  },
+  {
+    "id": "S32-032",
+    "case": "An empty JSON Lines response yields no value, and $count($) is not evaluated at end of stream",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-045",
+      "OA31-117",
+      "OA31-119"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "output": "$count($)"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/jsonl"
+          ]
+        ],
+        "bodyHex": ""
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": []
+    }
+  },
+  {
+    "id": "S32-033",
+    "case": "A malformed NDJSON record after a valid one keeps the earlier value and then fails",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/x-ndjson"
+          ]
+        ],
+        "bodyHex": "7b2261223a317d0a7b2261220a"
+      }
+    ],
+    "expected": {
+      "outcome": "unsuccessful",
+      "code": "openbindings.openapi.response",
+      "valuesJson": [
+        "[{\"a\":1}]"
+      ]
+    }
+  },
+  {
+    "id": "S32-034",
+    "case": "An output evaluation that fails on a later JSON Lines record keeps the earlier value and then fails",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-045",
+      "OA31-047",
+      "OA31-052",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "output": "$sum(n)"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/jsonl"
+          ]
+        ],
+        "bodyHex": "7b226e223a327d0a7b226e223a2278227d0a"
+      }
+    ],
+    "expected": {
+      "outcome": "unsuccessful",
+      "code": "openbindings.openapi.response",
+      "valuesJson": [
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "S32-035",
+    "case": "An identity output gives each JSON text sequence record's singleton array unchanged",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-045",
+      "OA31-047",
+      "OA31-123"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "output": "$"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json-seq"
+          ]
+        ],
+        "bodyHex": "1e7b2261223a317d0a1e5b325d0a1e6e756c6c0a"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[{\"a\":1}]",
+        "[[2]]",
+        "[null]"
+      ]
+    }
+  },
+  {
+    "id": "S32-036",
+    "case": "An output member map applies to each JSON Lines singleton with the response's header",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-045",
+      "OA31-123"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "output": {
+              "body": "items",
+              "header": {
+                "X-Page": "page"
+              }
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/jsonl"
+          ],
+          [
+            "X-Page",
+            "7"
+          ]
+        ],
+        "bodyHex": "7b226964223a317d0a7b226964223a327d0a"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "{\"items\":[{\"id\":1}],\"page\":\"7\"}",
+        "{\"items\":[{\"id\":2}],\"page\":\"7\"}"
+      ]
+    }
+  },
+  {
+    "id": "S32-037",
+    "case": "A string output sees each NDJSON singleton with the same $status and $headers",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-045",
+      "OA31-047",
+      "OA31-048",
+      "OA31-123"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "output": "{\"a\": a, \"n\": $count($), \"status\": $status, \"type\": $headers.\"content-type\"}"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/x-ndjson"
+          ]
+        ],
+        "bodyHex": "7b2261223a317d0a7b2261223a327d0a"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "{\"a\":1,\"n\":1,\"status\":200,\"type\":\"application/x-ndjson\"}",
+        "{\"a\":2,\"n\":1,\"status\":200,\"type\":\"application/x-ndjson\"}"
+      ]
+    }
+  },
+  {
+    "id": "S32-038",
+    "case": "A string failure on a non-2xx JSON Lines response sees every record as one array",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-046",
+      "OA31-117",
+      "OA31-123"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "failure": "{\"code\": $status, \"body\": $}"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 422,
+        "headers": [
+          [
+            "Content-Type",
+            "application/jsonl"
+          ]
+        ],
+        "bodyHex": "310a320a"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "{\"code\":422,\"body\":[1,2]}"
+      ]
+    }
+  },
+  {
+    "id": "S32-039",
+    "case": "An array failure listing a non-2xx NDJSON response yields every record as one array",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-046",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "failure": [
+              "404"
+            ]
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 404,
+        "headers": [
+          [
+            "Content-Type",
+            "application/x-ndjson"
+          ]
+        ],
+        "bodyHex": "7b2261223a317d0a7b2261223a327d0a"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[{\"a\":1},{\"a\":2}]"
+      ]
+    }
   }
 ]

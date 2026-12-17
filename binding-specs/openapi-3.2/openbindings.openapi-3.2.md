@@ -34,8 +34,10 @@ such as "§9.4" names a section of the 3.1 document.
 
 **OA32-004 [convention]** Every normative paragraph of this document carries an
 `OA32-NNN` identifier and one of OA31-004's provenance labels. The overview, §4.7
-and examples are informative. So is the [delta corpus](conformance/README.md), which
-tags vectors with rules from both documents. Where it and this text differ, the text governs.
+and examples are informative. So are the [delta corpus](conformance/README.md), which
+tags vectors with rules from both documents, and the companion
+[sequence value examples](conformance/sequence-values.md). Where either and this text
+differ, the text governs.
 
 **OA32-005 [convention]** Each authority is incorporated at one edition as OA31-008 sets
 out, and "OAS §x" in this document cites OAS 3.2.1.
@@ -88,8 +90,13 @@ exchange with an OpenAPI 3.2 description. The new targets use `method: "query"` 
 `query` and `additionalMethod` for an exact key of `additionalOperations`. The
 `querystring` slot supplies the whole query as a form object or JSON value. The source's `location`
 still says where a document was obtained. A `$self` can give that document a different
-identity and reference base. The invocation still yields at most one value, after the
-complete final response, as in the 3.1 document's §7.
+identity and reference base. Except for a final 2xx in a JSON sequence format, the
+invocation still yields at most one value, after the complete final response, as in the
+3.1 document's §7. For such a 2xx, `output` sees one singleton array per record, never
+the whole sequence, in order, each as framing ends its record, and gives at most one
+value for each. Values already emitted stand if the response later
+fails (§4.8). A non-2xx that `failure` reads still sees the complete sequence as one
+ordered array, `[]` for zero records.
 
 ## 4. Differences
 
@@ -342,32 +349,41 @@ comparison to all well-formed keys, including keys with unusable or excluded val
 For a sole malformed key, explicit `media` selects that entry under OA31-033.
 In either case the selected representation must be usable under this kind.
 Do not fall back to a less specific key.
-When OA31-119 and OA31-120 give a complete response representation in one
-of the JSON sequence formats below, read it as one ordered array of all its
-items (OAS §§4.14.3.1 and 4.14.3.1.1). Zero decoded octets give an empty array.
-Absence of content still gives no body value. Compare media essences without
-parameters, ignoring ASCII case. Read each item as one UTF-8 JSON text under
-OA31-122, without a byte order mark.
+When OA31-119 and OA31-120 give final response content in one of the JSON
+sequence formats below, frame it into records, the items OAS models as one
+ordered array (OAS §§4.14.3.1 and 4.14.3.1.1). For a final 2xx, OA32-034 maps
+each record on its own, giving at most one value per record, and never merges them. For a non-2xx that `failure` reads,
+the content's one value is that ordered array of all its records, `[]` for zero
+records, and OA31-046 and steps 4 and 5 of OA31-117 apply unchanged.
+Zero decoded octets frame no records. A response without content under OA31-119
+frames none either. It is not a sequence, gives no body value and leaves `$`
+undefined. Compare media essences without parameters,
+ignoring ASCII case. Read each record as one UTF-8 JSON text under OA31-122,
+without a byte order mark.
 
 - For `application/jsonl` ([JSON Lines](https://jsonlines.org/)), each line
-  holds one item. Separate lines by LF. The last LF is optional.
+  holds one record. Separate lines by LF. The last LF is optional. A record
+  ends at its LF, or at the end of complete content for a last line without one.
 - For `application/x-ndjson` ([NDJSON §3](https://github.com/ndjson/ndjson-spec)),
-  each item ends with LF or CR LF and contains neither CR nor LF.
+  each record ends with LF or CR LF and contains neither CR nor LF.
   Neither line format admits a blank line.
 - For `application/json-seq` and subtypes ending in `+json-seq`, use the
   parser framing in [RFC 7464 §§2.1 and 2.4](https://www.rfc-editor.org/rfc/rfc7464#section-2.1).
-  One or more RS octets precede each item. A number, boolean or null requires
-  trailing JSON whitespace. A final RS without an item is incomplete.
+  One or more RS octets precede each record. A record ends at the next RS or
+  at the end of complete content. A number, boolean or null requires trailing
+  JSON whitespace. A final RS without a record is incomplete.
 
-A malformed or incomplete item makes the complete representation unreadable
-under OA31-117. Never skip a bad record or emit an item prefix. Apply an output
-or failure mapping once to the response view (OA31-123). Where schemas are
-projected, `schema` describes the complete array and `itemSchema` independently
-describes each item. Neither changes how the response is decoded (OA31-118).
+Complete content is content whose exchange completes (OA31-117). A record that
+is malformed, or incomplete when complete content ends, cannot be read under
+OA31-117. Never skip a bad record or read a prefix of its octets as a value.
+In a non-2xx such a record leaves the whole content unread. In a final 2xx,
+OA32-034 governs the values of records framed before it. Framing never depends
+on the description. Neither `schema` nor `itemSchema` changes how the response
+is read (OA31-118), and OA32-036 keeps their contracts apart.
 Other representations in the sequential-media exclusion are unreadable
 under OA31-117, even if undeclared.
 Other received types follow OA31-118 and OA31-121, with no framing inferred from
-`itemSchema`. A string `failure` can still run on an undefined body as OA31-117 specifies.
+`itemSchema`.
 For OA31-105, omit an excluded media key from `Accept` when the key itself fixes an
 excluded representation. A range never makes an excluded representation readable.
 
@@ -455,7 +471,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 
 | Excluded | Applied by | Reopened by |
 | --- | --- | --- |
-| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-021 admits complete response representations in the JSON-based sequence formats listed there. OA32-030 admits a nested mixed part in a named form. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA31-063, OA31-073 and OA31-121 | For complete event streams and mixed multipart bodies, define framing and item handling. For item delivery, define an OpenBindings contract for cardinality, completion, cancellation and late failure. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 supplies the `itemSchema` named in the old reopen condition. |
+| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. Request, parameter and header content in those formats stays excluded. OA32-030 admits a nested mixed part in a named form. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA32-035, OA31-063, OA31-073 and OA31-121 | For event streams and mixed multipart bodies in responses, define framing and the correspondence of events or parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. For sequential request content, a demonstrated need together with a correspondence of input values to records, which OA31-037's single input value cannot carry. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 supplies the `itemSchema` named in the old reopen condition. |
 | Top-level multipart requests other than named `multipart/form-data`, including positional form-data (an array value, an array-only schema or positional Encoding). | OA32-021 and OA31-073 | Admit positional input arrays and choose how callers select or decline each part's media and headers. OAS §4.14.5.2 already supplies part order and identity. |
 | Tunnels (`CONNECT`) and protocol switching. | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
 | Nested Encoding beyond OA32-030, including other first-level formats and all additional levels. | OA32-019 and OA32-030 | Defined nested multipart and positional carriage for the remaining required first-level formats (OAS §4.15.2). Deeper nesting is optional. |
@@ -583,6 +599,140 @@ exposes allowed received field lines without interpreting Link and omits Set-Coo
   The added metadata, registries, syntax examples and schema validation guidance add
   no operation behavior here. JSON Schema remains based on Draft 2020-12.
 
+### 4.8 Sequence values, mappings and lifetimes
+
+**OA32-034 [convention]** For a final 2xx whose content OA32-021 frames as a JSON
+sequence, `output` applies to one response view per record, in record order. The view's
+`$` is a singleton array holding that record's JSON value, and its `$status` and
+`$headers` are those of the final response, the same for every record (OA31-123).
+Records are never merged into one view or value, and never split, reordered or
+deduplicated. Zero records give no view. Every other final 2xx gives exactly one view
+under OA31-123, its `$` undefined without content. Non-2xx responses keep OA31-046 and
+OA31-117 unchanged. A string `failure` is evaluated once, and an array `failure` gives
+at most one value, both over the complete content as OA32-021 reads it.
+
+Each view gives at most one output value under OA31-045.
+
+- Without `output`, a view whose `$` is defined gives that value, and a view whose `$`
+  is undefined gives no value.
+- A member map gives one object per view. Its `body` member holds the view's `$`, and is
+  omitted when `$` is undefined. Under `"*"` a singleton array is not an object, so the
+  first record completes with `openbindings.openapi.response`.
+- An `output` expression gives one output value for each view whose result is defined,
+  whatever JSON value that is, `null`, `false` and `[]` included. An undefined result
+  gives no value for that view alone, and later records still apply.
+
+The end of the content adds no evaluation of `output`. It can end a last JSON Lines or
+RFC 7464 record under OA32-021, and that record's view is mapped like any other. With
+zero records `output` is never evaluated. In the table every case succeeds, and every
+status other than 204 is 200.
+
+| Final 2xx | Views, by `$` | Without `output` | `{"body": "b"}` | `"$status"` |
+| --- | --- | --- | --- | --- |
+| No content under OA31-119, such as a 204, whatever its `Content-Type` | One, undefined | No value | `{}` | `204` |
+| A JSON sequence of zero records, such as `application/jsonl` with zero decoded octets | None | No value | No value | No value |
+| A JSON sequence whose one record is `null` | One, `[null]` | `[null]` | `{"b":[null]}` | `200` |
+| A JSON sequence of the records `1` and `2` | Two, `[1]` then `[2]` | `[1]`, `[2]` | `{"b":[1]}`, `{"b":[2]}` | `200`, `200` |
+| `application/json` content `null`, `[]` or `[1,2]` | One, that value | That value | `{"b":null}`, `{"b":[]}` or `{"b":[1,2]}` | `200` |
+
+Timing. A record's view is available once OA32-021 ends the record. As the transport
+makes content available, the implementation frames it and maps each ended record
+without waiting for later records or for the end of the content, emitting its value as
+downstream capacity allows. A transport that gives only the complete content still
+yields one view per record, each mapped on its own. The count is a property of each
+received response. The description, its declared media and this kind fix no number of
+values, promise nothing about when the server sends records or the transport delivers
+them, and add no cardinality member to the operation.
+
+For these responses, OA31-037's cells read as follows. Its other cells are unchanged,
+and OA31-040's success carries zero or more output values.
+
+| Cell | A final 2xx JSON sequence |
+| --- | --- |
+| Output cardinality and ordering | Zero or more values, at most one per record, in record order |
+| Partial output and late failure | A value may be emitted before the outcome is known. Emitted values stand after a later failure, and no value follows the outcome |
+| Completion | Exactly one outcome of OA31-040 after the last value. Success when complete content ends and every record has been mapped |
+| Cancellation | At any point. Emitted values stand, no further value is owed, and a sent request's effects may have happened |
+
+Late failure. Checks that precede content, such as `responseMedia` under step 6 of
+OA31-117, are decided before any view. After values may have been emitted, each of
+these completes the invocation, and the record it concerns gives no value.
+
+- A record that cannot be read under OA32-021, including content OA31-120 cannot
+  decode and a number OA31-122 cannot hold, completes with
+  `openbindings.openapi.response`.
+- An `output` evaluation that fails (OA31-052) completes with
+  `openbindings.openapi.response`.
+- A transport failure or truncation completes as an exchange failure (OA31-117), and a
+  record not yet ended under OA32-021 gives no value.
+
+Every value emitted before the failure stands, and a failure never removes or alters
+one. The kind requires no value for a record whose octets the transport withheld or
+rejected, and demands no delivery after cancellation or without downstream capacity.
+The kind identifier carries no record, count or position (OA31-040). A sequence that
+never ends keeps the invocation open, and its emitted values stand (OA31-133).
+
+No implicit replay. OA31-038 and OA31-039 permit a repeat only of a request to which no
+response was received. A sequence response, its late failure or its cancellation is
+never the occasion to resend the request, send another, resume, or emit a value again.
+The kind does not deduplicate or paginate (OA31-133). Host bounds (OA31-112) and host
+diagnostics (OA31-134) remain separate policies, and neither enters a value.
+
+**OA32-035 [convention]** A configured `input` applies once per logical input value,
+never per response record or output value. A sequence response, or the values it has
+given, never causes `input` to be evaluated again.
+
+Separately, OA31-041's construction without an input value is unchanged. An absent
+`input` gives `{}`, a member map supplies only its constant slots, and a string sees `$`
+undefined, an undefined result giving `{}`. OA31-037's request limits are unchanged too.
+There is at most one input value, a second one is refused before sending, the request is
+formed once input closes, and request content is written whole from that value. No
+request, parameter or header carries sequential media or uses `itemSchema` (OA32-026).
+No input value streams into request content, and this kind defines no upload of several
+values.
+
+Where the host's HTTP stack supports it, the request and the response have independent
+lifetimes. The response, and with it OA32-034's values, can begin before the request
+content has been completely sent, and can continue after it. This kind requires neither.
+Where the exchange and the protocol support it, an early final 2xx or a first output
+value does not by itself end the sending of request content, and while that support
+holds the implementation keeps the progress of input and of the response independent.
+Sending still ends when the request content is rejected, on cancellation, or on a
+completion that precludes further sending. Without that support, whether the rest of
+the request content is sent once a final response has begun is the host's (OA31-112).
+A response may explicitly acknowledge facts of the application, but a completed write,
+a status or an emitted value does not by itself show that the server read or consumed
+every octet of the request content. Emitting a value establishes nothing about whether
+the caller consumed it. Cancellation follows OA31-037.
+
+**OA32-036 [convention]** Three contracts stay distinct. For a sequential Media Type
+Object, `schema` constrains the complete content as one array of all its items, and
+`itemSchema` constrains each item (OAS §§4.14.1, 4.14.3.1 and 4.14.3.1.1). The
+operation's output contract constrains each value OA32-034 emits for a final 2xx.
+Unmapped, that value is a singleton array, so neither OAS schema as written is the
+per-value contract. Applied to each value, `schema` would impose sequence-wide
+constraints, so that `minItems: 2` would reject every value, and `itemSchema` describes
+the array's item rather than the array. With `output` configured, the per-value contract
+is that of the mapping's results. For a non-2xx that `failure` reads, `$` is the complete
+content as one array, which `schema` describes as written.
+
+Constraints that `schema` places on a 2xx sequence as a whole, such as `minItems`,
+`maxItems`, `uniqueItems`, `contains` and position-dependent `prefixItems`, do not in
+general carry over verbatim to each value, and an emitted value neither carries them nor
+shows them met. Some may still imply a property of a value, and this kind neither
+derives nor excludes one. `schema` can also constrain items, as through `items`, and
+some of its item constraints depend on the whole sequence. This kind does not sort them
+into per-item and sequence-wide ones.
+
+This kind's realization of an operation never batches values implicitly. It does not
+merge records into one value, or hold values back, to meet such a constraint, and does
+not present one as a constraint on each value. Nor does it rewrite or weaken an authored
+operation `output` schema, which keeps its meaning as a per-value contract, to admit
+what a sequence gives. Its author may still edit that schema explicitly. This kind
+prescribes no per-value schema derived from `schema` or `itemSchema`. Whether and how a
+tool states one is its own. As OA31-118 provides, none of this validates a response or
+changes how it is read.
+
 ## 5. Rules
 
 Each row names one rule, its provenance, its OAS 3.2.1 grounds and the rules of the
@@ -611,12 +761,12 @@ a convention of OpenBindings or of the kind.
 | OA32-018 | incorporated | §4.12.4, §4.15.3, Appendix E.4 | Changes OA31-063 and OA31-081 |
 | OA32-019 | incorporated | §4.14.5.1, §4.15.1.2 | Changes OA31-076 to OA31-080 |
 | OA32-020 | pin | §4.15.1.1, §4.24.1, §4.24.4.2, §4.24.7 | Changes OA31-078 and OA31-079. Applies OA31-056, OA31-059, OA31-084 and OA31-085. |
-| OA32-021 | pin | §4.13.1, §4.14.3, §4.14.5, §4.17.1 | Changes OA31-033, OA31-105 and OA31-121. Applies OA31-117. |
+| OA32-021 | pin | §4.13.1, §4.14.3, §4.14.5, §4.17.1 | Changes OA31-033, OA31-105 and OA31-121. Applies OA31-046, OA31-117 to OA31-120 and OA31-122. |
 | OA32-022 | pin | §4.1.2.2, §4.1.2.3, §4.30, §6.3, Appendix G.3 | Changes OA31-022. Applies OA31-020, OA31-126 and OA31-128. |
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
 | OA32-024 | pin | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
 | OA32-025 | convention | §4.6 | Changes OA31-090 and OA31-130. Applies OA31-023 and OA31-088. |
-| OA32-026 | exclusion | §§4.9.1, 4.12.7, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.29 | Changes OA31-132. Applies OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
+| OA32-026 | exclusion | §§4.9.1, 4.12.7, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
 | OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024 and OA31-027. |
 | OA32-028 | pin | §4.17.1 | Changes OA31-023 and OA31-105. Applies OA31-118 and OA31-121. |
 | OA32-029 | incorporated | §4.14.5.1 and §4.15.4 | Applies OA31-023, OA31-073 and OA31-078 without a required schema |
@@ -624,6 +774,9 @@ a convention of OpenBindings or of the kind.
 | OA32-031 | pin | §§4.12.2.2, 4.12.3, 4.12.6, 4.14.5.1 and 4.15.1.2 | Changes OA31-058, OA31-059, OA31-061, OA31-070, OA31-076 and OA31-077. Applies OA31-023. |
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
 | OA32-033 | convention | §4.30 and §6.3 | Changes OA31-023, OA31-097, OA31-098, OA31-100, OA31-124, OA31-125 and OA31-130. Applies OA31-055, OA31-127, OA31-128 and OA31-135. |
+| OA32-034 | convention | §4.14.3.1 and §4.14.3.1.1 | Changes OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx responses. Applies OA31-038, OA31-039, OA31-046, OA31-052, OA31-112, OA31-118 to OA31-122, OA31-133 and OA31-134. |
+| OA32-035 | convention | | Applies OA31-037, OA31-041 to OA31-044, OA31-112 and OA32-026 |
+| OA32-036 | convention | §§4.14.1, 4.14.3.1 and 4.14.3.1.1 | Applies OA31-118 |
 
 ## 14. Realization through the project's interfaces (informative)
 
@@ -635,3 +788,15 @@ A host can supply `{"security":["auth.key"]}` in the context for this binding,
 with a credential for the destination origin, as in Q32-163. It can do this
 without exposing the service's security scheme to the application. The operation
 and its input are the same when the host elects anonymous access in Q32-164.
+
+For a 2xx declaring a JSON sequence key, any output schema pull writes describes each
+emitted value under OA32-036, and pull discloses the constraints of `schema` that bind
+only the complete sequence. Whether it writes such a schema, and how, is its own. Where the same response also declares a non-sequence key, such as
+`application/json`, pull says that each received response's media decides whether
+it gives one value or one per record. It infers no operation cardinality from either.
+
+In the binding invoker's realization, OA32-034's values are output values delivered
+in record order. A later `openbindings.openapi.response` error,
+`ERR_EXECUTION_FAILED` or `ERR_CANCELLED` follows them without retracting them, and
+carries no record or count. The project interfaces define how values are delivered
+and consumed, and this kind asserts nothing about consumption.
