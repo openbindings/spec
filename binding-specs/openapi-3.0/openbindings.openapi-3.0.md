@@ -208,11 +208,13 @@ table, by the first row that matches:
 | `type` `array` | Each item's, from `items` by these rows |
 | `type` `string` with `format` `binary` or `byte` | `application/octet-stream` |
 | `type` `string`, `number`, `integer` or `boolean` | `text/plain` |
-| None, no `type`, or a `type` that is not one of these names | By the value's JSON type, as the rows above with no `format` |
+| None, no `type`, or a `type` that is not one of these names, other than a multipart `type` array (OA30-017) | By the value's JSON type, as the rows above with no `format` |
 
 The first four rows are OAS 3.0.4's. It gives no default for a schema without `type`,
 where OAS 3.1.2 gives `application/octet-stream`; the pin lets the value decide, as
-OA31-078 does for a member without a property schema.
+OA31-078 does for a member without a property schema. A `type` array is not an absent
+`type`: OAS 3.0.4 does not support one (§4.7.24.1), so in `multipart/form-data` it
+takes no row and the value does not decide (OA30-017).
 
 **OA30-017 [pin]** In place of OA31-079's reading, a member's property schema is
 its entry in the `properties` of the Media Type Object's `schema`, and both, like `items`,
@@ -242,6 +244,48 @@ through `$ref` and `allOf`, whose schemas apply to every instance. The losing re
 takes only the property schema's own `type` and `format`, finds no `type`, and sends
 the member's Base64 text as a `text/plain` part.
 
+In `multipart/form-data`, a `type` that is an array is malformed. This includes a
+`type` array read as above in a property schema, an item schema, an `allOf` entry or a
+reference's target. The member then has no default under OA30-016, and its value does
+not choose one. A `type` array in a schema not read here, such as a nested `properties`
+entry, changes nothing. Unless the exception below applies, the defect is a malformed
+declaration under OA31-023: it makes the request body unusable when content is sent
+under that Media Type Object, whatever the member's `contentType`, and whether the
+supplied value holds the member, holds it as `null` or omits it. The refusal is
+`unusable` (OA31-135). The target stays a target, and a request that sends no content
+under that Media Type Object is unaffected.
+
+There is one exception, and it is the only one. It applies when all of these hold:
+
+- The property schema is written in place in the `properties` of a Media Type Object
+  `schema` that is also written in place, neither being a Reference Object.
+- Neither the property schema nor that Media Type Object `schema` holds `allOf`,
+  `anyOf`, `oneOf` or `not`, and the property schema holds no `items`.
+- The property schema's `type` is a nonempty list of distinct JSON type names: `array`,
+  `boolean`, `integer`, `null`, `number`, `object` or `string`.
+- The property schema has no `format` other than a string, and no `format` `binary` or
+  `byte`.
+- The property schema has no `nullable` other than a boolean.
+- The member's own Encoding Object gives a `contentType` that OA31-078 reads as one
+  concrete media type, not a list or a range.
+- No transfer header has the effect of `format: byte` (OA30-019).
+
+That `contentType` is then the member's media type (OA31-078), and the `type` array
+makes nothing unusable. The value is written under it as any other member's would be
+(OA31-073, OA31-080, OA31-082), so a value of a JSON type the media type does not admit
+cannot be sent (`cannotBeSent`). The `contentType` determines the encoding only. It does
+not validate or repair the list, give the list OAS 3.1 meaning, or project the value onto
+it. Binding and invocation data gain no choice: OA31-078 still checks a `partMedia` entry
+for the member.
+
+OAS 3.0.4 says a `type` "MUST be a string" and "Multiple types via an array are not
+supported" (§4.7.24.1). Absence leaves the type open; an array states an intent that
+the 3.0 text cannot carry, so this kind does not guess a part's media type from the
+value. A single concrete `contentType` the description supplies for the member names
+the part's media type without reading the list. The losing reading treats the array
+as absent and lets the value choose, so `"type": ["string", "null"]` would send an
+object as an `application/json` part that the description declares nowhere.
+
 **OA30-018 [pin]** OA31-081 serializes a media-branch value of
 `application/x-www-form-urlencoded` content with a space as `+` and `~` as `%7E`, citing
 OAS 3.1.2 §4.8.12.4, which OAS 3.0.4 lacks. Its grounds here are OAS Appendix E.1, under
@@ -254,8 +298,9 @@ historical interoperability follows RFC 1738, whose §2.2 counts `~` unsafe.
 a `Content-Transfer-Encoding: base64` part header. In place of OA31-084, send the
 supplied Base64 text unchanged with that header once, despite RFC 7578 §4.7's
 recommendation against it. Read `format` from the property schema or, for an array
-value, its item schema, under OA30-017, whatever `type` it declares. OA31-082
-and OA31-083 govern the other part headers. A transfer header whose schema
+value, its item schema, under OA30-017, whatever `type` it declares, though a
+member with a `type` array and `format` `byte` makes the request body unusable when
+content is sent (OA30-017). OA31-082 and OA31-083 govern the other part headers. A transfer header whose schema
 requires `base64` has the same effect as `format: byte`, including for the
 default media type. A header schema that disallows the declared coding makes
 the part unusable.
@@ -359,8 +404,8 @@ OA30-007 on are the differences.
 | OA30-013 | pin | §4.7.10.1 | Replaces OA31-075 |
 | OA30-014 | pin | §4.7.15.1.2 | Grounds OA31-076 |
 | OA30-015 | incorporated | §4.7.15.1.2 | Changes OA31-076, OA31-077 and OA31-082 |
-| OA30-016 | pin | §4.7.15.1.1 | Replaces OA31-078's default table |
-| OA30-017 | pin | §4.7.23.1, §4.7.24, §4.7.24.2.1 | Replaces OA31-079 |
+| OA30-016 | pin | §4.7.15.1.1, §4.7.24.1 | Replaces OA31-078's default table |
+| OA30-017 | pin | §4.7.23.1, §4.7.24, §4.7.24.1, §4.7.24.2.1 | Replaces OA31-079; applies OA31-023 to a multipart `type` array, with one exception |
 | OA30-018 | pin | Appendix E.1, E.3, E.3.1 | Grounds OA31-081 |
 | OA30-019 | pin | §4.7.15.3 | Replaces OA31-084 |
 | OA30-020 | pin | §4.4.2, §4.7.15.2.2 | Replaces OA31-085 |
