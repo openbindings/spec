@@ -1436,13 +1436,13 @@
       "sha256": "a8eadbcdce5fc508b9e014299621562da041232af13848632092164d50b3f482",
       "bytes": 16132,
       "retrievedAt": "2026-08-24T23:27:03Z",
-      "citedBy": [],
+      "citedBy": [
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+      ],
       "matchTokens": [
         "rfc7464",
         "RFC 7464"
-      ],
-      "status": "reference-only",
-      "reason": "JSON Text Sequences are excluded by the OpenAPI 3.2 kind."
+      ]
     },
     {
       "id": "rfc8091",
@@ -1466,6 +1466,53 @@
       ],
       "status": "reference-only",
       "reason": "JSON Text Sequence suffixes are excluded by the OpenAPI 3.2 kind."
+    },
+    {
+      "id": "ndjson-spec-1.0.0",
+      "families": [
+        "openapi-3.2"
+      ],
+      "name": "NDJSON: Newline Delimited JSON specification (README.md)",
+      "edition": "1.0.0",
+      "kind": "git-file",
+      "repo": "ndjson/ndjson-spec",
+      "commit": "8a5a2350ff95fd356993b827f63c5733a9d4f1a6",
+      "path": "README.md",
+      "sha256": "285f83e49a0f0c6254a4624f64817151a7fc6f19a65fd7cdda76a693b7ff93e4",
+      "bytes": 4003,
+      "retrievedAt": "2026-12-18T00:18:42Z",
+      "citedUrls": [
+        "https://github.com/ndjson/ndjson-spec"
+      ],
+      "citedBy": [
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+      ],
+      "matchTokens": [
+        "github.com/ndjson/ndjson-spec"
+      ]
+    },
+    {
+      "id": "jsonlines",
+      "families": [
+        "openapi-3.2"
+      ],
+      "name": "JSON Lines (jsonlines.org site source, index.md)",
+      "kind": "git-file",
+      "repo": "wardi/jsonlines",
+      "commit": "5477717befa4a32a708d9e8df47b94eb0a16e9de",
+      "path": "index.md",
+      "sha256": "2523bf58a72580b89f5409a4929acc1343dd4c8dd870c863bf6e8ad96d40a7d3",
+      "bytes": 2651,
+      "retrievedAt": "2026-12-18T00:18:51Z",
+      "citedUrls": [
+        "https://jsonlines.org/"
+      ],
+      "citedBy": [
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+      ],
+      "matchTokens": [
+        "jsonlines.org"
+      ]
     },
     {
       "id": "iana-http-authschemes",
