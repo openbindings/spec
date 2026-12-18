@@ -1924,14 +1924,32 @@ credential, and a required parameter that is also an API key and has no value ne
 
 **OA31-131 [convention]** A context that proceeds keeps the choices already made, such as
 `server`, except as §10.4 supersedes the security election. A challenge asks once per
-credential group and accepts any name in it. For authorization code sign-in, use the
-authorization code flow of a scheme in the group with the union of the scopes listed
-for that group in the selected Security Requirement Object (OAS §4.8.28, §4.8.30).
-Storing or renewing the credential must leave no older value under another name of
-the group at that origin. For example, two OAuth schemes in one requirement may
-declare an implicit flow and an authorization code flow respectively. One bearer
-token under either name supplies `Authorization`. Sign-in uses the authorization code
-flow and requests the scopes listed for both names in that requirement.
+credential group and accepts any name in it. Storing or renewing the credential must
+leave no older value under another name of the group at that origin. A host need not
+offer sign-in. This rule binds only an authorization code sign-in offered from the
+description's OAuth flow declarations (OAS §4.8.28, §4.8.29). Standalone OpenID Connect
+discovery, ordinary OAuth, renewing a grant at the authority that issued it and a
+provider the host trusts independently of the description are unchanged. Such a sign-in
+requests the union of the scopes that one selected Security Requirement Object
+(OAS §4.8.30) lists for the group's `oauth2` and `openIdConnect` schemes, never roles
+listed for other schemes. It uses one declared `authorizationCode` flow with that flow's
+own `authorizationUrl` and `tokenUrl`, never URLs from different flows. When the group
+has several `oauth2` or `openIdConnect` members, it also needs evidence that this flow
+declares every requested scope and that the members share one authority. Each endpoint
+URL resolves against the elected server, and authorization URLs compare with
+authorization URLs and token URLs with token URLs, so the same host with another path
+conflicts. A member with an unresolved or conflicting URL, or an `openIdConnect` member
+whose issuer is unknown, fails that evidence. An `implicit` flow need not supply a token
+URL. Without that evidence the description-derived sign-in is withheld, never offered
+with fewer scopes. A supplied credential is still used only as the refusal, destination
+and election rules allow (OA31-098, OA31-127, OA31-128, OA31-100), and this rule does not
+ensure it is sent. For example, one requirement names `a`, with an implicit flow, and
+`b`, with an authorization code flow, listing `read` for `a` and `write` for `b`. Both
+flows give the authorization URL `/oauth/authorize`, and `b`'s flow declares both scopes.
+One bearer token under either name supplies `Authorization`. Sign-in uses `b`'s flow and
+requests `read` and `write`. Had `a` given `/legacy/authorize` on the same host, the
+authorization URLs would conflict. Neither flow would then show that the other's
+authority issues the token, so no sign-in comes from the description.
 
 ## 12. Exclusions and limits
 
