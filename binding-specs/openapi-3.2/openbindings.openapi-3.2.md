@@ -33,8 +33,8 @@ the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporat
 such as "§9.4" names a section of the 3.1 document.
 
 **OA32-004 [convention]** Every normative paragraph of this document carries an
-`OA32-NNN` identifier and one of OA31-004's provenance labels. The overview, §4.7
-and examples are informative. So are the [delta corpus](conformance/README.md), which
+`OA32-NNN` identifier and one of OA31-004's provenance labels. The overview, §4.7,
+§4.10 and examples are informative. So are the [delta corpus](conformance/README.md), which
 tags vectors with rules from both documents, and the companion
 [sequence value examples](conformance/sequence-values.md). Where either and this text
 differ, the text governs.
@@ -54,6 +54,8 @@ incorporated rules. OA31-008's table applies with these changes.
 | URL Standard | The frozen edition OA31-008 names | Target URLs and hosts, and form-urlencoded serialization under OAS §4.15.3 and Appendix E.4 |
 | HTTP QUERY | [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html), through OAS §4.9.1 | The QUERY method |
 | HTML 2.0 forms | The edition OA31-008 names as historical background | Appendix E.4.1 describes its use in earlier OAS editions (OA32-018). |
+| HTML Standard, server-sent events | The `source` file of `whatwg/html` at commit `24c5e48bf66ea61bc199ec6338c81258275ba9c6`, a fixed revision rather than the living text. This candidate cites the sections "Parsing an event stream" and "Interpreting an event stream" by title | `text/event-stream` content, through OAS's special considerations for server-sent events (OA32-037) |
+| Encoding Standard | The `encoding.bs` file of `whatwg/encoding` at commit `2e7ee1f8bbbb92f5d35a932e72fb01f8e1bc84ca`, a fixed revision rather than the living text | The UTF-8 decode the HTML Standard invokes for event streams (OA32-037) |
 
 **OA32-006 [convention]** Incorporated OAS 3.1.2 citations refer to their OAS 3.2.1
 counterparts as follows. The rows for individual sections take precedence over the
@@ -90,13 +92,15 @@ exchange with an OpenAPI 3.2 description. The new targets use `method: "query"` 
 `query` and `additionalMethod` for an exact key of `additionalOperations`. The
 `querystring` slot supplies the whole query as a form object or JSON value. The source's `location`
 still says where a document was obtained. A `$self` can give that document a different
-identity and reference base. Except for a final 2xx in a JSON sequence format, the
-invocation still yields at most one value, after the complete final response, as in the
-3.1 document's §7. For such a 2xx, `output` sees one singleton array per record, never
-the whole sequence, in order, each as framing ends its record, and gives at most one
-value for each. Values already emitted stand if the response later
-fails (§4.8). A non-2xx that `failure` reads still sees the complete sequence as one
-ordered array, `[]` for zero records.
+identity and reference base. Except for a final 2xx in a JSON sequence format or an
+event stream, the invocation still yields at most one value, after the complete final
+response, as in the 3.1 document's §7. For such a 2xx, `output` sees one singleton array
+per record or dispatched event, never the whole sequence, in order, each as framing ends
+its record or the stream dispatches its event, and gives at most one value for each. An
+event is an object of the fields its own block supplied, its `data` a string (§4.9).
+Values already emitted stand if the response later fails (§4.8). A non-2xx that
+`failure` reads still sees the complete JSON sequence as one ordered array, `[]` for zero
+records. Non-2xx event-stream content stays unreadable, and the kind never reconnects.
 
 ## 4. Differences
 
@@ -380,12 +384,15 @@ In a non-2xx such a record leaves the whole content unread. In a final 2xx,
 OA32-034 governs the values of records framed before it. Framing never depends
 on the description. Neither `schema` nor `itemSchema` changes how the response
 is read (OA31-118), and OA32-036 keeps their contracts apart.
-Other representations in the sequential-media exclusion are unreadable
-under OA31-117, even if undeclared.
+OA32-037 to OA32-039 read `text/event-stream` content of a final 2xx. Other
+representations in the sequential-media exclusion, and `text/event-stream` content
+of a non-2xx, are unreadable under OA31-117, even if undeclared.
 Other received types follow OA31-118 and OA31-121, with no framing inferred from
 `itemSchema`.
 For OA31-105, omit an excluded media key from `Accept` when the key itself fixes an
-excluded representation. A range never makes an excluded representation readable.
+excluded representation. A key fixing `text/event-stream` counts as excluded only in a
+Response Object that covers no status from 200 to 299, as OA31-105 reads a `2XX` or
+`default` response. A range never makes an excluded representation readable.
 
 ### 4.5 Security, Paths and servers
 
@@ -471,7 +478,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 
 | Excluded | Applied by | Reopened by |
 | --- | --- | --- |
-| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. Request, parameter and header content in those formats stays excluded. OA32-030 admits a nested mixed part in a named form. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA32-035, OA31-063, OA31-073 and OA31-121 | For event streams and mixed multipart bodies in responses, define framing and the correspondence of events or parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. For sequential request content, a demonstrated need together with a correspondence of input values to records, which OA31-037's single input value cannot carry. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 supplies the `itemSchema` named in the old reopen condition. |
+| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content of a final 2xx, with at most one value per dispatched event. Non-2xx event-stream content, and reconnection or resumption of any stream (OA32-040), stay excluded. Request, parameter and header content in those formats stays excluded. OA32-030 admits a nested mixed part in a named form. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA32-035, OA32-039, OA32-040, OA31-063, OA31-073 and OA31-121 | For mixed multipart bodies in responses, define framing and the correspondence of parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. For non-2xx event streams, a correspondence of their events to the one value `failure` reads. For reconnection, a resumption contract saying which request is sent, what it carries and how resumed values relate to the invocation's input and outcome. For sequential request content, a demonstrated need together with a correspondence of input values to records, which OA31-037's single input value cannot carry. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 supplies the `itemSchema` named in the old reopen condition. |
 | Top-level multipart requests other than named `multipart/form-data`, including positional form-data (an array value, an array-only schema or positional Encoding). | OA32-021 and OA31-073 | Admit positional input arrays and choose how callers select or decline each part's media and headers. OAS §4.14.5.2 already supplies part order and identity. |
 | Tunnels (`CONNECT`) and protocol switching. | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
 | Nested Encoding beyond OA32-030, including other first-level formats and all additional levels. | OA32-019 and OA32-030 | Defined nested multipart and positional carriage for the remaining required first-level formats (OAS §4.15.2). Deeper nesting is optional. |
@@ -606,8 +613,9 @@ sequence, `output` applies to one response view per record, in record order. The
 `$` is a singleton array holding that record's JSON value, and its `$status` and
 `$headers` are those of the final response, the same for every record (OA31-123).
 Records are never merged into one view or value, and never split, reordered or
-deduplicated. Zero records give no view. Every other final 2xx gives exactly one view
-under OA31-123, its `$` undefined without content. Non-2xx responses keep OA31-046 and
+deduplicated. Zero records give no view. Every other final 2xx, apart from
+event-stream content under OA32-039, gives exactly one view under OA31-123, its `$`
+undefined without content. Non-2xx responses keep OA31-046 and
 OA31-117 unchanged. A string `failure` is evaluated once, and an array `failure` gives
 at most one value, both over the complete content as OA32-021 reads it.
 
@@ -733,6 +741,132 @@ prescribes no per-value schema derived from `schema` or `itemSchema`. Whether an
 tool states one is its own. As OA31-118 provides, none of this validates a response or
 changes how it is read.
 
+### 4.9 Event streams
+
+**OA32-037 [incorporated]** A final 2xx with content (OA31-119) whose received media
+essence is `text/event-stream`, compared ASCII case-insensitively and ignoring
+parameters, is parsed as the HTML Standard's event stream, as OAS's special
+considerations for server-sent events require. Remove content codings first
+(OA31-120). Decode the octets with the Encoding Standard's UTF-8 decode, which removes
+one leading byte order mark and replaces each invalid sequence with U+FFFD. A later
+U+FEFF is an ordinary character. Event streams are always UTF-8, so no `charset`
+parameter is read, and OA31-121's text row does not apply. A line ends at CR LF, at an
+LF, or at a CR not followed by LF. Then read each line in order, as "Interpreting an
+event stream" does.
+
+- A blank line dispatches the block of lines read since the previous blank line or the
+  start of the content.
+- A line starting with `:` is a comment and is ignored.
+- Otherwise the field name is the text before the first `:`, and the field value the
+  text after it, less one leading U+0020 if present. A line without `:` is a field
+  name with the empty value. Field names compare case-sensitively.
+- `data` appends its value to the block's data. `event`, and an `id` or `retry` that is
+  valid, replace any earlier value of that field in the block. An `id` value containing
+  U+0000 is invalid. A `retry` value is valid when it is one or more ASCII digits, as
+  OA32-038 decides for the empty value. Every other field is ignored, and an invalid
+  field changes nothing.
+
+When complete content ends, a block not yet dispatched is discarded and gives nothing,
+whether or not its last line ended. This differs from OA32-021's JSON sequences, where
+the end of the content can end a last record and an unended record is unreadable.
+Parsing never depends on the description. Neither `schema`, `itemSchema` nor a
+`contentMediaType` or `contentSchema` for a field changes how the content is read
+(OA31-118).
+
+**OA32-038 [pin]** Each dispatch whose block holds at least one `data` field gives one
+event object. A dispatch whose block has no `data` field, including a blank line ending
+no fields, gives none, as HTML's dispatch creates no event when the data buffer is
+empty. The event object has exactly the members its own block supplied, from these
+four:
+
+| Member | Present when the block has | Value |
+| --- | --- | --- |
+| `data` | Always, as the block has one or more `data` fields | A string, the values joined with LF in order, with no trailing LF. It stays a string when it is JSON text. |
+| `event` | An `event` field | A string, the last such value, the empty string included |
+| `id` | A valid `id` field | A string, the last valid value, the empty string included |
+| `retry` | A valid `retry` field | An integer, the exact base-ten value of the last valid digits, leading zeros allowed |
+
+So `data` with no colon gives `{"data":""}`, while a block of `event: ping` alone gives
+no object. As OAS requires, `retry` is the only member that is not a string. HTML and
+OAS leave these points open for this correspondence, and the kind decides them:
+
+- An absent or empty `event` stays absent or `""`. The losing reading supplies
+  `message`, the type an `EventSource` dispatches.
+- An `id` appears only in the event object of the block that supplied it. The losing
+  reading supplies HTML's last event ID, which persists across events and across blocks
+  that dispatch nothing.
+- `retry` is a datum of its block, not stream state. A `retry` in a block without `data`
+  is discarded with that block. The losing reading carries the reconnection time to
+  later events.
+- An empty `retry` value is invalid. The losing reading takes the empty string as
+  consisting only of digits, giving `0`.
+- A CR at the end of complete content ends its line, so `data: a` CR CR dispatches. The
+  losing reading holds a final CR to await a possible LF, then discards the block.
+- A block with `event`, `id` or `retry` but no `data` gives no item. The losing reading
+  models it as an item of the sequence OAS describes, which OAS does not decide.
+
+An implementation that cannot hold an exact `retry` value of an event object completes
+with `openbindings.openapi.response` when that event would be mapped, the alternative
+OA31-122 permits for numbers. A value in a block that gives no event object is never
+held.
+
+**OA32-039 [convention]** For a final 2xx with `text/event-stream` content, OA32-034
+applies with each event object of OA32-038 in place of a record, in dispatch order. Each
+event object gives one view whose `$` is a singleton array holding it, with the final
+response's `$status` and `$headers`. `output` applies once to each view and gives at most
+one value. Without `output` the value is the singleton array. A member map's `body` holds
+it, and `"*"` completes with `openbindings.openapi.response` at the first event. Zero
+event objects, including zero decoded octets and content of comments and blocks without
+`data`, give no view, and `output` is not evaluated. A response without content under
+OA31-119 is not a stream and keeps OA32-034's one view with `$` undefined. An event's
+view is available once its dispatch occurs. OA32-034's timing, completion,
+cancellation, late failure and no-replay rules apply, and OA32-035 and OA32-036 apply
+with the event object as the item.
+
+Every decoded line parses, so an event stream has no malformed record. Its late failures
+are a content coding that does not decode (OA31-120), a `retry` the implementation
+cannot hold (OA32-038), a failed `output` evaluation (OA31-052), and a transport failure
+or truncation, under which a block not yet dispatched gives no value.
+
+A non-2xx keeps OA31-046 and OA31-117 unchanged. Its `text/event-stream` content cannot
+be read (OA32-021). A string `failure` sees `$` undefined, and an array `failure` listing
+the status completes with `openbindings.openapi.response`. This rule adds no binding
+data member. `responseMedia` and the mapping members keep their meaning.
+
+**OA32-040 [limit]** The kind reads one response per invocation. The end of complete
+event-stream content completes the invocation with success after its last value,
+whatever the stream's fields say. The kind does not reconnect. It sends no request
+beyond the redirects OA31-113 to OA31-115 follow and the repeats OA31-038 and OA31-039
+permit, all before a final response, and none after a final response or cancellation,
+so none after a value, truncation or a late failure. It does not wait for a `retry`
+time, resume after an `id`, derive a `Last-Event-ID` from received events, or drop an
+event as a duplicate. A `Last-Event-ID` the caller supplies through a header parameter
+the operation declares is sent as any other, where the request rules otherwise permit.
+`id` and `retry` are values for the caller, who may make a new invocation with its own
+input. `EventSource` reconnection, its reconnection time and its last event ID are not
+part of this kind's contract, and its restriction to status 200 does not apply.
+
+### 4.10 Grounds of the event stream rules (informative)
+
+| Matter | OAS 3.2.0 and 3.2.1 | HTML and Encoding Standards | This kind |
+| --- | --- | --- | --- |
+| What an item is | Events parsed under HTML, with `itemSchema` describing each. Fields keep HTML's value types, `retry` an integer and untyped fields strings | No item model. Dispatch creates DOM events | One event object per dispatch with `data`. One singleton-array view per object (OA32-038, OA32-039) |
+| Decoding | Defers to HTML | UTF-8 decode, one leading BOM removed, invalid sequences replaced, no other encoding | Adopted. Displaces OA31-121's text row for this media |
+| Lines, comments, fields, one optional space | Defers to HTML | Stated | Adopted (OA32-037) |
+| `data` | A string, with `contentMediaType` or `contentSchema` available to describe JSON | Lines joined with LF, final LF removed | Adopted. Never parsed as JSON |
+| `event` | A string | Last value. Empty or absent dispatches `message` | Present only as supplied, `""` included, never `message` |
+| `id` | A string | Persists across events. A value with NUL is ignored | Only the supplying block's value. Invalid values ignored |
+| `retry` | An integer | ASCII digits set the reconnection time | The block's exact integer. Empty is invalid. No timer |
+| Block without `data` | Silent | No event, though `id` and `retry` still update state | No object, and its fields are discarded |
+| End of content | Silent | Pending data discarded, then the `EventSource` reconnects | Pending block discarded. Success, no reconnection (OA32-040) |
+| Status | Silent | `EventSource` accepts only 200 | Any final 2xx. Non-2xx content unreadable |
+| Cardinality, timing, failure | §§4.14.3.1 and 4.14.3.1.1 model items as one ordered array | Silent | OA32-034 by convention |
+
+Ambiguous points decided here are listed in OA32-038 with their losing readings. The
+HTML and Encoding Standards are read at the source commits OA32-005 names. One point
+remains open for publication. This candidate cites OAS's special considerations for
+server-sent events by title rather than section number.
+
 ## 5. Rules
 
 Each row names one rule, its provenance, its OAS 3.2.1 grounds and the rules of the
@@ -761,12 +895,12 @@ a convention of OpenBindings or of the kind.
 | OA32-018 | incorporated | §4.12.4, §4.15.3, Appendix E.4 | Changes OA31-063 and OA31-081 |
 | OA32-019 | incorporated | §4.14.5.1, §4.15.1.2 | Changes OA31-076 to OA31-080 |
 | OA32-020 | pin | §4.15.1.1, §4.24.1, §4.24.4.2, §4.24.7 | Changes OA31-078 and OA31-079. Applies OA31-056, OA31-059, OA31-084 and OA31-085. |
-| OA32-021 | pin | §4.13.1, §4.14.3, §4.14.5, §4.17.1 | Changes OA31-033, OA31-105 and OA31-121. Applies OA31-046, OA31-117 to OA31-120 and OA31-122. |
+| OA32-021 | pin | §4.13.1, §4.14.3, §4.14.5, §4.17.1 | Changes OA31-033, OA31-105 and OA31-121. Applies OA31-046, OA31-117 to OA31-120 and OA31-122, and OA32-037 to OA32-039. |
 | OA32-022 | pin | §4.1.2.2, §4.1.2.3, §4.30, §6.3, Appendix G.3 | Changes OA31-022. Applies OA31-020, OA31-126 and OA31-128. |
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
 | OA32-024 | pin | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
 | OA32-025 | convention | §4.6 | Changes OA31-090 and OA31-130. Applies OA31-023 and OA31-088. |
-| OA32-026 | exclusion | §§4.9.1, 4.12.7, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
+| OA32-026 | exclusion | §§4.9.1, 4.12.7, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039, OA32-040, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
 | OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024 and OA31-027. |
 | OA32-028 | pin | §4.17.1 | Changes OA31-023 and OA31-105. Applies OA31-118 and OA31-121. |
 | OA32-029 | incorporated | §4.14.5.1 and §4.15.4 | Applies OA31-023, OA31-073 and OA31-078 without a required schema |
@@ -777,6 +911,10 @@ a convention of OpenBindings or of the kind.
 | OA32-034 | convention | §4.14.3.1 and §4.14.3.1.1 | Changes OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx responses. Applies OA31-038, OA31-039, OA31-046, OA31-052, OA31-112, OA31-118 to OA31-122, OA31-133 and OA31-134. |
 | OA32-035 | convention | | Applies OA31-037, OA31-041 to OA31-044, OA31-112 and OA32-026 |
 | OA32-036 | convention | §§4.14.1, 4.14.3.1 and 4.14.3.1.1 | Applies OA31-118 |
+| OA32-037 | incorporated | Special considerations for server-sent events, with the HTML and Encoding Standards | Changes OA31-121 for this media. Applies OA31-118 to OA31-120. |
+| OA32-038 | pin | Special considerations for server-sent events, §4.14.1 | Applies OA31-118 and OA31-122 |
+| OA32-039 | convention | §§4.14.3.1 and 4.14.3.1.1 | Changes OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx event streams, as OA32-034. Applies OA32-034 to OA32-036, OA31-046, OA31-052, OA31-119 and OA31-120. |
+| OA32-040 | limit | | Extends OA31-133. Applies OA31-037 to OA31-039 and OA32-034. |
 
 ## 14. Realization through the project's interfaces (informative)
 
@@ -795,8 +933,14 @@ only the complete sequence. Whether it writes such a schema, and how, is its own
 `application/json`, pull says that each received response's media decides whether
 it gives one value or one per record. It infers no operation cardinality from either.
 
+For a 2xx declaring `text/event-stream`, the same holds with the event object of
+OA32-038 as the item. An `itemSchema` there describes the event object, not the emitted
+singleton array. Pull discloses that `data` arrives as a string even where the
+declaration gives it a `contentMediaType` or `contentSchema`, and that `id` and `retry`
+drive no reconnection (OA32-040).
+
 In the binding invoker's realization, OA32-034's values are output values delivered
-in record order. A later `openbindings.openapi.response` error,
+in record order, and OA32-039's in dispatch order. A later `openbindings.openapi.response` error,
 `ERR_EXECUTION_FAILED` or `ERR_CANCELLED` follows them without retracting them, and
 carries no record or count. The project interfaces define how values are delivered
 and consumed, and this kind asserts nothing about consumption.

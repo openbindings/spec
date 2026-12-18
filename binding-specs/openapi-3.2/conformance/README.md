@@ -16,14 +16,14 @@ text governs each vector.
 | Q262 | Send `note=a%0D%0Ab%0D%0Ac%0D%0Ad`. | Preserve the input line breaks as `note=a%0Ab%0D%0Ac%0Dd`. See OA32-018 and Q32-029. |
 | Q300 | Refuse the form, whose schema for the omitted `n` admits no type. | Send one part, `m` with the content `x`. Only the schemas of supplied members count (OA32-020). |
 | Q392 | The form sends indexed names for `items`. | A named array member applies its encoding to each item. The 3.1 entry makes the 3.2 binding unusable. Without it, omitting the member permits the call and supplying it refuses the request (Q32-138 to Q32-140). |
-| S010 | A complete `text/event-stream` 200 response succeeds with its whole body as one string. | The response is unreadable and completes unsuccessfully with `openbindings.openapi.response` (OA32-021, OA32-026). See S32-008. |
+| S010 | A complete `text/event-stream` 200 response succeeds with its whole body as one string. | The response yields one singleton event object per dispatched event, `[{"data":"one"}]` then `[{"data":"two"}]` (OA32-037 to OA32-039). See S32-008. |
 | S075 | A complete `multipart/mixed` 200 response succeeds with its body as one Base64 string. | The response is unreadable and completes unsuccessfully with `openbindings.openapi.response` (OA32-021, OA32-026). See S32-009. |
 | S105 | Without `responseMedia`, a complete NDJSON 200 yields the body as Base64. | The response yields one singleton array per record, in order, under OA32-034 (S32-026). |
 
 | File | Contents |
 | --- | --- |
 | [requests.json](requests.json) | 183 complete invocations with exact request expectations or no-send outcomes |
-| [responses.json](responses.json) | 39 complete invocations with scripted responses and expected outputs and outcomes |
+| [responses.json](responses.json) | 60 complete invocations with scripted responses and expected outputs and outcomes |
 | [format.json](format.json) | Counts, the incorporated vector format and its sequence extension |
 
 Run the vectors as the incorporated format describes. Q32-001, Q32-002 and S32-001
@@ -86,6 +86,49 @@ These vectors were added:
 with non-empty `valuesJson` means those values were produced, in order, before
 that terminal. Every 3.1 failure vector has no values.
 
+## Event streams
+
+OA32-037 to OA32-040 read the `text/event-stream` content of a final 2xx. Each
+dispatch whose block holds `data` gives one event object, and the record rules
+above apply to it. Unmapped, the value is the singleton array holding the
+object. The object has only the fields its own block supplied: `data` joined
+with LF and never parsed as JSON, `event` and `id` as strings, and `retry` as an
+exact integer. A block not dispatched when complete content ends gives nothing.
+A non-2xx event stream stays unreadable, and the kind never reconnects.
+
+Two vectors that asserted the former exclusion changed. Their IDs, fixtures and
+scripted responses are kept.
+
+| Vector | Former expectation, withdrawn | Current expectation |
+| --- | --- | --- |
+| S32-008 | Unsuccessful, `openbindings.openapi.response`, no value | `[{"data":"one"}]`, then `[{"data":"two"}]`, success |
+| S32-011 | Exchange failure, no value | `[{"data":"one"}]`, then exchange failure. The event was dispatched before truncation. One request is sent. |
+
+S32-010 keeps its expectation. Its 204 has no content and is not a stream.
+These vectors were added:
+
+| Vector | Shows |
+| --- | --- |
+| S32-040 | Field types: `data` lines joined with LF stay a string though JSON, and `retry: 0150` is `150`. No reconnection |
+| S32-041 | No inherited `id`, no implicit `message`, the last `event` wins, and empty `event` and `id` are kept |
+| S32-042 | A blank dispatch and blocks without `data` give nothing and pass no `id` on. `data` with no colon is `""`, and two empty `data` lines are LF |
+| S32-043 | CR, LF and CR LF line ends, CR LF counted once, and one optional space removed |
+| S32-044 | Comments, unknown and differently cased fields, and an `id` with NUL are ignored. Colons after the first stay in the value |
+| S32-045 | Invalid `retry` values are ignored, including an empty one, and `000` is `0` |
+| S32-046 | Only the leading byte order mark is removed, and invalid octets become U+FFFD |
+| S32-047 | A `charset` parameter is not read |
+| S32-048 | An undispatched final block is discarded at the end of complete content, with no reconnection |
+| S32-049 | A final CR CR at the end of complete content dispatches |
+| S32-050 | A string `output` per event, with `$status` and `$headers`. A declared `contentMediaType` leaves `data` a string |
+| S32-051, S32-052 | A member map per event, and `"*"` failing at the first event |
+| S32-053 | An `output` evaluation failing on a later event keeps the earlier value |
+| S32-054, S32-055 | No event objects, from comments and data-less blocks or from zero octets, give no value |
+| S32-056 | A 204 labeled `text/event-stream` keeps one view, so `{"body":"b"}` gives `{}` |
+| S32-057, S32-058 | String and array `failure` on a non-2xx event stream find it unreadable |
+| S32-059, S32-060 | An exact `retry` beyond binary64, and a host that cannot hold it |
+
+The other vectors keep their expectations.
+
 ## Candidate rules
 
 | Rule | Label | Vectors |
@@ -110,12 +153,12 @@ that terminal. Every 3.1 failure vector has no values.
 | OA32-018 | incorporated | Q32-020, Q32-029 |
 | OA32-019 | incorporated | Q32-029, Q32-034, Q32-053, Q32-059, Q32-060, Q32-061, Q32-068, Q32-072, Q32-100, Q32-107, Q32-108, Q32-110, Q32-118, Q32-119, Q32-125, Q32-134, Q32-135, Q32-138, Q32-139 |
 | OA32-020 | pin | Q32-029, Q32-035, Q32-072, Q32-073, Q32-074, Q32-088, Q32-089, Q32-109, Q32-110, Q32-113, Q32-114, Q32-118, Q32-119, Q32-145, Q32-146, Q32-147, Q32-148, Q32-151, Q32-152, Q32-153, Q32-155, Q32-156, Q32-157, Q32-158, Q32-159 |
-| OA32-021 | pin | Q32-031, Q32-032, Q32-033, Q32-048, Q32-069, Q32-070, Q32-071, Q32-087, Q32-096, Q32-116, Q32-117, Q32-120, Q32-121, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-010, S32-011, S32-012, S32-016, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039 |
+| OA32-021 | pin | Q32-031, Q32-032, Q32-033, Q32-048, Q32-069, Q32-070, Q32-071, Q32-087, Q32-096, Q32-116, Q32-117, Q32-120, Q32-121, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-010, S32-011, S32-012, S32-016, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039, S32-057, S32-058 |
 | OA32-022 | pin | Q32-036, Q32-037, Q32-163, Q32-164, Q32-165, Q32-166, Q32-167, Q32-168, Q32-169, Q32-170, Q32-171, Q32-172, Q32-173, Q32-174, Q32-175, Q32-176, Q32-177, Q32-178, Q32-179, Q32-180, Q32-181, Q32-182, Q32-183, S32-029, S32-030 |
 | OA32-023 | pin | Q32-038, Q32-039, Q32-040, Q32-143, S32-020 |
 | OA32-024 | pin | Q32-042, Q32-043, Q32-092, Q32-137 |
 | OA32-025 | convention | Q32-044, Q32-045, Q32-091 |
-| OA32-026 | exclusion | Q32-023, Q32-031, Q32-032, Q32-033, Q32-041, Q32-048, Q32-049, Q32-062, Q32-069, Q32-070, Q32-075, Q32-076, Q32-077, Q32-099, Q32-106, Q32-110, Q32-116, Q32-117, Q32-120, Q32-121, Q32-122, Q32-123, Q32-124, Q32-125, S32-008, S32-009, S32-010, S32-011, S32-013, S32-015, S32-016, S32-018 |
+| OA32-026 | exclusion | Q32-023, Q32-031, Q32-032, Q32-033, Q32-041, Q32-048, Q32-049, Q32-062, Q32-069, Q32-070, Q32-075, Q32-076, Q32-077, Q32-099, Q32-106, Q32-110, Q32-116, Q32-117, Q32-120, Q32-121, Q32-122, Q32-123, Q32-124, Q32-125, S32-008, S32-009, S32-010, S32-011, S32-013, S32-015, S32-016, S32-018, S32-057, S32-058 |
 | OA32-027 | limit | Q32-025, Q32-029, Q32-092, Q32-110, S32-015 |
 | OA32-028 | pin | Q32-046, Q32-087, Q32-116, S32-022 |
 | OA32-029 | incorporated | Q32-047, Q32-122 |
@@ -123,9 +166,13 @@ that terminal. Every 3.1 failure vector has no values.
 | OA32-031 | pin | Q32-050, Q32-051, Q32-052, Q32-053, Q32-054, Q32-084, Q32-085, Q32-086, Q32-107, Q32-108, Q32-150 |
 | OA32-032 | incorporated | Q32-055, Q32-056, Q32-057, Q32-058, S32-019, S32-024 |
 | OA32-033 | convention | Q32-037, Q32-163, Q32-164, Q32-165, Q32-166, Q32-167, Q32-168, Q32-169, Q32-170, Q32-171, Q32-172, Q32-173, Q32-174, Q32-179, Q32-181, Q32-182, Q32-183, S32-029, S32-030 |
-| OA32-034 | convention | S32-004, S32-005, S32-006, S32-007, S32-012, S32-013, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039 |
+| OA32-034 | convention | S32-004, S32-005, S32-006, S32-007, S32-012, S32-013, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039, S32-050, S32-051, S32-052, S32-053, S32-056 |
 | OA32-035 | convention | None |
 | OA32-036 | convention | None |
+| OA32-037 | incorporated | S32-008, S32-011, S32-040, S32-041, S32-042, S32-043, S32-044, S32-045, S32-046, S32-047, S32-048, S32-049 |
+| OA32-038 | pin | S32-008, S32-040, S32-041, S32-042, S32-043, S32-044, S32-045, S32-046, S32-049, S32-054, S32-059, S32-060 |
+| OA32-039 | convention | S32-008, S32-011, S32-040, S32-041, S32-042, S32-048, S32-050, S32-051, S32-052, S32-053, S32-054, S32-055, S32-056, S32-057, S32-058, S32-060 |
+| OA32-040 | limit | S32-011, S32-040, S32-048 |
 
 ## Incorporated rules
 
@@ -152,11 +199,11 @@ that terminal. Every 3.1 failure vector has no values.
 | OA31-038 | S32-021 |
 | OA31-040 | S32-003, S32-025 |
 | OA31-043 | Q32-001, Q32-002, S32-001 |
-| OA31-045 | S32-017, S32-028, S32-031, S32-032, S32-034, S32-035, S32-036, S32-037 |
-| OA31-046 | Q32-116, S32-002, S32-003, S32-012, S32-020, S32-023, S32-038, S32-039 |
-| OA31-047 | S32-014, S32-017, S32-031, S32-034, S32-035, S32-037 |
+| OA31-045 | S32-017, S32-028, S32-031, S32-032, S32-034, S32-035, S32-036, S32-037, S32-050, S32-051, S32-052, S32-053, S32-054, S32-055, S32-056 |
+| OA31-046 | Q32-116, S32-002, S32-003, S32-012, S32-020, S32-023, S32-038, S32-039, S32-057, S32-058 |
+| OA31-047 | S32-014, S32-017, S32-031, S32-034, S32-035, S32-037, S32-050 |
 | OA31-048 | S32-014, S32-037 |
-| OA31-052 | S32-034 |
+| OA31-052 | S32-034, S32-053 |
 | OA31-053 | Q32-020, Q32-160, Q32-161, Q32-162 |
 | OA31-055 | Q32-012, Q32-021, Q32-066, Q32-067, Q32-082, Q32-103, Q32-133, Q32-136, Q32-171, Q32-172 |
 | OA31-056 | Q32-035, Q32-049 |
@@ -198,11 +245,12 @@ that terminal. Every 3.1 failure vector has no values.
 | OA31-113 | Q32-013, Q32-097 |
 | OA31-114 | Q32-013, Q32-097 |
 | OA31-116 | Q32-002, Q32-129 |
-| OA31-117 | S32-001, S32-002, S32-003, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-011, S32-012, S32-025, S32-026, S32-027, S32-028, S32-031, S32-032, S32-033, S32-034, S32-038, S32-039 |
+| OA31-117 | S32-001, S32-002, S32-003, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-011, S32-012, S32-025, S32-026, S32-027, S32-028, S32-031, S32-032, S32-033, S32-034, S32-038, S32-039, S32-057, S32-058 |
 | OA31-118 | S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024 |
-| OA31-119 | S32-010, S32-028, S32-032 |
-| OA31-121 | S32-001, S32-002, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-013, S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024, S32-026, S32-028 |
-| OA31-123 | S32-012, S32-014, S32-031, S32-035, S32-036, S32-037, S32-038 |
+| OA31-119 | S32-010, S32-028, S32-032, S32-055, S32-056 |
+| OA31-121 | S32-001, S32-002, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-013, S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024, S32-026, S32-028, S32-047 |
+| OA31-122 | S32-059, S32-060 |
+| OA31-123 | S32-012, S32-014, S32-031, S32-035, S32-036, S32-037, S32-038, S32-050, S32-051 |
 | OA31-124 | S32-020, S32-021, S32-029, S32-030 |
 | OA31-125 | S32-020, S32-029, S32-030 |
 | OA31-126 | Q32-106, Q32-122, Q32-175, Q32-176 |

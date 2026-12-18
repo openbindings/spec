@@ -634,12 +634,32 @@
       "sha256": "b160c424aacc4116168174b90ae91b29df6a48af25be660ceac3862daef495fa",
       "bytes": 7892171,
       "retrievedAt": "2026-08-20T17:06:56Z",
-      "citedBy": [],
+      "citedBy": [
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+      ],
       "matchTokens": [
         "24c5e48bf66ea61bc199ec6338c81258275ba9c6"
+      ]
+    },
+    {
+      "id": "whatwg-encoding",
+      "families": [
+        "openapi-3.2"
       ],
-      "status": "reference-only",
-      "reason": "Sequential event-stream decoding is excluded by the OpenAPI 3.2 kind."
+      "name": "WHATWG Encoding Standard source snapshot (UTF-8 decode)",
+      "kind": "git-file",
+      "repo": "whatwg/encoding",
+      "commit": "2e7ee1f8bbbb92f5d35a932e72fb01f8e1bc84ca",
+      "path": "encoding.bs",
+      "sha256": "7f6eaae26a9c4847f120d9d7911b02cb69803d93322376eccd503ae59a7d228f",
+      "bytes": 145308,
+      "retrievedAt": "2026-12-18T00:26:14Z",
+      "citedBy": [
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+      ],
+      "matchTokens": [
+        "2e7ee1f8bbbb92f5d35a932e72fb01f8e1bc84ca"
+      ]
     },
     {
       "id": "rfc9512",
