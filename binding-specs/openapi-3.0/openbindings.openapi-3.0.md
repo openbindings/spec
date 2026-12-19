@@ -23,9 +23,9 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 
 **OA30-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `07c6936178bb` of this repository: the revision whose
+document here, as it stands at commit `2c467380fc73` of this repository: the revision whose
 bytes have SHA-256
-`7bc9e21d88b34cc1d80855b13ec08f285ee54828083d4d1dbcb2fe76e60fe8f9`. Its rules OA31-003
+`fd59f551379135e0e7696c96b1da857dc73085dfeb89ef3aad31e1fbf2402840`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference; that rule governs where
 the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -362,7 +362,8 @@ The two texts read alike in these matters, so the incorporated rules apply uncha
 - path templating, Paths keys and template matching (§3.5, §4.7.8), and the merging of a
   Path Item `$ref` (§4.7.9.1);
 - the Request Body and Response Objects' media keys and the most specific key (§4.7.13.1,
-  §4.7.17.1), so request media and `Accept` (OA31-033, OA31-105) hold;
+  §4.7.17.1), so request media, its rule for a `patch` target included, and `Accept`
+  (OA31-033, OA31-105) hold;
 - response keys, `default` and the `1XX` to `5XX` ranges (§4.7.16.2);
 - parameter locations, the style table and its defaults, `explode`, `allowEmptyValue` and
   `allowReserved` (§4.7.12.1 to §4.7.12.3), apart from the grounds OA30-011 and OA30-012
