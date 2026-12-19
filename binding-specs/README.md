@@ -1,5 +1,9 @@
 # Binding specifications
 
+The project's [binding kind design principles](DESIGN-PRINCIPLES.md) guide the
+design and review of binding kinds that the OpenBindings project develops and
+maintains. They place no obligation on third-party kinds or implementations.
+
 **Sources revision in progress.** The current draft restores `sources`: each
 source carries `kind` and optional `data`, each binding names its source and
 carries optional `data`, and both are read under the source's kind. The OpenAPI
