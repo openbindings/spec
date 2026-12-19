@@ -544,7 +544,7 @@ query { t: __type(name: "__Type") { fields { name args { name } } } f: __type(na
 
 **[convention]** A synthesizer MUST account for every operation definition in the document using exactly one status defined by §3.2, under §3.2's precedence, and MUST record a projection entry for every position §3.3, §6, or §7 names as one: a custom scalar position of the emitted contract, an annotative introspection member absent at a reached element, and a deprecated field, argument, input field, or enum value the operation reaches, the four positions being the ones that carry an `isDeprecated` declaration in the governing edition. Root fields of the schema are not interaction units of this binding and receive no status. The status vocabulary and spellings are normative within this binding specification and do not depend on an interface-synthesizer contract; an interface may encode them differently only if it preserves their stated meaning. The accounting is this specification's own because OpenBindings states no coverage vocabulary.
 
-**[convention]** Every binding-specific configuration requirement remains in coverage accounting and invocation context, assigned to its represented operation, and MUST NOT enter the operation input schema, because a configuration requirement is not what the operation is about and OpenBindings §5.1's `input` is the operation's own value.
+**[convention]** Every binding-specific configuration requirement remains in coverage accounting and binding context, assigned to its represented operation, and MUST NOT enter the operation input schema, because a configuration requirement is not what the operation is about and OpenBindings §5.1's `input` is the operation's own value.
 
 ### 11.3 Conformance rules
 

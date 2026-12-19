@@ -627,21 +627,42 @@ These decisions are intentionally specific. “Let each implementation choose”
 
 The shorthand is **incorporate → preserve → configure → refuse → default**, and it applies only after the authority precedence above has established that neither OpenBindings nor the incorporated upstream authority already answers — that the question genuinely falls to the gap pillar. It is project quality doctrine, not a restriction on what a binding specification is allowed to mean. Its governing correction is **defer before defining; never guess privately**: completeness requires a definite answer, an explicit binding-specification convention is a definite answer, and an explicit exclusion is also a definite answer. An implementation-only approximation may be useful locally but does not close the portable specification.
 
-### The context/input discriminator (amortization)
+<a id="the-contextinput-discriminator-amortization"></a>
 
-Context negotiation is deliberately expensive — a pre-dispatch
-interruption of operational flow — and it earns that cost only by
-amortizing: **context is what an invocation flow resolves once and then
-runs on** (credentials, server selection, environment, session). A value
-that varies per invocation cannot amortize, so it was never context — it
-is **operation input**, whatever protocol position it rides (ruled
-2026-08-14). An optional interface may express amortization through a flag
-such as `durable: true`; that example imposes no binding-specification
-requirement on context storage, negotiation, or reporting. Applied: server
-selection and credentials are context; a parameterized channel address's per-invocation parameter (which
-user, which sensor) is operation input, on both directions — consumer
-configuration may still pre-fill an absent input parameter, which is
-amortized supply of an input, not a reclassification.
+### The context/input discriminator (subject and role)
+
+A value is classified by what it is about and the role it plays in an
+invocation. A value about the operation's subject, which the caller
+supplies as part of what it asks for, is **operation input**, whatever
+protocol position it rides. A value the realization uses to reach the
+service, to act for the caller, or to settle a runtime choice the kind
+defines is [binding context](../openbindings.md#3-terminology).
+Credentials, server selection, environment, session and an effective choice
+at a kind's configuration point are examples. How often a value changes
+plays no part in the test. For project guidance, this test supersedes the
+reuse heuristic recorded on 2026-08-14.
+
+- **One-use approval.** A one-time approval code authorizes a single
+  payment call and never repeats. It lets the realization act for the
+  caller, so it is binding context.
+- **Default input.** A consumer's standing choice of which sensor to read
+  holds across many calls. It names the operation's subject, so it is
+  operation input. Consumer configuration may pre-fill an absent input
+  parameter with it. Prefill supplies an input and leaves its
+  classification unchanged.
+- **Token revocation.** An operation that revokes a token takes that token
+  as its subject, so the token is operation input there. The credential
+  that authorizes the revocation call is binding context, even when it is
+  the same token.
+
+Reuse is a separate question. An optional interface may record whether a
+resolved value can be reused, through a flag such as `durable: true`. That
+example imposes no binding-specification requirement on context storage,
+negotiation, or reporting. Under this test, server selection and
+credentials are binding context. A parameterized channel address's
+per-invocation parameter (which user, which sensor) names the operation's
+subject, so it is operation input on both directions. The routed envelope
+ruled on 2026-08-14 already placed it there.
 
 ### The correspondence ladder (value carriage)
 
@@ -756,6 +777,8 @@ Complete artifacts answer all three natively (OpenAPI: parameter locations, resp
 
 Within the completeness floor this maps as follows: a PB-02 item — most often item 7, boundary correspondence — may be satisfied by a fixed rule or by a **named configuration point**: a normatively defined set of admissible choices and the exact semantic effect of each. A point may have a content-independent fallback, or it may be **required** where any fallback would misstate source intent; in the latter case the binding denotes no actionable interaction until an effective choice is supplied. An undefined choice does not prevent the specification from existing or an implementation from completing it locally, but it means the specification has not satisfied PB-02 for that boundary. A required choice or an explicitly unsupported aspect is a portable definition, not a gap.
 
+An effective choice that a configuration point allows at runtime is binding context ([OpenBindings §3](../openbindings.md#3-terminology)). It completes what the artifact and binding data leave open. It cannot contradict an applicable constraint the source establishes or replace a choice the binding data records, and it never enters the operation's input or output schema. A choice already fixed in the source or binding declarations belongs to those declarations. Configuration that pre-fills an absent input supplies operation input and keeps that classification ([the context/input discriminator](#the-contextinput-discriminator-subject-and-role)).
+
 A specification defines only the **effective choice**, not a hierarchy of
 configuration scopes. Per-call versus standing configuration, callback decline
 chains, flags, policy objects, and precedence among those sources are runtime
@@ -804,7 +827,7 @@ A family candidate declares gaps in its bytes carriage. The current OpenAPI cand
 
 ## Authentication and credentials
 
-Credentials and other runtime prerequisites are **not** part of an OBI document and are not extracted into it from an artifact's security metadata. A binding specification still defines the **meaning and wire placement** of security declarations it incorporates: which declaration governs the selected target, which alternatives are permitted, and where a supplied credential rides. It does not define credential storage, prompting, refresh, or a negotiation API. The project's [`binding-invoker`](https://openbindings.com/interfaces/binding-invoker) interface defines one informative `CONTEXT_REQUIRED` realization; another runtime may acquire the same effective credential differently.
+In the project's kinds, a credential that authorizes an invocation is binding context ([OpenBindings §3](../openbindings.md#3-terminology)). Such credentials and other runtime prerequisites are **not** part of an OBI document and are not extracted into it from an artifact's security metadata. An operation can also take a credential as its subject, as in the token-revocation example [above](#the-contextinput-discriminator-subject-and-role). That value is operation input, and the credential authorizing the call remains binding context even when both are the same token. The operation's schema may describe such an input. An actual secret value never goes in an OBI document. A binding specification still defines the **meaning and wire placement** of security declarations it incorporates: which declaration governs the selected target, which alternatives are permitted, and where a supplied credential rides. It also states what is observable when a required credential is missing, such as a refusal before dispatch. It does not define credential storage, prompting, refresh, or a negotiation API. The project's [`binding-invoker`](https://openbindings.com/interfaces/binding-invoker) interface defines one informative `CONTEXT_REQUIRED` realization; another runtime may acquire the same effective credential differently.
 
 ## Field naming across protocol locations
 
