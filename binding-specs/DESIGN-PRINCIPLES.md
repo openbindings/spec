@@ -54,18 +54,33 @@ promised inputs. Individual calls may still fail.
 
 ## Consequential choices
 
-When options change an interaction's effect and nothing establishes the
-intended one, the binding data records the author's choice. A project kind
-never guesses from the order of alternatives or from codec support.
-Alternatives with equivalent meaning stay open. Other questions follow the
-[deference order](README.md#the-deference-order).
+Choices belong to roles, and the same party can hold several roles. The
+operation author defines the capability. The binding author specifies how a
+binding realizes it. The caller supplies what it requests as operation input.
+An authorized host or other context supplier, possibly the caller, provides
+binding context the kind permits, such as runtime configuration or a one-use
+approval. The role a piece of information plays determines where it belongs.
+How consequential a choice is does not determine who makes it. When options
+change an interaction's effect and nothing establishes the intended one, the
+kind's document says whose choice remains open and how that party expresses
+it. A project kind never guesses from the order of alternatives or from codec
+support. Alternatives with equivalent meaning stay open. Other questions follow
+the [deference order](README.md#the-deference-order).
+
+Suppose a service offers staging and production deployments, and a project
+kind lets an authorized context supplier select the deployment through
+[binding context](#binding-context). The selection stays within what the
+operation contract, the kind, the source and the binding data allow. It never
+overrides a choice the binding data records or takes the place of operation
+input.
 
 Each project kind's document says what absent binding data means and how to
-handle a recorded choice the source no longer offers. Suppose a service offers
-JSON Merge Patch and JSON Patch for a PATCH endpoint. Their edit semantics
-differ, so a binding records merge patch. If the service later withdraws merge
-patch, the kind's own document decides what follows. This example illustrates
-the principle and leaves edition-specific rules open.
+handle a recorded choice the source no longer offers. Suppose the same
+service offers JSON Merge Patch and JSON Patch for a PATCH endpoint. Their edit
+semantics differ and shape how the binding realizes the operation, so a binding
+records merge patch. If the service later withdraws merge patch, the kind's own
+document decides what follows. These examples illustrate the principle and
+leave edition-specific rules open.
 
 The project's maintenance tools should keep explicit selections and constraints
 as written and never silently substitute a different format. When the source
@@ -158,11 +173,21 @@ such as a directly incompatible constraint or a counterexample. An unknown
 result keeps any partial findings. Nothing requires every question to be
 decidable statically.
 
+## Substitutability
+
+Where the operation's contract permits, a project kind places differences in
+protocol, addressing, authentication, representation and execution environment
+in the realization and its supporting facilities, such as binding context. A
+compatible realization can then replace another without changing consumer
+code. Matching schemas alone cannot prove that two realizations behave
+interchangeably.
+
 ## Review questions
 
 - Did this fact come from the source, the OBI author or an observation?
 - Does anything in the binding contradict the source?
-- Where options change the effect, is the author's choice recorded?
+- Where options change the effect, who owns each choice and where is it
+  expressed?
 - Would the operation change if another protocol realized it?
 - Does the kind say what each piece of binding context means and what happens
   when a required one is missing?
@@ -170,3 +195,5 @@ decidable statically.
   the authorities it incorporates?
 - Does each schema keyword still apply to one logical value?
 - When the source changes, who decides what the binding becomes?
+- Could a compatible realization replace this one without changing consumer
+  code, and what beyond matching schemas shows they are interchangeable?
