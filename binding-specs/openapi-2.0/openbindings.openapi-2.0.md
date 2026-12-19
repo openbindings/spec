@@ -135,6 +135,33 @@ property marked `readOnly`, at any depth the body schema reaches through
 `properties`, `additionalProperties`, `items` or `allOf`, cannot be sent (OAS
 §6.4.18.1 says it must not be sent); it is not silently removed.
 
+`[pin]` A schema the body schema reaches that declares a `discriminator` also
+reaches the definition named by a string the body supplies for that property,
+when that definition is the declaring schema or inherits it through `allOf` (OAS
+§6.4.18.1). The selected definition's references, `allOf` members and
+discriminators are followed in turn, and its `readOnly` properties apply as
+above. A body that omits the property or gives it any other value selects
+nothing, no other definition is tried, and no value is supplied for it. OAS 2.0
+does not say which document's `definitions` hold the name, or which applies when
+several documents define it. It is looked up in the entry document's
+`definitions`. Definitions in other documents are not searched, so one of the
+same name there adds no restriction and causes no refusal.
+[OAS 3.2.0](https://spec.openapis.org/oas/v3.2.0.html) §4.1.2.3 and Appendix G.3
+later describe this lookup for implicit names and are cited as precedent only.
+Reference Objects, in `allOf` or elsewhere, resolve into the documents they name
+as any reference does.
+
+`[pin]` A selected definition that is itself `readOnly` marks the property
+holding the object `readOnly` only when the selecting schema is that property's
+`properties` entry or applies with it through references, `allOf` members or a
+definition they select in turn. Selected through `additionalProperties` or
+`items`, or at the body root, it marks nothing. The selected definition's
+`readOnly` properties apply however it is selected.
+
+A `discriminator` its schema's `required` does not list is a defect of that
+schema (OAS §6.4.18.1). `[convention]` It still selects as above, so the
+selected definition's `readOnly` properties still cannot be sent.
+
 ### 4.2 Transforms
 
 `input`, `output` and `failure` are JSONata expressions:
