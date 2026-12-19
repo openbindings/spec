@@ -90,6 +90,30 @@ the author to accept. Where binding data omits a field to delegate a decision
 to the source, the tools should preserve that omission and never fill it with
 an earlier value.
 
+## Established ecosystem practice
+
+When an incorporated authority leaves an interpretation open, we ask what
+users familiar with its ecosystem will expect. Independent implementations,
+real artifacts and interoperability evidence for the edition at issue can
+show an established practice. One tool's quirk shows how that tool behaves.
+Agreement among independent implementations is stronger evidence when real
+artifacts and interoperation bear it out. A later edition's rule alone cannot
+show what practice was established under an earlier edition, and the
+[authority precedence](README.md#the-authority-precedence-who-has-already-decided)
+still decides whether a correction reaches earlier editions. How tools recover
+from invalid descriptions can inform a kind's recovery rules. That evidence
+says nothing about what a valid description means. A project kind's document
+can explain why it follows or departs from an established practice.
+
+Practice is evidence and carries no authority. We weigh it only for a genuine
+gap that OpenBindings and the incorporated authorities leave open, within the
+existing [deference order](README.md#the-deference-order) and with no added
+steps. A widespread practice alone cannot establish a party's intent or pick
+among alternatives that change an interaction's effect. Alternatives an
+authority permits stay available to whichever party owns the choice. Practice
+never justifies contradicting an applicable source constraint or overriding
+intent the source or binding data records.
+
 ## Protocol independence
 
 Operations describe capabilities independent of any protocol
@@ -188,6 +212,9 @@ interchangeably.
 - Does anything in the binding contradict the source?
 - Where options change the effect, who owns each choice and where is it
   expressed?
+- Where an incorporated authority leaves an interpretation open, what will
+  users familiar with the ecosystem expect, and what evidence for the edition
+  at issue shows it?
 - Would the operation change if another protocol realized it?
 - Does the kind say what each piece of binding context means and what happens
   when a required one is missing?
