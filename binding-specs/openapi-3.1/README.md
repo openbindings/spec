@@ -21,3 +21,28 @@ are §12 and security considerations §13. §14 describes, informatively, how th
 realized through the project's binding invoker and kind descriptor, and which targets a
 source offers. §15 lists every rule with its label. The informative
 [conformance corpus](conformance/README.md) sits beside the document.
+
+## Migration: `PATCH` request media
+
+OA31-033's step 3 treats a `patch` target's request media type as its patch format.
+Targets of other methods are unchanged.
+
+A `patch` binding without `media` now sends content only when the declared keys leave one
+format. A sole well-formed concrete key does. So do keys that are all `application/json` or
+`text/json` with the same parameters, a `charset=utf-8` aside, and equal `schema` values or
+none, which send `application/json` when it is declared. JSON Patch beside JSON Merge Patch
+needs `media` as before. Add `media` naming the format the operation's edit means when the
+target declares any of these, each formerly sent without it:
+
+- one JSON key beside a key of another format, such as JSON Patch beside `text/plain`
+- a JSON key beside a range, such as `{application/json-patch+json, */*}` or ASP.NET
+  Core's `{application/json, text/json, application/*+json}`
+- a sole `*/*` or `application/*`, formerly sent as `application/json`
+- `application/json` and `text/json` with different parameters or unequal `schema` values
+- a malformed key beside a well-formed one, formerly ignored
+
+Key order and codec support decide nothing. `media` may name a concrete type under a range
+key, such as `application/merge-patch+json` under `*/*`. A request that omits an optional
+body needs no `media` and sends no `Content-Type`, also where the sole key is malformed. A
+recorded `media` that no declared key matches is refused when content is sent, and no other
+key replaces it. Pull keeps it as written on refresh and reports the change (§14).

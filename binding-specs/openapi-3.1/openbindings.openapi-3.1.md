@@ -294,7 +294,8 @@ Corpus vector Q193.
 
 For a first binding: `path` is the Paths key exactly as written and `method` its lowercase
 field; add `media` only when §6.3 cannot choose a request media type, as with two JSON
-types or a lone `text/*`; give `input` as a member map (§8.3) unless the input value
+types, a lone `text/*` or a `patch` target whose keys leave the format open; give `input`
+as a member map (§8.3) unless the input value
 already is the native request. Context needs `server` when several servers are effective,
 the server is relative with no `http` or `https` base, or a `location`-only source's
 servers sit at another origin than `location` (§11.4), and holds `credentials` under the
@@ -437,7 +438,8 @@ beside a parameter's `name` supplies no schema and a wrong `summary` changes not
 A target depends on its Paths entry and Path Item chain, its Operation Object, its effective
 parameters, its request body when content is sent, the server it elects, and its Response
 Objects' media keys (OA31-105). The binding checks in OA31-033 and OA31-059 also
-apply before content is supplied. A target can be used without an effective optional parameter
+apply before content is supplied, except that a `patch` target's request media is checked
+only when content is sent. A target can be used without an effective optional parameter
 (OA31-029, OA31-055) whose only defect is that it declares neither `schema` nor `content`,
 but a value supplied for that parameter cannot be sent.
 An unusable server is never elected but still counts as effective (§11.4). A defective security
@@ -600,9 +602,11 @@ parameter, or a path parameter with no expression to fill makes the target unusa
 **OA31-033 [pin]** OAS §4.8.13.1 gives precedence to the most specific matching
 key. If the sole request content key is malformed (OA31-035), `media` supplies its
 type and that entry supplies the Media Type Object, including its schema and encoding.
-Without `media` the binding is unusable.
+Without `media` step 3 applies to a `patch` target, and the binding of any other target is
+unusable.
 
-Otherwise consider only well-formed keys. When sending content, choose its type as follows:
+Otherwise consider only well-formed keys, except in step 3. When sending content, choose its
+type as follows:
 
 1. With `media`, the applicable Media Type Object is the most specific declared key
    matching it. A key matches when its type and subtype equal `media`'s or are wildcards.
@@ -613,26 +617,59 @@ Otherwise consider only well-formed keys. When sending content, choose its type 
    an exact subtype and above `type/*`. Within a rank, more parameters win. No
    match, or two keys tied as most specific, makes the binding unusable when content is
    sent.
-2. Without `media`, a sole declared key, when concrete, is the media type; among several
-   keys, the one concrete JSON type (`application/json`, `text/json`, or a `+json` subtype
-   per RFC 6839 §3.1), if exactly one, a `text/json` key not counting where an
-   `application/json` key is also declared, parameters aside; a sole key `*/*` or
-   `application/*` resolves to `application/json`. Otherwise content cannot be sent.
+2. For a target other than `patch` without `media`, a sole declared key, when concrete, is
+   the media type; among several keys, the one concrete JSON type (`application/json`,
+   `text/json`, or a `+json` subtype per RFC 6839 §3.1), if exactly one, a `text/json` key
+   not counting where an `application/json` key is also declared, parameters aside; a sole
+   key `*/*` or `application/*` resolves to `application/json`. Otherwise content cannot be
+   sent.
+3. For a `patch` target without `media`, the media type names the patch document's format
+   and so decides the edit applied. This step considers every declared key, malformed ones
+   included. A sole key that is well-formed and concrete is the media type. Several keys
+   choose one only when each is a well-formed `application/json` or `text/json` key, their
+   parameters are equal under OA31-034 and OA31-035 once a `charset=utf-8` parameter is set
+   aside, and their Media Type Objects have `schema` values that are all absent or all the
+   same JSON value as written, compared as OA31-116 compares JSON content. Among such keys
+   `application/json` comes first, then fewer parameters, and keys still tied choose
+   nothing. Otherwise content cannot be sent, and the refusal names the declared keys and
+   says that `media` must select one. Declaration order and what the implementation can
+   encode select nothing. With `media`, step 1 applies, also when only a range matches it,
+   and a refusal under it names `media` and the declared keys. A `patch` request without
+   content needs no `media` and carries no `Content-Type`, whatever keys are declared.
 
 A media type or key is concrete when neither its type nor its subtype holds `*`, which media
-ranges use for "any" (RFC 9110 §12.5.1). So `application/*+json` is a range, not a `+json`
-subtype, and ASP.NET Core's usual keys `{application/json, text/json, application/*+json}`
-elect `application/json`. The losing reading takes `application/*+json` for a concrete subtype,
-as the token grammar allows, and finds two JSON types.
+ranges use for "any" (RFC 9110 §12.5.1). So `application/*+json` is a range, and for a
+target other than `patch` ASP.NET Core's usual keys
+`{application/json, text/json, application/*+json}` elect `application/json` under step 2.
+The losing reading takes `application/*+json` for a concrete subtype, as the token grammar
+allows, and finds two JSON types.
 
 `text/json` is JSON media in requests and responses alike (OA31-073, OA31-121), though its
 top-level type is `text`. It is unregistered; ASP.NET Core's JSON formatters declare and
 read it beside `application/json`, and the WHATWG MIME Sniffing Standard counts it a JSON
 MIME type. The losing reading, text under RFC 2046 §4.1, sends a JSON string without its
 quotes and reads a JSON string response with its quotes kept. Declared beside
-`application/json`, it names the same representation, so the pair elects
-`application/json`; the losing reading counts two JSON types and makes every such
-description name `media`.
+`application/json`, it names the same representation, so step 2 elects `application/json`
+from the pair, as step 3 does when their parameters and schemas agree. The losing reading
+counts two JSON types and makes every such description name `media`.
+
+Under step 3 one `PATCH` body can mean different edits. JSON Patch
+(`application/json-patch+json`) applies a list of operations. JSON Merge Patch
+(`application/merge-patch+json`) merges a JSON value into the resource, and a value that is
+not an object replaces it. A binding of a target offering both records the one its operation
+means. A range can stand for several formats, so alone or beside another key it leaves the
+edit open.
+`application/json` and `text/json` keys that agree on parameters and `schema` describe one
+document, and the set sends the key step 3 ranks first. A `charset=utf-8` parameter restates
+the encoding JSON text already has (RFC 8259 §8.1). The keys sit in one `content` map, so
+equal schemas are read with the same base and dialect. Member order, whitespace and number
+spelling do not affect equality. A `$ref` compares as its string and is not followed, and
+schemas written differently count as different, though they might mean the same, so such a
+description needs `media`. No other Media Type Object field constrains JSON content.
+`encoding` applies only to form media (OAS §4.8.14.1), and `example` and `examples`
+illustrate. The losing reading applies step 2 to `PATCH` as well. It elects the one JSON
+key beside `text/plain` or a range, or reads a sole `*/*` or `application/*` as
+`application/json`, a format the description never names.
 
 **OA31-034 [incorporated]** A quoted parameter value is parsed before comparison and equals the
 same value unquoted (RFC 9110 §5.6.6).
@@ -644,15 +681,62 @@ type or range, including a key holding CR or LF, matches nothing. The sole-key c
 of OA31-033 supplies a type explicitly. A well-formed key carrying `boundary`
 makes the request body unusable.
 
-**OA31-036 [pin]** `Content-Type` is `media` as written; else the chosen concrete key as written;
-else, for a range, `application/json`. `multipart/form-data` adds the boundary
+**OA31-036 [pin]** `Content-Type` is `media` as written, else the chosen concrete key as
+written, else `application/json` for the sole `*/*` or `application/*` key step 2 elects for a
+target other than `patch`. `multipart/form-data` adds the boundary
 OA31-082 chooses, and `text/plain`, `text/xml` or `text/xml-external-parsed-entity` with no
 `charset`, when its content holds a non-ASCII character, adds `; charset=utf-8` (OA31-074).
 
-So `{application/vnd.acme+json, */*}` sends `application/vnd.acme+json`,
+For a target other than `patch`, `{application/vnd.acme+json, */*}` sends
+`application/vnd.acme+json` and a sole `*/*` sends `application/json`. For any method,
 `{application/json, text/json}` sends `application/json`, `{text/plain, */*}` needs
 `media`, and `"media": "text/plain; format=flowed"` against `{text/plain; format=fixed,
 text/*}` applies `text/*`.
+
+For a `patch` target, `{application/merge-patch+json, application/json-patch+json}`,
+`{application/json-patch+json, text/plain}`, `{application/json-patch+json, */*}` and a sole
+`*/*` need `media`. `{application/json; charset=utf-8, text/json}` with equal `schema` values
+sends `application/json; charset=utf-8`, and `"media": "application/merge-patch+json"`
+against a sole `*/*` sends that type under the `*/*` entry.
+Suppose the overview's `/tasks/{taskId}` also declares:
+
+```json
+{
+  "patch": {
+    "parameters": [{"name": "taskId", "in": "path", "required": true, "schema": {"type": "string"}}],
+    "requestBody": {
+      "content": {"application/json-patch+json": {}, "application/merge-patch+json": {}}
+    },
+    "responses": {"204": {"description": "Updated."}}
+  }
+}
+```
+
+and a binding with this data:
+
+```json
+{
+  "path": "/tasks/{taskId}",
+  "method": "patch",
+  "media": "application/merge-patch+json",
+  "input": {"path": {"taskId": "id"}, "body": "changes"}
+}
+```
+
+With the overview's context, the input `{"id": "t-42", "changes": {"done": true}}` sends:
+
+```http
+PATCH /v1/tasks/t-42 HTTP/1.1
+Host: api.example.com
+Content-Type: application/merge-patch+json
+Content-Length: 13
+X-API-Key: k-123
+
+{"done":true}
+```
+
+Without `media` that input cannot be sent. The input `{"id": "t-42"}` supplies no `body`,
+so the request carries no content and no `Content-Type`, with or without `media`.
 
 ## 7. Interaction
 
@@ -1000,7 +1084,7 @@ order (RFC 8259 §4) for implementations to agree on.
 by the content table (OA31-073), a number or boolean under text being its text (OA31-060). A key
 `*/*` or `text/*` without parameters is read as `text/plain`, though OAS §4.8.12.2.3 asks for a
 media type there; any other range is malformed (OA31-023). The losing reading takes `*/*` as
-JSON, as OA31-033 does for a body, and puts a string in quotation marks, though a parameter has
+JSON, as OA31-033 does for a body outside `patch`, and puts a string in quotation marks, though a parameter has
 no `Content-Type` to say so. JSON is written as compact JSON text: no insignificant whitespace,
 members ordered as above, strings escaped per RFC 8785 §3.2.2.2 and numbers as the decimal
 numeral above. Its octets are then percent-encoded once in a path (OA31-064), serialized in a
@@ -2090,11 +2174,24 @@ declared type. It discloses the primitive `deepObject` reading, and with it the 
 reading when `explode` is absent or false. It also discloses the path, header and cookie
 shapes a style cannot write.
 
-Pull names each malformed request or response content key. For a sole malformed request key it
-leaves the operation out and says that a binding's `media` must name the type. If the exact 2xx
-and `2XX` responses declare content keys and none is a media range, pull writes no output
-schema. When a form member needs a media choice, pull writes the first listed concrete type
+Pull names each malformed request or response content key. For a sole malformed request key of
+a target other than `patch` it leaves the operation out and says that a binding's `media` must
+name the type. If the exact 2xx and `2XX` responses declare content keys and none is a media
+range, pull writes no output schema. When a form member needs a media choice, pull writes the first listed concrete type
 that can write it, if any, and says so.
+
+Pull still offers a `patch` target whose request media OA31-033 leaves open. It writes no
+`media` and selects no key by order or by what it can encode. Its notice names the declared
+keys, says that their formats can apply different edits and that `media` must name one
+before content can be sent, and cites OA31-033. The projected input takes no body schema
+from any one declared key, since the binding realizes none of them until `media` names one.
+When pull refreshes a kept binding, it keeps `media` as written and leaves an absent
+`media` absent. If no declared key now matches `media`, the key that applies to it changes,
+or a `patch` target's keys now leave the format open, pull reports any recorded type, the
+keys now declared and where the change appears. It may propose an update for the author to
+accept. An invocation through the kept binding follows OA31-033 as the description now
+stands, so content under a `media` no key matches, or under a format left open, is refused,
+and no other key replaces the recorded one.
 
 For a multipart field sent as encoded text, pull names the part and its
 `Content-Transfer-Encoding` header.
