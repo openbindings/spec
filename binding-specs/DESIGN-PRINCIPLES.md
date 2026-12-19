@@ -99,6 +99,24 @@ of carrying that signal, and the kind does not make frames mandatory. Where
 only transmission is observable, the text says a message was sent without
 claiming the peer consumed it.
 
+## Binding context
+
+A project kind's document names the
+[binding context](../openbindings.md#3-terminology) its bindings can use and
+says what each piece means in observable terms. For a credential, that can
+include which security declaration it satisfies and how the realization
+applies it. Where a binding requires a piece, the document also says what is
+observable when it is missing, such as a refusal before anything is sent. A
+value about the operation's subject stays operation input under the
+[context/input discriminator](README.md#the-contextinput-discriminator-subject-and-role).
+
+Binding context completes what the source and binding data leave open. It
+cannot contradict an applicable constraint the source establishes or replace a
+choice the binding data records. Each host obtains, stores and presents binding
+context in its own way, and the source and the kind's rules decide how a
+realization uses it. This principle guides project kinds only and asks nothing
+of third-party kinds or hosts.
+
 ## Natural framing and per-value contracts
 
 An operation's schemas apply to each caller-facing value separately
@@ -146,6 +164,8 @@ decidable statically.
 - Does anything in the binding contradict the source?
 - Where options change the effect, is the author's choice recorded?
 - Would the operation change if another protocol realized it?
+- Does the kind say what each piece of binding context means and what happens
+  when a required one is missing?
 - Could someone unfamiliar with the project's SDKs act on the kind's text and
   the authorities it incorporates?
 - Does each schema keyword still apply to one logical value?

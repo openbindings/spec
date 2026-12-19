@@ -118,7 +118,7 @@ What this specification defines is the document model, including where an operat
 
 ### 1.1. Out of scope
 
-This specification does not define invocation or call management, select bindings, or supply realizations for dependencies. Acquisition, publication, authoring workflows, and registries are outside its scope.
+This specification does not prescribe invocation patterns or mechanisms. It does not define call management, select bindings, or supply realizations for dependencies. Acquisition, publication, authoring workflows, and registries are outside its scope.
 
 ---
 
@@ -137,7 +137,7 @@ The model rests on six invariants, cited elsewhere by number. Most of their term
 
 ## 3. Terminology
 
-The model's core nouns are identified here and defined in the sections cited. The definitions of caller-facing, field and absolute URI are given here in full.
+The model's core nouns are identified here and defined in the sections cited. The definitions of caller-facing, invocation, binding context, field and absolute URI are given here in full.
 
 - **OBI**: an OpenBindings interface document.
 - **Consumer**: the OBI whose declarations are being assessed.
@@ -152,6 +152,8 @@ The model's core nouns are identified here and defined in the sections cited. Th
 - **Source**: a named entry in `sources`, carrying a kind and optional data read under that kind ([§5.2](#52-sources)).
 - **Binding**: the author's declaration of a realization of an operation, under a key in `bindings`, naming its source and carrying optional data read under the source's kind ([§5.3](#53-bindings)).
 - **Realization**: a concrete way of carrying out an operation. A binding declares one and a dependency consumes one ([§5.3](#53-bindings), [§5.4](#54-dependencies)).
+- **Invocation**: an attempt to carry out an operation through a realization. An invocation pattern is one way software can carry out invocations, such as a function call or a message exchange. Software can use different patterns for the same binding, and each can preserve the binding's realization and the interaction its source's kind defines (invariant 1). An invocation need not succeed or deliver any value.
+- **Binding context**: information a realization uses for an invocation through a binding, apart from the caller-facing values and the source and binding declarations, such as a credential or a chosen server. The kind of the binding's source governs its meaning ([§6](#6-kinds)). A binding need not use any.
 - **Kind**: the exact, opaque, non-empty string a source carries in `kind` and a dependency may list in `kinds`; it names how data is read ([§6](#6-kinds)).
 - **Dependency**: a named point, under a key in `dependencies`, where the software described by the OBI consumes a realization of an operation ([§5.4](#54-dependencies)).
 - **Schema**: a JSON object or boolean at an operation's `input` or `output` or in the `schemas` map, or a subschema of one, read as a JSON Schema 2020-12 schema whether or not it is valid ([§5.5](#55-schemas); [§7](#7-reference-resolution) defines exactly which schemas the document contains).
@@ -268,6 +270,10 @@ Each source carries a kind and optional data, such as where an API description l
   }
 }
 ```
+
+Each binding of `createTask` claims that its realization takes an input value such as `{"title": "Write report"}` and returns only values that satisfy `output`. The two bindings declare different realizations of the same operation, and they can use different binding context. The HTTP one might use a bearer token, and the MCP one a session with its server. Either might use none. Neither token nor session appears in the operation's input or output.
+
+Software can also carry out invocations through one binding in different ways. One host might invoke `createTask.http` through a function call, and another through a message exchange with a separate runtime. Both use the same binding, and each can preserve its realization and interaction.
 
 A dependency declares a named consumption point for an operation:
 
@@ -539,6 +545,8 @@ A source's `kind` ([§3](#3-terminology)) names how its `data` and the `data` of
 **Note.** Case, Unicode normalization, punctuation, and apparent version segments carry no compatibility or ordering semantics. A kind is not an address, even when it resembles a URI (invariant 6).
 
 **Interpretation.** A kind gives source data and binding data their meaning, including that of their presence, absence, type, and members, and how a binding's data combines with its source's. Through that meaning each binding naming the source declares its realization. A kind cannot change any meaning this specification gives the document (invariant 3).
+
+**Note.** A kind can state what binding context its bindings use and what that context means ([§3](#3-terminology)). This specification defines no document field for binding context. It prescribes no representation for binding context and no way to supply, acquire or negotiate it.
 
 What data refers to, and any reading of data as schemas, is the kind's to define. Neither establishes schema positions. A native reference that explicitly selects a value there gives it a separate role ([§7.6](#76-native-references)).
 
