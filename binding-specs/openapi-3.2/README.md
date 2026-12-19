@@ -25,3 +25,26 @@ and project interface material also apply, subject to the stated differences.
 §5 lists the rules and their grounds, and §4.10 separates the OAS, HTML and kind
 grounds of the event stream rules. The [delta corpus](conformance/README.md)
 exercises the differences and several ordinary exchanges.
+
+## Migration: `PATCH` request media
+
+The candidate incorporates the 3.1 document at commit `2c467380fc73` (OA32-003). That
+revision carries OA31-033's rule for `patch` request media and OA31-131's rule for sign-in
+from a description's OAuth flows. OA31-033 treats a `patch` target's request media type as
+its patch format, as the [3.1 migration note](../openapi-3.1/README.md#migration-patch-request-media)
+describes. A request that omits an optional body needs no `media` and sends no
+`Content-Type`.
+
+OA32-021 adds two differences for a `patch` target. Excluded keys and keys with unusable
+values, such as `application/jsonl`, still count, so one usable key beside such a key
+needs `media`. For the `application/json` and `text/json` test, Media Type Object
+references are followed, and the keys stay automatic only when every reference resolves,
+all resolved objects lie in one document and their `itemSchema` values agree as their
+`schema` values must.
+
+For any method, the key that `media` matches most specifically applies even when this
+kind cannot use its representation. Content is then refused, and no less specific key
+takes its place. So `"media": "application/jsonl"` against `{application/jsonl, */*}` is
+refused and is never sent under `*/*`. A sole malformed key works as in the 3.1 document.
+`media` supplies its type and selects that entry. Without `media`, a `patch` target
+refuses content, and the binding of a target of another method is unusable.

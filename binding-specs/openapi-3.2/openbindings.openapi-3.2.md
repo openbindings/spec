@@ -22,9 +22,9 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `07c6936178bb` of this
+document here, as it stands at commit `2c467380fc73` of this
 repository, the revision whose bytes have SHA-256
-`7bc9e21d88b34cc1d80855b13ec08f285ee54828083d4d1dbcb2fe76e60fe8f9`. Its rules OA31-003
+`fd59f551379135e0e7696c96b1da857dc73085dfeb89ef3aad31e1fbf2402840`. Its rules OA31-003
 to OA31-135, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -348,6 +348,14 @@ OAS §4.15.1.1's row for an absent `type`.
 
 **OA32-021 [pin]** In OA31-033's automatic media election, discard excluded
 representations only when proposing a concrete type from the remaining usable keys.
+For a `patch` target discard nothing. OA31-033's step 3 considers excluded keys and
+keys with unusable values too, so such a key beside one usable key leaves the choice to
+`media`, and the kind never infers the patch format from what it can send. For step 3's
+comparison, follow a Media Type Object reference under OA32-017. Keys agree only when
+every value resolves and all resolved objects lie in one document, so that their schemas
+share a base and dialect. Their `itemSchema` values must also be equal JSON values or all
+absent, as their `schema` values must. `prefixEncoding` and `itemEncoding` apply only to
+multipart media (OAS §4.14.1) and are not compared.
 For either an automatic proposal or explicit `media`, apply OA31-033's specificity
 comparison to all well-formed keys, including keys with unusable or excluded values.
 For a sole malformed key, explicit `media` selects that entry under OA31-033.
