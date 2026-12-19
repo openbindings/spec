@@ -373,11 +373,16 @@ text does not bind the decision; the record of its revision binds the
 project's memory of why.
 
 **An implementation's behavior is never an authority.** What an SDK, a
-reference tool, or a widely used library happens to do carries no weight
-at any level of this precedence. Reasoning from it inverts the whole
-relationship: it makes conformance mean "matches what we built" instead of
-"matches what the authorities say." Where implementations and authorities
-disagree, the implementations are wrong.
+reference tool, or a widely used library happens to do cannot establish
+what OpenBindings or the incorporated upstream authority requires. Treating
+it as an authority would make conformance mean "matches what we built."
+Where implementations and authorities disagree, the implementations are
+wrong. When both authorities leave a question to the binding
+specification's author, interoperability evidence can inform that author's
+labeled answer at level 3, within the existing deference order and without
+adding a rung, as the design principles'
+[established ecosystem practice](DESIGN-PRINCIPLES.md#established-ecosystem-practice)
+section describes.
 
 **Coverage never buys drift.** Where supporting more artifacts and adhering
 to the governing authority genuinely conflict, adherence wins. This is not
