@@ -26,9 +26,17 @@ and project interface material also apply, subject to the stated differences.
 grounds of the event stream rules. The [delta corpus](conformance/README.md)
 exercises the differences and several ordinary exchanges.
 
+## Wildcard request bodies
+
+For a `POST` or `PUT` under a wildcard, review the [3.1 request
+guidance](../openapi-3.1/README.md#wildcard-request-bodies). The kind keeps
+the JSON convention for ordinary objects. A binding needs an explicit
+`media` selection where text or raw bytes leave the representation open.
+Apply OA32-021 to determine the eligible keys before applying this convention.
+
 ## Migration: `PATCH` request media
 
-The candidate incorporates the 3.1 document at commit `2c467380fc73` (OA32-003). That
+The candidate incorporates the 3.1 document at commit `1862e8381667` (OA32-003). That
 revision carries OA31-033's rule for `patch` request media and OA31-131's rule for sign-in
 from a description's OAuth flows. OA31-033 treats a `patch` target's request media type as
 its patch format, as the [3.1 migration note](../openapi-3.1/README.md#migration-patch-request-media)
