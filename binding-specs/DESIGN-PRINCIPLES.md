@@ -239,6 +239,18 @@ A tool that suggests no binding for a target has not shown that no faithful
 binding exists. An author can still write one wherever the kind can express it,
 and the kind's rules decide what it denotes.
 
+Authors and tools first ask whose software the OBI describes. An interaction a
+provider initiates, such as a webhook, can be a consumption point in the
+provider's OBI and a binding in the receiver's
+([§5.3](../openbindings.md#53-bindings),
+[§5.4](../openbindings.md#54-dependencies)). Importing the provider's
+description does not by itself give a client's OBI that consumption point. Each
+distinct consumption point stays a separate dependency, and no `kinds`
+restriction follows from the delivery protocol alone. This design aim applies
+to kinds that can describe such interactions where a faithful projection is
+feasible. It asks no kind to project dependencies and claims no current tool
+support.
+
 When the source changes, the project's maintenance tools should keep the
 author's deliberate choices as written. These include explicit selections and
 constraints, mappings, operations left out on purpose and fields omitted to
