@@ -47629,5 +47629,389 @@
     "https://spec.openapis.org/oas/3.2/dialect/base"
    ]
   }
+ },
+ {
+  "id": "Q464",
+  "case": "A declared string under a catch-all needs binding media",
+  "rules": [
+   "OA31-033"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "*/*": {
+             "schema": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"hello\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q465",
+  "case": "A plain text choice sends the string contents",
+  "rules": [
+   "OA31-033",
+   "OA31-036"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "*/*": {
+             "schema": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post",
+      "media": "text/plain"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"hello\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "text/plain"
+      ],
+      [
+       "Content-Length",
+       "5"
+      ]
+     ],
+     "bodyHex": "68656c6c6f"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q466",
+  "case": "A JSON choice sends the same string with quotes",
+  "rules": [
+   "OA31-033",
+   "OA31-036"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "*/*": {
+             "schema": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post",
+      "media": "application/json"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"hello\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "application/json"
+      ],
+      [
+       "Content-Length",
+       "7"
+      ]
+     ],
+     "bodyHex": "2268656c6c6f22"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q467",
+  "case": "A string restriction in allOf also leaves the format open",
+  "rules": [
+   "OA31-033"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "*/*": {
+             "schema": {
+              "allOf": [
+               {
+                "type": "string"
+               }
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"hello\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
  }
 ]

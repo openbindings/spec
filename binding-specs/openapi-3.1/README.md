@@ -22,6 +22,17 @@ realized through the project's binding invoker and kind descriptor, and which ta
 source offers. §15 lists every rule with its label. The informative
 [conformance corpus](conformance/README.md) sits beside the document.
 
+## Wildcard request bodies
+
+Review `POST` and `PUT` bindings with no `media` under a sole `*/*` or
+`application/*`. The kind still chooses JSON for ordinary objects. Under
+`*/*`, a declared string now needs a choice. For example, select `text/plain`
+for the bytes of `hello` or `application/json` for the bytes of `"hello"`.
+Raw binary declarations can also require a choice. Check the request schema
+and the available encodings under [OA31-033](openbindings.openapi-3.1.md#63-request-media).
+Keep deliberate selections when refreshing. Omitting an optional body
+requires no choice.
+
 ## Migration: `PATCH` request media
 
 OA31-033's step 3 treats a `patch` target's request media type as its patch format.

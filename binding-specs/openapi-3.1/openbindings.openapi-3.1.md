@@ -438,8 +438,9 @@ beside a parameter's `name` supplies no schema and a wrong `summary` changes not
 A target depends on its Paths entry and Path Item chain, its Operation Object, its effective
 parameters, its request body when content is sent, the server it elects, and its Response
 Objects' media keys (OA31-105). The binding checks in OA31-033 and OA31-059 also
-apply before content is supplied, except that a `patch` target's request media is checked
-only when content is sent. A target can be used without an effective optional parameter
+apply before content is supplied, except that a `patch` target's request media and
+the choice between representations under a sole wildcard in OA31-033 step 2
+are checked only when content is sent. A target can be used without an effective optional parameter
 (OA31-029, OA31-055) whose only defect is that it declares neither `schema` nor `content`,
 but a value supplied for that parameter cannot be sent.
 An unusable server is never elected but still counts as effective (§11.4). A defective security
@@ -621,8 +622,27 @@ type as follows:
    the media type; among several keys, the one concrete JSON type (`application/json`,
    `text/json`, or a `+json` subtype per RFC 6839 §3.1), if exactly one, a `text/json` key
    not counting where an `application/json` key is also declared, parameters aside; a sole
-   key `*/*` or `application/*` resolves to `application/json`. Otherwise content cannot be
-   sent.
+   key `*/*` or `application/*` resolves to `application/json` subject to the
+   following exceptions. Otherwise content cannot be sent.
+
+   For a `post` or `put` under that sole eligible range, inspect the request
+   schema at its root and at the roots reached through static `$ref` and
+   `allOf`, respecting the edition's rules for siblings. Read declarations
+   about the body itself, without descending into its members or evaluating
+   the input. An unresolved reference there prevents automatic selection.
+   An absent schema supplies no constraint.
+
+   A declared `type` excluding strings leaves the JSON choice in place.
+   Otherwise, the binding must name `media` for any of these cases:
+
+   - Under `*/*`, a declared `type` of `string` or a type list including `string`
+     leaves JSON string and plain text open.
+   - Without `contentEncoding`, `format: binary` leaves raw bytes open.
+   - Without `type` or `contentEncoding`, a concrete non-JSON `contentMediaType`
+     within the range leaves that representation open.
+
+   These tests use only keywords and forms defined for the edition.
+   Omitting an optional body selects no representation and sends no `Content-Type`.
 3. For a `patch` target without `media`, the media type names the patch document's format
    and so decides the edit applied. This step considers every declared key, malformed ones
    included. A sole key that is well-formed and concrete is the media type. Several keys
@@ -652,6 +672,11 @@ quotes and reads a JSON string response with its quotes kept. Declared beside
 `application/json`, it names the same representation, so step 2 elects `application/json`
 from the pair, as step 3 does when their parameters and schemas agree. The losing reading
 counts two JSON types and makes every such description name `media`.
+
+Step 2's wildcard JSON choice is a convention of this kind. A declaration
+can leave open whether the string `hello` means the five bytes of the text
+or a JSON string including quotes. The binding author resolves that choice.
+A string member inside an object does not make the object a text body.
 
 Under step 3 one `PATCH` body can mean different edits. JSON Patch
 (`application/json-patch+json`) applies a list of operations. JSON Merge Patch
@@ -688,7 +713,8 @@ OA31-082 chooses, and `text/plain`, `text/xml` or `text/xml-external-parsed-enti
 `charset`, when its content holds a non-ASCII character, adds `; charset=utf-8` (OA31-074).
 
 For a target other than `patch`, `{application/vnd.acme+json, */*}` sends
-`application/vnd.acme+json` and a sole `*/*` sends `application/json`. For any method,
+`application/vnd.acme+json` and a sole `*/*` with an object schema sends
+`application/json` under OA31-033 step 2. For any method,
 `{application/json, text/json}` sends `application/json`, `{text/plain, */*}` needs
 `media`, and `"media": "text/plain; format=flowed"` against `{text/plain; format=fixed,
 text/*}` applies `text/*`.
@@ -2180,15 +2206,24 @@ name the type. If the exact 2xx and `2XX` responses declare content keys and non
 range, pull writes no output schema. When a form member needs a media choice, pull writes the first listed concrete type
 that can write it, if any, and says so.
 
-Pull still offers a `patch` target whose request media OA31-033 leaves open. It writes no
+For a `post` or `put` where the kind's wildcard convention selects JSON, pull
+names the request range and the selected type and leaves `media` absent. A response media
+choice is a separate observation. Where a wildcard requires an explicit
+choice, pull explains which request representation the author needs to
+select. It never supplies an implicit JSON choice as a repair.
+
+Pull identifies a `patch` target whose request media OA31-033 leaves open,
+even when it withholds a binding pending a choice. It writes no
 `media` and selects no key by order or by what it can encode. Its notice names the declared
 keys, says that their formats can apply different edits and that `media` must name one
 before content can be sent, and cites OA31-033. The projected input takes no body schema
 from any one declared key, since the binding realizes none of them until `media` names one.
 When pull refreshes a kept binding, it keeps `media` as written and leaves an absent
 `media` absent. If no declared key now matches `media`, the key that applies to it changes,
-or a `patch` target's keys now leave the format open, pull reports any recorded type, the
-keys now declared and where the change appears. It may propose an update for the author to
+or the target's keys now leave the format open, pull reports any recorded type, the
+keys now declared and where the change appears. If both descriptions are
+available it also reports a change in the implicit request type.
+It may propose an update for the author to
 accept. An invocation through the kept binding follows OA31-033 as the description now
 stands, so content under a `media` no key matches, or under a format left open, is refused,
 and no other key replaces the recorded one.

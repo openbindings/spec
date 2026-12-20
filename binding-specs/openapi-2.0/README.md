@@ -16,6 +16,20 @@ requirements.
 | 6. Interaction and lifecycle | §4, §6 |
 | 7. Value correspondence, success, failure and runtime choices | §§4 to 7, §9 |
 
+## Request representations under a wildcard
+
+For a `POST` or `PUT` with a body describing a resource object and only
+`consumes: ["*/*"]`, the kind chooses JSON. Leave `media` absent to rely on
+that convention. Set `media` to record a particular admitted representation.
+For a body declared as a string under that range, choose explicitly.
+The JSON string `"hello"` and the plain text `hello` have different bytes.
+The choice belongs in the binding, outside the operation's input.
+
+Earlier drafts assigned a non-PATCH body range to `requestMedia`. Move an
+intentional body selection into `media`. The `requestMedia` configuration
+point still applies to form data. Check generated bindings for the request
+convention independently of any choice of response representation.
+
 ## Migration: `PATCH` request media
 
 A `patch` body uses the binding's `media` when present (§5). The draft's binding
@@ -32,9 +46,8 @@ Patch beside JSON Merge Patch, any other mix of formats, a range alone or beside
 types, or no `consumes`, formerly sent as `application/json`. `media` may name a
 concrete type under a declared range, such as `application/merge-patch+json` under
 `*/*`. A request that omits an optional body needs no `media` and sends no
-`Content-Type`. Other methods and form data are unchanged, and `media` has no effect on
-them (§3). On refresh, synthesis keeps `media` as written and reports a recorded type a
-`patch` body no longer admits, and a changed automatic format when both documents are
+`Content-Type`. On refresh, synthesis keeps `media` as written and reports a recorded type a
+body no longer admits, and a changed automatic format when both documents are
 available (§8).
 
 ## Discriminator subtypes in request bodies

@@ -76,8 +76,8 @@ invalid; one that declares none is valid and has no targets.
 Binding `content` is an object with a required `target` and optional `media`
 (§5), `input`, `output` and `failure` (§4.2), and no other members. `media` is a
 string holding one concrete media type (RFC 9110 §8.3.1), with no `*`, CR or LF,
-and names the media type of a `patch` operation's `body` parameter (§5). It has no
-effect on other operations or on form data.
+and names the media type of the operation's `body` parameter (§5). It has no
+effect on form data.
 
 This draft keeps its historical vocabulary, in which binding `content` is what
 OpenBindings 0.2.0 calls binding data. `target` and `media` are members of that one
@@ -265,7 +265,11 @@ decisions:
   `Content-Length`, `Content-Type`, `Connection`, `Keep-Alive`,
   `Proxy-Authorization`, `Proxy-Connection`, `TE`, `Trailer`,
   `Transfer-Encoding` or `Upgrade`, and header credentials naming
-  `Content-Encoding`, are unusable (§9). Two contributions to one header or one
+  `Content-Encoding`, are unusable as supplied values (§9). A required
+  `Content-Type` parameter cannot be satisfied by generating the field.
+  When an optional one is omitted, any generated field of that name must
+  respect its applicable constraints. The parameter never chooses a format.
+  Two contributions to one header or one
   query name, from different declarations or credentials, are never sent
   together: a required declaration colliding with a credential, or two
   credentials of one alternative colliding, make that security alternative
@@ -280,15 +284,31 @@ decisions:
   `charset` compared case-insensitively (RFC 9110 §8.3.1); the most specific match
   applies: a concrete type, then `type/*`, then `*/*`, and among equals the match
   with more parameters; matches still equal are ambiguous and unusable. When a
-  body or form data is supplied, one usable media type is used. With several, or
-  a range, `requestMedia` (§7) chooses for form data or a body other than a
-  `patch` body.
-- `[convention]` When a `patch` operation's `body` parameter is supplied, a
-  binding's `media` is its media type. It may name a concrete type a declared
-  range admits. Where the effective `consumes` is empty, it may name any concrete
-  type, which the list then admits. An invocation supplying such a body under a
-  `media` the effective `consumes` does not admit cannot be sent, and no other
-  type replaces it.
+  body or form data is supplied, one usable media type is used. For form data
+  with several admitted types or a range, `requestMedia` (§7) chooses.
+- `[convention]` A supplied `body` uses the binding's `media` when present. It may
+  select a concrete type a declared range admits. For a `patch` body with empty
+  effective `consumes`, any concrete type is admitted. For other bodies with
+  empty effective `consumes`, the JSON rule above applies. A selection outside
+  the admitted types or unusable under §4.3 prevents sending the body. Nothing
+  substitutes a different type. Omitting an optional body needs no selection
+  and sends no `Content-Type`.
+- `[convention]` Without `media`, a supplied body other than a `patch` body uses
+  the sole declared concrete type if there is one entry and it is concrete.
+  For `post` and `put` with exactly `consumes: ["*/*"]`, use `application/json`
+  unless the body schema, following references and `allOf` at its root (§4.3),
+  declares `type: string` or `format: binary` without a type excluding strings.
+  Those declarations leave the choice of
+  a JSON string versus text or octets to the binding author. A reference that
+  cannot be resolved supplies no basis for this convention. Multiple concrete
+  types leave the choice to the binding author. Where these rules
+  leave the format open, the body cannot be sent without `media`. Report the
+  alternatives and the missing selection.
+
+  For example, a Kubernetes-style `post` under `*/*` can send an object as JSON
+  without storing `media`. The source declares a range. The JSON choice comes
+  from this kind. A binding may select another admitted type where §4.3
+  defines the correspondence.
 - `[pin]` For a `patch` operation's `body` parameter, the media type names the
   patch document's format and so decides the edit applied. Such a body under
   `text/json` is JSON media and takes §4.3's JSON row. For other bodies and for
@@ -373,7 +393,7 @@ invocation that needs an unanswered choice cannot be sent.
 | Name | Choice | Needed when |
 | --- | --- | --- |
 | `server` | A complete absolute `http` or `https` base URL without userinfo, query or fragment, replacing scheme, host and `basePath`. | No usable scheme or host can be determined. |
-| `requestMedia` | One concrete media type the effective `consumes` admits, for form data or a body other than a `patch` body (§5). | Such content is supplied, and several types are admitted, or a range. |
+| `requestMedia` | One concrete media type the effective `consumes` admits for form data (§5). | Form data is supplied and several types or a range are admitted. |
 | `propertyMedia` | One concrete media type for a `formData` file. | Never; without it the file is `application/octet-stream`. |
 | `security` | One Security Requirement alternative (OAS §6.4.26). | No usable alternative can be met from the credentials the context holds. |
 
@@ -407,20 +427,24 @@ Security Requirement names resolve in the entry document's
 An OBI generated from an OAS document claims, for each operation it emits, only
 what this document makes true of the binding (OpenBindings §5.3); a schema translation
 that loses meaning is not presented as the operation's contract. A `patch` operation
-whose body §5 cannot send without `media` is still emitted, and its binding carries no
-`media`. Its note names the admitted types, says that their formats can apply
-different edits and that `media` must name one before a body can be sent. The emitted
+whose body §5 cannot send without `media` remains discoverable. Synthesis may
+withhold a binding pending a choice. Its note names the admitted types, says that
+their formats can apply different edits and that `media` must name one before a
+body can be sent. If synthesis offers a binding, it leaves `media` absent. The emitted
 input may describe the body by its parameter's schema, which every admitted type
 shares, and the binding realizes none of the types until `media` names one.
 
+When using §5's wildcard JSON convention, synthesis identifies the request
+range and the resulting type and leaves `media` absent. A declared string
+requiring a choice remains discoverable even when no binding can be proposed.
+
 When synthesis refreshes a kept binding, it keeps `media` as written and leaves an
-absent `media` absent. If a `patch` body's effective `consumes` no longer admits
-`media`, or its types now leave the format open, it reports any recorded type and the
-types now admitted, and may propose an update for the author to accept. An invocation
-through the kept binding follows §5 as the document now stands, so it refuses such a
-body, and no other type replaces the recorded one. When both the earlier and the
-current document are available, synthesis also reports a change in the format a
-`patch` body without `media` would send automatically, such as a sole
+absent `media` absent. If the effective `consumes` no longer admits the recorded
+type or an implicit selection now needs a choice, report the recorded selection
+if any and the types now admitted. An invocation through the kept binding
+follows §5 as the document now stands. When both the earlier and the current
+document are available, synthesis also reports a change in the format a
+body without `media` would send automatically, such as a sole
 `application/json` entry becoming a sole `application/merge-patch+json`.
 
 ## 9. Exclusions
