@@ -106,6 +106,23 @@ authority permits stay available to whichever party owns the choice. Practice
 never justifies contradicting an applicable source constraint or overriding
 intent the source or binding data records.
 
+## Representation choices
+
+Would choosing a different encoding change what the service is asked to do?
+When the source leaves the encoding open, a project kind may document a
+convention supported by [established practice](#established-ecosystem-practice)
+that preserves the operation's meaning. The kind states when the convention
+applies and how an author can select another permitted representation.
+Authoring tools should identify the convention and preserve the distinction
+between relying on it and explicitly selecting a format.
+
+For example, a service may accept the same resource as JSON or YAML. A kind
+can choose JSON for that resource when both encodings preserve its values.
+A patch format can determine which edits the service applies.
+Where the intended effect remains open, follow the
+[consequential choice rule](#consequential-choices). A wildcard alone cannot
+settle that question.
+
 ## Protocol independence
 
 Operations describe capabilities independent of any protocol
@@ -277,6 +294,9 @@ tool's own documentation states what it supports today.
   users familiar with the ecosystem expect, and what evidence for the edition
   at issue shows it?
 - Would the operation change if another protocol realized it?
+- Does the encoding preserve the requested effect and every value the
+  operation permits? Can an author see and override a convention within the
+  source's constraints?
 - Does the kind say what each piece of binding context means and what happens
   when a required one is missing?
 - Could someone unfamiliar with the project's SDKs act on the kind's text and
