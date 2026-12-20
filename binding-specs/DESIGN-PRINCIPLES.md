@@ -82,14 +82,6 @@ records merge patch. If the service later withdraws merge patch, the kind's own
 document decides what follows. These examples illustrate the principle and
 leave edition-specific rules open.
 
-The project's maintenance tools should keep explicit selections and constraints
-as written and never silently substitute a different format. When the source
-changes, they should report the selected format, the formats now offered and
-the source representation showing the change. They may propose an update for
-the author to accept. Where binding data omits a field to delegate a decision
-to the source, the tools should preserve that omission and never fill it with
-an earlier value.
-
 ## Established ecosystem practice
 
 When an incorporated authority leaves an interpretation open, we ask what
@@ -156,6 +148,26 @@ context in its own way, and the source and the kind's rules decide how a
 realization uses it. This principle guides project kinds only and asks nothing
 of third-party kinds or hosts.
 
+## Descriptions in several resources
+
+A source description can span several resources, such as an entry document
+whose references reach other files. A project kind's document defines how
+those references resolve, which base each resource uses, what a reference
+target means and how far a defect reaches. Where the kind accepts an address,
+its document also says how acquisition succeeds or fails
+([PB-02](PROJECT-POLICY.md#pb-02-publication-completeness)). The host controls
+access to resources and enforces its own limits. Supplying, retrieving or
+caching a resource is subject to the kind's rules. For example, OA31-016 in
+the OpenAPI 3.1 candidate lets the caller supply, through the host, a
+representation for a URI in place of dereferencing it. That candidate states
+its rules in
+[§5.1 Forms](openapi-3.1/openbindings.openapi-3.1.md#51-forms) (OA31-011),
+[§5.3 Obtaining a document](openapi-3.1/openbindings.openapi-3.1.md#53-obtaining-a-document)
+(OA31-014 to OA31-018) and
+[§5.4 References and defects](openapi-3.1/openbindings.openapi-3.1.md#54-references-and-defects)
+(OA31-019 to OA31-023). The 3.2 candidate adds document identity and lookup in
+[OA32-009 and OA32-010](openapi-3.2/openbindings.openapi-3.2.md#41-documents-identifiers-and-references).
+
 ## Natural framing and per-value contracts
 
 An operation's schemas apply to each caller-facing value separately
@@ -188,14 +200,14 @@ as encoding a decoded message as JSON only to parse it again.
 Project kinds favor declarative mappings where practical, so people and tools
 can inspect how values correspond.
 
-The project's compatibility tools should judge a binding through its actual
+The project's compatibility tools aim to assess a binding through its actual
 mapping, from operation input into the concrete request and from a success
-response into operation output. Their conclusions should cover only that
-mapping and what the source describes. Each result is proven compatible within
-the scope assessed, proven to conflict, or unknown. A conflict needs proof,
-such as a directly incompatible constraint or a counterexample. An unknown
-result keeps any partial findings. Nothing requires every question to be
-decidable statically.
+response into operation output, where that is feasible. A result covers only
+that mapping and what the source describes. It is proven compatible within that
+scope, proven to conflict, or unknown. A conflict needs proof, such as a
+directly incompatible constraint or a counterexample. Some mappings are
+indeterminate, so an unknown result reports that uncertainty with any partial
+findings and implies neither compatibility nor a conflict.
 
 ## Substitutability
 
@@ -205,6 +217,55 @@ in the realization and its supporting facilities, such as binding context. A
 compatible realization can then replace another without changing consumer
 code. Matching schemas alone cannot prove that two realizations behave
 interchangeably.
+
+## Authoring and maintaining bindings
+
+A person, an agent, a deterministic tool or any combination of them can author
+a binding. The kind's rules read the result the same way whoever wrote it, and
+attaching a binding remains the OBI author's assertion. Work can start from the
+source or from the contract.
+
+- **Source first.** A tool projects operations and bindings from a source. The
+  author reviews them, refines names, schemas and mappings, and maintains them
+  as the source changes.
+- **Contract first.** An operation already exists, perhaps realized through
+  another provider. The author binds it to a new provider's source with binding
+  data that maps the existing contract onto that provider's interaction. The
+  operation keeps its contract, and nothing regenerates it from the new source.
+  The project's compatibility tools aim to assess the binding through its
+  [actual mapping](#representation-and-value-mapping) where feasible.
+
+A tool that suggests no binding for a target has not shown that no faithful
+binding exists. An author can still write one wherever the kind can express it,
+and the kind's rules decide what it denotes.
+
+Authors and tools first ask whose software the OBI describes. An interaction a
+provider initiates, such as a webhook, can be a consumption point in the
+provider's OBI and a binding in the receiver's
+([§5.3](../openbindings.md#53-bindings),
+[§5.4](../openbindings.md#54-dependencies)). Importing the provider's
+description does not by itself give a client's OBI that consumption point. Each
+distinct consumption point stays a separate dependency, and no `kinds`
+restriction follows from the delivery protocol alone. This design aim applies
+to kinds that can describe such interactions where a faithful projection is
+feasible. It asks no kind to project dependencies and claims no current tool
+support.
+
+When the source changes, the project's maintenance tools should keep the
+author's deliberate choices as written. These include explicit selections and
+constraints, mappings, operations left out on purpose and fields omitted to
+delegate a decision to the source. They should never silently substitute a
+different format or fill an omission with an earlier value. They should report
+drift and other consequential differences with evidence, such as the recorded
+choice, what the source now offers and the source representation showing the
+change. For the [merge patch binding](#consequential-choices), that is the
+recorded format and the formats now offered. The tools may propose an update
+for the author to accept. A difference between a kept binding and a fresh
+projection may reflect a deliberate choice, so it is a finding to review and
+does not by itself show a defect.
+
+This guide's statements about the project's tools describe design aims. Each
+tool's own documentation states what it supports today.
 
 ## Review questions
 
@@ -221,6 +282,9 @@ interchangeably.
 - Could someone unfamiliar with the project's SDKs act on the kind's text and
   the authorities it incorporates?
 - Does each schema keyword still apply to one logical value?
-- When the source changes, who decides what the binding becomes?
+- When the source changes, who decides what the binding becomes, and what
+  evidence do they see?
 - Could a compatible realization replace this one without changing consumer
   code, and what beyond matching schemas shows they are interchangeable?
+- Can an author bind an existing operation to this kind's sources without
+  regenerating the operation's contract?
