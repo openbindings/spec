@@ -2206,8 +2206,8 @@ name the type. If the exact 2xx and `2XX` responses declare content keys and non
 range, pull writes no output schema. When a form member needs a media choice, pull writes the first listed concrete type
 that can write it, if any, and says so.
 
-Where the kind's wildcard convention selects JSON, pull names the request
-range and the selected type and leaves `media` absent. A response media
+For a `post` or `put` where the kind's wildcard convention selects JSON, pull
+names the request range and the selected type and leaves `media` absent. A response media
 choice is a separate observation. Where a wildcard requires an explicit
 choice, pull explains which request representation the author needs to
 select. It never supplies an implicit JSON choice as a repair.
