@@ -27,9 +27,17 @@ written. §5 lists every rule of the candidate with its label, the OAS 3.0.4 sec
 rests on and the incorporated rules it changes. The informative
 [delta corpus](conformance/README.md) sits beside the document.
 
+## Wildcard request bodies
+
+For a `POST` or `PUT` under a wildcard, review the [3.1 request
+guidance](../openapi-3.1/README.md#wildcard-request-bodies). The kind keeps
+the JSON convention for ordinary objects. A binding needs an explicit
+`media` selection where text or raw bytes leave the representation open.
+Use 3.0 schema declarations. A type list is not a 3.0 type declaration.
+
 ## Migration: `PATCH` request media
 
-The candidate incorporates the 3.1 document at commit `2c467380fc73` (OA30-003). That
+The candidate incorporates the 3.1 document at commit `1862e8381667` (OA30-003). That
 revision carries OA31-033's rule for `patch` request media and OA31-131's rule for sign-in
 from a description's OAuth flows. OA31-033 treats a `patch` target's request media type as
 its patch format, and OAS 3.0.4 changes nothing here. Migrate `patch` bindings as the
