@@ -6,7 +6,7 @@ document differ, the document governs, and the difference is a defect in one of 
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 463 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
+| [`requests.json`](requests.json) | 467 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
 | [`responses.json`](responses.json) | 112 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
@@ -69,10 +69,10 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-030 | pin | Q022 |
 | OA31-031 | pin | Q285, Q380 to Q383, Q404 |
 | OA31-032 | incorporated | Q026 |
-| OA31-033 | pin | Q064 to Q070, Q158, Q193, Q232, Q256, Q257, Q301 to Q303, Q305, Q319, Q340 to Q344, Q348, Q389 to Q391, S106 |
+| OA31-033 | pin | Q064 to Q070, Q158, Q193, Q232, Q256, Q257, Q301 to Q303, Q305, Q319, Q340 to Q344, Q348, Q389 to Q391, Q464 to Q467, S106 |
 | OA31-034 | incorporated | Q267, S102 |
 | OA31-035 | pin | Q070, Q358, Q389 to Q391 |
-| OA31-036 | pin | Q069, Q232, Q233, Q301 to Q305, Q317, Q319, Q340 to Q342 |
+| OA31-036 | pin | Q069, Q232, Q233, Q301 to Q305, Q317, Q319, Q340 to Q342, Q465, Q466 |
 | OA31-037 | convention | Q031, S010, S060 |
 | OA31-038 | pin | None |
 | OA31-039 | incorporated | None |
