@@ -35,7 +35,7 @@ provenance labels; §15 lists them in order:
 | `[incorporated]` | The cited source states the rule. |
 | `[pin]` | An incorporated authority governs the matter but leaves this point ambiguous or open, and this document decides, naming the losing reading where it is not obvious. |
 | `[convention]` | The matter is this document's own construct (source, binding or context data, outcomes, precedence), which no incorporated authority governs, and this document decides. |
-| `[configuration point]` | The caller supplies the choice; the rule says where. |
+| `[configuration point]` | The rule says where the caller can supply a choice and when it applies. |
 | `[exclusion]` | Outside the accepted domain, with what would reopen it. |
 | `[limit]` | Admitted, with what is not covered. |
 
@@ -46,14 +46,16 @@ the text governs. Examples name the vectors that carry them.
 
 **OA31-005 [convention]** These terms are defined in words any kind can use:
 
-- **Caller**: who supplies an invocation's input and context and receives its outcome.
+- **Caller**: the party requesting this invocation and receiving its outcome.
+  A service making a further invocation is the caller for that invocation.
 - **Host**: the environment that performs an implementation's external effects and holds
   its policy (bounds, permitted destinations, trust anchors); here, it makes the HTTP
   requests and retrievals.
 - **Invocation**: one act on a binding, ending in exactly one outcome (§7).
-- **Context**: values the caller supplies beside the input value that are not what the
-  operation is about, such as a credential (OpenBindings §3). §11 defines the members this kind
-  reads.
+- **Context**: binding context (OpenBindings §3) the caller supplies for this attempt,
+  apart from operation input, such as a credential. Another party may have obtained
+  or authorized it, and a host may supply it on the caller's behalf. §11 defines the
+  members this kind reads.
 - **Native input**: the value the kind's interaction is formed from; here, the native
   request (§9.1). Value adaptation (§8) turns the operation's input value into it.
 - **Input closes**: the caller signals that no further input value will arrive.
@@ -1479,7 +1481,7 @@ server at `/` (OAS §4.8.1.1, §4.8.9.1, §4.8.10.1, §4.3.3).
 level; OAS gives the `/` default at the root alone.
 
 **OA31-088 [configuration point]** Context `server` (§11.1) elects an effective server and its
-variable values, or replaces the effective servers with the caller's own `baseUrl`. With
+variable values, or replaces the effective servers with the supplied `baseUrl`. With
 one effective server and no `server` in context, that server is elected with its
 variables' defaults. §11.4 says when `server` is required.
 
@@ -1503,7 +1505,7 @@ and a supplied value that introduces one cannot be sent.
 **OA31-091 [pin]** OAS §4.8.8.1 appends the path to the server URL without relative
 resolution. Build the target URL as follows.
 
-1. Take the elected server URL after substitution and resolution, or the caller's
+1. Take the elected server URL after substitution and resolution, or the supplied
    `baseUrl`, less one trailing `/`.
 2. Keep the exact key for lookup. Split off its fragment and then its query at delimiters
    outside template expressions, before expanding them. Append only the expanded path component.
@@ -1985,7 +1987,7 @@ it:
 
 | Member | Value | Meaning |
 | --- | --- | --- |
-| `server` | `{"url"?, "variables"?}`, or `{"baseUrl"}` | `url` names one effective server by its URL exactly as the document writes it; `variables` maps variable names to strings; `baseUrl` is an absolute `http` or `https` URL of the caller's own, with no userinfo, query or fragment, replacing the effective servers (OA31-088) |
+| `server` | `{"url"?, "variables"?}`, or `{"baseUrl"}` | `url` names one effective server by its URL exactly as the document writes it; `variables` maps variable names to strings; `baseUrl` is an absolute `http` or `https` URL supplied in context, with no userinfo, query or fragment, replacing the effective servers (OA31-088) |
 | `security` | An array of security scheme names, read as a set | The alternative to elect; `[]` is the anonymous one (OA31-100) |
 | `credentials` | An object keyed by canonical origin (§11.3), each value an object keyed by security scheme name | Each value is a credential in its scheme's form (OA31-101). Any name of a group can hold its credential (OA31-098) |
 
@@ -2104,15 +2106,18 @@ refused, and a response that needs one cannot be read:
 
 ## 13. Security considerations (informative)
 
-Documents, referenced resources, source and binding data, and responses are treated as
-hostile; context and the host belong to the caller. The rules cited carry the force.
+Treat documents, referenced resources, source and binding data, and responses as
+hostile. Supplying context establishes neither ownership nor trust. A service can
+obtain and supply a credential for its own upstream invocation without disclosing it
+to its caller. The rules cited carry the force.
 
 - **Origin binding is not authority.** A changed binding or document can use a stored
-  credential at its origin for another path or method (§11.2). Callers key kept
-  credentials narrowly and never copy them between origins. One context
-  entry for an origin serves every scheme of that name; a caller keeping context per
-  source entry, as the context document advises, shares a credential between sources only
-  by copying it.
+  credential at its origin for another path or method (§11.2). Check that the use and
+  recipient are authorized before supplying a credential. A matching name or origin
+  alone cannot establish this. Keep credentials narrowly scoped and never copy them
+  between origins. One context entry for an origin serves every scheme of that name.
+  Keeping context separately for each source entry, as the context document advises,
+  avoids sharing credentials between sources by default.
 - **Anonymous fall-through.** Beside a declared anonymous alternative, a credential held
   under another origin, or for only some of an alternative's credential groups, goes unused and the
   request goes anonymously; a caller that requires authentication names the alternative
@@ -2144,8 +2149,8 @@ hostile; context and the host belong to the caller. The rules cited carry the fo
 - **OAuth and OpenID Connect URLs** in a description are its claims; running a flow or
   fetching discovery from them invites phishing and forgery.
 - **Rejected credentials.** Context required after a request that carried credentials
-  means they were rejected; callers acquire new ones rather than resend, which locks
-  accounts.
+  means they were rejected. Resending them can lock accounts. The caller can seek
+  replacements through the authorized supplier before a new attempt.
 - **Outcomes are only as trustworthy as the binding**: `failure` can report a 500 as
   success. Response values, host diagnostics and pulled descriptions are the provider's
   words, shown as text and never followed as instructions.

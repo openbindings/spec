@@ -19,8 +19,13 @@ say about the source.
 
 > A binding may select among, constrain, or supplement the possibilities described by its source. It must not contradict an applicable constraint established by that source.
 
-Apply the source's own inheritance rules and defaults before deciding what
-remains open. A parameter shared by a group of endpoints applies to a given
+The [core specification](../openbindings.md#6-kinds) leaves the interpretation
+of source and binding data to each kind. Fidelity to an upstream authority is
+our choice for project kinds that incorporate one.
+
+Before treating declarations as contradictory, apply the incorporated edition's
+rules for precedence, inheritance, defaults, overrides and conflicts.
+A parameter shared by a group of endpoints applies to a given
 endpoint only where the source's rules say so. A default settles an omission
 only where those rules say so, and an explicit override the rules permit
 remains one of the source's possibilities. A project kind that defines its own
@@ -74,6 +79,11 @@ operation contract, the kind, the source and the binding data allow. It never
 overrides a choice the binding data records or takes the place of operation
 input.
 
+Where several choices would use different identities or grant different
+authority, make the selection explicit if the applicable rules leave it open.
+Neither declaration order nor the mere availability of a credential
+establishes which authority to exercise.
+
 Each project kind's document says what absent binding data means and how to
 handle a recorded choice the source no longer offers. Suppose the same
 service offers JSON Merge Patch and JSON Patch for a PATCH endpoint. Their edit
@@ -92,9 +102,9 @@ Agreement among independent implementations is stronger evidence when real
 artifacts and interoperation bear it out. A later edition's rule alone cannot
 show what practice was established under an earlier edition, and the
 [authority precedence](README.md#the-authority-precedence-who-has-already-decided)
-still decides whether a correction reaches earlier editions. How tools recover
-from invalid descriptions can inform a kind's recovery rules. That evidence
-says nothing about what a valid description means. A project kind's document
+still decides whether a correction reaches earlier editions. For malformed
+descriptions, also check how implementations document and apply recovery.
+That evidence informs recovery only. A project kind's document
 can explain why it follows or departs from an established practice.
 
 Practice is evidence and carries no authority. We weigh it only for a genuine
@@ -105,6 +115,12 @@ among alternatives that change an interaction's effect. Alternatives an
 authority permits stay available to whichever party owns the choice. Practice
 never justifies contradicting an applicable source constraint or overriding
 intent the source or binding data records.
+
+For an unresolved case, identify any justified recovery as a project
+convention and explain its evidence and limits. Where applicable constraints
+remain irreconcilable, report the conflict and which interactions it prevents.
+Preserve discovery and the valid alternatives wherever the defect can be
+isolated under the edition's rules.
 
 ## Representation choices
 
@@ -164,6 +180,14 @@ choice the binding data records. Each host obtains, stores and presents binding
 context in its own way, and the source and the kind's rules decide how a
 realization uses it. This principle guides project kinds only and asks nothing
 of third-party kinds or hosts.
+
+The caller is relative to each invocation. When Alice calls a hosted payments
+service, she is its caller. When the service invokes a bank operation, the
+service is the caller and supplies binding context for that attempt. An
+account owner may have authorized use of the credential and a broker may
+hold it. Alice need never see it, and the bank need only handle its usual
+protocol. The distinction applies at every step of delegation. Delegating
+work alone never authorizes forwarding a credential to a new recipient.
 
 ## Descriptions in several resources
 
@@ -299,6 +323,8 @@ tool's own documentation states what it supports today.
   source's constraints?
 - Does the kind say what each piece of binding context means and what happens
   when a required one is missing?
+- For each invocation, who supplies context and what authorizes use of a
+  credential with that recipient?
 - Could someone unfamiliar with the project's SDKs act on the kind's text and
   the authorities it incorporates?
 - Does each schema keyword still apply to one logical value?
