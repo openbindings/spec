@@ -1,0 +1,115 @@
+{
+  "openbindings": "0.2.0",
+  "name": "Stock trial fixture",
+  "description": "Trial evidence for the openbindings.grpc@1 candidate migration, not a published or adopted document. local.grpc.ac13 is a private test kind read by the trial host under the candidate text; it is not openbindings.grpc@1. The loopback address 127.0.0.1:50471 is illustrative; a test host serving the fixture elsewhere edits location to match. The four bindings cover the four method kinds, which only the descriptor declares.",
+  "operations": {
+    "lookupItem": {
+      "description": "Look up one stock item by SKU.",
+      "input": {"$ref": "#/schemas/ItemQuery"},
+      "output": {"$ref": "#/schemas/ItemOut"}
+    },
+    "watchItem": {
+      "description": "Report a stock item's level each time it changes.",
+      "input": {"$ref": "#/schemas/ItemQuery"},
+      "output": {"$ref": "#/schemas/ItemOut"}
+    },
+    "restock": {
+      "description": "Record received items and report the totals once all are recorded.",
+      "input": {"$ref": "#/schemas/ItemIn"},
+      "output": {"$ref": "#/schemas/SummaryOut"}
+    },
+    "syncItems": {
+      "description": "Apply item adjustments and report each resulting item level.",
+      "input": {"$ref": "#/schemas/ItemIn"},
+      "output": {"$ref": "#/schemas/ItemOut"}
+    }
+  },
+  "sources": {
+    "rpc": {
+      "kind": "local.grpc.ac13",
+      "data": {
+        "location": "grpc://127.0.0.1:50471",
+        "content": {
+          "file": [
+            {
+              "name": "local/b1/stock.proto",
+              "package": "local.b1",
+              "messageType": [
+                {
+                  "name": "LookupRequest",
+                  "field": [
+                    {"name": "sku", "number": 1, "label": "LABEL_OPTIONAL", "type": "TYPE_STRING", "jsonName": "sku"}
+                  ]
+                },
+                {
+                  "name": "Item",
+                  "field": [
+                    {"name": "sku", "number": 1, "label": "LABEL_OPTIONAL", "type": "TYPE_STRING", "jsonName": "sku"},
+                    {"name": "quantity", "number": 2, "label": "LABEL_OPTIONAL", "type": "TYPE_INT64", "jsonName": "quantity"}
+                  ]
+                },
+                {
+                  "name": "Summary",
+                  "field": [
+                    {"name": "count", "number": 1, "label": "LABEL_OPTIONAL", "type": "TYPE_INT32", "jsonName": "count"},
+                    {"name": "total", "number": 2, "label": "LABEL_OPTIONAL", "type": "TYPE_INT64", "jsonName": "total"}
+                  ]
+                }
+              ],
+              "service": [
+                {
+                  "name": "Stock",
+                  "method": [
+                    {"name": "Lookup", "inputType": ".local.b1.LookupRequest", "outputType": ".local.b1.Item"},
+                    {"name": "Watch", "inputType": ".local.b1.LookupRequest", "outputType": ".local.b1.Item", "serverStreaming": true},
+                    {"name": "Restock", "inputType": ".local.b1.Item", "outputType": ".local.b1.Summary", "clientStreaming": true},
+                    {"name": "Sync", "inputType": ".local.b1.Item", "outputType": ".local.b1.Item", "clientStreaming": true, "serverStreaming": true}
+                  ]
+                }
+              ],
+              "syntax": "proto3"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "bindings": {
+    "lookupItem.rpc": {"operation": "lookupItem", "source": "rpc", "data": {"selector": "local.b1.Stock/Lookup"}},
+    "watchItem.rpc": {"operation": "watchItem", "source": "rpc", "data": {"selector": "local.b1.Stock/Watch"}},
+    "restock.rpc": {"operation": "restock", "source": "rpc", "data": {"selector": "local.b1.Stock/Restock"}},
+    "syncItems.rpc": {"operation": "syncItems", "source": "rpc", "data": {"selector": "local.b1.Stock/Sync"}}
+  },
+  "schemas": {
+    "ItemQuery": {
+      "type": "object",
+      "properties": {"sku": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "ItemIn": {
+      "type": "object",
+      "properties": {
+        "sku": {"type": "string"},
+        "quantity": {"type": "integer", "minimum": -9223372036854775808, "maximum": 9223372036854775807}
+      },
+      "additionalProperties": false
+    },
+    "ItemOut": {
+      "description": "Default printer form: int64 as a decimal string; members at their defaults are omitted, so none is required.",
+      "type": "object",
+      "properties": {
+        "sku": {"type": "string"},
+        "quantity": {"type": "string", "pattern": "^-?[0-9]+$"}
+      },
+      "additionalProperties": false
+    },
+    "SummaryOut": {
+      "type": "object",
+      "properties": {
+        "count": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+        "total": {"type": "string", "pattern": "^-?[0-9]+$"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

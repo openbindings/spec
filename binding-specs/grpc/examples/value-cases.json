@@ -1,0 +1,33 @@
+{
+  "description": "Value correspondence cases for the migrated openbindings.grpc@1 candidate against examples/stock.obi.json. Not a conformance corpus and not executed by the author. Input is pattern-neutral: 'values' are caller-facing JSON values in order and 'ended' says whether input has ended, however a pattern signals that. 'sent' lists request messages as hex protobuf bytes, empty string for the empty message. 'received' lists response messages likewise. Outputs are JSON values, not JSON text.",
+  "inputCases": [
+    {"id": "in-unary-absent", "selector": "local.b1.Stock/Lookup", "values": [], "ended": true, "expect": {"sent": [""], "halfClose": true}, "rules": ["GRPC-P-03", "GRPC-P-04"]},
+    {"id": "in-unary-empty-object", "selector": "local.b1.Stock/Lookup", "values": [{}], "ended": true, "expect": {"sent": [""], "halfClose": true}, "rules": ["GRPC-P-03"], "note": "Same bytes as absence for this type."},
+    {"id": "in-unary-default-field", "selector": "local.b1.Stock/Lookup", "values": [{"sku": ""}], "ended": true, "expect": {"sent": [""], "halfClose": true}, "rules": ["GRPC-P-03"]},
+    {"id": "in-unary-value", "selector": "local.b1.Stock/Lookup", "values": [{"sku": "A"}], "ended": true, "expect": {"sent": ["0a0141"], "halfClose": true}, "rules": ["GRPC-P-03"]},
+    {"id": "in-unary-pending", "selector": "local.b1.Stock/Lookup", "values": [{"sku": "A"}], "ended": false, "expect": {"sent": []}, "rules": ["GRPC-P-04"], "note": "The request is not complete until input ends."},
+    {"id": "in-unary-second-value", "selector": "local.b1.Stock/Lookup", "values": [{"sku": "A"}, {"sku": "B"}], "ended": true, "expect": {"refuse": "before-dispatch", "sent": []}, "rules": ["GRPC-P-04"]},
+    {"id": "in-unary-unknown-field", "selector": "local.b1.Stock/Lookup", "values": [{"sku": "A", "colour": "red"}], "ended": true, "expect": {"refuse": "before-dispatch", "sent": []}, "rules": ["GRPC-P-03"]},
+    {"id": "in-unary-wrong-type", "selector": "local.b1.Stock/Lookup", "values": [{"sku": 5}], "ended": true, "expect": {"refuse": "before-dispatch", "sent": []}, "rules": ["GRPC-P-03"]},
+    {"id": "in-unary-null", "selector": "local.b1.Stock/Lookup", "values": [null], "ended": true, "expect": {"outcome": "as ProtoJSON defines a top-level null for an ordinary message"}, "rules": ["GRPC-P-03"], "note": "Never treated as absence. The ProtoJSON outcome needs verification at the pinned commit (V2)."},
+    {"id": "in-client-zero-values", "selector": "local.b1.Stock/Restock", "values": [], "ended": true, "expect": {"sent": [], "halfClose": true}, "rules": ["GRPC-P-03"]},
+    {"id": "in-client-one-empty", "selector": "local.b1.Stock/Restock", "values": [{}], "ended": true, "expect": {"sent": [""], "halfClose": true}, "rules": ["GRPC-P-03"], "note": "One empty message, not zero messages."},
+    {"id": "in-client-two", "selector": "local.b1.Stock/Restock", "values": [{"sku": "A", "quantity": 1}, {"quantity": "1"}], "ended": true, "expect": {"sent": ["0a01411001", "1001"], "halfClose": true}, "rules": ["GRPC-P-03"]},
+    {"id": "in-client-exact-int64", "selector": "local.b1.Stock/Restock", "values": [{"quantity": 9007199254740993}], "ended": true, "expect": {"sent": ["108180808080808010"], "halfClose": true}, "rules": ["GRPC-P-03"], "note": "2^53+1 carried exactly. Rounding through binary64 would send 108080808080808010; a realization that cannot carry it refuses instead."},
+    {"id": "in-client-spelling-neutral", "selector": "local.b1.Stock/Restock", "valueTexts": ["{\"quantity\":100}", "{\"quantity\":100.0}", "{\"quantity\":1e2}"], "ended": true, "expect": {"sameOutcomeForEachText": true}, "rules": ["GRPC-P-03"], "note": "One JSON value under OpenBindings number equality. Whether ProtoJSON accepts it (sending 1064) needs verification (V2)."},
+    {"id": "in-client-late-bad-value", "selector": "local.b1.Stock/Restock", "values": [{"sku": "A"}, {"bogus": 1}], "ended": false, "expect": {"sent": ["0a0141"], "then": "cancel RPC; invocation fails"}, "rules": ["GRPC-P-03"]},
+    {"id": "in-bidi-zero-values", "selector": "local.b1.Stock/Sync", "values": [], "ended": true, "expect": {"sent": [], "halfClose": true}, "rules": ["GRPC-P-03"]},
+    {"id": "in-value-type-absent-vs-null", "requestType": "google.protobuf.Value", "cases": [{"values": [], "sent": [""]}, {"values": [null], "sent": ["0800"]}], "rules": ["GRPC-P-03"], "note": "Illustrative request type outside the stock schema: absence sends a Value with no kind set, null sends null_value."}
+  ],
+  "outputCases": [
+    {"id": "out-unary-empty-message", "selector": "local.b1.Stock/Lookup", "received": [""], "status": "OK", "expect": {"outputs": [{}], "outcome": "success"}, "rules": ["GRPC-P-05"], "note": "An empty message is a value, not absence or null."},
+    {"id": "out-unary-int64", "selector": "local.b1.Stock/Lookup", "received": ["1005"], "status": "OK", "expect": {"outputs": [{"quantity": "5"}], "outcome": "success"}, "rules": ["GRPC-P-05"]},
+    {"id": "out-unary-message-then-error", "selector": "local.b1.Stock/Lookup", "received": ["0a0141"], "status": "NOT_FOUND", "expect": {"outputs": [], "outcome": "failure"}, "rules": ["GRPC-P-05", "GRPC-P-06"], "questions": ["Q4"]},
+    {"id": "out-unary-no-message", "selector": "local.b1.Stock/Lookup", "received": [], "status": "OK", "expect": {"outputs": [], "outcome": "failure"}, "rules": ["GRPC-P-04"]},
+    {"id": "out-client-summary", "selector": "local.b1.Stock/Restock", "received": ["08021003"], "status": "OK", "expect": {"outputs": [{"count": 2, "total": "3"}], "outcome": "success"}, "rules": ["GRPC-P-05"]},
+    {"id": "out-server-zero", "selector": "local.b1.Stock/Watch", "received": [], "status": "OK", "expect": {"outputs": [], "outcome": "success"}, "rules": ["GRPC-P-05", "GRPC-P-06"]},
+    {"id": "out-server-late-failure", "selector": "local.b1.Stock/Watch", "received": ["1001", "1002"], "status": "UNAVAILABLE", "expect": {"outputs": [{"quantity": "1"}, {"quantity": "2"}], "deliveredAsReceived": true, "outcome": "failure"}, "rules": ["GRPC-P-05", "GRPC-P-06"], "note": "Two values, never one array; both stand."},
+    {"id": "out-server-bad-bytes", "selector": "local.b1.Stock/Watch", "received": ["1001", "ff"], "status": "OK", "expect": {"outputs": [{"quantity": "1"}], "outcome": "failure"}, "rules": ["GRPC-P-05"]},
+    {"id": "out-bidi-before-input-ends", "selector": "local.b1.Stock/Sync", "values": [{"sku": "A"}], "ended": false, "received": ["0a0141"], "expect": {"outputsDeliverableWhileInputOpen": [{"sku": "A"}]}, "rules": ["GRPC-P-04", "GRPC-P-05"]}
+  ]
+}

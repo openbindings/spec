@@ -1,0 +1,7 @@
+# gRPC draft: migration notes
+
+These notes are informative. They explain the labels `Q4`, `Q7` and `V2` used in [`examples/`](examples/). All three remain open. The examples follow the [candidate text](openbindings.grpc.md) as it stands, and these notes change no rule. [DEVELOPMENT.md](DEVELOPMENT.md) covers the draft's wider state.
+
+- **Q4. Single-response delivery.** The text delivers a unary or client-streaming output only when the RPC ends with `OK` ([§9.2](openbindings.grpc.md#92-decode)), so a message followed by a non-`OK` status yields no output. The alternative is to deliver the message on arrival: the invocation still fails, but the delivered value stands. Case: `out-unary-message-then-error`.
+- **Q7. `x-` members in source `data`.** The text refuses them along with every other unknown member ([§3](openbindings.grpc.md#3-accepted-source-representations)). The alternative is to tolerate them as inert, which would silently ignore whatever the author meant by them. Case: `src-x-member`.
+- **V2. ProtoJSON facts to verify.** This is a check against the [pinned ProtoJSON guide](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/programming-guides/json.md), not a design choice. The examples depend on two points: how a top-level `null` is treated for an ordinary message (`in-unary-null`), and whether `100.0` and `1e2` are accepted for a 64-bit integer field (`in-client-spelling-neutral`).

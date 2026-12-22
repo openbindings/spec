@@ -1,0 +1,24 @@
+{
+  "openbindings": "0.2.0",
+  "name": "Stock trial fixture, reflection mode",
+  "description": "Trial evidence only. Source data has no content member, so the schema comes from Server Reflection on the effective target under the invocation's own binding context (GRPC-P-01). local.grpc.ac13 is a private test kind, not openbindings.grpc@1. The loopback address 127.0.0.1:50471 is illustrative; a test host serving the fixture elsewhere edits location to match.",
+  "operations": {
+    "lookupItem": {
+      "description": "Look up one stock item by SKU.",
+      "input": {
+        "type": "object",
+        "properties": {"sku": {"type": "string"}},
+        "additionalProperties": false
+      }
+    }
+  },
+  "sources": {
+    "rpcLive": {
+      "kind": "local.grpc.ac13",
+      "data": {"location": "grpc://127.0.0.1:50471"}
+    }
+  },
+  "bindings": {
+    "lookupItem.rpcLive": {"operation": "lookupItem", "source": "rpcLive", "data": {"selector": "local.b1.Stock/Lookup"}}
+  }
+}

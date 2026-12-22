@@ -9,6 +9,12 @@ candidates. A passing run
 does not establish that a synthesized or embedded OBI conforms to the current
 OpenBindings `kind` model. The candidates and this corpus must be migrated together
 before they can serve as current OpenBindings integration evidence.
+One exception is additive: the gRPC candidate's text has migrated to the
+OpenBindings 0.2.0 `kind`/`data` model, and `grpc/GRPC-D-04.json` and
+`grpc/GRPC-D-05.json`, written for that text, embed sources with `kind` and
+`data` and bindings with `data`. They remain candidate evidence for an
+unpublished kind. `GRPC-D-01` to `GRPC-D-03` are pre-kind evidence and
+unrevised.
 
 Source fixtures (D-rules) and portable processor scenarios (P-rules) for the
 six standalone brownfield synthesis binding specifications, keyed to each specification under
@@ -18,7 +24,7 @@ six standalone brownfield synthesis binding specifications, keyed to each specif
 | -------- | ------------------------- | -------------------------------------------------------------------------------------------- | -------------- | ----------------- |
 | usage    | `openbindings.usage@1`    | [`usage/openbindings.usage.md`](../../binding-specs/usage/openbindings.usage.md)             | USAGE-D-01..03 | USAGE-P-01..08    |
 | mcp      | `openbindings.mcp@1`      | [`mcp/openbindings.mcp.md`](../../binding-specs/mcp/openbindings.mcp.md)                     | MCP-D-01..03   | MCP-P-01..04,06..08 |
-| grpc     | `openbindings.grpc@1`     | [`grpc/openbindings.grpc.md`](../../binding-specs/grpc/openbindings.grpc.md)                 | GRPC-D-01..03  | GRPC-P-01..07     |
+| grpc     | `openbindings.grpc@1`     | [`grpc/openbindings.grpc.md`](../../binding-specs/grpc/openbindings.grpc.md)                 | GRPC-D-01..05  | GRPC-P-01..08     |
 | connect  | `openbindings.connect@1`  | [`connect/openbindings.connect.md`](../../binding-specs/connect/openbindings.connect.md)     | CONN-D-01..03  | CONN-P-01..07     |
 | asyncapi | `openbindings.asyncapi@1` | [`asyncapi/openbindings.asyncapi.md`](../../binding-specs/asyncapi/openbindings.asyncapi.md) | ASYNC-D-01..03 | ASYNC-P-01..07    |
 | graphql  | `openbindings.graphql@1`  | [`graphql/openbindings.graphql.md`](../../binding-specs/graphql/openbindings.graphql.md)     | GQL-D-01..05   | GQL-P-01..09      |
@@ -63,7 +69,10 @@ family rule. The verdict is defined precisely:
   posture, not a current OpenBindings document conformance verdict.
 
 These embedded documents use the pre-kind draft shape and do not demonstrate
-conformance to the current OpenBindings 0.2.0 draft. In this candidate corpus, `valid` reports
+conformance to the current OpenBindings 0.2.0 draft. The exceptions are
+`GRPC-D-04` and `GRPC-D-05`, which use the 0.2.0 source `kind`/`data` and
+binding `data` shape. Their verdicts still report only the named rule of the
+unpublished gRPC candidate. In this candidate corpus, `valid` reports
 only the named family rule; any listed former overlaps with OpenBindings rules are historical
 fixture metadata to remove during migration.
 
@@ -225,8 +234,8 @@ by their RFC 8259 decimal spellings, with `-0` and `0` equal. These rules let
 equivalent whitespace, escaping, member order, and number spelling vary while
 preventing an adapter's host-number representation from changing a verdict.
 
-The current corpus contains 254 scenarios citing every P-rule of usage,
-AsyncAPI, MCP, gRPC, Connect, and GraphQL (45 distinct rules). A complete citation set is a structural guarantee: it
+The current corpus contains 256 scenarios citing every P-rule of usage,
+AsyncAPI, MCP, gRPC, Connect, and GraphQL (46 distinct rules). A complete citation set is a structural guarantee: it
 means no defined P-rule lacks a scenario, not that one scenario exercises every
 clause collected by a legacy umbrella rule. New semantic-closure rules use one
 stable P-rule identifier per observable claim so the corresponding scenario is
@@ -392,7 +401,7 @@ intent, exactly as in the OpenBindings corpus.
 
 ## Coverage
 
-All 20 rules are fixtured with at least one positive and one negative case;
+All 22 rules are fixtured with at least one positive and one negative case;
 no rule needed a deferral row — every family D-rule has an offline-decidable
 core, and resolution clauses are fixtured via embedded content.
 
@@ -407,6 +416,8 @@ core, and resolution clauses are fixtured via embedded content.
 | GRPC-D-01  | 4/5         | proto-string + FDS carriages, shared-type (DAG-reuse) source; import-prefix, unknown-member, extension-member, and type negatives                                                    |
 | GRPC-D-02  | 6/9         | all three port-explicit address forms and host shapes; component, portless, undefined-scheme, and content-only negatives                                                             |
 | GRPC-D-03  | 3/7         | packaged + packageless service selectors; separator, empty-segment, byte-exactness, and dangling negatives (embedded schemas)                                                             |
+| GRPC-D-04  | 4/8         | 0.2.0 `kind`/`data` shape; location-only, string and FDS content, source-object extension positives; absent, null, string, array, unknown-member, `x-` data member, legacy-member, and misplaced-selector negatives |
+| GRPC-D-05  | 3/7         | 0.2.0 `kind`/`data` shape; selector-only data with embedded and location-only sources, binding-object fields positive; absent, null, string, streaming, metadata, target, and `x-` data member negatives |
 | CONN-D-01  | 4/3         | incorporated carriages + descriptorless-mode positive + shared-type (DAG-reuse) source; import, type, unknown-member negatives                                                       |
 | CONN-D-02  | 3/8         | base-URL grammar incl. path prefix; trailing-slash, component, scheme, and content-only negatives                                                                                    |
 | CONN-D-03  | 2/4         | schema-mode + descriptorless-mode positives; separator, empty-segment, byte-exactness negatives                                                                                      |
@@ -433,7 +444,7 @@ binding-specs/
   synthesis/            one reference-authoring file per indexed specification
   usage/               USAGE-D-01.json ... USAGE-D-03.json
   mcp/                 MCP-D-01.json   ... MCP-D-03.json
-  grpc/                GRPC-D-01.json  ... GRPC-D-03.json
+  grpc/                GRPC-D-01.json  ... GRPC-D-05.json
   connect/             CONN-D-01.json  ... CONN-D-03.json
   asyncapi/            ASYNC-D-01.json ... ASYNC-D-03.json
   graphql/             GQL-D-01.json   ... GQL-D-05.json

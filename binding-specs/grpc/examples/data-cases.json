@@ -1,0 +1,37 @@
+{
+  "description": "Source and binding data cases for the migrated openbindings.grpc@1 candidate, as read by the trial's private kind local.grpc.ac13. Not a conformance corpus and not executed by the author. 'refuse' means refused before anything is sent, unless the note says otherwise. A 'questions' entry points to MIGRATION-NOTES.md.",
+  "sourceKey": "'embedded' is stock.obi.json#/sources/rpc; 'location-only' is stock-reflection.obi.json#/sources/rpcLive.",
+  "sourceCases": [
+    {"id": "src-embedded", "dataFrom": "stock.obi.json#/sources/rpc/data", "expect": "accept", "rules": ["GRPC-D-04", "GRPC-D-02", "GRPC-D-01"]},
+    {"id": "src-location-only", "data": {"location": "grpc://127.0.0.1:50471"}, "expect": "accept", "rules": ["GRPC-P-01"], "note": "Reflection mode."},
+    {"id": "src-data-absent", "dataAbsent": true, "expect": "refuse", "rules": ["GRPC-D-04"]},
+    {"id": "src-data-null", "data": null, "expect": "refuse", "rules": ["GRPC-D-04"], "note": "Present null is not absence."},
+    {"id": "src-data-string", "data": "grpc://127.0.0.1:50471", "expect": "refuse", "rules": ["GRPC-D-04"]},
+    {"id": "src-legacy-fields", "data": {"bindingSpec": "openbindings.grpc@1", "location": "grpc://127.0.0.1:50471"}, "expect": "refuse", "rules": ["GRPC-D-04"], "note": "Stale pre-kind grammar copied into data."},
+    {"id": "src-unknown-member", "data": {"location": "grpc://127.0.0.1:50471", "tls": true}, "expect": "refuse", "rules": ["GRPC-D-04"], "note": "Transport is binding context, not source data."},
+    {"id": "src-x-member", "data": {"location": "grpc://127.0.0.1:50471", "x-note": "a"}, "expect": "refuse", "rules": ["GRPC-D-04"], "questions": ["Q7"]},
+    {"id": "src-content-only", "data": {"content": {"file": []}}, "expect": "refuse", "rules": ["GRPC-D-02"]},
+    {"id": "src-content-null", "data": {"location": "grpc://127.0.0.1:50471", "content": null}, "expect": "refuse", "rules": ["GRPC-D-01"], "note": "Does not select reflection."},
+    {"id": "src-content-number", "data": {"location": "grpc://127.0.0.1:50471", "content": 42}, "expect": "refuse", "rules": ["GRPC-D-01"]},
+    {"id": "src-content-empty-set", "data": {"location": "grpc://127.0.0.1:50471", "content": {}}, "expect": "accept", "rules": ["GRPC-D-01", "GRPC-D-03"], "note": "An empty FileDescriptorSet declares no service: the source loads and every binding naming it is unresolvable."},
+    {"id": "src-content-unknown-member", "data": {"location": "grpc://127.0.0.1:50471", "content": {"file": [], "extra": 1}}, "expect": "refuse", "rules": ["GRPC-D-01"], "note": "Load gate: the whole source refuses."},
+    {"id": "src-location-bare", "data": {"location": "127.0.0.1:50471"}, "expect": "accept", "rules": ["GRPC-D-02", "GRPC-P-02"], "note": "Each binding is refused before anything is sent unless binding context elects plaintext or TLS."},
+    {"id": "src-location-no-port", "data": {"location": "grpc://127.0.0.1"}, "expect": "refuse", "rules": ["GRPC-D-02"]},
+    {"id": "src-location-path", "data": {"location": "grpc://127.0.0.1:50471/stock"}, "expect": "refuse", "rules": ["GRPC-D-02"]},
+    {"id": "src-location-https", "data": {"location": "https://127.0.0.1:50471"}, "expect": "refuse", "rules": ["GRPC-D-02"]}
+  ],
+  "bindingCases": [
+    {"id": "bnd-ok", "source": "embedded", "data": {"selector": "local.b1.Stock/Lookup"}, "expect": "accept", "rules": ["GRPC-D-05", "GRPC-D-03"]},
+    {"id": "bnd-data-absent", "source": "embedded", "dataAbsent": true, "expect": "refuse", "rules": ["GRPC-D-05"]},
+    {"id": "bnd-data-string", "source": "embedded", "data": "local.b1.Stock/Lookup", "expect": "refuse", "rules": ["GRPC-D-05"]},
+    {"id": "bnd-streaming-flag", "source": "embedded", "data": {"selector": "local.b1.Stock/Lookup", "streaming": true}, "expect": "refuse", "rules": ["GRPC-D-05", "GRPC-P-04"], "note": "Binding data never carries shape."},
+    {"id": "bnd-path-form", "source": "embedded", "data": {"selector": "/local.b1.Stock/Lookup"}, "expect": "refuse", "rules": ["GRPC-D-03"]},
+    {"id": "bnd-leading-dot", "source": "embedded", "data": {"selector": ".local.b1.Stock/Lookup"}, "expect": "refuse", "rules": ["GRPC-D-03"]},
+    {"id": "bnd-case-mismatch", "source": "embedded", "data": {"selector": "local.b1.stock/Lookup"}, "expect": "refuse", "rules": ["GRPC-D-03"], "note": "Well-formed but unresolvable: exact comparison."},
+    {"id": "bnd-unqualified", "source": "embedded", "data": {"selector": "Stock/Lookup"}, "expect": "refuse", "rules": ["GRPC-D-03"], "note": "The schema declares package local.b1."},
+    {"id": "bnd-reflection-unknown", "source": "location-only", "data": {"selector": "local.b1.Stock/Nope"}, "expect": "undetermined-offline", "rules": ["GRPC-D-03"], "note": "Undetermined without the live listing. At invocation, reflection RPCs are sent and the bound RPC is not."}
+  ],
+  "coreCases": [
+    {"id": "core-top-level-selector", "binding": {"operation": "lookupItem", "source": "rpc", "selector": "local.b1.Stock/Lookup"}, "expect": "violates OBI-02", "note": "Pre-kind binding field; OpenBindings rejects it before this kind reads anything."}
+  ]
+}

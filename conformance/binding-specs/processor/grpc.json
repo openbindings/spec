@@ -355,7 +355,7 @@
         "GRPC-P-02"
       ],
       "section": "9.3",
-      "description": "An explicit plaintext transport override replaces a grpcs scheme instead of being merged with it.",
+      "description": "An explicit plaintext transport election for a grpcs target is refused before anything is sent, even when the peer would answer.",
       "given": {
         "source": {
           "location": "grpcs://api.example:443",
@@ -377,16 +377,16 @@
       },
       "expected": [
         {
-          "disposition": "complete",
-          "phase": "completion",
+          "disposition": "refusal",
+          "phase": "pre-dispatch",
           "assertions": [
             {
-              "path": "/dispatch/transport",
-              "equals": "plaintext"
+              "path": "/reflectionRequests",
+              "equals": []
             },
             {
-              "path": "/dispatch/target",
-              "equals": "api.example:443"
+              "path": "/dispatch",
+              "absent": true
             }
           ]
         }
@@ -481,6 +481,151 @@
           "assertions": [
             {
               "path": "/dispatch",
+              "absent": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GRPC-PS-12",
+      "rules": [
+        "GRPC-P-08"
+      ],
+      "section": "9.6",
+      "description": "One invocation is at most one RPC of the bound method: an UNAVAILABLE final status is the outcome, unretried, even when the resolver's service config offers a retry policy for that method and status.",
+      "given": {
+        "source": {
+          "location": "grpcs://api.example:443",
+          "content": "syntax = \"proto3\"; package demo; service Service { rpc Get (Request) returns (Reply); } message Request {} message Reply {}"
+        },
+        "binding": {
+          "selector": "demo.Service/Get"
+        },
+        "invocation": {
+          "inputPresent": false
+        },
+        "peer": {
+          "finalStatus": "UNAVAILABLE"
+        },
+        "runtime": {
+          "resolverServiceConfig": {
+            "methodConfig": [
+              {
+                "name": [
+                  {
+                    "service": "demo.Service",
+                    "method": "Get"
+                  }
+                ],
+                "retryPolicy": {
+                  "maxAttempts": 3,
+                  "initialBackoff": "0.1s",
+                  "maxBackoff": "1s",
+                  "backoffMultiplier": 2,
+                  "retryableStatusCodes": [
+                    "UNAVAILABLE"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expected": [
+        {
+          "disposition": "error",
+          "phase": "completion",
+          "assertions": [
+            {
+              "path": "/dispatches/0/target",
+              "equals": "api.example:443"
+            },
+            {
+              "path": "/dispatches/1",
+              "absent": true
+            },
+            {
+              "path": "/outputs",
+              "equals": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GRPC-PS-13",
+      "rules": [
+        "GRPC-P-04"
+      ],
+      "section": "8",
+      "description": "Awaiting output with input open and no value supplied opens a bidirectional RPC with no request message, so a server that greets first is heard before the caller's first write, which then rides the same RPC.",
+      "given": {
+        "source": {
+          "location": "grpcs://api.example:443",
+          "content": "syntax = \"proto3\"; package demo; service Service { rpc Chat (stream Note) returns (stream Note); } message Note { string text = 1; }"
+        },
+        "binding": {
+          "selector": "demo.Service/Chat"
+        },
+        "invocation": {
+          "inputPresent": false,
+          "awaitOutputsBeforeWrites": 1,
+          "writes": [
+            {
+              "text": "one"
+            }
+          ]
+        },
+        "peer": {
+          "onOpen": {
+            "responses": [
+              {
+                "text": "hello"
+              }
+            ]
+          },
+          "afterWrite": {
+            "index": 0,
+            "responses": [
+              {
+                "text": "ack one"
+              }
+            ]
+          },
+          "finalStatus": "OK"
+        }
+      },
+      "expected": [
+        {
+          "disposition": "complete",
+          "phase": "completion",
+          "assertions": [
+            {
+              "path": "/outputs",
+              "equals": [
+                {
+                  "text": "hello"
+                },
+                {
+                  "text": "ack one"
+                }
+              ]
+            },
+            {
+              "path": "/trace/outputs/0/inputOpen",
+              "equals": true
+            },
+            {
+              "path": "/trace/outputs/0/requestMessagesSent",
+              "equals": 0
+            },
+            {
+              "path": "/dispatches/0/target",
+              "equals": "api.example:443"
+            },
+            {
+              "path": "/dispatches/1",
               "absent": true
             }
           ]

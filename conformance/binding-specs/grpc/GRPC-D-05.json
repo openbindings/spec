@@ -1,0 +1,237 @@
+{
+  "rule": "GRPC-D-05",
+  "bindingSpec": "openbindings.grpc@1",
+  "section": "7",
+  "description": "Binding `data` is present and is an object whose only member is `selector`, per §7.",
+  "notes": "Written for the migrated text's OpenBindings 0.2.0 source model: each embedded source carries `kind` (the candidate identifier `openbindings.grpc@1`, unpublished) and `data`, and each binding carries `data`. GRPC-D-01..03 in this directory remain pre-kind evidence and are not revised by this file. Every verdict here is decidable from the JSON type and member names of binding `data`, without a protobuf compiler. A binding whose `data` is absent or not an object also lacks the `selector` that GRPC-D-03 requires, so those negatives list both rules under minimum-set semantics. Member-level negatives embed a schema in which the selector resolves, so only this rule is at issue. Binding fields that OpenBindings defines, and extensions on the binding object, are not binding data; one positive and one negative pin that boundary. The pre-kind top-level `selector` binding field is not fixtured: it violates OpenBindings OBI-02 before this kind reads anything.",
+  "tests": [
+    {
+      "description": "data whose only member is a selector resolving in the embedded schema",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": { "getMenu": {} },
+        "sources": {
+          "shop": {
+            "kind": "openbindings.grpc@1",
+            "data": {
+              "location": "api.example.com:443",
+              "content": "syntax = \"proto3\";\npackage blend;\nservice CoffeeShop {\n  rpc GetMenu(MenuRequest) returns (Menu);\n}\nmessage MenuRequest {}\nmessage Menu {\n  repeated string items = 1;\n}\n"
+            }
+          }
+        },
+        "bindings": {
+          "getMenu.shop": {
+            "operation": "getMenu",
+            "source": "shop",
+            "data": { "selector": "blend.CoffeeShop/GetMenu" }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "selector-only data on a location-only source: resolution is undetermined offline, and the data shape gives nothing to refuse",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": { "getMenu": {} },
+        "sources": {
+          "shop": {
+            "kind": "openbindings.grpc@1",
+            "data": { "location": "grpcs://api.example.com:443" }
+          }
+        },
+        "bindings": {
+          "getMenu.shop": {
+            "operation": "getMenu",
+            "source": "shop",
+            "data": { "selector": "blend.CoffeeShop/GetMenu" }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "OpenBindings fields on the binding object itself (description, idempotent, preference, an x- extension) are not binding data",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": { "getMenu": {} },
+        "sources": {
+          "shop": {
+            "kind": "openbindings.grpc@1",
+            "data": { "location": "grpcs://api.example.com:443" }
+          }
+        },
+        "bindings": {
+          "getMenu.shop": {
+            "operation": "getMenu",
+            "source": "shop",
+            "description": "Read the menu over gRPC",
+            "idempotent": true,
+            "preference": 1,
+            "x-owner": "blend-team",
+            "data": { "selector": "blend.CoffeeShop/GetMenu" }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "description": "binding data is required: this family defines no whole-artifact invocation",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": { "getMenu": {} },
+        "sources": {
+          "shop": {
+            "kind": "openbindings.grpc@1",
+            "data": { "location": "grpcs://api.example.com:443" }
+          }
+        },
+        "bindings": {
+          "getMenu.shop": { "operation": "getMenu", "source": "shop" }
+        }
+      },
+      "valid": false,
+      "violates": ["GRPC-D-05", "GRPC-D-03"]
+    },
+    {
+      "description": "data present with the value null is present, not absent, and is not an object",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": { "getMenu": {} },
+        "sources": {
+          "shop": {
+            "kind": "openbindings.grpc@1",
+            "data": { "location": "grpcs://api.example.com:443" }
+          }
+        },
+        "bindings": {
+          "getMenu.shop": { "operation": "getMenu", "source": "shop", "data": null }
+        }
+      },
+      "valid": false,
+      "violates": ["GRPC-D-05", "GRPC-D-03"]
+    },
+    {
+      "description": "data that is the selector string itself rather than an object carrying it",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": { "getMenu": {} },
+        "sources": {
+          "shop": {
+            "kind": "openbindings.grpc@1",
+            "data": { "location": "grpcs://api.example.com:443" }
+          }
+        },
+        "bindings": {
+          "getMenu.shop": {
+            "operation": "getMenu",
+            "source": "shop",
+            "data": "blend.CoffeeShop/GetMenu"
+          }
+        }
+      },
+      "valid": false,
+      "violates": ["GRPC-D-05", "GRPC-D-03"]
+    },
+    {
+      "description": "streaming flag beside the selector: the interaction shape is the method descriptor's, never binding data",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": { "getMenu": {} },
+        "sources": {
+          "shop": {
+            "kind": "openbindings.grpc@1",
+            "data": {
+              "location": "api.example.com:443",
+              "content": "syntax = \"proto3\";\npackage blend;\nservice CoffeeShop {\n  rpc GetMenu(MenuRequest) returns (Menu);\n}\nmessage MenuRequest {}\nmessage Menu {\n  repeated string items = 1;\n}\n"
+            }
+          }
+        },
+        "bindings": {
+          "getMenu.shop": {
+            "operation": "getMenu",
+            "source": "shop",
+            "data": { "selector": "blend.CoffeeShop/GetMenu", "serverStreaming": false }
+          }
+        }
+      },
+      "valid": false,
+      "violates": ["GRPC-D-05"]
+    },
+    {
+      "description": "metadata beside the selector: outgoing metadata is binding context, not binding data",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": { "getMenu": {} },
+        "sources": {
+          "shop": {
+            "kind": "openbindings.grpc@1",
+            "data": {
+              "location": "api.example.com:443",
+              "content": "syntax = \"proto3\";\npackage blend;\nservice CoffeeShop {\n  rpc GetMenu(MenuRequest) returns (Menu);\n}\nmessage MenuRequest {}\nmessage Menu {\n  repeated string items = 1;\n}\n"
+            }
+          }
+        },
+        "bindings": {
+          "getMenu.shop": {
+            "operation": "getMenu",
+            "source": "shop",
+            "data": { "selector": "blend.CoffeeShop/GetMenu", "metadata": { "x-tenant": "a" } }
+          }
+        }
+      },
+      "valid": false,
+      "violates": ["GRPC-D-05"]
+    },
+    {
+      "description": "target beside the selector: the dial target is the source's location or a configuration point, not binding data",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": { "getMenu": {} },
+        "sources": {
+          "shop": {
+            "kind": "openbindings.grpc@1",
+            "data": {
+              "location": "api.example.com:443",
+              "content": "syntax = \"proto3\";\npackage blend;\nservice CoffeeShop {\n  rpc GetMenu(MenuRequest) returns (Menu);\n}\nmessage MenuRequest {}\nmessage Menu {\n  repeated string items = 1;\n}\n"
+            }
+          }
+        },
+        "bindings": {
+          "getMenu.shop": {
+            "operation": "getMenu",
+            "source": "shop",
+            "data": { "selector": "blend.CoffeeShop/GetMenu", "target": "grpcs://other.example.com:443" }
+          }
+        }
+      },
+      "valid": false,
+      "violates": ["GRPC-D-05"]
+    },
+    {
+      "description": "x-prefixed member inside binding data: the OpenBindings extension rule covers OBI-defined objects, not kind data",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": { "getMenu": {} },
+        "sources": {
+          "shop": {
+            "kind": "openbindings.grpc@1",
+            "data": {
+              "location": "api.example.com:443",
+              "content": "syntax = \"proto3\";\npackage blend;\nservice CoffeeShop {\n  rpc GetMenu(MenuRequest) returns (Menu);\n}\nmessage MenuRequest {}\nmessage Menu {\n  repeated string items = 1;\n}\n"
+            }
+          }
+        },
+        "bindings": {
+          "getMenu.shop": {
+            "operation": "getMenu",
+            "source": "shop",
+            "data": { "selector": "blend.CoffeeShop/GetMenu", "x-owner": "blend-team" }
+          }
+        }
+      },
+      "valid": false,
+      "violates": ["GRPC-D-05"]
+    }
+  ]
+}
