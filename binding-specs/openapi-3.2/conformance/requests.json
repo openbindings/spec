@@ -25387,5 +25387,1466 @@
         }
       ]
     }
+  },
+  {
+    "id": "Q32-252",
+    "case": "querystringPartMedia chooses a concrete type for a whole-query member with a range",
+    "rules": [
+      "OA32-014",
+      "OA31-024",
+      "OA31-078"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "application/x-www-form-urlencoded": {
+                            "encoding": {
+                              "m": {
+                                "contentType": "text/*"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "querystringPartMedia": {
+              "m": "text/plain"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":{\"m\":\"a b\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?m=a+b",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-253",
+    "case": "A whole-query member with a range needs a querystringPartMedia choice, which partMedia does not make",
+    "rules": [
+      "OA32-014",
+      "OA32-026",
+      "OA31-078",
+      "OA31-132"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "application/x-www-form-urlencoded": {
+                            "encoding": {
+                              "m": {
+                                "contentType": "text/*"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "partMedia": {
+              "m": "text/plain"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":{\"m\":\"a b\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "excluded",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-254",
+    "case": "A querystringPartMedia entry that names no member with a list or range makes the binding unusable",
+    "rules": [
+      "OA32-014",
+      "OA31-078",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "application/x-www-form-urlencoded": {
+                            "encoding": {
+                              "m": {
+                                "contentType": "text/*"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "querystringPartMedia": {
+              "m": "text/plain",
+              "n": "text/plain"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":{\"m\":\"a b\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-255",
+    "case": "querystringPartMedia without a whole-query form makes the binding unusable",
+    "rules": [
+      "OA32-014",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "text/plain": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "querystringPartMedia": {
+              "m": "text/plain"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":\"a\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-256",
+    "case": "querystringPartMedia chooses inside a nested form",
+    "rules": [
+      "OA32-014",
+      "OA32-030",
+      "OA31-024",
+      "OA31-078"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "application/x-www-form-urlencoded": {
+                            "encoding": {
+                              "o": {
+                                "contentType": "application/x-www-form-urlencoded",
+                                "encoding": {
+                                  "x": {
+                                    "contentType": "application/*"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "querystringPartMedia": {
+              "o": {
+                "partMedia": {
+                  "x": "application/json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":{\"o\":{\"x\":{\"n\":1}}}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?o=x%3D%257B%2522n%2522%253A1%257D",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-257",
+    "case": "A nested form in a whole query takes its array form from the same object",
+    "rules": [
+      "OA32-014",
+      "OA32-030",
+      "OA31-024",
+      "OA31-059"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "application/x-www-form-urlencoded": {
+                            "schema": {
+                              "type": "object",
+                              "properties": {
+                                "o": {
+                                  "type": "object",
+                                  "properties": {
+                                    "c": {
+                                      "type": "object",
+                                      "properties": {
+                                        "tags": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "encoding": {
+                              "o": {
+                                "contentType": "application/x-www-form-urlencoded",
+                                "encoding": {
+                                  "c": {
+                                    "style": "deepObject"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "querystringPartMedia": {
+              "o": {
+                "arrayFormat": {
+                  "c": "brackets"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":{\"o\":{\"c\":{\"tags\":[\"a\",\"b\"]}}}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?o=c%255Btags%255D%255B%255D%3Da%26c%255Btags%255D%255B%255D%3Db",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-258",
+    "case": "A nested form in a body takes its array form from the partMedia object",
+    "rules": [
+      "OA32-018",
+      "OA32-030",
+      "OA31-024",
+      "OA31-059"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "o": {
+                                "type": "object",
+                                "properties": {
+                                  "c": {
+                                    "type": "object",
+                                    "properties": {
+                                      "tags": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "encoding": {
+                            "o": {
+                              "contentType": "application/x-www-form-urlencoded",
+                              "encoding": {
+                                "c": {
+                                  "style": "deepObject"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "partMedia": {
+              "o": {
+                "arrayFormat": {
+                  "c": "brackets"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"o\":{\"c\":{\"tags\":[\"a\",\"b\"]}}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/x-www-form-urlencoded"
+            ],
+            [
+              "Content-Length",
+              "63"
+            ]
+          ],
+          "bodyHex": "6f3d63253235354274616773253235354425323535422532353544253344612532366325323535427461677325323535442532353542253235354425334462"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-259",
+    "case": "A missing array form for a nested form makes the binding unusable",
+    "rules": [
+      "OA32-030",
+      "OA31-059",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "o": {
+                                "type": "object",
+                                "properties": {
+                                  "c": {
+                                    "type": "object",
+                                    "properties": {
+                                      "tags": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "encoding": {
+                            "o": {
+                              "contentType": "application/x-www-form-urlencoded",
+                              "encoding": {
+                                "c": {
+                                  "style": "deepObject"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"o\":{\"c\":{\"tags\":[\"a\",\"b\"]}}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-260",
+    "case": "Whole-query text that is already percent-encoded is sent as written",
+    "rules": [
+      "OA32-014",
+      "OA31-024"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "text/plain": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "querystringEncoded": true
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":\"a%5B0%5D=b&c=d\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?a%5B0%5D=b&c=d",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-261",
+    "case": "An apostrophe in an already encoded whole query is sent as %27",
+    "rules": [
+      "OA32-014",
+      "OA31-091"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "text/plain": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "querystringEncoded": true
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":\"a='b'\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?a=%27b%27",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-262",
+    "case": "Already encoded whole-query content of another type is given as Base64",
+    "rules": [
+      "OA32-014",
+      "OA31-073"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "application/vnd.example.query": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "querystringEncoded": true
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":\"YT0lMjY=\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?a=%26",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-263",
+    "case": "An already encoded whole query that holds a space cannot be sent",
+    "rules": [
+      "OA32-014",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "text/plain": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "querystringEncoded": true
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":\"a=b c\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-264",
+    "case": "An already encoded whole query with a percent sign that starts no escape cannot be sent",
+    "rules": [
+      "OA32-014",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "text/plain": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "querystringEncoded": true
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":\"a=5%\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-265",
+    "case": "querystringEncoded makes the binding unusable for a type the kind writes itself",
+    "rules": [
+      "OA32-014",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "application/json": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "querystringEncoded": true
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":{\"a\":1}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-266",
+    "case": "querystringEncoded has no value but true",
+    "rules": [
+      "OA32-014",
+      "OA31-024",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "querystring",
+                        "content": {
+                          "text/plain": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "querystringEncoded": false
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"q\":\"a\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "notValid",
+        "valuesJson": []
+      }
+    }
   }
 ]

@@ -220,6 +220,17 @@ losing reading sends the delimiters of a plain-text query as written, but a deli
 same character in data look alike in the text. The cost is that a server that parses its
 query as a form sees one name and no pairs in `a%5B0%5D%3Db%26c%3Dd`, sent for the text
 `a[0]=b&c=d`. Form content with the members `a[0]` and `c` sends both pairs.
+
+A format can also do its own percent-encoding. OAS §4.12.4 exempts such a media type, and
+§4.12.7 leaves a `text/plain` format to its author, so the description does not say which
+it is. OA31-024's table and schema also admit `querystringEncoded`, whose only value is `true`.
+It says that the content is already encoded. Append it as written, except that an apostrophe is written
+`%27` as in OA31-091. The text `a%5B0%5D=b&c=d` then gives `?a%5B0%5D=b&c=d`. Content that
+does not match RFC 3986 §3.4's `query`, such as one with a space, a `#` or a `%` that starts
+no escape, cannot be sent. The member makes the binding unusable unless the target has a
+`querystring` whose type OA31-073 reads as text or as Base64, because the kind writes the
+content of every other type itself.
+
 An absent optional parameter contributes nothing. A missing
 required value cannot be sent. A value of these types cannot be sent with a Paths key
 that supplies a query or with an elected query credential, since appending
@@ -236,7 +247,11 @@ form object serialized under §9.4 of the 3.1
 document as changed here, without an outer pair or a second pass of percent-encoding.
 In OA31-024's table and schema, `arrayFormat` also admits a `querystring`
 member with the same schema as `body`. Its keys name style-branch members of
-this form directly.
+this form directly. The table and schema also admit `querystringPartMedia`, with the schema
+of `partMedia`. When this form is supplied, it makes OA31-078's choices for the form's
+media-branch members, and OA32-030's inside them. `partMedia` makes only a body's, whose
+members can have the same names. In a target without this form, `querystringPartMedia` makes
+the binding unusable.
 With no query in the Paths key, OA31-069 and OA31-091 append `?` whenever a form
 object is supplied, even when it serializes to zero octets. Where the key supplies
 pairs, append any form pairs after them with `&`. An absent optional parameter adds
@@ -579,8 +594,8 @@ line restriction for 3.2. Drop its row for multipart requests other than form-da
 (OA32-042) and replace its row for one value per streamed event with the first row below.
 Keep the other rows, including the part-name limit. OA31-082 to OA31-085 and OA31-133 govern part
 headers and filenames. OAS §4.15.1.1 allows media lists and ranges. OA31-078 governs
-`partMedia` for named multipart and URL-encoded members, OA32-042 for positions and OA32-030
-for nested content. Check the named Encoding entry
+`partMedia` for named multipart and URL-encoded members, OA32-014 the choices in a whole
+query, OA32-042 those for positions and OA32-030 those for nested content. Check the named Encoding entry
 even when the member is absent. OA31-084 applies on the grounds of OAS §4.15.4.2.
 When at least one Encoding field applies to the media, `encoding` cannot coexist
 with `prefixEncoding` or `itemEncoding` (OAS §4.14.1), including in a URL form used as
@@ -645,21 +660,24 @@ percent-encoding pass, and nested content has no synthesized filename. An array 
 outer member still contributes one part per non-null item. The same request limits apply
 across all parts and fields. OA32-026 limits deeper nesting.
 
-A member of a URL-encoded form holds a nested URL form in the same way. The nested form is one
-text value, which the outer form encodes again under OA32-018, since OAS §4.15.3 has it
-percent-encode what complex objects were serialized to. So `{"o":{"a":"1","b":"2"}}` sends
+A member of a URL-encoded form, in a body or a whole query (OA32-014), holds a nested URL form
+in the same way. OAS §4.12.1 has a whole query use Encoding Objects as a body of that type
+does. The nested form is one text value, which the outer form encodes again under OA32-018,
+since OAS §4.15.3 has it percent-encode what complex objects were serialized to. So `{"o":{"a":"1","b":"2"}}` sends
 `o=a%3D1%26b%3D2`. The losing reading takes OAS §4.12.4 and Appendix E.4 to exempt a type that
 already percent-encodes, but the nested `&` would then end the member. Such a member cannot
 hold `multipart/*` content, since it has no place to name a boundary (OA32-026).
 
 Where nested content needs a choice of its own, the `partMedia` value of the outer member or
-position is an object with the member `partMedia` and, only where the outer `contentType` is
-a list or range, the member `media`. They hold what binding data's members of those names
-hold for a body: `media` the outer type, and `partMedia` the nested choices, as strings under
-the keys of OA31-078 or OA32-042. OA31-024's schema admits that object beside a string.
+position is an object with `partMedia`, `arrayFormat` or both and, only where the outer
+`contentType` is a list or range, the member `media`. They hold what binding data's members
+hold for a body: `media` the outer type, `partMedia` the nested choices, as strings under
+the keys of OA31-078 or OA32-042, and `arrayFormat` the entries of `arrayFormat.body`, for the
+style-branch members of a nested form. OA31-059's rules on required and needless entries
+apply to that form. OA31-024's schema admits that object beside a string.
 Without a `media` that the outer list or range needs, that choice is not made, and OA31-078
-applies. A `media` beside one concrete type, an empty `partMedia`, or an object for a member
-or position without nested content makes the binding unusable.
+applies. A `media` beside one concrete type, an empty `partMedia` or `arrayFormat`, or an
+object for a member or position without nested content makes the binding unusable.
 
 For example, where the member `file` declares `multipart/mixed` and one JSON
 `prefixEncoding` entry, `{"file":[[1]]}` contributes one named part with one inner part,
@@ -1011,7 +1029,7 @@ a convention of OpenBindings or of the kind.
 | OA32-011 | incorporated | §4.5.1 and §4.5.2 | Changes OA31-090. Applies OA31-094 and OA31-095. |
 | OA32-012 | pin | §4.9.1, §4.10.1 | Changes OA31-024, OA31-026 and OA31-055. Applies OA31-038, OA31-113, OA31-114 and OA31-124. |
 | OA32-013 | pin | §4.9.1 | Changes OA31-024 to OA31-026, OA31-028, OA31-038 and OA31-124. Applies OA31-023 and OA31-039. |
-| OA32-014 | pin | §4.12.1, §4.12.2.2, §4.12.2.3, §4.12.4, §4.12.7, §4.12.8, §4.15.3, Appendix E.4 | Changes OA31-024, OA31-029, OA31-053 to OA31-055, OA31-063, OA31-069, OA31-091, OA31-098, OA31-100 and OA31-130 |
+| OA32-014 | pin | §4.12.1, §4.12.2.2, §4.12.2.3, §4.12.4, §4.12.7, §4.12.8, §4.15.3, Appendix E.4 | Changes OA31-024, OA31-029, OA31-053 to OA31-055, OA31-063, OA31-069, OA31-078, OA31-091, OA31-098, OA31-100 and OA31-130. Applies OA31-059, OA31-073 and OA32-030. |
 | OA32-015 | pin | §4.12.2.2, §4.12.3, §4.12.6, Appendix D.1 | Changes OA31-058 and OA31-072. Applies OA31-061 and OA31-062. |
 | OA32-016 | pin | §4.12.2.2, §4.12.4, Appendix D.1 | Changes OA31-064 and OA31-065. Applies OA31-067, OA31-068, OA31-091 and OA31-093. |
 | OA32-017 | incorporated | §4.7.1, §4.12.2.3, §4.13.1, §4.17.1, §4.21.1.3, §4.23 | Applies OA31-019, OA31-023, OA31-033, OA31-063, OA31-118 and OA31-121 |
@@ -1027,7 +1045,7 @@ a convention of OpenBindings or of the kind.
 | OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024 and OA31-027. |
 | OA32-028 | pin | §4.17.1 | Changes OA31-023 and OA31-105. Applies OA31-118 and OA31-121. |
 | OA32-029 | incorporated | §4.14.5.1 and §4.15.4 | Applies OA31-023, OA31-073 and OA31-078 without a required schema |
-| OA32-030 | pin | §4.12.4, §4.14.5.1, §4.15.1.1, §4.15.2, §4.15.3 and Appendix E.4 | Changes OA31-024, OA31-059 and OA31-076 to OA31-080. Applies OA31-061, OA31-081, OA32-018 and OA32-042. |
+| OA32-030 | pin | §4.12.1, §4.12.4, §4.14.5.1, §4.15.1.1, §4.15.2, §4.15.3 and Appendix E.4 | Changes OA31-024, OA31-059 and OA31-076 to OA31-080. Applies OA31-061, OA31-081, OA32-018 and OA32-042. |
 | OA32-031 | pin | §§4.12.2.2, 4.12.3, 4.12.6, 4.14.5.1 and 4.15.1.2 | Changes OA31-058, OA31-059, OA31-061, OA31-070, OA31-076 and OA31-077. Applies OA31-023. |
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
 | OA32-033 | convention | §4.30 and §6.3 | Changes OA31-023, OA31-097, OA31-098, OA31-100, OA31-124, OA31-125 and OA31-130. Applies OA31-055, OA31-127, OA31-128 and OA31-135. |

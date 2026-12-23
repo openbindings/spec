@@ -106,6 +106,9 @@ A multipart body with unnamed parts, such as `multipart/mixed`, is sent from an 
 is `multipart/form-data` whose part order matters (OA32-042). `partMedia` can name positions
 there. A nested part can hold any multipart type, a URL-encoded member can hold a nested
 form, and a `partMedia` object makes the choices inside nested content (OA32-030).
+`querystringEncoded` says that the text of a whole query is already percent-encoded, and
+`querystringPartMedia` makes in a whole-query form the choices that `partMedia` makes in a body
+(OA32-014). A `partMedia` object can also hold the `arrayFormat` of a nested form (OA32-030).
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
