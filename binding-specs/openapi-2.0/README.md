@@ -39,8 +39,8 @@ sits beside the document.
   `input.filename` entry gives the file a name, and without one it is `blob`.
 - An empty query or form value is sent only where the parameter declares
   `allowEmptyValue: true`. A `null` parameter value cannot be sent.
-- A response declared as `type: file` is Base64 text. Decode it with `output` where the
-  operation promises something else.
+- A response declared as `type: file` is Base64 text. An `output` of `$base64decode($)`
+  turns an ASCII file into text, but not one with other characters (OA20-042).
 - `failure` lists exact codes such as `"404"`, or is an expression. There are no ranges.
 - `responseRecords: true` reads a reply of JSON lines or events one value at a time.
 - Context elects a server when `schemes` lists several, and a login when several are
@@ -79,7 +79,6 @@ The earlier candidate was written for a 0.2.0 draft whose sources and bindings c
 | A string or `format: binary` body sent as JSON when no `consumes` applied | It needs `media` (OA20-048) |
 | `text/json` read as text outside `PATCH` | JSON in every body and response, and `application/json` is sent when both are listed (OA20-048, OA31-073, OA31-121) |
 | Text responses decoded as a number or boolean when the schema said so | Text is a string, which `output` can convert (OA31-121, OA20-047) |
-| File responses read by their `Content-Type` | Octets in Base64 (OA20-042) |
 | An operation requiring a `Content-Type` header parameter refused | The field the kind writes satisfies it (OA20-031) |
 | Redirects followed with credentials withheld from other origins | Header parameters are withheld too, and `https` never goes to `http` (OA31-113 to OA31-115) |
 | URL-encoded line breaks left unconverted | CR LF, as HTML 4.01 §17.13.4 says (OA20-029) |
@@ -87,7 +86,8 @@ The earlier candidate was written for a 0.2.0 draft whose sources and bindings c
 | Path Item `$ref` conflicts confined to the conflicting operation | OA31-028 |
 
 Unchanged from the earlier text: `application/json` as the type of an ordinary body when
-no `consumes` applies, `PATCH` media, `allowEmptyValue` and `readOnly` with discriminators.
+no `consumes` applies, `PATCH` media, `allowEmptyValue`, `readOnly` with discriminators, and
+`type: file` replies as Base64 whatever their `Content-Type`.
 
 ## The 3.1 revision this text names
 
@@ -101,16 +101,14 @@ The candidate gives each of these a definite answer. The project has not settled
 
 1. **JSON beside other types.** OA20-048 sends the one JSON type, as OA31-033 does. The
    alternative asks for `media`.
-2. **File responses.** OA20-042 reads them as octets. The alternative reads them by their
-   `Content-Type`, as OA31-118 does.
-3. **No `consumes`.** OA20-048 sends `application/json`, and OA20-029 a form type. The
+2. **No `consumes`.** OA20-048 sends `application/json`, and OA20-029 a form type. The
    alternative asks for `media`.
-4. **Several usable logins, or `http` beside `https`.** Context elects one (OA31-100,
+3. **Several usable logins, or `http` beside `https`.** Context elects one (OA31-100,
    OA20-034). The alternatives take a login whose credential context holds, and prefer
    `https`.
-5. **An expression that yields nothing.** `input` then gives an empty native request, and
+4. **An expression that yields nothing.** `input` then gives an empty native request, and
    `output` a success without a value (OA31-041, OA31-045).
-6. **A `body` under a form type.** OA20-030 excludes it, as OAS 2.0 gives a body schema no
+5. **A `body` under a form type.** OA20-030 excludes it, as OAS 2.0 gives a body schema no
    form serialization.
-7. **YAML `2.0`.** OA20-009 accepts the plain scalar, which needs a reader that keeps a
+6. **YAML `2.0`.** OA20-009 accepts the plain scalar, which needs a reader that keeps a
    scalar's spelling.

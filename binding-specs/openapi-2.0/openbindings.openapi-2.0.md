@@ -855,12 +855,19 @@ selects (OA20-040) declares one, directly or through a reference, content is rea
 octets, in Base64, whatever its `Content-Type`, in place of OA31-118 and OA31-121's table.
 The checks before that table hold (OA31-117, OA31-119, OA31-120), `responseMedia`
 included. A declared file is also one value under `responseRecords`, whatever type of
-OA31-137 it arrives with. So a JSON export, a CSV in any charset and a PDF all give the same kind of value
-that a `type: file` parameter takes (OA20-029), and `output` can decode it.
+OA31-137 it arrives with.
 
-No 3.x line has this type, so this differs from OA31-118. The losing reading follows the
-received `Content-Type`, which gives a declared file as an object, a string or Base64
-depending on the reply, and loses a text file whose charset OA31-121 does not read.
+OAS says that the reply is a file and not how a value holds one, so Base64 is this kind's
+choice. It keeps every octet, whatever the file is and whatever charset its text uses. It
+gives one kind of value for one declaration. It is the value a `type: file` parameter
+takes (OA20-029), so a downloaded file can be uploaded unchanged. No 3.x line has this
+type, so this differs from OA31-118. The losing reading follows the received
+`Content-Type`, which gives a declared file as an object, a string or Base64 depending on
+the reply.
+
+A string `output` turns an ASCII file into text with `$base64decode($)`. That function gives
+one character for each octet, so it does not decode other text. The UTF-8 file `é,1` gives
+`Ã©,1`, and its reader decodes the Base64 instead.
 
 **OA20-043 [pin]** OAS §6.4.12 says that without `schema` "no content is returned as part of
 the response". So when the Response Object a status selects (OA20-040) declares none, zero
