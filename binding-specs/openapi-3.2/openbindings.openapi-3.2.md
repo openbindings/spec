@@ -394,9 +394,12 @@ without a byte order mark.
 - For `application/jsonl` ([JSON Lines](https://jsonlines.org/)), each line
   holds one record. Separate lines by LF. The last LF is optional. A record
   ends at its LF, or at the end of complete content for a last line without one.
+  A blank line is no JSON value, so it cannot be read.
 - For `application/x-ndjson` ([NDJSON §3](https://github.com/ndjson/ndjson-spec)),
-  each record ends with LF or CR LF and contains neither CR nor LF.
-  Neither line format admits a blank line.
+  each record ends with LF or CR LF and contains neither CR nor LF. An empty line, with
+  nothing before its LF or CR LF, is no record and is ignored. NDJSON §3.2 lets a parser do
+  so if it says so, and a server can send one to keep a quiet connection open. The losing
+  reading ends such a response at its first empty line.
 - For `application/json-seq` and subtypes ending in `+json-seq`, use the
   parser framing in [RFC 7464 §§2.1 and 2.4](https://www.rfc-editor.org/rfc/rfc7464#section-2.1).
   One or more RS octets precede each record. A record ends at the next RS or

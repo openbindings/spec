@@ -23,7 +23,7 @@ text governs each vector.
 | File | Contents |
 | --- | --- |
 | [requests.json](requests.json) | 251 complete invocations with exact request expectations or no-send outcomes |
-| [responses.json](responses.json) | 64 complete invocations with scripted responses and expected outputs and outcomes |
+| [responses.json](responses.json) | 69 complete invocations with scripted responses and expected outputs and outcomes |
 | [format.json](format.json) | Counts, the incorporated vector format and its sequence extension |
 
 Run the vectors as the incorporated format describes. Q32-001, Q32-002 and S32-001
@@ -88,6 +88,9 @@ These vectors were added:
 | S32-062 | A malformed record leaves a non-2xx sequence unread, with no earlier record shown |
 | S32-063 | One request with a string `input`, then a value per record |
 | S32-064 | `minItems` and `itemSchema` change neither the values nor how a record is read |
+| S32-065, S32-066 | Empty NDJSON lines give no value and end nothing. A response of empty lines alone has no records |
+| S32-067, S32-069 | An NDJSON line of one space, and a blank JSON Lines line, are malformed records |
+| S32-068 | Empty lines are no items of the array that `failure` sees |
 
 [format.json](format.json) records the corpus extension. A non-success outcome
 with non-empty `valuesJson` means those values were produced, in order, before
@@ -160,7 +163,7 @@ The other vectors keep their expectations.
 | OA32-018 | incorporated | Q32-020, Q32-029, Q32-203, Q32-217, Q32-248, Q32-249 |
 | OA32-019 | incorporated | Q32-029, Q32-034, Q32-053, Q32-059, Q32-060, Q32-061, Q32-068, Q32-072, Q32-100, Q32-107, Q32-108, Q32-110, Q32-118, Q32-119, Q32-125, Q32-134, Q32-135, Q32-138, Q32-139, Q32-210 |
 | OA32-020 | pin | Q32-029, Q32-035, Q32-072, Q32-073, Q32-074, Q32-088, Q32-089, Q32-109, Q32-110, Q32-113, Q32-114, Q32-118, Q32-119, Q32-145, Q32-146, Q32-147, Q32-148, Q32-151, Q32-152, Q32-153, Q32-155, Q32-156, Q32-157, Q32-158, Q32-159, Q32-223, Q32-235 |
-| OA32-021 | pin | Q32-031, Q32-032, Q32-069, Q32-070, Q32-071, Q32-087, Q32-096, Q32-116, Q32-117, Q32-120, Q32-121, Q32-184, Q32-185, Q32-186, Q32-187, Q32-188, Q32-189, Q32-190, Q32-205, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-010, S32-011, S32-012, S32-016, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039, S32-057, S32-058, S32-061, S32-062, S32-064 |
+| OA32-021 | pin | Q32-031, Q32-032, Q32-069, Q32-070, Q32-071, Q32-087, Q32-096, Q32-116, Q32-117, Q32-120, Q32-121, Q32-184, Q32-185, Q32-186, Q32-187, Q32-188, Q32-189, Q32-190, Q32-205, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-010, S32-011, S32-012, S32-016, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039, S32-057, S32-058, S32-061, S32-062, S32-064, S32-065, S32-066, S32-067, S32-068, S32-069 |
 | OA32-022 | pin | Q32-036, Q32-037, Q32-163, Q32-164, Q32-166, Q32-167, Q32-168, Q32-169, Q32-170, Q32-171, Q32-172, Q32-173, Q32-174, Q32-175, Q32-176, Q32-177, Q32-178, Q32-179, Q32-180, Q32-181, Q32-182, Q32-183, S32-029, S32-030 |
 | OA32-023 | pin | Q32-038, Q32-039, Q32-040, Q32-143, S32-020 |
 | OA32-024 | pin | Q32-042, Q32-043, Q32-092, Q32-137 |
@@ -173,7 +176,7 @@ The other vectors keep their expectations.
 | OA32-031 | pin | Q32-050, Q32-051, Q32-052, Q32-053, Q32-054, Q32-084, Q32-085, Q32-086, Q32-107, Q32-108, Q32-150, Q32-191, Q32-192, Q32-193 |
 | OA32-032 | incorporated | Q32-055, Q32-056, Q32-057, Q32-058, S32-019, S32-024 |
 | OA32-033 | convention | Q32-037, Q32-163, Q32-164, Q32-165, Q32-166, Q32-167, Q32-168, Q32-169, Q32-170, Q32-171, Q32-172, Q32-173, Q32-174, Q32-179, Q32-181, Q32-182, Q32-183, Q32-194, Q32-195, S32-029, S32-030 |
-| OA32-034 | convention | S32-004, S32-005, S32-006, S32-007, S32-012, S32-013, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039, S32-050, S32-051, S32-052, S32-053, S32-056, S32-061, S32-062, S32-063, S32-064 |
+| OA32-034 | convention | S32-004, S32-005, S32-006, S32-007, S32-012, S32-013, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039, S32-050, S32-051, S32-052, S32-053, S32-056, S32-061, S32-062, S32-063, S32-064, S32-065, S32-066, S32-067, S32-068, S32-069 |
 | OA32-035 | convention | S32-063 |
 | OA32-036 | convention | S32-064 |
 | OA32-037 | incorporated | Q32-201, Q32-202, Q32-209, S32-008, S32-011, S32-040, S32-041, S32-042, S32-043, S32-044, S32-045, S32-046, S32-047, S32-048, S32-049 |
@@ -210,7 +213,7 @@ The other vectors keep their expectations.
 | OA31-041 | S32-063 |
 | OA31-043 | Q32-001, Q32-002, S32-001 |
 | OA31-045 | S32-017, S32-028, S32-031, S32-032, S32-034, S32-035, S32-036, S32-037, S32-050, S32-051, S32-052, S32-053, S32-054, S32-055, S32-056 |
-| OA31-046 | Q32-116, S32-002, S32-003, S32-012, S32-020, S32-023, S32-038, S32-039, S32-057, S32-058, S32-062 |
+| OA31-046 | Q32-116, S32-002, S32-003, S32-012, S32-020, S32-023, S32-038, S32-039, S32-057, S32-058, S32-062, S32-068 |
 | OA31-047 | S32-014, S32-017, S32-031, S32-034, S32-035, S32-037, S32-050 |
 | OA31-048 | S32-014, S32-037 |
 | OA31-052 | S32-034, S32-053 |
@@ -257,7 +260,7 @@ The other vectors keep their expectations.
 | OA31-113 | Q32-013, Q32-097 |
 | OA31-114 | Q32-013, Q32-097 |
 | OA31-116 | Q32-002, Q32-129 |
-| OA31-117 | S32-001, S32-002, S32-003, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-011, S32-012, S32-025, S32-026, S32-027, S32-028, S32-031, S32-032, S32-033, S32-034, S32-038, S32-039, S32-057, S32-058, S32-061, S32-062 |
+| OA31-117 | S32-001, S32-002, S32-003, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-011, S32-012, S32-025, S32-026, S32-027, S32-028, S32-031, S32-032, S32-033, S32-034, S32-038, S32-039, S32-057, S32-058, S32-061, S32-062, S32-065, S32-066, S32-067, S32-068, S32-069 |
 | OA31-118 | S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024, S32-064 |
 | OA31-119 | S32-010, S32-028, S32-032, S32-055, S32-056 |
 | OA31-121 | S32-001, S32-002, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-013, S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024, S32-026, S32-028, S32-047 |

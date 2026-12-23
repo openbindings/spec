@@ -5694,5 +5694,398 @@
         "[1]"
       ]
     }
+  },
+  {
+    "id": "S32-065",
+    "case": "Empty lines in an NDJSON response, before, between and after its records, give no value and end nothing",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/x-ndjson"
+          ]
+        ],
+        "bodyHex": "0a7b2261223a317d0a0d0a0a7b2261223a327d0d0a0a"
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[{\"a\":1}]",
+        "[{\"a\":2}]"
+      ]
+    }
+  },
+  {
+    "id": "S32-066",
+    "case": "An NDJSON response of empty lines alone holds no record and gives no value",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/x-ndjson"
+          ]
+        ],
+        "bodyHex": "0a0d0a"
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": []
+    }
+  },
+  {
+    "id": "S32-067",
+    "case": "An NDJSON line that holds only a space is not empty, so it is a malformed record",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/x-ndjson"
+          ]
+        ],
+        "bodyHex": "7b2261223a317d0a200a7b2261223a327d0a"
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "unsuccessful",
+      "code": "openbindings.openapi.response",
+      "valuesJson": [
+        "[{\"a\":1}]"
+      ]
+    }
+  },
+  {
+    "id": "S32-068",
+    "case": "Empty lines are no items of the array that a listed non-2xx NDJSON response gives",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-046",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "failure": [
+              "404"
+            ]
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 404,
+        "headers": [
+          [
+            "Content-Type",
+            "application/x-ndjson"
+          ]
+        ],
+        "bodyHex": "0a7b2261223a317d0a0a7b2261223a327d0a0a"
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[{\"a\":1},{\"a\":2}]"
+      ]
+    }
+  },
+  {
+    "id": "S32-069",
+    "case": "A blank line in a JSON Lines response is a malformed record",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/jsonl"
+          ]
+        ],
+        "bodyHex": "310a0a320a"
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "unsuccessful",
+      "code": "openbindings.openapi.response",
+      "valuesJson": [
+        "[1]"
+      ]
+    }
   }
 ]
