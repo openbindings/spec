@@ -16795,12 +16795,13 @@
   },
   {
     "id": "Q32-166",
-    "case": "An unavailable elected scheme cannot fall back to a local scheme or anonymous access",
+    "case": "An unavailable elected scheme cannot fall back to a local scheme or anonymous access, so context is asked again",
     "rules": [
       "OA32-022",
       "OA32-033",
       "OA31-100",
-      "OA31-098"
+      "OA31-098",
+      "OA31-130"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -16885,10 +16886,18 @@
     "expected": {
       "operationRequests": [],
       "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "unusable",
-        "valuesJson": []
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
+            [
+              "auth.key"
+            ],
+            []
+          ],
+          "credentialOrigin": "https://api.example"
+        }
       }
     },
     "resources": {
@@ -16901,12 +16910,13 @@
   },
   {
     "id": "Q32-167",
-    "case": "Electing a conjunction requires both the available and the unavailable scheme",
+    "case": "Electing a conjunction requires both the available and the unavailable scheme, so only anonymous access is left to choose",
     "rules": [
       "OA32-022",
       "OA32-033",
       "OA31-100",
-      "OA31-098"
+      "OA31-098",
+      "OA31-130"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -16990,10 +17000,15 @@
     "expected": {
       "operationRequests": [],
       "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "unusable",
-        "valuesJson": []
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
+            []
+          ],
+          "credentialOrigin": "https://api.example"
+        }
       }
     },
     "resources": {
@@ -17006,12 +17021,13 @@
   },
   {
     "id": "Q32-168",
-    "case": "An explicit empty choice cannot create anonymous access",
+    "case": "An explicit empty choice cannot create anonymous access, so context is asked for a declared alternative",
     "rules": [
       "OA32-022",
       "OA32-033",
       "OA31-100",
-      "OA31-096"
+      "OA31-096",
+      "OA31-130"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -17093,10 +17109,17 @@
     "expected": {
       "operationRequests": [],
       "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "unusable",
-        "valuesJson": []
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
+            [
+              "auth.key"
+            ]
+          ],
+          "credentialOrigin": "https://api.example"
+        }
       }
     },
     "resources": {

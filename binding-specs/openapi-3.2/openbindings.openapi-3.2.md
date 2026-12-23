@@ -564,12 +564,11 @@ dependencies of the target.
 - Require explicit `security` in context. An alternative can be elected here when it is
   usable (OA31-098), every scheme it names resolves, and all requirements with its set of
   keys agree on the set of scopes or roles for each key, regardless of order.
-- When context holds no `security` and at least one alternative can be elected, context is
+- A `security` in context elects the alternative whose complete set of keys it names, when
+  that one can be elected. An empty set selects only a declared `{}`.
+- When context elects none so and at least one alternative can be elected, context is
   required, and OA31-130's choices are exactly the alternatives that can. When none can,
   refuse before sending (`unusable` under OA31-135).
-- A `security` in context elects the alternative whose complete set of keys it names. An
-  empty set selects only a declared `{}`. When no alternative has those keys, or the one
-  that does cannot be elected, refuse before sending (`unusable` under OA31-135).
 - Apply the usual checks to the elected alternative. Never substitute another.
   Check the form of credentials for resolved schemes under OA31-127 even if
   unelected. Only the elected alternative's credentials can supply a required

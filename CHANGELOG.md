@@ -119,6 +119,8 @@ The 3.2 text lists three cases that it leaves out without a reason the policy al
 settled before publication (OA32-026).
 A binding or its caller can give the headers of unnamed multipart parts through `partHeaders`
 (OA32-043). Before, a part header that the description requires made the body unusable.
+Where context names a login that cannot be used, and another can, the caller is asked again
+instead of refused (OA32-033).
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
