@@ -6,7 +6,7 @@ document differ, the document governs, and the difference is a defect in one of 
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 480 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
+| [`requests.json`](requests.json) | 481 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
 | [`responses.json`](responses.json) | 124 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
@@ -83,7 +83,7 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-041 | convention | Q001, Q042 to Q045, Q047, Q140, Q168, Q169, Q186, Q225, Q275 |
 | OA31-042 | convention | Q033, Q193 |
 | OA31-043 | convention | Q039 to Q041, Q142, Q193, Q236 to Q241, Q473, S076 to S079, S090 to S092, S094, S095 |
-| OA31-044 | convention | Q040, Q041, Q236, Q237, Q384, Q473 |
+| OA31-044 | convention | Q040, Q041, Q236, Q237, Q384, Q473, Q481 |
 | OA31-045 | convention | S001, S031 to S035, S037, S038, S064, S066, S068, S082 to S088, S097, S099, S110 to S112 |
 | OA31-046 | convention | Q336, S027 to S030, S036, S039 to S044, S047 to S053, S063, S065, S069, S070, S074, S076 to S081, S089 to S091, S094 to S096, S098, S104, S113, S114, S120, S122, S124 |
 | OA31-047 | pin | Q225, Q327, Q329 |
@@ -96,7 +96,7 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-054 | convention | Q039 |
 | OA31-055 | pin | Q009 to Q011, Q032, Q063, Q064, Q155, Q185, Q244, Q314, Q359, Q362, Q380, Q381, Q405, Q414, Q416 to Q419, Q423, Q432, Q438, Q471 |
 | OA31-056 | pin | Q281 |
-| OA31-057 | convention | Q084, Q185, Q274, Q384, Q426 |
+| OA31-057 | convention | Q084, Q185, Q274, Q426 |
 | OA31-058 | incorporated | Q002 to Q008, Q012 to Q014, Q016 to Q018, Q020, Q142, Q239, Q330, Q375, Q393 |
 | OA31-059 | pin | Q020, Q021, Q173, Q195, Q196, Q313, Q330, Q371 to Q376, Q392 to Q402, Q437, Q439 to Q441, Q447 to Q449, Q472 |
 | OA31-060 | pin | Q002, Q013, Q046 |

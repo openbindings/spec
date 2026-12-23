@@ -38611,10 +38611,9 @@
  },
  {
   "id": "Q384",
-  "case": "An unplaced declared input member invalidates the map even when absent",
+  "case": "A declared input member the map does not place leaves a call without it unaffected",
   "rules": [
-   "OA31-044",
-   "OA31-057"
+   "OA31-044"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -38724,13 +38723,27 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "unusable",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items?q=tag",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
   }
  },
  {
@@ -49382,6 +49395,129 @@
      "bodyHex": ""
     }
    ]
+  }
+ },
+ {
+  "id": "Q481",
+  "case": "A supplied declared member the map does not place refuses the call",
+  "rules": [
+   "OA31-044"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": {
+      "$ref": "#/schemas/Command"
+     },
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "q",
+            "in": "query",
+            "schema": {}
+           }
+          ],
+          "requestBody": {
+           "content": {
+            "application/json": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post",
+      "input": {
+       "body": "payload",
+       "query": {
+        "q": "label"
+       }
+      }
+     }
+    }
+   },
+   "schemas": {
+    "Command": {
+     "allOf": [
+      {
+       "anyOf": [
+        {
+         "properties": {
+          "label": true
+         }
+        },
+        {
+         "oneOf": [
+          {
+           "required": [
+            "asAdmin"
+           ]
+          },
+          {
+           "properties": {
+            "payload": true
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"label\":\"tag\",\"asAdmin\":true}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
   }
  }
 ]

@@ -59,8 +59,8 @@ and says what another reader can take from its rules. Five rules no longer requi
 refusal tells an author, which is now advice. Conformance never depended on that wording.
 OA31-044 no longer requires the input member names to be available to the host before
 invocation, and no longer says that the host compares them with the operation's declared
-input members. That check stays, for the implementation as a whole. None of this changes a
-request, value, outcome or protection.
+input members. That comparison is now for tools, as described below. The rest of this
+paragraph changes no request, value, outcome or protection.
 The 3.0 and 3.2 texts drop rules they only restated and remarks about earlier drafts,
 and cite each OAS 3.2.1 section by number. OA30-008 and OA32-008 no longer require what a
 refusal for a YAML merge key tells the author. Both texts take the 3.1 changes above with
@@ -80,8 +80,9 @@ queries in Paths keys, and select an array form for nested query or form data.
 Multipart parts send their declared transfer coding. URL-encoded members use their
 declared representation or a concrete `partMedia` choice. Malformed media keys leave
 usable siblings available, and `media` can supply the type for a sole malformed request
-key. Member maps must cover the operation's declared input members and refuse
-any supplied input they cannot place. Exploded form members keep their own names
+key. Member maps refuse any supplied input they cannot place. Under the OpenAPI 3.1 kind, a
+declared input member without a place is for tools to report, and a call that leaves it out
+is sent. Exploded form members keep their own names
 when a nested value needs an array form. OpenAPI 3.2 whole-query forms can select
 that form per member. A download with only malformed explicit success media keys
 accepts any media type even when its default response declares JSON. Where a description

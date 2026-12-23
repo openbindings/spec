@@ -850,13 +850,14 @@ defaults, nesting or computation), so it is no second transform language beside 
 
 **OA31-044 [convention]** A member map takes the input members its string slots name.
 One member can supply several slots. A `"*"` rest slot also takes every remaining
-member. These names and the presence of the rest slot follow from binding data alone,
-before any invocation. If a declared input member has no place, the binding is unusable
-for every invocation. The declared input members are the names in `properties` and
-`required` at the top level of the operation input schema, following local references
-and every `allOf`, `anyOf` and `oneOf` branch. A supplied member the map cannot place,
-or a supplied non-object input, cannot be sent. With no input value, only constant slots
-supply values.
+member. A supplied member the map cannot place, or a supplied non-object input, cannot
+be sent. With no input value, only constant slots supply values.
+
+These checks read the binding data and the supplied value, never the operation's input
+schema. A declared member without a place refuses only the calls that supply it. The losing
+reading refuses every call through the binding, which is wider than the defect: a call
+without the member loses nothing. Whether a map places every declared member is for tools to
+report (§14).
 
 ### 8.4 `output` and `failure`
 
@@ -998,7 +999,7 @@ These conditions side by side:
 | --- | --- | --- |
 | An unknown parameter | A slot naming a parameter the target does not declare in that location | A member naming no effective parameter in its location |
 | A query parameter fixed by the Paths key | A slot for that parameter | A supplied member for that parameter |
-| An input a member map cannot place | A declared input member with no slot or rest slot | A supplied unplaced member or a non-object input |
+| An input a member map cannot place | Not checked: the operation's input schema is not read (OA31-044) | A supplied unplaced member or a non-object input |
 | Content for a target without a Request Body Object | A `body` slot | A `body` member |
 | Two equal header names | Two `header` slots | Two `header` members |
 | A required parameter without a value | Not checked: values arrive with the input | An absent or undefined required parameter that nothing in OA31-055 supplies |
@@ -1016,7 +1017,7 @@ conditions and schedules nothing: checks can run in any order that reaches the s
 A refusal OA31-006 permits may come at any point:
 
 1. Source and binding data are valid, the target resolves, and the checks that need no
-   supplied value pass (§5, §6, OA31-044, OA31-059, §9.7).
+   supplied value pass (§5, §6, OA31-059, §9.7).
 2. The native request is formed (§8) and checked (§9.1).
 3. Supplied values are checked, media chosen, and parameters and content serialized
    (§6.3, §9.3, §9.4).
@@ -2148,10 +2149,13 @@ bindings: here, the targets of §6.2. An operation with callbacks is offered, it
 disclosed as not represented. For a target offered without an optional parameter under
 OA31-023, pull leaves that parameter out of the input. Its notice gives the parameter's
 name and location and cites OA31-023.
-The host checks the member names under OA31-044 before use. In the project's
-command-line realization, `validate` reports an unplaced declared member.
-Pull never writes such a binding. Its `--check` fails even for a kept binding, and
-`--keep` refuses it. Every invocation through the binding is refused before sending.
+A binding claims to take every value the operation's `input` admits (OpenBindings §5.3), so
+a member map should place every member the operation declares: the names in `properties` and
+`required` at the top level of its input schema, following local references and every `allOf`,
+`anyOf` and `oneOf` branch. In the project's command-line realization, `validate` reports a
+declared member without a place. Pull never writes such a binding, its `--check` fails even
+for a kept one, and `--keep` refuses it. A call that supplies the member is refused before
+sending (OA31-044), and a call without it is sent.
 The rest of pull's projection is the implementation's. A puller writing natural inputs
 can gather a write operation's body with `"*"`.
 
