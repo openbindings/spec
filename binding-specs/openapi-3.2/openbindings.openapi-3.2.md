@@ -408,7 +408,10 @@ without a byte order mark.
 
 Complete content is content whose exchange completes (OA31-117). A record that
 is malformed, or incomplete when complete content ends, cannot be read under
-OA31-117. Never skip a bad record or read a prefix of its octets as a value.
+OA31-117. Never skip a bad record or read a prefix of its octets as a value. RFC 7464 §2.1
+and §2.3 have a parser go on after a text it cannot parse, but let an application stop
+there. This kind stops in every format. The losing reading gives the later records and
+hides from the caller that one is missing.
 In a non-2xx such a record leaves the whole content unread. In a final 2xx,
 OA32-034 governs the values of records framed before it. Framing never depends
 on the description. Neither `schema` nor `itemSchema` changes how the response

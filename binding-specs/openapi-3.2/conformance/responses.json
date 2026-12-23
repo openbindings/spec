@@ -6087,5 +6087,83 @@
         "[1]"
       ]
     }
+  },
+  {
+    "id": "S32-070",
+    "case": "A malformed text in a JSON text sequence ends the values, though RFC 7464 lets a parser go on to the next one",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json-seq"
+          ]
+        ],
+        "bodyHex": "1e310a1e7b2261220a1e320a"
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "unsuccessful",
+      "code": "openbindings.openapi.response",
+      "valuesJson": [
+        "[1]"
+      ]
+    }
   }
 ]

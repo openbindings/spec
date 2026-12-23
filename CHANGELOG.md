@@ -93,6 +93,8 @@ When the description of one OpenAPI 3.2 login cannot be retrieved and context na
 `security`, the caller is asked to choose among the logins that can still be used (OA32-033).
 Under OpenAPI 3.2, an empty line in an NDJSON response is ignored (OA32-021). Before, it could
 not be read, so a server that sends one to keep the connection open ended the call.
+OA32-021 now says that it stops at a malformed text where RFC 7464 would let a parser go on.
+No value or outcome changes.
 Under OpenAPI 3.2, a request body or `content` parameter in JSON Lines, NDJSON, a JSON text
 sequence or an event stream is sent from one array of its items (OA32-041). `itemSchema` no
 longer refuses a request, so a JSON key that declares it counts in the choice of a media type.
