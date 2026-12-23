@@ -1937,9 +1937,18 @@ equal under it are the same request:
    that cannot be read completing with `openbindings.openapi.response`, and `output` or
    `failure` applies (§8.4). If a final 2xx has content (OA31-119) and the binding names
    `responseMedia`, the received media type must have the same type and subtype and carry
-   each parameter of `responseMedia` with an equal value (OA31-007, OA31-034, OA31-035). With no
-   `Content-Type`, use `application/octet-stream` (OA31-121). A mismatch completes with
+   each parameter of `responseMedia` with an equal value (OA31-007, OA31-034, OA31-035), apart
+   from the `charset` of a JSON type (OA31-121). With no `Content-Type`, use
+   `application/octet-stream` (OA31-121). A mismatch completes with
    `openbindings.openapi.response` before `output` applies.
+
+A `charset` on a JSON type carries no information. RFC 8259 §11 defines none for
+`application/json` and says that adding one "really has no effect on compliant recipients", and
+§8.1 requires UTF-8. RFC 9110 §8.3.1 leaves it to a type's definition whether the presence of a
+parameter matters. So `responseMedia` `application/json; charset=utf-8` admits a response
+labelled `application/json`, or labelled with another `charset`, and OA31-121 reads either as
+UTF-8 or not at all. The losing reading refuses a good answer from a server that leaves out a
+label its description wrote.
 
 An implementation can stop taking in content at a size it bounds, counted before or after
 content codings are removed (OA31-112). Where item 5 or 6 reads that content, it has no

@@ -13467,5 +13467,348 @@
    ]
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S143",
+  "case": "A JSON response may leave out the charset responseMedia names",
+  "rules": [
+   "OA31-117",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response",
+            "content": {
+             "application/json; charset=utf-8": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseMedia": "application/json; charset=utf-8"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b226e616d65223a22c3a9227d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"name\":\"é\"}"
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S144",
+  "case": "A JSON response labelled with another charset is read as UTF-8",
+  "rules": [
+   "OA31-117",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response",
+            "content": {
+             "application/json; charset=utf-8": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseMedia": "application/json; charset=utf-8"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json; charset=iso-8859-1"
+     ]
+    ],
+    "bodyHex": "7b226e616d65223a22c3a9227d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"name\":\"é\"}"
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S145",
+  "case": "A JSON response in another encoding cannot be read, whatever its label",
+  "rules": [
+   "OA31-117",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response",
+            "content": {
+             "application/json; charset=utf-8": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseMedia": "application/json; charset=utf-8"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json; charset=iso-8859-1"
+     ]
+    ],
+    "bodyHex": "7b226e616d65223a22e9227d"
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.response",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S146",
+  "case": "A text response must carry the charset responseMedia names",
+  "rules": [
+   "OA31-117"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response",
+            "content": {
+             "text/csv; charset=utf-8": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseMedia": "text/csv; charset=utf-8"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/csv"
+     ]
+    ],
+    "bodyHex": "612c620a"
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.response",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
  }
 ]

@@ -7,7 +7,7 @@ document differ, the document governs, and the difference is a defect in one of 
 | File | Holds |
 | --- | --- |
 | [`requests.json`](requests.json) | 503 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
-| [`responses.json`](responses.json) | 142 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
+| [`responses.json`](responses.json) | 146 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
 A request vector whose `inputEvents` hold no close event gives no outcome, since the document
@@ -155,11 +155,11 @@ S094, S095 and S125, and it names Q072, Q135, Q487, Q488, S030 and S089 beside t
 | OA31-114 | pin | Q128 to Q134, Q136, Q137, Q273, Q454, Q478 to Q480, S054 |
 | OA31-115 | pin | Q130, Q133 to Q135, Q137, Q154, Q170, Q182, Q183, Q208, Q209, Q311, Q454, Q478 to Q480 |
 | OA31-116 | convention | Q055, Q057, Q065 to Q067, Q074, Q168, Q179, Q193, Q194, Q220, Q238, Q242, Q263, Q275, Q284, Q301 to Q303, Q352, Q438, Q470 |
-| OA31-117 | convention | S001 to S106, S110 to S124, S136 |
+| OA31-117 | convention | S001 to S106, S110 to S124, S136, S143 to S146 |
 | OA31-118 | convention | Q388, S025, S107, S140 |
 | OA31-119 | pin | S020 to S024, S032, S062, S073, S079, S088, S103, S110 to S112 |
 | OA31-120 | pin | S019, S061, S062, S068 |
-| OA31-121 | pin | S001, S002, S005 to S010, S014 to S018, S025, S054, S072, S075, S077, S090, S092, S093, S099, S102, S104, S105, S107, S110 to S112, S141, S142 |
+| OA31-121 | pin | S001, S002, S005 to S010, S014 to S018, S025, S054, S072, S075, S077, S090, S092, S093, S099, S102, S104, S105, S107, S110 to S112, S141 to S145 |
 | OA31-122 | pin | S003, S004, S011 to S013, S076, S094 |
 | OA31-123 | pin | S030, S032, S038, S047 to S053, S064, S066, S068 to S070, S080 to S085, S087, S089, S095, S097, S122, S138 |
 | OA31-124 | pin | S039 to S043, S045, S046, S063, S074, S096, S098, S108, S109, S113, S114, S124 |

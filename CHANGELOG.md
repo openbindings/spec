@@ -114,6 +114,9 @@ builds. Each exclusion now states its reason. A binding with `responseRecords: t
 value for each JSON Lines, NDJSON or JSON text sequence record, or each server-sent event, of a
 2xx response, as it arrives. Without it, such a response is still one value at its end.
 
+In the OpenAPI 3.1 kind, a `charset` on a JSON type in `responseMedia` no longer has to appear
+in the response, because JSON is read as UTF-8 whatever it says.
+
 In the OpenAPI 3.1 kind, JSONata means what jsonata-js 2.2.2 does, not what its documentation
 says where the two disagree. The kind keeps its rules for what an expression sees, results JSON
 cannot hold, exact numbers and the regular-expression dialect and bounds. A number cast to a
