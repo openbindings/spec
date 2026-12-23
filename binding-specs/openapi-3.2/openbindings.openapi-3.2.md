@@ -523,18 +523,21 @@ Pointer (RFC 6901) into `body` that names the value of an unnamed part, `/0` for
 of the body and `/file/0/1` for the second part nested in the first item of the member `file`.
 Each value is an object from a header name that the part's entry declares, compared ignoring
 ASCII case, to the header's value. In a member map each entry is a slot, and OA31-024's schema
-admits it beside `header`. A slot for a target without a `multipart/*` request media type makes
-the binding unusable.
+admits it beside `header`. A slot makes the binding unusable when the target's elected request
+media type (OA31-033, OA32-021) is not `multipart/*`.
 
 Write a value as a header parameter with that `schema` or `content` is written (OA31-070,
 OA31-071), one field on its part. A header without a value, or with an undefined one
 (OA31-061), is left out, and the request cannot be sent when the header is required. Nor can it
 with a key that names no unnamed part, a name the entry does not declare or two equal names.
-`Content-Type` and `Content-Transfer-Encoding` take no value here, since the media choice and
-OA31-084 settle them. The parts of `multipart/form-data` take none either, and OA31-083 applies
-to them, because RFC 7578 §4.8 forbids them other fields. RFC 2046 §5.1 sets no such limit on
-other parts. The losing reading leaves a declared header out, and in OAS §4.15.4.7's example the
-page's links then lead nowhere.
+`Content-Type` and `Content-Transfer-Encoding` take no value here, and the request cannot be
+sent with one. A declared `Content-Type` is ignored, required or not (OAS §4.15.1.1). OA31-084
+alone settles `Content-Transfer-Encoding`. Where it settles no coding, the part goes without
+that field, required or not, since RFC 2045 §6.1 gives its absence a meaning. The parts of
+`multipart/form-data` take none either, and OA31-083 applies to them, because RFC 7578 §4.8
+forbids them other fields. RFC 2046 §5.1 sets no such limit on other parts. The losing
+reading leaves a declared header out, and in OAS §4.15.4.7's example the page's links then
+lead nowhere.
 
 For example, with the body `["<p>"]`, `{"partHeaders":{"/0":{"Content-Location":
 "https://a.example/"}}}` sends that field on the one part.
@@ -557,8 +560,8 @@ bound to the request's destination origin (OA31-128).
 **OA32-033 [convention]** If a scheme in the effective security declaration needs
 a base it lacks or its reference is ambiguous, refuse before sending (`unusable`
 under OA31-135). If the only obstacle to resolving schemes is the unavailability
-of one or more external resources, and nothing else makes unusable an alternative that names
-such a scheme (OA31-098), apply the following rules instead of automatic
+of one or more external resources, and only such resources make some alternative unusable
+(OA31-098), apply the following rules instead of automatic
 election. These rules do not excuse malformed declarations or waive other
 dependencies of the target.
 
@@ -567,7 +570,7 @@ dependencies of the target.
   keys are one alternative, whatever their scopes or roles (OA31-097).
 - A `security` in context elects the alternative whose complete set of keys it names, when
   that one can be elected. An empty set selects only a declared `{}`.
-- When context elects none so and at least one alternative can be elected, context is
+- When context elects no alternative this way and at least one can be elected, context is
   required, and OA31-130's choices are exactly the alternatives that can. When none can,
   refuse before sending (`unusable` under OA31-135).
 - Apply the usual checks to the elected alternative. Never substitute another.
@@ -636,20 +639,22 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-041 admits request and parameter content in all of these but `multipart/mixed`, and OA32-042 admits that in a request. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content, and give a final 2xx at most one value per dispatched event. | OA32-021, OA32-035, OA32-039, OA31-063, OA31-073 and OA31-121 | For mixed multipart bodies in responses, define framing and the correspondence of parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. |
 | Tunnels (`CONNECT`) and protocol switching. The connection then carries another protocol, which neither the description nor binding data can state in HTTP's terms (RFC 9110 §§7.8 and 9.3.6). | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
 | Nested `multipart/*` content in a URL-encoded member, which has no place to name a boundary. Nesting below the first level, which OAS §4.15.2 leaves optional. | OA32-019 and OA32-030 | OAS defining multipart content in a URL-encoded field. A demonstrated need for deeper nesting. |
-| Ordinary parameters whose `content` is `application/x-www-form-urlencoded` or `multipart/form-data`. In a query, the `&` and `=` of a form that OAS §4.12.4 exempts from further encoding would read as the query's own. No parameter has a field to name a multipart boundary. | OA31-063 and OA32-014 | A form value mapping for these positions. The whole-query form in OA32-014 is supported. |
+| Ordinary parameters whose `content` is `multipart/form-data`. No parameter has a field to name a multipart boundary. | OA31-063 | OAS defining multipart content in a parameter |
 | Sending modeled `application/linkset` outside a request body or header parameter | OA32-032, OA31-063 | Placement-specific encodings of the RFC 9264 representation |
 | Optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
 | Credential acquisition through `oauth2MetadataUrl` or the device authorization flow. An already supplied token can still be sent. | OA31-101, OA31-103 and OA31-128 | A separate flow and caller consent contract |
 
-Three cases are outside it too, but PB-02 allows no reason to leave them out. OAS settles how
-to carry them out, or binding data could state it. Each is admitted, or the project's policy
-gives a reason for it, before this document is published:
+Three more cases stay excluded until they are settled, though PB-02 allows no reason to leave
+them out. OAS settles how to carry them out, or binding data could state it. This list is
+empty when this document is published. By then each case is admitted, or the project's policy
+gives a reason for it:
 
 - the parts of a `multipart/mixed` response as one array in order, which OAS §4.14.3.1
   requires (OA32-021);
-- URL-encoded form content in a path, header or cookie parameter, whose text does not meet a
-  query's delimiters there (OA31-063);
+- `application/x-www-form-urlencoded` content in an ordinary parameter (OA31-063). In a path,
+  header or cookie its text meets no query delimiters. In a query it could be encoded again,
+  as OA32-030 does for a form inside a form. The whole-query form in OA32-014 is supported;
 - modeled `application/linkset` in a path, query or cookie parameter, for which OAS §4.21.2
   gives the text (OA32-032).
 
@@ -847,8 +852,9 @@ is then each of these values, in order.
 | Cancellation | At any point. Emitted values stand, no further value is owed, and a sent request's effects may have happened |
 
 Late failure. Checks that precede content, such as `responseMedia` under step 6 of
-OA31-117, are decided before any view, and so ahead of a cut (step 1 there). After values may have been emitted, each of
-these completes the invocation, and the record it concerns gives no value.
+OA31-117, are decided before any view, and so ahead of a cut (step 1 there). After values
+may have been emitted, each of these completes the invocation, and the record it concerns
+gives no value.
 
 - A record that cannot be read under OA32-021, including content OA31-120 cannot
   decode and a number OA31-122 cannot hold, completes with
@@ -864,8 +870,8 @@ the end or both, each record that ended in it is mapped as above, in order and o
 the first failure. If none fails, the invocation then completes as an exchange failure.
 The first failure in content order decides the outcome, ahead of step 1 of OA31-117. So a bad
 record before the cut completes with `openbindings.openapi.response`, whether the transport
-hands over the content in pieces or whole. Only a record that has ended can fail this way.
-What the cut leaves unended gives neither a value nor a failure of its own.
+hands over the content in pieces or whole. A record can fail this way only once it has
+ended. What the cut leaves unended gives neither a value nor a failure of its own.
 A host that ends the exchange itself, at a deadline for example, may stop mapping there, and
 no record after that point gives a value. The kind requires no value for a record whose
 octets the transport withheld or rejected, and demands no delivery after cancellation or

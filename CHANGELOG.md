@@ -113,7 +113,7 @@ The 3.0 and 3.2 texts state as a limit that XML is carried whole, as text or Bas
 the structure an XML Object declares (OA30-026, OA32-027). The 3.2 text listed it as an
 exclusion. No request, value or outcome changes.
 The 3.2 text gives its evidence for a query or fragment in a Paths key (OA32-024) and says why
-tunnels, forms in ordinary parameters and reconnection are left out. The 3.0 text names the
+tunnels, multipart content in parameters and reconnection are left out. The 3.0 text names the
 client versions behind OA30-011. No request, value or outcome changes.
 The 3.2 text lists three cases that it leaves out without a reason the policy allows, to be
 settled before publication (OA32-026).
@@ -127,6 +127,9 @@ When the description of one OpenAPI 3.2 login cannot be retrieved, a login liste
 different scopes can still be named, as in OpenAPI 3.1 (OA32-033).
 A record that a cut leaves unended cannot fail (OA32-034). A login whose document cannot be
 retrieved asks nothing when its alternative is unusable for another reason (OA32-033).
+A part header `Content-Type` that an OpenAPI 3.2 description declares is ignored, even when
+required (OA32-043). Form content in an ordinary query parameter joins the cases to settle before
+publication (OA32-026).
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
