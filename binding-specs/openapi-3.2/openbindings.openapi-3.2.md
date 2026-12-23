@@ -429,11 +429,15 @@ of one or more external resources, apply the following rules instead of automati
 election. These rules do not excuse malformed declarations or waive other
 dependencies of the target.
 
-- Require explicit `security` in context. Its set of keys must match a complete
-  alternative exactly. Every scheme of that alternative must resolve. All matching
-  requirements must agree on the set of scopes or roles for each key, regardless
-  of order. An empty set selects only a declared `{}`. If any of these conditions
-  fails, refuse before sending (`unusable` under OA31-135).
+- Require explicit `security` in context. An alternative can be elected here when it is
+  usable (OA31-098), every scheme it names resolves, and all requirements with its set of
+  keys agree on the set of scopes or roles for each key, regardless of order.
+- When context holds no `security` and at least one alternative can be elected, context is
+  required, and OA31-130's choices are exactly the alternatives that can. When none can,
+  refuse before sending (`unusable` under OA31-135).
+- A `security` in context elects the alternative whose complete set of keys it names. An
+  empty set selects only a declared `{}`. When no alternative has those keys, or the one
+  that does cannot be elected, refuse before sending (`unusable` under OA31-135).
 - Apply the usual checks to the elected alternative. Never substitute another.
   Check the form of credentials for resolved schemes under OA31-127 even if
   unelected. Only the elected alternative's credentials can supply a required
@@ -944,6 +948,9 @@ asks for `server.baseUrl`.
 Pull keeps a member that no form can carry under OA32-030 in the offered
 operation, discloses that a supplied value cannot be sent and writes no
 `arrayFormat` entry for it.
+
+When OA32-033 requires a choice, a host can also say which scheme it left out and why, such
+as a document it could not retrieve.
 
 A host can supply `{"security":["auth.key"]}` in the context for this binding,
 with a credential for the destination origin, as in Q32-163. It can do this

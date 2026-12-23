@@ -89,6 +89,8 @@ Under OpenAPI 3.2, a QUERY or an additional method that offers several request m
 or only a range, needs the binding's `media`, as `patch` does (OA32-021).
 OpenAPI 3.2 permits only an object under `deepObject`, so a single value or an array there
 is no longer sent (OA32-031).
+When the description of one OpenAPI 3.2 login cannot be retrieved and context names no
+`security`, the caller is asked to choose among the logins that can still be used (OA32-033).
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

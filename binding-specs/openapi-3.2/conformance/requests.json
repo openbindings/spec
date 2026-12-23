@@ -16539,12 +16539,10 @@
   },
   {
     "id": "Q32-165",
-    "case": "A local credential alone elects nothing when another scheme resource is unavailable",
+    "case": "A credential held for one login elects nothing when the resource of another is unavailable, so context is asked to choose",
     "rules": [
-      "OA32-022",
       "OA32-033",
-      "OA31-100",
-      "OA31-135"
+      "OA31-130"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -16626,10 +16624,18 @@
     "expected": {
       "operationRequests": [],
       "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "unusable",
-        "valuesJson": []
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
+            [
+              "auth.key"
+            ],
+            []
+          ],
+          "credentialOrigin": "https://api.example"
+        }
       }
     },
     "resources": {
@@ -19690,6 +19696,245 @@
         "code": "ERR_REFUSED",
         "refusal": "cannotBeSent",
         "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-194",
+    "case": "Only alternatives that can be elected are offered: not one whose resource is missing, one with an unsupported scheme, or one whose scopes differ between two requirements",
+    "rules": [
+      "OA32-033",
+      "OA31-098",
+      "OA31-130"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "digest": []
+                },
+                {
+                  "oid": [
+                    "read"
+                  ]
+                },
+                {
+                  "oid": [
+                    "write"
+                  ]
+                },
+                {
+                  "auth.key": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  },
+                  "digest": {
+                    "type": "http",
+                    "scheme": "digest"
+                  },
+                  "oid": {
+                    "type": "openIdConnect",
+                    "openIdConnectUrl": "https://login.example/.well-known/openid-configuration"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
+            [
+              "auth.key"
+            ]
+          ],
+          "credentialSchemes": [
+            "auth.key"
+          ],
+          "credentialOrigin": "https://api.example"
+        }
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-195",
+    "case": "With no alternative that can be elected, there is nothing to choose and the invocation is refused",
+    "rules": [
+      "OA32-033",
+      "OA31-098",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "digest": []
+                },
+                {
+                  "oid": [
+                    "read"
+                  ]
+                },
+                {
+                  "oid": [
+                    "write"
+                  ]
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  },
+                  "digest": {
+                    "type": "http",
+                    "scheme": "digest"
+                  },
+                  "oid": {
+                    "type": "openIdConnect",
+                    "openIdConnectUrl": "https://login.example/.well-known/openid-configuration"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
       }
     }
   }
