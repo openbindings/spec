@@ -75,6 +75,10 @@ API key. The redirect response is final. A response past an implementation's siz
 exchange failure when the binding needs its content, and leaves other outcomes as they are.
 Content nested past a depth bound cannot be read.
 
+When more than one usable security alternative needs credentials, the OpenAPI 3.1 kind asks
+the caller to name one in context `security`. A credential held for one of them no longer
+chooses it, unless a parameter already supplies the key.
+
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
 Multipart parts send their declared transfer coding. URL-encoded members use their

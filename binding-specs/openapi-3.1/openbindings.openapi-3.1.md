@@ -307,9 +307,10 @@ types, a lone `text/*` or a `patch` target whose keys leave the format open; giv
 as a member map (§8.3) unless the input value
 already is the native request. Context needs `server` when several servers are effective,
 the server is relative with no `http` or `https` base, or a `location`-only source's
-servers sit at another origin than `location` (§11.4), and holds `credentials` under the
-destination's canonical origin (§11.3). §9.2 lists the checks in the order that decides
-outcomes.
+servers sit at another origin than `location` (§11.4). It needs `security` when it holds a
+credential and more than one usable alternative needs credentials (§9.6), and it holds
+`credentials` under the destination's canonical origin (§11.3). §9.2 lists the checks in the
+order that decides outcomes.
 
 ## 5. Source data
 
@@ -1639,11 +1640,18 @@ order:
 2. Otherwise, of the usable alternatives that need credentials and no `mutualTLS`, the
    first whose every group a parameter supplies, or must because it is required and has
    no value (OA31-098). Electing it adds nothing to the request.
-3. Otherwise, of the same alternatives, the only one whose every group a parameter
-   supplies or has a credential under the destination origin (§11.2).
+3. Otherwise, an alternative that needs credentials and no `mutualTLS` is satisfied when
+   each of its groups is supplied by a parameter or has a credential under the destination
+   origin (§11.2). A satisfied alternative is elected when it is the only usable one that
+   needs credentials.
 4. Otherwise, when none is satisfied, the anonymous alternative if it exists.
 5. Otherwise context is required when some usable alternative exists (§11.4), and the
    invocation is refused when none does.
+
+OAS requires that one alternative be satisfied and does not say which (OAS §4.8.10.1).
+Alternatives that need different credentials can act as different identities or with
+different authority, so holding the credential of one of several does not choose it. Context
+`security` does. The losing reading elects the only alternative whose credentials are held.
 
 **OA31-101 [pin]** A credential takes its scheme's form and placement:
 
@@ -1681,10 +1689,10 @@ This target declares three alternatives:
 }
 ```
 
-With a credential for `apiKey` alone under the destination origin, the request carries
-`X-API-Key`. With both, context must elect one, say `["bearer"]`, and only the token is
-sent. With neither, the anonymous alternative is elected; a 401 to it then requires
-context (§10.4).
+Two of them need credentials. With a credential for either or both under the destination
+origin, context must elect one, say `["bearer"]`, and only the token is sent. With neither,
+the anonymous alternative is elected; a 401 to it then requires context (§10.4). Were
+`bearer` not declared, a credential for `apiKey` would elect that alternative by itself.
 
 ### 9.7 Fields
 
