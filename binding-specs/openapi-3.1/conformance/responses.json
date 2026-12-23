@@ -10907,5 +10907,320 @@
    }
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S115",
+  "case": "A Location at another origin that repeats the query API key is not followed; the 3xx is final",
+  "rules": [
+   "OA31-113",
+   "OA31-117"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "q": []
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "q": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example": {
+     "q": "sample-q"
+    }
+   }
+  },
+  "responses": [
+   {
+    "status": 302,
+    "headers": [
+     [
+      "Location",
+      "https://other.example/next?step=2&k=sample-q"
+     ]
+    ],
+    "bodyHex": ""
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.status",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S116",
+  "case": "The repeated key is recognized when its name is percent-encoded and its value writes a space as +",
+  "rules": [
+   "OA31-113",
+   "OA31-117"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "q": []
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "q": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example": {
+     "q": "sample q"
+    }
+   }
+  },
+  "responses": [
+   {
+    "status": 302,
+    "headers": [
+     [
+      "Location",
+      "https://other.example/next?%6B=sample+q"
+     ]
+    ],
+    "bodyHex": ""
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.status",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S117",
+  "case": "A query API key supplied as input is protected on a redirect like one from context",
+  "rules": [
+   "OA31-098",
+   "OA31-113",
+   "OA31-117"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "q": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "k",
+            "in": "query",
+            "schema": {
+             "type": "string"
+            }
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "q": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "input": {
+       "query": {
+        "k": "key"
+       }
+      }
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"key\":\"mine\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 302,
+    "headers": [
+     [
+      "Location",
+      "https://other.example/next?k=mine"
+     ]
+    ],
+    "bodyHex": ""
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.status",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
  }
 ]

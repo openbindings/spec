@@ -1771,11 +1771,22 @@ converged:
 | A 3xx other than 301, 302, 303, 307 and 308; no `Location` field; several `Location` field lines | Not followed: the final response (§10) |
 | A `Location` that is not a URI-reference, or resolves to a URL that cannot be sent (OA31-093) | Not followed: the final response |
 | A redirect from `https` to `http` | Not followed: the final response |
+| A `Location` at an origin other than the destination origin whose query repeats a query API key of the effective security that an earlier request carried | Not followed: the final response |
 | A 21st redirect, or one past a lower ceiling the implementation keeps | Exchange failure |
 | A next request the host's destination policy refuses | Exchange failure |
 | 301 or 302 after `POST` | Followed as `GET` |
 | 303 after any method but `GET` or `HEAD` | Followed as `GET` |
 | Any other 301, 302, 303, 307 or 308 | Followed with the same method |
+
+The row on a repeated key protects a credential from leaving its origin. The caller supplied
+the key for the destination origin alone, and RFC 9110 §15.4 permits following a redirect
+without requiring it. The key is one that context or the native request supplied. One that a
+literal pair of the Paths key writes is no caller's credential. A query repeats the key when it
+holds a pair that carried it, names and values compared after percent-decoding, with a `+` read
+as itself or as a space. A key repeated under another name or in the path is not
+recognized, and that redirect is followed (corpus vector Q136). The losing reading follows
+every `Location` as written, as the Fetch Standard does. The pin's cost is that a service
+moved to another host, whose redirect repeats the whole query, ends in its 3xx status.
 
 **OA31-114 [pin]** `Location` resolves against the target URL of the request it answers (RFC 3986
 §5.2); without its fragment, the result is the next target URL, to which the kind adds no
@@ -1793,6 +1804,8 @@ repeated while every request has gone to the destination origin, and carried by 
 once one has gone to another origin, since nothing tells which of them hold a credential and RFC
 9110 §15.4 asks to consider removing fields the calling context added where there are security
 implications. `Accept`, content the method keeps and a supplied `Content-Encoding` are repeated.
+This rule governs what the implementation places. A query pair the `Location` itself holds is
+part of the next target URL (OA31-114), and OA31-113 decides whether that redirect is followed.
 
 RFC 9110 §15.4 names `Authorization` and `Cookie` among the fields to "consider removing"; this
 is the Fetch Standard's rule carried to every credential and to every header parameter, as Go's
@@ -2071,8 +2084,9 @@ to its caller. The rules cited carry the force.
   in `security`.
 - **Some values cross origins.** A cross-origin redirect withholds credentials, `Cookie` and
   header parameters but repeats content its method keeps (§9.8), and a server's `Location` can
-  carry query values onward. A token declared as a query parameter or carried in content gets
-  no origin binding.
+  carry query values onward. A redirect whose query repeats a query API key at another origin
+  is not followed, but a key repeated under another name or in the path is not recognized.
+  A token declared as a query parameter or carried in content gets no origin binding.
 - **Platform defaults** break these rules silently: automatic redirects, `Referer`, cookie
   jars, authentication caches, client certificates and retries beyond those §7 permits.
 - **Bearer tokens need transport security** (§9.6). Over `http`, a token reaches a loopback

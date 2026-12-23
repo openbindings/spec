@@ -70,6 +70,9 @@ How a host signs in from a description's OAuth flows, and how it stores and rene
 credential, is no longer part of the OpenAPI 3.1 kind. What an implementation tells its host
 about a response or a refusal is now advice. Neither enters a value or changes an outcome.
 
+The OpenAPI 3.1 kind does not follow a redirect to another origin whose query repeats a query
+API key. The redirect response is final.
+
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
 Multipart parts send their declared transfer coding. URL-encoded members use their
