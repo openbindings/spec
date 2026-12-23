@@ -127,8 +127,9 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | ECMAScript | ECMA-262, 11th edition (2020), the edition OpenBindings §13.1 cites | JSONata's host: regular expressions, number text, member order and approximated results (§8.5) |
 
 Informative: the WHATWG Fetch Standard (§9.8), the WHATWG MIME Sniffing Standard (§6.3),
-W3C Secure Contexts (§9.6, §13) and IEEE 754 (§8.5) are named as grounds of rules whose
-content this document states in full. The JSONata documentation cites
+the definitions of the patch document types (§6.3), W3C Secure Contexts (§9.6, §13) and
+IEEE 754 (§8.5) are named as grounds of rules whose content this document states in full.
+The JSONata documentation cites
 [XPath and XQuery Functions and Operators 3.1](https://www.w3.org/TR/2017/REC-xpath-functions-31-20170321/)
 for picture strings; the pinned release decides them (OA31-047).
 
@@ -303,7 +304,7 @@ Corpus vector Q193.
 
 For a first binding: `path` is the Paths key exactly as written and `method` its lowercase
 field; add `media` only when §6.3 cannot choose a request media type, as with two JSON
-types, a lone `text/*` or a `patch` target whose keys leave the format open; give `input`
+types, a lone `text/*` or keys that leave a patch format open; give `input`
 as a member map (§8.3) unless the input value
 already is the native request. Context needs `server` when several servers are effective,
 the server is relative with no `http` or `https` base, or a `location`-only source's
@@ -628,11 +629,11 @@ type as follows:
    match, or two keys tied as most specific, makes the binding unusable when content is
    sent.
 2. For a target other than `patch` without `media`, a sole declared key, when concrete, is
-   the media type; among several keys, the one concrete JSON type (`application/json`,
-   `text/json`, or a `+json` subtype per RFC 6839 §3.1), if exactly one, a `text/json` key
-   not counting where an `application/json` key is also declared, parameters aside; a sole
-   key `*/*` or `application/*` resolves to `application/json` subject to the
-   following exceptions. Otherwise content cannot be sent.
+   the media type; among several keys, none of them a patch document type (below), the one
+   concrete JSON type (`application/json`, `text/json`, or a `+json` subtype per RFC 6839
+   §3.1), if exactly one, a `text/json` key not counting where an `application/json` key is
+   also declared, parameters aside; a sole key `*/*` or `application/*` resolves to
+   `application/json` subject to the following exceptions. Otherwise content cannot be sent.
 
    For a `post` or `put` under that sole eligible range, inspect the request
    schema at its root and at the roots reached through static `$ref` and
@@ -681,10 +682,22 @@ quotes and reads a JSON string response with its quotes kept. Declared beside
 from the pair, as step 3 does when their parameters and schemas agree. The losing reading
 counts two JSON types and makes every such description name `media`.
 
-Step 2's wildcard JSON choice is a convention of this kind. A declaration
+Step 2's JSON choices, under a sole range and among several keys, are conventions of this
+kind. A binding that means another declared representation names it in `media`. A declaration
 can leave open whether the string `hello` means the five bytes of the text
 or a JSON string including quotes. The binding author resolves that choice.
 A string member inside an object does not make the object a text body.
+
+A patch document type is one of the registered types defined for a `PATCH` method:
+`application/json-patch+json` (RFC 6902), `application/json-patch-query+json` (TM Forum
+TMF630), `application/merge-patch+json` (RFC 7396), `application/senml-etch+json` (RFC 8790),
+`application/xml-patch+xml` (RFC 7351), and `application/yang-patch+json` and
+`application/yang-patch+xml` (RFC 8072). Its content is changes to apply, not the resource,
+so beside another key it leaves open what a caller's value does, under any method. The
+binding names `media` there. Alone, it is the one representation the description offers. A
+vendor's own patch type is not recognized. The losing reading elects
+`application/json-patch+json` beside `text/plain` on a `post`, because it is the one JSON
+key.
 
 Under step 3 one `PATCH` body can mean different edits. JSON Patch
 (`application/json-patch+json`) applies a list of operations. JSON Merge Patch
@@ -2195,9 +2208,10 @@ range, pull writes no output schema. When a form member needs a media choice, pu
 that can write it, if any, and says so.
 
 For a `post` or `put` where the kind's wildcard convention selects JSON, pull
-names the request range and the selected type and leaves `media` absent. A response media
-choice is a separate observation. Where a wildcard requires an explicit
-choice, pull explains which request representation the author needs to
+names the request range and the selected type and leaves `media` absent. Where the kind
+selects the one JSON key among several, pull names that key and the others and leaves
+`media` absent. A response media choice is a separate observation. Where a wildcard
+requires an explicit choice, pull explains which request representation the author needs to
 select. It never supplies an implicit JSON choice as a repair.
 
 Pull identifies a `patch` target whose request media OA31-033 leaves open,
@@ -2206,6 +2220,8 @@ even when it withholds a binding pending a choice. It writes no
 keys, says that their formats can apply different edits and that `media` must name one
 before content can be sent, and cites OA31-033. The projected input takes no body schema
 from any one declared key, since the binding realizes none of them until `media` names one.
+Pull treats a target of another method the same way when it offers a patch document type
+beside another key.
 When pull refreshes a kept binding, it keeps `media` as written and leaves an absent
 `media` absent. If no declared key now matches `media`, the key that applies to it changes,
 or the target's keys now leave the format open, pull reports any recorded type, the
@@ -2236,7 +2252,7 @@ and no outcome depends on it. The project's tools aim to say what to change:
 | Refused under | What helps the author |
 | --- | --- |
 | OA31-012, a plain, untagged `<<` key | The key's line and path, and the advice to expand the merge |
-| OA31-033, `patch` content whose format is open | The declared keys, and that `media` must select one |
+| OA31-033, content whose patch format is open | The declared keys, and that `media` must select one |
 | OA31-033, a `patch` binding's `media` that selects no key | `media` and the declared keys |
 | OA31-044, a member map | The unplaced member, or that the whole input is not an object |
 | OA31-059, a value an optional entry would carry | The `arrayFormat` line to add |

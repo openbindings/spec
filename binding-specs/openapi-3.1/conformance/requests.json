@@ -48066,12 +48066,9 @@
  },
  {
   "id": "Q469",
-  "case": "A POST with JSON Patch beside text/plain elects the one JSON key",
+  "case": "A POST with JSON Patch beside text/plain needs binding media",
   "rules": [
-   "OA31-033",
-   "OA31-036",
-   "OA31-073",
-   "OA31-116"
+   "OA31-033"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -48138,35 +48135,13 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [
-    {
-     "method": "POST",
-     "targetUri": "https://api.example/items",
-     "headers": [
-      [
-       "Host",
-       "api.example"
-      ],
-      [
-       "User-Agent",
-       "Corpus/1"
-      ],
-      [
-       "Accept-Encoding",
-       "identity"
-      ],
-      [
-       "Content-Type",
-       "application/json-patch+json"
-      ],
-      [
-       "Content-Length",
-       "46"
-      ]
-     ],
-     "bodyHex": "5b7b226f70223a227265706c616365222c2270617468223a222f646f6e65222c2276616c7565223a747275657d5d"
-    }
-   ]
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
   }
  },
  {
@@ -49745,6 +49720,292 @@
      ],
      "credentialOrigin": "https://api.example"
     }
+   }
+  }
+ },
+ {
+  "id": "Q484",
+  "case": "A POST with JSON Patch beside text/plain sends the format binding media names",
+  "rules": [
+   "OA31-033",
+   "OA31-036"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/json-patch+json": {},
+            "text/plain": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post",
+      "media": "application/json-patch+json"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":[{\"op\":\"replace\",\"path\":\"/done\",\"value\":true}]}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "application/json-patch+json"
+      ],
+      [
+       "Content-Length",
+       "46"
+      ]
+     ],
+     "bodyHex": "5b7b226f70223a227265706c616365222c2270617468223a222f646f6e65222c2276616c7565223a747275657d5d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q485",
+  "case": "A POST whose sole key is JSON Patch sends it",
+  "rules": [
+   "OA31-033",
+   "OA31-036"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/json-patch+json": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":[{\"op\":\"replace\",\"path\":\"/done\",\"value\":true}]}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "application/json-patch+json"
+      ],
+      [
+       "Content-Length",
+       "46"
+      ]
+     ],
+     "bodyHex": "5b7b226f70223a227265706c616365222c2270617468223a222f646f6e65222c2276616c7565223a747275657d5d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q486",
+  "case": "A POST with application/json beside XML Patch needs binding media",
+  "rules": [
+   "OA31-033"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/json": {},
+            "application/xml-patch+xml": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":[{\"op\":\"replace\",\"path\":\"/done\",\"value\":true}]}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
    }
   }
  }

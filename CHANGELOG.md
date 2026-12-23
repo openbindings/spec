@@ -77,7 +77,8 @@ Content nested past a depth bound cannot be read.
 
 When more than one usable security alternative needs credentials, the OpenAPI 3.1 kind asks
 the caller to name one in context `security`. A credential held for one of them no longer
-chooses it, unless a parameter already supplies the key.
+chooses it, unless a parameter already supplies the key. For any method, a target that offers
+a patch document type beside another request media type now needs `media` in the binding.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
