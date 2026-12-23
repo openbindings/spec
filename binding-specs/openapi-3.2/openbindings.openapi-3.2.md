@@ -533,7 +533,8 @@ with a key that names no unnamed part, a name the entry does not declare or two 
 `Content-Type` and `Content-Transfer-Encoding` take no value here, and the request cannot be
 sent with one. A declared `Content-Type` is ignored, required or not (OAS §4.15.1.1). OA31-084
 alone settles `Content-Transfer-Encoding`. Where it settles no coding, the part goes without
-that field, required or not, since RFC 2045 §6.1 gives its absence a meaning. The parts of
+that field, required or not, since RFC 2045 §6.1 reads its absence as `7bit`. OA32-026 excludes
+a required one whose `enum` lists several codings and not `7bit`. The parts of
 `multipart/form-data` take none either, and OA31-083 applies to them, because RFC 7578 §4.8
 forbids them other fields. RFC 2046 §5.1 sets no such limit on other parts. The losing
 reading leaves a declared header out, and in OAS §4.15.4.7's example the page's links then
@@ -645,7 +646,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
 | Credential acquisition through `oauth2MetadataUrl` or the device authorization flow. An already supplied token can still be sent. | OA31-101, OA31-103 and OA31-128 | A separate flow and caller consent contract |
 
-Three more cases stay excluded until they are settled, though PB-02 allows no reason to leave
+Four more cases stay excluded until they are settled, though PB-02 allows no reason to leave
 them out. OAS settles how to carry them out, or binding data could state it. This list is
 empty when this document is published. By then each case is admitted, or the project's policy
 gives a reason for it:
@@ -655,6 +656,8 @@ gives a reason for it:
 - `application/x-www-form-urlencoded` content in an ordinary parameter (OA31-063). In a path,
   header or cookie its text meets no query delimiters. In a query it could be encoded again,
   as OA32-030 does for a form inside a form. The whole-query form in OA32-014 is supported;
+- a required `Content-Transfer-Encoding` on an unnamed part whose header schema has an `enum` of
+  several codings without `7bit`, since binding data could name one (OA32-043);
 - modeled `application/linkset` in a path, query or cookie parameter, for which OAS §4.21.2
   gives the text (OA32-032).
 

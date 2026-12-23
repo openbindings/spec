@@ -6604,7 +6604,16 @@
               ],
               "paths": {
                 "/items": {
-                  "get": {}
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "Items",
+                        "content": {
+                          "application/jsonl": {}
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -6635,7 +6644,7 @@
         "headers": [
           [
             "Content-Type",
-            "application/jsonl"
+            "application/x-ndjson"
           ]
         ],
         "bodyHex": "7b2261223a317d0a7b226122",

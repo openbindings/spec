@@ -28248,5 +28248,97 @@
         }
       ]
     }
+  },
+  {
+    "id": "Q32-280",
+    "case": "A required Content-Transfer-Encoding that allows only base64 or quoted-printable is excluded",
+    "rules": [
+      "OA32-043",
+      "OA32-026",
+      "OA31-084",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/mixed": {
+                          "itemEncoding": {
+                            "contentType": "application/json",
+                            "headers": {
+                              "Content-Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                  "enum": [
+                                    "base64",
+                                    "quoted-printable"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[1]}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "excluded",
+        "valuesJson": []
+      }
+    }
   }
 ]

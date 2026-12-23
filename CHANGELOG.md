@@ -115,7 +115,7 @@ exclusion. No request, value or outcome changes.
 The 3.2 text gives its evidence for a query or fragment in a Paths key (OA32-024) and says why
 tunnels, multipart content in parameters and reconnection are left out. The 3.0 text names the
 client versions behind OA30-011. No request, value or outcome changes.
-The 3.2 text lists three cases that it leaves out without a reason the policy allows, to be
+The 3.2 text lists four cases that it leaves out without a reason the policy allows, to be
 settled before publication (OA32-026).
 A binding or its caller can give the headers of unnamed multipart parts through `partHeaders`
 (OA32-043). Before, a part header that the description requires made the body unusable.
