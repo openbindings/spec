@@ -55,8 +55,9 @@ arrive. The specification specifies the document model only.
 ### OpenAPI 3.0, 3.1 and 3.2 kind candidates
 
 The OpenAPI 3.1 kind states what an implementation that acts on bindings must achieve and
-what another reader can take from it. Advice an implementation gives an author about a
-refusal is now informative. No request, value, outcome or protection changed.
+what another reader can take from it. Five rules no longer require
+what a refusal tells an author, which is now advice. Conformance never depended on that
+wording. The requests sent, values, outcomes and protections stay the same.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

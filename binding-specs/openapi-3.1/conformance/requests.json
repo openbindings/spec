@@ -48902,5 +48902,78 @@
     }
    ]
   }
+ },
+ {
+  "id": "Q477",
+  "case": "A complete value whose input never closes sends nothing",
+  "rules": [
+   "OA31-005",
+   "OA31-037"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "patch": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "application/json-patch+json": {},
+            "text/plain": {}
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "patch",
+      "media": "application/json-patch+json"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":[{\"op\":\"replace\",\"path\":\"/done\",\"value\":true}]}"
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": []
+  }
  }
 ]

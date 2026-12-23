@@ -6,7 +6,7 @@ document differ, the document governs, and the difference is a defect in one of 
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 476 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
+| [`requests.json`](requests.json) | 477 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
 | [`responses.json`](responses.json) | 114 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
@@ -21,11 +21,11 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 
 ## Rules no vector covers
 
-119 of 134 rules have a vector. These have none:
+120 of 134 rules have a vector. These have none:
 
 | Rules | Why |
 | --- | --- |
-| OA31-001 to OA31-006, OA31-008, OA31-009 | Conventions of the document and its authorities, which no exchange shows |
+| OA31-001 to OA31-004, OA31-006, OA31-008, OA31-009 | Conventions of the document and its authorities, which no exchange shows |
 | OA31-016 | A representation the caller supplies needs a host fixture the format does not define |
 | OA31-021 | A limit with no behaviour of its own |
 | OA31-038, OA31-039 | Repeats happen below what a scripted exchange observes |
@@ -41,7 +41,7 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-002 | convention | None |
 | OA31-003 | incorporated | None |
 | OA31-004 | convention | None |
-| OA31-005 | convention | None |
+| OA31-005 | convention | Q477 |
 | OA31-006 | convention | None |
 | OA31-007 | incorporated | Q022, Q091, Q188, S102 |
 | OA31-008 | convention | None |
@@ -73,7 +73,7 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-034 | incorporated | Q267, S102 |
 | OA31-035 | pin | Q070, Q358, Q389 to Q391 |
 | OA31-036 | pin | Q069, Q232, Q233, Q301 to Q305, Q317, Q319, Q340 to Q342, Q465, Q466, Q469, Q470, Q474, Q476 |
-| OA31-037 | convention | Q031, S010, S060 |
+| OA31-037 | convention | Q031, Q477, S010, S060 |
 | OA31-038 | pin | None |
 | OA31-039 | incorporated | None |
 | OA31-040 | convention | S011 to S019, S023, S026, S029, S034 to S037, S044 to S046, S055 to S060, S067, S071, S072, S076, S078, S086, S087, S089, S091, S093, S094, S097, S100, S101 |

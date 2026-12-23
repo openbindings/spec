@@ -58,8 +58,8 @@ the text governs. Examples name the vectors that carry them.
   members this kind reads.
 - **Native input**: the value the kind's interaction is formed from; here, the native
   request (§9.1). Value adaptation (§8) turns the operation's input value into it.
-- **Input closes**: it is settled that no further input value will arrive, as when a stream
-  of input values ends or a function receives its one argument.
+- **Input closes**: the caller has completed its input, as by ending a stream of input values
+  or passing one argument. A stream that breaks off first has not closed.
 - **Target**: what a binding identifies; here, one Operation Object (§6.2).
 - **Sent**: a request is sent once the target may observe any part of it; here, once any
   octet of it may have been written to a connection.
