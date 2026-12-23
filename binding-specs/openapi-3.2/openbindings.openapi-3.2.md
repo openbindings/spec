@@ -622,6 +622,19 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
 | Credential acquisition through `oauth2MetadataUrl` or the device authorization flow. An already supplied token can still be sent. | OA31-101, OA31-103 and OA31-128 | A separate flow and caller consent contract |
 
+Four cases are outside it too, but PB-02 allows no reason to leave them out. OAS settles how
+to carry them out, or binding data could state it. Each is admitted, or the project's policy
+gives a reason for it, before this document is published:
+
+- the parts of a `multipart/mixed` response as one array in order, which OAS §4.14.3.1
+  requires (OA32-021);
+- URL-encoded form content in a path, header or cookie parameter, whose text does not meet a
+  query's delimiters there (OA31-063);
+- modeled `application/linkset` in a path, query or cookie parameter, for which OAS §4.21.2
+  gives the text (OA32-032);
+- a part field that the description requires on an unnamed part, whose value the caller or
+  binding data could give (OA32-042).
+
 **OA32-027 [limit]** OA31-133 applies with its cookie item modified. Form or content
 cookies retain the one-pair limit. A cookie-style parameter can emit several pairs
 (OA32-015). A form property schema that admits every type under OA32-020 takes
