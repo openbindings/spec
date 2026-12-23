@@ -1,0 +1,2635 @@
+[
+ {
+  "id": "S20-001",
+  "case": "The overview's 200 gives its JSON value",
+  "rules": [
+   "OA20-003",
+   "OA20-040",
+   "OA31-117",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Tasks",
+        "version": "1.4.0"
+       },
+       "host": "api.example.com",
+       "basePath": "/v1",
+       "schemes": [
+        "https"
+       ],
+       "produces": [
+        "application/json"
+       ],
+       "securityDefinitions": {
+        "apiKey": {
+         "type": "apiKey",
+         "in": "header",
+         "name": "X-API-Key"
+        }
+       },
+       "security": [
+        {
+         "apiKey": []
+        }
+       ],
+       "paths": {
+        "/tasks/{taskId}": {
+         "get": {
+          "operationId": "getTask",
+          "parameters": [
+           {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+           },
+           {
+            "name": "fields",
+            "in": "query",
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "The task.",
+            "schema": {
+             "type": "object"
+            }
+           },
+           "404": {
+            "description": "No such task."
+           }
+          }
+         }
+        },
+        "/projects/{projectId}/attachments": {
+         "post": {
+          "consumes": [
+           "multipart/form-data"
+          ],
+          "parameters": [
+           {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+           },
+           {
+            "name": "label",
+            "in": "formData",
+            "type": "string"
+           },
+           {
+            "name": "tags",
+            "in": "formData",
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "collectionFormat": "multi"
+           },
+           {
+            "name": "file",
+            "in": "formData",
+            "type": "file",
+            "required": true
+           }
+          ],
+          "responses": {
+           "201": {
+            "description": "Created.",
+            "schema": {
+             "type": "object"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/tasks/{taskId}",
+      "method": "get",
+      "input": {
+       "path": {
+        "taskId": "id"
+       },
+       "query": {
+        "fields": "fields"
+       }
+      }
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"id\":\"t-42\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example.com": {
+     "apiKey": "k-123"
+    }
+   }
+  },
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b226964223a2022742d3432222c20227469746c65223a202253686970227d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"id\":\"t-42\",\"title\":\"Ship\"}"
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-002",
+  "case": "The overview's 404 completes with status, as the binding has no failure",
+  "rules": [
+   "OA20-040",
+   "OA31-117"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Tasks",
+        "version": "1.4.0"
+       },
+       "host": "api.example.com",
+       "basePath": "/v1",
+       "schemes": [
+        "https"
+       ],
+       "produces": [
+        "application/json"
+       ],
+       "securityDefinitions": {
+        "apiKey": {
+         "type": "apiKey",
+         "in": "header",
+         "name": "X-API-Key"
+        }
+       },
+       "security": [
+        {
+         "apiKey": []
+        }
+       ],
+       "paths": {
+        "/tasks/{taskId}": {
+         "get": {
+          "operationId": "getTask",
+          "parameters": [
+           {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+           },
+           {
+            "name": "fields",
+            "in": "query",
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "The task.",
+            "schema": {
+             "type": "object"
+            }
+           },
+           "404": {
+            "description": "No such task."
+           }
+          }
+         }
+        },
+        "/projects/{projectId}/attachments": {
+         "post": {
+          "consumes": [
+           "multipart/form-data"
+          ],
+          "parameters": [
+           {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+           },
+           {
+            "name": "label",
+            "in": "formData",
+            "type": "string"
+           },
+           {
+            "name": "tags",
+            "in": "formData",
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "collectionFormat": "multi"
+           },
+           {
+            "name": "file",
+            "in": "formData",
+            "type": "file",
+            "required": true
+           }
+          ],
+          "responses": {
+           "201": {
+            "description": "Created.",
+            "schema": {
+             "type": "object"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/tasks/{taskId}",
+      "method": "get",
+      "input": {
+       "path": {
+        "taskId": "id"
+       },
+       "query": {
+        "fields": "fields"
+       }
+      }
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"id\":\"t-42\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example.com": {
+     "apiKey": "k-123"
+    }
+   }
+  },
+  "responses": [
+   {
+    "status": 404,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b2270726f626c656d223a22676f6e65227d"
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.status",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-003",
+  "case": "An array failure maps a listed 404",
+  "rules": [
+   "OA20-040",
+   "OA20-043",
+   "OA31-046"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/json"
+          ],
+          "responses": {
+           "200": {
+            "description": "Object",
+            "schema": {
+             "type": "object"
+            }
+           },
+           "404": {
+            "description": "Fixture response"
+           },
+           "default": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "failure": [
+       "404",
+       "503"
+      ]
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 404,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b2270726f626c656d223a22676f6e65227d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"problem\":\"gone\"}"
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-004",
+  "case": "An array failure maps a listed code only default documents",
+  "rules": [
+   "OA20-040",
+   "OA31-046"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/json"
+          ],
+          "responses": {
+           "200": {
+            "description": "Object",
+            "schema": {
+             "type": "object"
+            }
+           },
+           "404": {
+            "description": "Fixture response"
+           },
+           "default": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "failure": [
+       "404",
+       "503"
+      ]
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 503,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b2270726f626c656d223a2262757379227d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"problem\":\"busy\"}"
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-005",
+  "case": "An unlisted 500 completes with status though default documents it",
+  "rules": [
+   "OA20-040"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/json"
+          ],
+          "responses": {
+           "200": {
+            "description": "Object",
+            "schema": {
+             "type": "object"
+            }
+           },
+           "404": {
+            "description": "Fixture response"
+           },
+           "default": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "failure": [
+       "404",
+       "503"
+      ]
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 500,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b7d"
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.status",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-006",
+  "case": "A string failure reaches any final non-2xx",
+  "rules": [
+   "OA20-040",
+   "OA31-046"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/json"
+          ],
+          "responses": {
+           "200": {
+            "description": "Object",
+            "schema": {
+             "type": "object"
+            }
+           },
+           "404": {
+            "description": "Fixture response"
+           },
+           "default": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "failure": "$.problem"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 500,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b2270726f626c656d223a2278227d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"x\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-007",
+  "case": "A string failure that yields nothing leaves the status",
+  "rules": [
+   "OA20-040",
+   "OA31-046"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/json"
+          ],
+          "responses": {
+           "200": {
+            "description": "Object",
+            "schema": {
+             "type": "object"
+            }
+           },
+           "404": {
+            "description": "Fixture response"
+           },
+           "default": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "failure": "$.missing"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 500,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b2270726f626c656d223a2278227d"
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.status",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-008",
+  "case": "An output that yields nothing is success without a value",
+  "rules": [
+   "OA20-003",
+   "OA31-045"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/json"
+          ],
+          "responses": {
+           "200": {
+            "description": "Object",
+            "schema": {
+             "type": "object"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "output": "$.missing"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b2261223a317d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-009",
+  "case": "A 2XX key declares no response, so its file schema is not read",
+  "rules": [
+   "OA20-040",
+   "OA20-042"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/json"
+          ],
+          "responses": {
+           "2XX": {
+            "description": "File",
+            "schema": {
+             "type": "file"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b2261223a317d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"a\":1}"
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-010",
+  "case": "A file response is the Base64 of its octets",
+  "rules": [
+   "OA20-042"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/pdf"
+          ],
+          "responses": {
+           "200": {
+            "description": "File",
+            "schema": {
+             "type": "file"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/pdf"
+     ]
+    ],
+    "bodyHex": "25504446"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"JVBERg==\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-011",
+  "case": "A file response stays octets when its content is JSON",
+  "rules": [
+   "OA20-042"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/json"
+          ],
+          "responses": {
+           "200": {
+            "description": "File",
+            "schema": {
+             "type": "file"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b2261223a317d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"eyJhIjoxfQ==\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-012",
+  "case": "A file response in another charset is still read",
+  "rules": [
+   "OA20-042"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "text/csv"
+          ],
+          "responses": {
+           "200": {
+            "description": "File",
+            "schema": {
+             "type": "file"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/csv; charset=iso-8859-1"
+     ]
+    ],
+    "bodyHex": "636166e9"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"Y2Fm6Q==\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-013",
+  "case": "output can decode a text file",
+  "rules": [
+   "OA20-042",
+   "OA31-045"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "text/csv"
+          ],
+          "responses": {
+           "200": {
+            "description": "File",
+            "schema": {
+             "type": "file"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "output": "$base64decode($)"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/csv"
+     ]
+    ],
+    "bodyHex": "612c62"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"a,b\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-014",
+  "case": "default can declare a file response",
+  "rules": [
+   "OA20-040",
+   "OA20-042"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "text/csv"
+          ],
+          "responses": {
+           "default": {
+            "description": "File",
+            "schema": {
+             "type": "file"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/csv"
+     ]
+    ],
+    "bodyHex": "612c62"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"YSxi\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-015",
+  "case": "A file declared for 200 does not change how a 404 is read",
+  "rules": [
+   "OA20-040",
+   "OA20-042"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/json"
+          ],
+          "responses": {
+           "200": {
+            "description": "File",
+            "schema": {
+             "type": "file"
+            }
+           },
+           "404": {
+            "description": "Object",
+            "schema": {
+             "type": "object"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "failure": [
+       "404"
+      ]
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 404,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b2261223a317d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"a\":1}"
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-016",
+  "case": "responseMedia is still checked for a file response",
+  "rules": [
+   "OA20-042",
+   "OA31-117"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "text/csv",
+           "application/pdf"
+          ],
+          "responses": {
+           "200": {
+            "description": "File",
+            "schema": {
+             "type": "file"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseMedia": "application/pdf"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/csv"
+     ]
+    ],
+    "bodyHex": "612c62"
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.response",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-017",
+  "case": "An empty file with a Content-Type is the empty string",
+  "rules": [
+   "OA20-042",
+   "OA31-119"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "text/csv"
+          ],
+          "responses": {
+           "200": {
+            "description": "File",
+            "schema": {
+             "type": "file"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/csv"
+     ]
+    ],
+    "bodyHex": ""
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-018",
+  "case": "Without a file schema a PDF is Base64 by its Content-Type",
+  "rules": [
+   "OA20-003",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/pdf"
+          ],
+          "responses": {
+           "200": {
+            "description": "Object",
+            "schema": {
+             "type": "object"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/pdf"
+     ]
+    ],
+    "bodyHex": "25504446"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"JVBERg==\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-019",
+  "case": "Content arriving where no schema is declared is still read",
+  "rules": [
+   "OA20-043",
+   "OA31-118"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/json"
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b2261223a317d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"a\":1}"
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-020",
+  "case": "No content gives no value and changes no outcome",
+  "rules": [
+   "OA20-043",
+   "OA31-119"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/json"
+          ],
+          "responses": {
+           "200": {
+            "description": "Object",
+            "schema": {
+             "type": "object"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 204,
+    "headers": [],
+    "bodyHex": ""
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-021",
+  "case": "A declared integer in a text response is a string",
+  "rules": [
+   "OA20-047",
+   "OA31-118",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "text/plain"
+          ],
+          "responses": {
+           "200": {
+            "description": "Count",
+            "schema": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "bodyHex": "3432"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"42\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-022",
+  "case": "output converts a text response to a number",
+  "rules": [
+   "OA20-047",
+   "OA31-045"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "text/plain"
+          ],
+          "responses": {
+           "200": {
+            "description": "Count",
+            "schema": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "output": "$number($)"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "bodyHex": "3432"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "42"
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-023",
+  "case": "A text/json response is JSON",
+  "rules": [
+   "OA20-003",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "text/json"
+          ],
+          "responses": {
+           "200": {
+            "description": "Object",
+            "schema": {
+             "type": "object"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/json; charset=utf-8"
+     ]
+    ],
+    "bodyHex": "22686922"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"hi\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-024",
+  "case": "Text in another charset cannot be read outside a file response",
+  "rules": [
+   "OA20-046",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "text/plain"
+          ],
+          "responses": {
+           "200": {
+            "description": "Object",
+            "schema": {
+             "type": "object"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain; charset=iso-8859-1"
+     ]
+    ],
+    "bodyHex": "636166e9"
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.response",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-025",
+  "case": "A first anonymous 401 with an apiKey alternative requires context",
+  "rules": [
+   "OA20-036",
+   "OA31-124",
+   "OA31-125"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "securityDefinitions": {
+        "key": {
+         "type": "apiKey",
+         "in": "header",
+         "name": "X-Key"
+        },
+        "basic": {
+         "type": "basic"
+        },
+        "pw": {
+         "type": "oauth2",
+         "flow": "password",
+         "tokenUrl": "https://auth.example/token",
+         "scopes": {}
+        },
+        "ck": {
+         "type": "apiKey",
+         "in": "cookie",
+         "name": "sid"
+        }
+       },
+       "security": [
+        {
+         "key": []
+        },
+        {}
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 401,
+    "headers": [],
+    "bodyHex": ""
+   }
+  ],
+  "expected": {
+   "outcome": "contextRequired",
+   "code": "CONTEXT_REQUIRED",
+   "valuesJson": [],
+   "requires": {
+    "credentialOrigin": "https://api.example",
+    "securityChoices": [
+     [
+      "key"
+     ]
+    ],
+    "credentialSchemes": [
+     "key"
+    ],
+    "responseDerivedData": false,
+    "credentialDerivedData": false
+   }
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-026",
+  "case": "A 401 to an operation whose security is empty is an ordinary status",
+  "rules": [
+   "OA20-036",
+   "OA31-124"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "securityDefinitions": {
+        "key": {
+         "type": "apiKey",
+         "in": "header",
+         "name": "X-Key"
+        },
+        "basic": {
+         "type": "basic"
+        },
+        "pw": {
+         "type": "oauth2",
+         "flow": "password",
+         "tokenUrl": "https://auth.example/token",
+         "scopes": {}
+        },
+        "ck": {
+         "type": "apiKey",
+         "in": "cookie",
+         "name": "sid"
+        }
+       },
+       "security": [
+        {
+         "key": []
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "security": [],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 401,
+    "headers": [],
+    "bodyHex": ""
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.status",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-027",
+  "case": "A redirect from https to http is not followed",
+  "rules": [
+   "OA20-003",
+   "OA20-040",
+   "OA31-113"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 307,
+    "headers": [
+     [
+      "Location",
+      "http://api.example/items"
+     ]
+    ],
+    "bodyHex": ""
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.status",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
+ }
+]
