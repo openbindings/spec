@@ -54,6 +54,14 @@ arrive. The specification specifies the document model only.
 
 ### OpenAPI 3.0, 3.1 and 3.2 kind candidates
 
+The OpenAPI 3.1 kind states conformance (OA31-006) for implementations that act on bindings,
+and says what another reader can take from its rules. Five rules no longer require what a
+refusal tells an author, which is now advice. Conformance never depended on that wording.
+OA31-044 no longer requires the input member names to be available to the host before
+invocation, and no longer says that the host compares them with the operation's declared
+input members. That check stays, for the implementation as a whole. None of this changes a
+request, value, outcome or protection.
+
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
 Multipart parts send their declared transfer coding. URL-encoded members use their
