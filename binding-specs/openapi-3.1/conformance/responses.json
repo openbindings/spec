@@ -14342,5 +14342,182 @@
    ]
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S153",
+  "case": "A record that is malformed but has not ended at the cut leaves an exchange failure",
+  "rules": [
+   "OA31-117",
+   "OA31-138",
+   "OA31-141"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response",
+            "content": {
+             "application/x-ndjson": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseRecords": true
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-ndjson"
+     ]
+    ],
+    "bodyHex": "7b2261223a317d0a310d32",
+    "complete": false
+   }
+  ],
+  "expected": {
+   "outcome": "exchangeFailure",
+   "code": "ERR_EXECUTION_FAILED",
+   "valuesJson": [
+    "{\"a\":1}"
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S154",
+  "case": "A responseMedia mismatch decides the outcome before the content is cut off",
+  "rules": [
+   "OA31-117",
+   "OA31-137",
+   "OA31-141"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response",
+            "content": {
+             "application/x-ndjson": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseRecords": true,
+      "responseMedia": "application/jsonl"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-ndjson"
+     ]
+    ],
+    "bodyHex": "7b2261223a317d0a7b226122",
+    "complete": false
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.openapi.response",
+   "valuesJson": []
+  },
+  "expectedRequestsSent": 1
  }
 ]

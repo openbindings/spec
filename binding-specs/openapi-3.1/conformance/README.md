@@ -6,8 +6,8 @@ document differ, the document governs, and the difference is a defect in one of 
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 507 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
-| [`responses.json`](responses.json) | 152 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
+| [`requests.json`](requests.json) | 508 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
+| [`responses.json`](responses.json) | 154 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
 A request vector whose `inputEvents` hold no close event gives no outcome, since the document
@@ -53,7 +53,7 @@ S094, S095 and S125, and it names Q072, Q135, Q487, Q488, S030 and S089 beside t
 | OA31-011 | pin | Q083, Q088, Q145, Q151, Q279, Q316 |
 | OA31-012 | pin | Q049, Q052 to Q054, Q227, Q235, Q320 to Q322 |
 | OA31-013 | pin | Q052, Q363 to Q366 |
-| OA31-014 | pin | Q097 to Q099, Q127, Q139, Q170, Q189, Q235, Q254, Q321, Q504 to Q507 |
+| OA31-014 | pin | Q097 to Q099, Q127, Q139, Q170, Q189, Q235, Q254, Q321, Q504 to Q508 |
 | OA31-015 | pin | Q097 to Q100, Q127, Q166, Q170, Q181, Q189, Q221, Q235, Q254 |
 | OA31-016 | configuration point | None |
 | OA31-017 | pin | Q139, Q166 |
@@ -137,8 +137,8 @@ S094, S095 and S125, and it names Q072, Q135, Q487, Q488, S030 and S089 beside t
 | OA31-095 | pin | Q100, Q145, Q221 |
 | OA31-096 | incorporated | Q125, Q378 |
 | OA31-097 | pin | Q105, Q111, Q119, Q125, Q407, Q414, Q419 |
-| OA31-098 | pin | Q117, Q121 to Q124, Q156, Q175 to Q177, Q195, Q196, Q211, Q215, Q269 to Q272, Q310, Q377 to Q379, Q406, Q407, Q414 to Q433, Q436, Q437, Q449, Q456, Q480, Q483, Q504 to Q507, S108, S109, S114, S117 |
-| OA31-100 | configuration point | Q101 to Q106, Q117, Q120 to Q124, Q156, Q164, Q175 to Q177, Q196, Q198, Q207, Q211, Q215, Q270, Q272, Q310, Q377 to Q379, Q406, Q407, Q414 to Q423, Q427, Q431, Q433, Q482, Q483, Q504 to Q507 |
+| OA31-098 | pin | Q117, Q121 to Q124, Q156, Q175 to Q177, Q195, Q196, Q211, Q215, Q269 to Q272, Q310, Q377 to Q379, Q406, Q407, Q414 to Q433, Q436, Q437, Q449, Q456, Q480, Q483, Q504 to Q508, S108, S109, S114, S117 |
+| OA31-100 | configuration point | Q101 to Q106, Q117, Q120 to Q124, Q156, Q164, Q175 to Q177, Q196, Q198, Q207, Q211, Q215, Q270, Q272, Q310, Q377 to Q379, Q406, Q407, Q414 to Q423, Q427, Q431, Q433, Q482, Q483, Q504 to Q508 |
 | OA31-101 | pin | Q107, Q111 to Q113, Q118, Q120, Q150, Q193, Q214, Q226, Q239, Q240, Q269, Q271, Q277, Q377, Q378 |
 | OA31-102 | pin | Q114 to Q117, Q156, Q204, Q207, Q310 |
 | OA31-103 | pin | Q223, Q224 |
@@ -155,7 +155,7 @@ S094, S095 and S125, and it names Q072, Q135, Q487, Q488, S030 and S089 beside t
 | OA31-114 | pin | Q128 to Q134, Q136, Q137, Q273, Q454, Q478 to Q480, S054 |
 | OA31-115 | pin | Q130, Q133 to Q135, Q137, Q154, Q170, Q182, Q183, Q208, Q209, Q311, Q454, Q478 to Q480 |
 | OA31-116 | convention | Q055, Q057, Q065 to Q067, Q074, Q168, Q179, Q193, Q194, Q220, Q238, Q242, Q263, Q275, Q284, Q301 to Q303, Q352, Q438, Q470 |
-| OA31-117 | convention | S001 to S106, S110 to S124, S136, S143 to S148, S151, S152 |
+| OA31-117 | convention | S001 to S106, S110 to S124, S136, S143 to S148, S151 to S154 |
 | OA31-118 | convention | Q388, S025, S107, S140 |
 | OA31-119 | pin | S020 to S024, S032, S062, S073, S079, S088, S103, S110 to S112 |
 | OA31-120 | pin | S019, S061, S062, S068 |
@@ -173,9 +173,9 @@ S094, S095 and S125, and it names Q072, Q135, Q487, Q488, S030 and S089 beside t
 | OA31-132 | exclusion | Q054, Q071 |
 | OA31-133 | limit | S105 |
 | OA31-136 | convention | Q488 to Q493, Q498 to Q501 |
-| OA31-137 | configuration point | S125 to S127, S131, S134, S140 to S142 |
-| OA31-138 | pin | S126 to S132, S136, S147 to S151 |
+| OA31-137 | configuration point | S125 to S127, S131, S134, S140 to S142, S154 |
+| OA31-138 | pin | S126 to S132, S136, S147 to S151, S153 |
 | OA31-139 | incorporated | S125, S133 to S135 |
 | OA31-140 | pin | S125, S133, S134 |
-| OA31-141 | convention | S125 to S132, S136 to S139, S147 to S152 |
+| OA31-141 | convention | S125 to S132, S136 to S139, S147 to S154 |
 | OA31-142 | limit | S135 |

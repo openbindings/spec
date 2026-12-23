@@ -1725,12 +1725,12 @@ order:
    invocation is refused when none does.
 
 Steps 2 to 4 elect nothing while an alternative of the effective security names a scheme whose
-reference leads to a document that cannot be obtained (OA31-014). The missing document says
-nothing against the other alternatives, so they stay usable and context can name one (OAS
-§4.8.10.1). But it may describe a login that the caller would choose, so the kind does not
-settle the choice by leaving that login out. The losing readings refuse the call, or elect the
-one alternative that is left. A scheme whose document was obtained and is defective only
-disables its alternatives (OA31-023).
+reference leads to a document that cannot be obtained (OA31-014), and nothing else makes that
+alternative unusable (OA31-098). The missing document says nothing against the other
+alternatives, so they stay usable and context can name one (OAS §4.8.10.1). But it may describe
+a login that the caller would choose, so the kind does not settle the choice by leaving that
+login out. The losing readings refuse the call, or elect the one alternative that is left. A
+scheme whose document was obtained and is defective only disables its alternatives (OA31-023).
 
 OAS requires that one alternative be satisfied and does not say which (OAS §4.8.10.1).
 Alternatives that need different credentials can act as different identities or with
@@ -1938,6 +1938,8 @@ equal under it are the same request:
    truncation, a redirect failure of §9.8, or a `101 (Switching Protocols)`, which a server
    may send only to a request asking to upgrade (RFC 9110 §7.8), as none of this kind does
    (OA31-108). Under OA31-137, a failure in the content before the cut comes first (OA31-141).
+   With `responseRecords`, a mismatch with `responseMedia` (item 6) comes first too, since it is
+   decided before any item (S154).
 2. A 401 under §10.4 requires context.
 3. A 407 completes with `openbindings.openapi.status`: it comes from a proxy, not the API.
 4. A final non-2xx with no `failure`, or that an array `failure` does not list, completes
@@ -2156,11 +2158,12 @@ value holds two items, and none is reordered, repeated or withheld as a duplicat
   arrives, at the end or both, each item that ended in it is mapped, in order and once, up to
   the first failure. The first failure in content order decides the outcome. So a bad record
   before the cut completes with `openbindings.openapi.response`, whether the transport hands
-  over the content in pieces or whole (S151). If none fails, the invocation then completes as
-  an exchange failure. A host that ends the exchange itself, at a deadline for example, may
-  stop mapping there, and no item after that point gives a value. The kind requires no value
-  for an item whose octets the transport withheld or rejected, and demands no delivery after
-  cancellation or without downstream capacity.
+  over the content in pieces or whole (S151). Only an item that has ended can fail this way.
+  What the cut leaves unended gives neither a value nor a failure of its own (S153). If none
+  fails, the invocation then completes as an exchange failure. A host that ends the exchange
+  itself, at a deadline for example, may stop mapping there, and no item after that point gives
+  a value. The kind requires no value for an item whose octets the transport withheld or
+  rejected, and demands no delivery after cancellation or without downstream capacity.
 - **Repeats.** Nothing after the final response begins makes the implementation send again.
 
 **OA31-142 [limit]** An invocation reads one response. The kind does not reconnect when an event
