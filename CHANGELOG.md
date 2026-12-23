@@ -81,6 +81,8 @@ for a login that cannot be used as it stands, such as one of the two it needs. A
 used by itself only when nothing is held for any login. Context can be given in advance. For any
 method, a target that offers
 a patch document type beside another request media type now needs `media` in the binding.
+Under OpenAPI 3.0, an operation whose `responses` is absent or empty can be called
+(OA30-009). Its request carries no `Accept`.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

@@ -141,11 +141,23 @@ followed by a patch number. In place of OA31-013, every document passing it is r
 OAS 3.0.4, since "the patch version SHOULD NOT be considered by tooling" (OAS §4.1), so a
 document declaring `3.0.0` to `3.0.3` is read under the 3.0.4 text.
 
-**OA30-009 [pin]** OAS 3.0.4 requires `paths` (§4.7.1.1) and an Operation Object's
+**OA30-009 [convention]** OAS 3.0.4 requires `paths` (§4.7.1.1) and an Operation Object's
 `responses` (§4.7.10.1), which OAS 3.1.2 leaves optional. A document without `paths` still
 passes the load gates (OA31-012) and has no targets (OA31-026). An Operation Object without
-`responses` lacks a required field, so its target is unusable (OA31-023); the losing
-reading sends its request with no `Accept`, as a 3.1 binding without `responseMedia` does.
+`responses` stays usable. This departs from OA31-023, under which a missing field makes its
+declaration unusable. This kind reads that field only for media keys (OA31-105), so the
+defect reaches nothing else in the call. The request carries no `Accept`, as for a 3.1
+operation without `responses`, and a binding that names `responseMedia` is unusable, since
+no key matches it. An empty `responses` object, which §4.7.16 does not permit either, is
+read as an absent one.
+
+This recovery is a project convention. Its evidence is practice under OAS 3.0:
+swagger-client 3.28.0 sends either request without `Accept`, oapi-codegen 2.4.0 generates a
+client for the operation, and openapi-typescript 7.4.0 generates its types. kin-openapi
+0.128.0 loads either description, and only its separate validation reports the defect. The
+convention covers these two alone. A `responses` that is malformed in another way stays
+under OA31-023. The losing reading refuses the operation for a field that says nothing
+about its request.
 
 **OA30-010 [incorporated]** In place of OA31-019, every reference, in a Schema Object or
 elsewhere, is a Reference Object or a Path Item `$ref`, resolved as JSON Reference resolves
@@ -396,7 +408,7 @@ OA30-007 on are the differences.
 | OA30-006 | incorporated | As its table gives | Renumbers every OAS citation |
 | OA30-007 | convention | §4.7.1.1 | Changes OA31-010 |
 | OA30-008 | pin | §4.1 | Changes OA31-012; replaces OA31-013 |
-| OA30-009 | pin | §4.7.1.1, §4.7.10.1 | Applies OA31-023 and OA31-026 |
+| OA30-009 | convention | §4.7.1.1, §4.7.10.1, §4.7.16 | Changes OA31-023; applies OA31-026 and OA31-105 |
 | OA30-010 | incorporated | §4.6, §4.7.23, §4.7.24.1 | Replaces OA31-019; grounds OA31-020 |
 | OA30-011 | pin | §4.7.12.2.2, §4.7.12.3, Appendices C and D | Grounds OA31-070 |
 | OA30-012 | pin | Appendix D | Grounds OA31-072 |
