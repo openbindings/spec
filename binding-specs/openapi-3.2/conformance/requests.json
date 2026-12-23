@@ -8283,10 +8283,10 @@
   },
   {
     "id": "Q32-086",
-    "case": "A primitive under deepObject sends a single named pair",
+    "case": "A primitive under deepObject cannot be sent",
     "rules": [
       "OA32-031",
-      "OA31-059"
+      "OA31-135"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -8353,27 +8353,13 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [
-        {
-          "method": "GET",
-          "targetUri": "https://api.example/items?q=1",
-          "headers": [
-            [
-              "Host",
-              "api.example"
-            ],
-            [
-              "User-Agent",
-              "Corpus/1"
-            ],
-            [
-              "Accept-Encoding",
-              "identity"
-            ]
-          ],
-          "bodyHex": ""
-        }
-      ]
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
     }
   },
   {
@@ -19409,6 +19395,288 @@
     "inputEvents": [
       {
         "valueJson": "{\"body\":{\"q\":\"x\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-191",
+    "case": "A top-level array under deepObject cannot be sent and takes no arrayFormat entry",
+    "rules": [
+      "OA32-031",
+      "OA31-059",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "query",
+                        "style": "deepObject",
+                        "schema": {
+                          "type": [
+                            "array",
+                            "object"
+                          ],
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"query\":{\"q\":[\"a\",\"b\"]}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-192",
+    "case": "The object alternative of the same parameter is sent",
+    "rules": [
+      "OA32-031",
+      "OA31-059"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "q",
+                        "in": "query",
+                        "style": "deepObject",
+                        "schema": {
+                          "type": [
+                            "array",
+                            "object"
+                          ],
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"query\":{\"q\":{\"x\":1}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?q%5Bx%5D=1",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-193",
+    "case": "A number under deepObject in a form member cannot be sent",
+    "rules": [
+      "OA32-030",
+      "OA32-031",
+      "OA31-076",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "q": {
+                                "type": [
+                                  "integer",
+                                  "object"
+                                ]
+                              }
+                            }
+                          },
+                          "encoding": {
+                            "q": {
+                              "style": "deepObject",
+                              "explode": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"q\":1}}"
       },
       {
         "close": true

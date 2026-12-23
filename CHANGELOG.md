@@ -87,6 +87,8 @@ A `type` list in a 3.0 form schema no longer stops the whole body (OA30-017). It
 own member without a default media type, and a declared `contentType` still supplies one.
 Under OpenAPI 3.2, a QUERY or an additional method that offers several request media types,
 or only a range, needs the binding's `media`, as `patch` does (OA32-021).
+OpenAPI 3.2 permits only an object under `deepObject`, so a single value or an array there
+is no longer sent (OA32-031).
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

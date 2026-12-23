@@ -579,9 +579,13 @@ scalar item therefore cannot use `spaceDelimited` or `pipeDelimited`, which only
 admit an array or object. This follows OAS §4.14.5.1's per-item rule. The other
 reading would apply the style to the whole array as under OA31-076 in 3.1.
 For `deepObject`, OAS §§4.12.2.2, 4.12.6 and 4.15.1.2 give the same effect
-to omitted, false and true `explode`. Apply OA31-059 to primitive values, arrays
-and nested shapes for which the style gives no representation. These tolerances
-also apply to a query-style form member after per-item selection. OA31-061 governs
+to omitted, false and true `explode`. The table admits only an object there, so a
+supplied primitive or array cannot be sent, as a parameter or, after per-item selection,
+as a form member. A declared shape of such a value takes no `arrayFormat` entry and does
+not make the binding unusable. The losing reading keeps OA31-059's `name=value` for a
+primitive, which OAS 3.1.2 leaves undefined and OAS 3.2.1 does not permit. Within the
+object, apply OA31-059 to nested arrays and objects, whose representation the table leaves
+undefined, also in a form member. OA31-061 governs
 undefined values. The undefined column gives `empty` for matrix and
 label, and `color=` for form and cookie.
 
