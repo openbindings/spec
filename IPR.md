@@ -20,6 +20,19 @@ implementer-wide royalty-free patent promise. Implementers must not infer one
 from the words “open standard,” from participation in a discussion, or from
 the absence of a disclosure.
 
+## Third-party material
+
+The regular expression that checks a version string in
+`openbindings.schema.json` and in
+`binding-specs/operation-graph/openbindings.operation-graph.schema.json` is
+the one suggested by [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
+by Tom Preston-Werner, licensed under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The first of the two
+files writes the digit class `\d` as `[0-9]`.
+
+Short passages quoted from other specifications name their source where they
+appear.
+
 ## Disclosures
 
 Anyone with actual knowledge of a patent or published patent application they

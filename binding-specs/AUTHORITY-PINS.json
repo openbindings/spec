@@ -601,10 +601,7 @@
     {
       "id": "oas-3.2.0",
       "families": [
-        "openapi-2.0",
-        "openapi-3.0",
-        "openapi-3.1",
-        "openapi-3.2"
+        "openapi-2.0"
       ],
       "name": "OpenAPI Specification 3.2.0",
       "edition": "3.2.0",
@@ -614,12 +611,12 @@
       "sha256": "c3b1e0700840af9734254884e9a4cd823868b9b5ecc1628cf48358c1052532a5",
       "bytes": 674364,
       "retrievedAt": "2026-09-18T18:52:16Z",
-      "citedBy": [],
+      "citedBy": [
+        "binding-specs/openapi-2.0/openbindings.openapi-2.0.md"
+      ],
       "matchTokens": [
         "spec.openapis.org/oas/v3.2.0.html"
-      ],
-      "status": "reference-only",
-      "reason": "Historical authority retained; the current OpenAPI 3.2 candidate incorporates 3.2.1 and RFC 10008."
+      ]
     },
     {
       "id": "whatwg-html-sse",
