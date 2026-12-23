@@ -1725,12 +1725,13 @@ order:
    invocation is refused when none does.
 
 Steps 2 to 4 elect nothing while an alternative of the effective security names a scheme whose
-reference leads to a document that cannot be obtained (OA31-014), and nothing else makes that
-alternative unusable (OA31-098). The missing document says nothing against the other
-alternatives, so they stay usable and context can name one (OAS §4.8.10.1). But it may describe
-a login that the caller would choose, so the kind does not settle the choice by leaving that
-login out. The losing readings refuse the call, or elect the one alternative that is left. A
-scheme whose document was obtained and is defective only disables its alternatives (OA31-023).
+reference leads to a document that cannot be obtained (OA31-014), and only documents that
+cannot be obtained make that alternative unusable (OA31-098). The missing document says nothing
+against the other alternatives, so they stay usable and context can name one (OAS §4.8.10.1).
+But it may describe a login that the caller would choose, so the kind does not settle the
+choice by leaving that login out. The losing readings refuse the call, or elect the one
+alternative that is left. A scheme whose document was obtained and is defective only disables
+its alternatives (OA31-023).
 
 OAS requires that one alternative be satisfied and does not say which (OAS §4.8.10.1).
 Alternatives that need different credentials can act as different identities or with
@@ -2158,7 +2159,7 @@ value holds two items, and none is reordered, repeated or withheld as a duplicat
   arrives, at the end or both, each item that ended in it is mapped, in order and once, up to
   the first failure. The first failure in content order decides the outcome. So a bad record
   before the cut completes with `openbindings.openapi.response`, whether the transport hands
-  over the content in pieces or whole (S151). Only an item that has ended can fail this way.
+  over the content in pieces or whole (S151). An item can fail this way only once it has ended.
   What the cut leaves unended gives neither a value nor a failure of its own (S153). If none
   fails, the invocation then completes as an exchange failure. A host that ends the exchange
   itself, at a deadline for example, may stop mapping there, and no item after that point gives
