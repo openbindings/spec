@@ -71,7 +71,9 @@ credential, is no longer part of the OpenAPI 3.1 kind. What an implementation te
 about a response or a refusal is now advice. Neither enters a value or changes an outcome.
 
 The OpenAPI 3.1 kind does not follow a redirect to another origin whose query repeats a query
-API key. The redirect response is final.
+API key. The redirect response is final. A response past an implementation's size bound is an
+exchange failure when the binding needs its content, and leaves other outcomes as they are.
+Content nested past a depth bound cannot be read.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

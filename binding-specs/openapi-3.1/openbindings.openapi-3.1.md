@@ -1757,7 +1757,8 @@ identity (RFC 9110 §4.3.4).
 
 **OA31-112 [convention]** The rest is host policy, no part of a binding's meaning: other
 `User-Agent` text, timeouts, size and depth bounds, address-range and resolved-address
-checks at every hop, trust anchors, proxies, HTTP version and connection reuse.
+checks at every hop, trust anchors, proxies, HTTP version and connection reuse. OA31-117 says
+how an invocation ends when a response passes a size or depth bound.
 
 ### 9.8 Redirects
 
@@ -1857,6 +1858,13 @@ equal under it are the same request:
    each parameter of `responseMedia` with an equal value (OA31-007, OA31-034, OA31-035). With no
    `Content-Type`, use `application/octet-stream` (OA31-121). A mismatch completes with
    `openbindings.openapi.response` before `output` applies.
+
+An implementation can stop taking in content at a size it bounds, counted before or after
+content codings are removed (OA31-112). Where item 5 or 6 reads that content, it has no
+complete final response, and the outcome is an exchange failure. Items 2 to 4 and a redirect
+that is followed read no content, so the bound changes nothing there: an unmapped 503 of any
+size completes with `openbindings.openapi.status`. Content taken in whole that passes another
+bound, such as nesting depth or a number of values, cannot be read.
 
 **OA31-118 [convention]** The received response decides: declarations never change how it is read.
 
