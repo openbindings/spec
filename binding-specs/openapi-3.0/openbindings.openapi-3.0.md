@@ -341,7 +341,11 @@ other than 3.0 (OA30-002, OA30-008). Each line has its own kind.
 **OA30-026 [limit]** OA31-133 applies with one item changed: a form property schema of
 `type` `string` with `format` `binary` makes its member `application/octet-stream`, so a
 plain string that is not canonical Base64 cannot be sent, and a property schema without
-`type` follows the value instead (OA30-016).
+`type` follows the value instead (OA30-016). XML is carried whole. The kind does not apply the
+XML Object (OAS §4.7.26). A value is the finished XML, as text under `text/xml` or a type with
+a `charset`, and otherwise as Base64 (OA31-073, OA31-121). No call is refused for it, and the
+declared structure is what is lost. An operation with ordinary data needs a
+binding or a caller that writes and reads the XML, and JSONata does not parse it.
 
 ### 4.7 Where the two texts agree (informative)
 
@@ -406,4 +410,4 @@ OA30-007 on are the differences.
 | OA30-023 | pin | §4.7.30.1 | Applies OA31-097 |
 | OA30-024 | incorporated | §4.7.27.1 | Changes OA31-098, OA31-101 and OA31-103 |
 | OA30-025 | exclusion | §4.1 | Changes OA31-132 |
-| OA30-026 | limit | §4.7.15.1.1 | Changes OA31-133 |
+| OA30-026 | limit | §4.7.15.1.1, §4.7.26 | Changes OA31-133. Applies OA31-073 and OA31-121. |

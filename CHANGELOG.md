@@ -109,6 +109,9 @@ form, and a `partMedia` object makes the choices inside nested content (OA32-030
 `querystringEncoded` says that the text of a whole query is already percent-encoded, and
 `querystringPartMedia` makes in a whole-query form the choices that `partMedia` makes in a body
 (OA32-014). A `partMedia` object can also hold the `arrayFormat` of a nested form (OA32-030).
+The 3.0 and 3.2 texts state as a limit that XML is carried whole, as text or Base64, without
+the structure an XML Object declares (OA30-026, OA32-027). The 3.2 text listed it as an
+exclusion. No request, value or outcome changes.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

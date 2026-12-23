@@ -607,12 +607,11 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-041 admits request and parameter content in all of these but `multipart/mixed`, and OA32-042 admits that in a request. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content, and give a final 2xx at most one value per dispatched event. Reconnection or resumption of any stream (OA32-040) stays excluded. | OA32-021, OA32-035, OA32-039, OA32-040, OA31-063, OA31-073 and OA31-121 | For mixed multipart bodies in responses, define framing and the correspondence of parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. For reconnection, a resumption contract saying which request is sent, what it carries and how resumed values relate to the invocation's input and outcome. |
 | Tunnels (`CONNECT`) and protocol switching. | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
 | Nested `multipart/*` content in a URL-encoded member, which has no place to name a boundary. Nesting below the first level, which OAS §4.15.2 leaves optional. | OA32-019 and OA32-030 | OAS defining multipart content in a URL-encoded field. A demonstrated need for deeper nesting. |
-| Structured decoding of named or positional form responses. Ordinary parameters whose `content` is `application/x-www-form-urlencoded` or `multipart/form-data`. | OA31-063 and OA31-121, OA32-014 | A structured form value mapping for these positions, including per-name arrays in wire order and schema-directed positional decoding (OAS §§4.14.1, 4.14.5.1 and 4.14.5.2). The whole-query form in OA32-014 is supported. Received non-sequential forms retain OA31-121's text-with-charset or Base64 carriage. |
+| Ordinary parameters whose `content` is `application/x-www-form-urlencoded` or `multipart/form-data`. | OA31-063 and OA32-014 | A form value mapping for these positions. The whole-query form in OA32-014 is supported. |
 | Sending modeled `application/linkset` outside a request body or header parameter | OA32-032, OA31-063 | Placement-specific encodings of the RFC 9264 representation |
 | Optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
 | Credential acquisition through `oauth2MetadataUrl` or the device authorization flow. An already supplied token can still be sent. | OA31-101, OA31-103 and OA31-128 | A separate flow and caller consent contract |
-| Interpretation of XML through `nodeType` and related XML modeling, and schema selection through Discriminator `defaultMapping`. | OA31-056, OA31-073, OA31-121 and OA32-020 | An XML value mapping, or an admitted use that requires discriminator-based schema selection, respectively |
 
 **OA32-027 [limit]** OA31-133 applies with its cookie item modified. Form or content
 cookies retain the one-pair limit. A cookie-style parameter can emit several pairs
@@ -622,6 +621,15 @@ Object `dataValue` and `serializedValue`, Tag `parent`, `kind` and `summary`, no
 Response `summary` is read by this kind. Fixed fields and entries in normative maps or
 patterns are still checked when used (OA31-023). OAS §5 describes extension fields.
 Source and binding data follow OA31-010 and OA31-024.
+
+XML is carried whole. The kind does not apply the XML Object (OAS §4.26), `nodeType`
+included. A value is the finished XML, as text under `text/xml` or a type with a `charset`,
+and otherwise as Base64 (OA31-073, OA31-121). No call is refused for it, and the declared
+structure is what is lost. An operation with ordinary data needs a binding or a
+caller that writes and reads the XML, and JSONata does not parse it. A response in a form
+type is carried whole in the same way, without its fields. A Discriminator, `defaultMapping`
+included, selects no schema, since the kind validates no value (OA31-056) and OA32-020 reads
+every alternative.
 
 **OA32-028 [pin]** In OA31-023 and OA31-105, a Response Object without
 `description` is usable if its declaration otherwise allows it (OAS §4.17.1).
@@ -1041,8 +1049,8 @@ a convention of OpenBindings or of the kind.
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
 | OA32-024 | pin | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
 | OA32-025 | convention | §4.6 | Changes OA31-090 and OA31-130. Applies OA31-023 and OA31-088. |
-| OA32-026 | exclusion | §§4.9.1, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039 to OA32-042, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
-| OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024 and OA31-027. |
+| OA32-026 | exclusion | §§4.9.1, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.27 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039 to OA32-042, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
+| OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §4.25, §4.26, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024, OA31-027, OA31-056, OA31-073, OA31-121 and OA32-020. |
 | OA32-028 | pin | §4.17.1 | Changes OA31-023 and OA31-105. Applies OA31-118 and OA31-121. |
 | OA32-029 | incorporated | §4.14.5.1 and §4.15.4 | Applies OA31-023, OA31-073 and OA31-078 without a required schema |
 | OA32-030 | pin | §4.12.1, §4.12.4, §4.14.5.1, §4.15.1.1, §4.15.2, §4.15.3 and Appendix E.4 | Changes OA31-024, OA31-059 and OA31-076 to OA31-080. Applies OA31-061, OA31-081, OA32-018 and OA32-042. |
@@ -1087,6 +1095,9 @@ OA32-038 as the item. An `itemSchema` there describes the event object, not the 
 singleton array. Pull discloses that `data` arrives as a string even where the
 declaration gives it a `contentMediaType` or `contentSchema`, and that `id` and `retry`
 drive no reconnection (OA32-040).
+
+For XML content, and for a response in a form type, pull describes a string and says that the
+declared structure is not applied (OA32-027).
 
 For a multipart body with unnamed parts, pull describes an array whose items are what
 `prefixItems`, `items` and `itemSchema` describe (OA32-042). OA31-083 sends no part field
