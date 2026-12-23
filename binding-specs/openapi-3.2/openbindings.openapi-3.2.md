@@ -562,8 +562,8 @@ election. These rules do not excuse malformed declarations or waive other
 dependencies of the target.
 
 - Require explicit `security` in context. An alternative can be elected here when it is
-  usable (OA31-098), every scheme it names resolves, and all requirements with its set of
-  keys agree on the set of scopes or roles for each key, regardless of order.
+  usable (OA31-098) and every scheme it names resolves. Requirements with the same set of
+  keys are one alternative, whatever their scopes or roles (OA31-097).
 - A `security` in context elects the alternative whose complete set of keys it names, when
   that one can be elected. An empty set selects only a declared `{}`.
 - When context elects none so and at least one alternative can be elected, context is

@@ -123,6 +123,8 @@ Where context names a login that cannot be used, and another can, the caller is 
 instead of refused (OA32-033).
 When an OpenAPI 3.2 response is cut off after a bad record, the bad record decides the outcome
 (OA32-034).
+When the description of one OpenAPI 3.2 login cannot be retrieved, a login listed twice with
+different scopes can still be named, as in OpenAPI 3.1 (OA32-033).
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
