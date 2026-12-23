@@ -1,5 +1,5 @@
 {
-  "$comment": "Tracked authority-pin manifest for the binding-specification family. One entry per incorporated upstream authority per pinned edition; digests are sha256 over the exact bytes at the pinned source (git-tree entries pin a commit and digest a probe file inside the pinned tree). Verified by scripts/verify-authority-pins.mjs; bytes are not stored in this repository. `family` or `families` identifies direct use in a kind document, or the intended scope of a reference-only pin. Shared pins use the shared family. `citedBy` lists direct references by file. Indirect use through incorporation follows the defining document: OpenAPI 3.0 and 3.2 read the authorities of their pinned OpenAPI 3.1 base except where they replace them. An entry carrying `status: reference-only` prepares verified bytes that no binding-specification text yet cites; it states why, carries an empty citedBy, and the verifier asserts that its matchTokens appear in no specification text until the status is deliberately removed.",
+  "$comment": "Tracked authority-pin manifest for the binding-specification family. One entry per incorporated upstream authority per pinned edition; digests are sha256 over the exact bytes at the pinned source (git-tree entries pin a commit and digest a probe file inside the pinned tree). Verified by scripts/verify-authority-pins.mjs; bytes are not stored in this repository. `family` or `families` identifies direct use in a kind document, or the intended scope of a reference-only pin. Shared pins use the shared family. `citedBy` lists direct references by file. Indirect use through incorporation follows the defining document: OpenAPI 2.0, 3.0 and 3.2 read the authorities of their pinned OpenAPI 3.1 base except where they replace them. An entry carrying `status: reference-only` prepares verified bytes that no binding-specification text yet cites; it states why, carries an empty citedBy, and the verifier asserts that its matchTokens appear in no specification text until the status is deliberately removed.",
   "manifestVersion": 3,
   "generatedAt": "2026-09-04T03:47:31Z",
   "informativeCitations": {
@@ -226,7 +226,10 @@
     },
     {
       "id": "rfc9113",
-      "family": "openapi-3.1",
+      "families": [
+        "openapi-3.1",
+        "openapi-2.0"
+      ],
       "name": "RFC 9113: HTTP/2",
       "kind": "url",
       "url": "https://www.rfc-editor.org/rfc/rfc9113.txt",
@@ -237,6 +240,7 @@
       "bytes": 191811,
       "retrievedAt": "2026-11-22T23:59:00Z",
       "citedBy": [
+        "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
@@ -247,8 +251,7 @@
     {
       "id": "rfc7617",
       "families": [
-        "openapi-3.1",
-        "openapi-2.0"
+        "openapi-3.1"
       ],
       "name": "RFC 7617: The 'Basic' HTTP Authentication Scheme",
       "kind": "url",
@@ -260,7 +263,6 @@
       "bytes": 30163,
       "retrievedAt": "2026-08-21T23:24:59Z",
       "citedBy": [
-        "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
@@ -355,6 +357,7 @@
       "citedBy": [
         "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/graphql/openbindings.graphql.md",
+        "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
@@ -382,6 +385,7 @@
       "citedBy": [
         "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/graphql/openbindings.graphql.md",
+        "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
@@ -687,7 +691,6 @@
       "id": "rfc4648",
       "families": [
         "asyncapi",
-        "openapi-2.0",
         "openapi-3.1"
       ],
       "name": "RFC 4648: The Base16, Base32, and Base64 Data Encodings",
@@ -701,7 +704,6 @@
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
         "binding-specs/asyncapi/openbindings.asyncapi.md",
-        "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
@@ -760,7 +762,6 @@
     {
       "id": "rfc2046",
       "families": [
-        "openapi-2.0",
         "openapi-3.1"
       ],
       "name": "RFC 2046: MIME Part Two: Media Types",
@@ -773,7 +774,6 @@
       "bytes": 105854,
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
-        "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
@@ -2349,15 +2349,13 @@
       },
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
-        "binding-specs/operation-graph/openbindings.operation-graph.md",
-        "binding-specs/openapi-2.0/openbindings.openapi-2.0.md"
+        "binding-specs/operation-graph/openbindings.operation-graph.md"
       ],
       "matchTokens": [
         "5d1473277e0022d8580e00f891b12080eb3edd74"
       ],
       "families": [
-        "operation-graph",
-        "openapi-2.0"
+        "operation-graph"
       ]
     },
     {

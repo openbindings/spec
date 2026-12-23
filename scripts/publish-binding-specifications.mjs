@@ -96,6 +96,7 @@ const OPENAPI_FAMILIES = new Set([
   "openapi-3.2",
 ]);
 const OPENAPI_BASE_RULES = {
+  "openbindings.openapi-2.0@1": "OA20-003",
   "openbindings.openapi-3.0@1": "OA30-003",
   "openbindings.openapi-3.2@1": "OA32-003",
 };
