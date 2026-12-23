@@ -803,7 +803,7 @@ operation have the same host and base path (OA20-033) and differ only in how the
 travels. `https` is the safer form of the same host, since it encrypts the request and
 checks who answers. So the choice has a safe answer, and no author or caller is asked for
 it. The order of `schemes` plays no part. To use `http` where both are declared, context
-names it, as in `{"server": {"url": "http://api.example/v1"}}`.
+names that server in `server.url` (Q20-142).
 
 The election does not relax the rules on where a request may go. A server that OA20-035
 allows only when context names it still needs context, and `http` is never used in its
