@@ -91,7 +91,8 @@ The two ordinary calls in the 3.1 overview use the same binding data, context an
 exchange with an OpenAPI 3.2 description. The new targets use `method: "query"` for
 `query` and `additionalMethod` for an exact key of `additionalOperations`. The
 `querystring` slot supplies the whole query as one value, a form object or the value of its media type. A request body
-in a JSON sequence format or an event stream is one array of its items. The source's `location`
+in a JSON sequence format, an event stream or a multipart type with unnamed parts is one
+array of its items. The source's `location`
 still says where a document was obtained. A `$self` can give that document a different
 identity and reference base. Except for a final 2xx in a JSON sequence format or an
 event stream, the invocation still yields at most one value, after the complete final
@@ -451,6 +452,52 @@ For example, the body `[{"n":1},null]` under `application/jsonl` sends the lines
 and `null`. The body `[{"event":"add","data":"a\nb"}]` under `text/event-stream` sends the
 lines `event: add`, `data: a` and `data: b`, then a blank line.
 
+**OA32-042 [pin]** Content under a `multipart/*` type other than `multipart/form-data` is a
+list of unnamed parts. Its value is an array with one item per part, in order (OAS
+§4.14.5.2). Any other value cannot be sent, nor can an empty array, since RFC 2046 §5.1.1
+requires a part. The losing reading sends an object's members as parts named by a
+`Content-Disposition: form-data` field. OAS §4.14.5.3 lets a tool support that older
+workaround and expects few to.
+
+An item takes the `prefixEncoding` entry at its index, counted from 0, or `itemEncoding`
+where `prefixEncoding` has none. An entry with no item is ignored. An item with no entry
+takes the defaults. The item's schemas are those OA32-020 finds for an array member's item,
+with the Media Type Object's `schema` in place of the member's, and with `itemSchema` as one
+more schema for every item.
+
+- OA31-078 gives the part's media type from that entry and those schemas. An item that is
+  itself an array is one part, `application/json` by default, as in OA32-030.
+- The part's content is the item under that media type, as for a form part. Text follows the
+  request content rules of OA31-036 and OA31-074 instead, since RFC 7578's default charset
+  reaches only a form's parts. A null is sent under a JSON type. Under any other, or where
+  neither the entry nor a schema gives a type, it cannot be sent, because leaving it out would
+  move every later part.
+- The part carries `Content-Type` and no `Content-Disposition`. OA31-083 and OA31-084 govern
+  its other fields. `style`, `explode` and `allowReserved` are ignored (OAS §4.15.1.2).
+
+Where an item's `contentType` is a list or range, `partMedia` chooses under OA31-078. A key
+is the item's index in decimal digits, `"0"` for the first, or `"*"` for every item under
+`itemEncoding` that no index names.
+
+An array is also a value of `multipart/form-data`, whose parts then keep its order (OAS
+§4.14.5.2). Each item is an object with exactly one member and gives exactly one part. The
+member's name is the part's name under OA31-082, and its value is the part, with the entry at
+the item's index and the schemas OA32-020 finds for that member in the item's schemas. The
+rules above for an array value and a null hold here too. Text and part fields are those of any
+form part. In the style branch write the value as OA32-030 writes one item, so a style that
+would rename or split it cannot carry it, and a value that the style leaves out (OA31-061)
+cannot be sent. The losing reading applies the entry to the whole object, which leaves the
+part without a name. The JSON type of the body decides. An array ignores
+`encoding`, and an object ignores `prefixEncoding` and `itemEncoding`, since the value holds
+none of their items. `partMedia` names positions where the Media Type Object has
+`prefixEncoding` or `itemEncoding`, and members otherwise.
+
+The chosen media type gains a `boundary` as OA31-036 and OA31-082 give one to a form, and it
+occurs in none of the parts it separates. OA31-116 compares every `multipart/*`
+`Content-Type`, a nested part's included, without its `boundary`, and multipart content at
+each level as the same parts in order. A parameter cannot carry such content, since it has no
+field to name the boundary.
+
 ### 4.5 Security, Paths and servers
 
 **OA32-022 [pin]** Resolve each Security Requirement key first by exact name in
@@ -525,11 +572,12 @@ with `server.baseUrl` before sending.
 ### 4.6 Exclusions and limits
 
 **OA32-026 [exclusion]** Replace the first row of OA31-132's table with the same
-line restriction for 3.2. Replace its rows for multipart requests other than form-data
-and one value per streamed event with the corresponding rows below. Keep the other
-rows, including the part-name limit. OA31-082 to OA31-085 and OA31-133 govern part
+line restriction for 3.2. Drop its row for multipart requests other than form-data
+(OA32-042) and replace its row for one value per streamed event with the first row below.
+Keep the other rows, including the part-name limit. OA31-082 to OA31-085 and OA31-133 govern part
 headers and filenames. OAS §4.15.1.1 allows media lists and ranges. OA31-078 governs
-`partMedia` for named multipart and URL-encoded members. Check the named Encoding entry
+`partMedia` for named multipart and URL-encoded members, OA32-042 for positions and OA32-030
+for nested content. Check the named Encoding entry
 even when the member is absent. OA31-084 applies on the grounds of OAS §4.15.4.2.
 When at least one Encoding field applies to the media, `encoding` cannot coexist
 with `prefixEncoding` or `itemEncoding` (OAS §4.14.1), including in a URL form used as
@@ -538,10 +586,9 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 
 | Excluded | Applied by | Reopened by |
 | --- | --- | --- |
-| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-041 admits request and parameter content in all of these but `multipart/mixed`. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content of a final 2xx, with at most one value per dispatched event. Non-2xx event-stream content, and reconnection or resumption of any stream (OA32-040), stay excluded. OA32-030 admits a nested mixed part in a named form. | OA32-021, OA32-035, OA32-039, OA32-040, OA31-063, OA31-073 and OA31-121 | For mixed multipart bodies in responses, define framing and the correspondence of parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. For non-2xx event streams, a correspondence of their events to the one value `failure` reads. For reconnection, a resumption contract saying which request is sent, what it carries and how resumed values relate to the invocation's input and outcome. |
-| Top-level multipart requests other than named `multipart/form-data`, including positional form-data (an array value, an array-only schema or positional Encoding). | OA32-021 and OA31-073 | Admit positional input arrays and choose how callers select or decline each part's media and headers. OAS §4.14.5.2 already supplies part order and identity. |
+| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-041 admits request and parameter content in all of these but `multipart/mixed`, and OA32-042 admits that in a request. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content of a final 2xx, with at most one value per dispatched event. Non-2xx event-stream content, and reconnection or resumption of any stream (OA32-040), stay excluded. | OA32-021, OA32-035, OA32-039, OA32-040, OA31-063, OA31-073 and OA31-121 | For mixed multipart bodies in responses, define framing and the correspondence of parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. For non-2xx event streams, a correspondence of their events to the one value `failure` reads. For reconnection, a resumption contract saying which request is sent, what it carries and how resumed values relate to the invocation's input and outcome. |
 | Tunnels (`CONNECT`) and protocol switching. | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
-| Nested Encoding beyond OA32-030, including other first-level formats and all additional levels. | OA32-019 and OA32-030 | Defined nested multipart and positional carriage for the remaining required first-level formats (OAS §4.15.2). Deeper nesting is optional. |
+| Nested `multipart/*` content in a URL-encoded member, which has no place to name a boundary. Nesting below the first level, which OAS §4.15.2 leaves optional. | OA32-019 and OA32-030 | OAS defining multipart content in a URL-encoded field. A demonstrated need for deeper nesting. |
 | Structured decoding of named or positional form responses. Ordinary parameters whose `content` is `application/x-www-form-urlencoded` or `multipart/form-data`. | OA31-063 and OA31-121, OA32-014 | A structured form value mapping for these positions, including per-name arrays in wire order and schema-directed positional decoding (OAS §§4.14.1, 4.14.5.1 and 4.14.5.2). The whole-query form in OA32-014 is supported. Received non-sequential forms retain OA31-121's text-with-charset or Base64 carriage. |
 | Sending modeled `application/linkset` outside a request body or header parameter | OA32-032, OA31-063 | Placement-specific encodings of the RFC 9264 representation |
 | Optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
@@ -585,31 +632,35 @@ member. Under OA31-078's media defaults a nested array at the item level is
 `application/json` as one field or part (OAS §4.15.1.1). Keep OA31-081's field and
 part order.
 
-A named media-branch part in `multipart/form-data` with one concrete
-`application/x-www-form-urlencoded` contentType and a nested `encoding` map
-takes an object per part. Write that object's named fields by the URL form
-rules of this kind using the nested map and the object's schema. The resulting
-form bytes are the part content, without a leading question mark, a second
-percent-encoding pass, or a synthesized filename. An array on the outer member
-still contributes one part per non-null item. The same request limits apply
-across all parts and fields. OA32-026 limits the remaining formats.
+A media-branch part whose media type, declared or chosen under OA31-078, is
+`application/x-www-form-urlencoded` or `multipart/*`, without `contentEncoding`, holds nested
+content. This applies to a named part and to a positional one (OA32-042). Write the part's
+value as this kind writes a body of that type, with the nested `encoding`, `prefixEncoding`
+and `itemEncoding` in place of the Media Type Object's and with the value's own schemas (OAS
+§4.15.2). In a part, a nested URL form takes no leading question mark and no second
+percent-encoding pass, and nested content has no synthesized filename. An array on a named
+outer member still contributes one part per non-null item. The same request limits apply
+across all parts and fields. OA32-026 limits deeper nesting.
 
-For a named media-branch `multipart/form-data` part with one concrete
-`multipart/mixed` contentType and positional Encoding, each supplied part value
-is a non-empty array. Write its elements in order as unnamed MIME body parts.
-Apply the corresponding `prefixEncoding` entry at each covered position and
-`itemEncoding` thereafter. Ignore excess entries (OAS §4.14.5.2). Preserve each
-JSON element as a whole, including a nested array or null under JSON media.
-Generate collision-free boundaries for each level. For example, `{"file":[[1]]}`
-contributes one named part with one inner part. With the same declaration,
-`{"file":[1]}` supplies a number where that part requires an array and cannot
-be sent.
+A member of a URL-encoded form holds a nested URL form in the same way. The nested form is one
+text value, which the outer form encodes again under OA32-018, since OAS §4.15.3 has it
+percent-encode what complex objects were serialized to. So `{"o":{"a":"1","b":"2"}}` sends
+`o=a%3D1%26b%3D2`. The losing reading takes OAS §4.12.4 and Appendix E.4 to exempt a type that
+already percent-encodes, but the nested `&` would then end the member. Such a member cannot
+hold `multipart/*` content, since it has no place to name a boundary (OA32-026).
 
-This rule covers positional entries with a single concrete JSON, `text/plain`
-or `application/octet-stream` content type, no additional part headers and
-no further encoding. Ignore `Content-Type` in the Encoding Object's headers.
-This does not admit a top-level positional request, streamed parts, authored
-boundaries or implicit choices for unspecified media.
+Where nested content needs a choice of its own, the `partMedia` value of the outer member or
+position is an object with the member `partMedia` and, only where the outer `contentType` is
+a list or range, the member `media`. They hold what binding data's members of those names
+hold for a body: `media` the outer type, and `partMedia` the nested choices, as strings under
+the keys of OA31-078 or OA32-042. OA31-024's schema admits that object beside a string.
+Without a `media` that the outer list or range needs, that choice is not made, and OA31-078
+applies. A `media` beside one concrete type, an empty `partMedia`, or an object for a member
+or position without nested content makes the binding unusable.
+
+For example, where the member `file` declares `multipart/mixed` and one JSON
+`prefixEncoding` entry, `{"file":[[1]]}` contributes one named part with one inner part,
+and `{"file":[1]}` supplies a number where that part requires an array and cannot be sent.
 
 **OA32-031 [pin]** Apply the location, style and value types in OAS §4.12.3 to
 schema-based parameters under OA31-058 and OA31-070, and the query combinations to
@@ -967,11 +1018,11 @@ a convention of OpenBindings or of the kind.
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
 | OA32-024 | pin | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
 | OA32-025 | convention | §4.6 | Changes OA31-090 and OA31-130. Applies OA31-023 and OA31-088. |
-| OA32-026 | exclusion | §§4.9.1, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039 to OA32-041, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
+| OA32-026 | exclusion | §§4.9.1, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039 to OA32-042, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
 | OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024 and OA31-027. |
 | OA32-028 | pin | §4.17.1 | Changes OA31-023 and OA31-105. Applies OA31-118 and OA31-121. |
 | OA32-029 | incorporated | §4.14.5.1 and §4.15.4 | Applies OA31-023, OA31-073 and OA31-078 without a required schema |
-| OA32-030 | pin | §4.14.5.1 and §4.15.1.1 | Changes OA31-059 and OA31-076 to OA31-080. Applies OA31-061 and OA31-081. |
+| OA32-030 | pin | §4.12.4, §4.14.5.1, §4.15.1.1, §4.15.2, §4.15.3 and Appendix E.4 | Changes OA31-024, OA31-059 and OA31-076 to OA31-080. Applies OA31-061, OA31-081, OA32-018 and OA32-042. |
 | OA32-031 | pin | §§4.12.2.2, 4.12.3, 4.12.6, 4.14.5.1 and 4.15.1.2 | Changes OA31-058, OA31-059, OA31-061, OA31-070, OA31-076 and OA31-077. Applies OA31-023. |
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
 | OA32-033 | convention | §4.30 and §6.3 | Changes OA31-023, OA31-097, OA31-098, OA31-100, OA31-124, OA31-125 and OA31-130. Applies OA31-055, OA31-127, OA31-128 and OA31-135. |
@@ -983,6 +1034,7 @@ a convention of OpenBindings or of the kind.
 | OA32-039 | convention | §§4.14.3.1 and 4.14.3.1.1 | Changes OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx event streams, as OA32-034. Applies OA32-034 to OA32-036, OA31-046, OA31-052, OA31-119 and OA31-120. |
 | OA32-040 | limit | | Extends OA31-133. Applies OA31-037 to OA31-039 and OA32-034. |
 | OA32-041 | pin | §§4.14.1, 4.14.3.1, 4.14.4 and 4.14.6.2 | Changes OA31-063 and OA31-073. Applies OA31-037, OA31-056, OA31-074, OA32-018, OA32-019, OA32-037 and OA32-038. |
+| OA32-042 | pin | §§4.14.1, 4.14.5.2, 4.14.5.3, 4.15.1.1 and 4.15.1.2 | Changes OA31-024, OA31-063, OA31-073, OA31-074, OA31-078, OA31-082 and OA31-116. Applies OA31-036, OA31-083, OA31-084, OA32-020 and OA32-030. |
 
 ## 14. Realization through the project's interfaces (informative)
 
@@ -1013,7 +1065,10 @@ singleton array. Pull discloses that `data` arrives as a string even where the
 declaration gives it a `contentMediaType` or `contentSchema`, and that `id` and `retry`
 drive no reconnection (OA32-040).
 
-For a request body in a sequence format, pull describes an array whose items are what
+For a multipart body with unnamed parts, pull describes an array whose items are what
+`prefixItems`, `items` and `itemSchema` describe (OA32-042). OA31-083 sends no part field
+that a caller would have to supply, so a required one makes the body unusable, as in OAS
+§4.15.4.7's example. For a request body in a sequence format, pull describes an array whose items are what
 `itemSchema` and the `items` of `schema` describe (OA32-041).
 
 In the binding invoker's realization, OA32-034's values are output values delivered

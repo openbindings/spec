@@ -96,6 +96,10 @@ sequence or an event stream is sent from one array of its items (OA32-041). `ite
 longer refuses a request, so a JSON key that declares it counts in the choice of a media type.
 A whole query (`in: querystring`) can use any media type but `multipart/*` (OA32-014). Text
 and JSONPath are sent as their own characters, all percent-encoded once.
+A multipart body with unnamed parts, such as `multipart/mixed`, is sent from an array, and so
+is `multipart/form-data` whose part order matters (OA32-042). `partMedia` can name positions
+there. A nested part can hold any multipart type, a URL-encoded member can hold a nested
+form, and a `partMedia` object makes the choices inside nested content (OA32-030).
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

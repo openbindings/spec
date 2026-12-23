@@ -762,7 +762,8 @@
       "id": "rfc2046",
       "families": [
         "openapi-2.0",
-        "openapi-3.1"
+        "openapi-3.1",
+        "openapi-3.2"
       ],
       "name": "RFC 2046: MIME Part Two: Media Types",
       "kind": "url",
@@ -775,7 +776,8 @@
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
         "rfc2046",
@@ -1378,7 +1380,8 @@
       "families": [
         "openapi-2.0",
         "openapi-3.0",
-        "openapi-3.1"
+        "openapi-3.1",
+        "openapi-3.2"
       ],
       "name": "RFC 7578: Returning Values from Forms: multipart/form-data",
       "kind": "url",
@@ -1392,7 +1395,8 @@
       "citedBy": [
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.0/openbindings.openapi-3.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
         "rfc7578",
