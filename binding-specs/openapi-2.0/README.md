@@ -35,14 +35,16 @@ sits beside the document.
   octets, for two JSON types, and for two form types.
 - For `patch`, add `media` unless `consumes` leaves one format.
 - Add `partMedia` to name an uploaded file's media type, such as
-  `{"photo": "image/png"}`. Without it a file goes as `application/octet-stream`.
+  `{"photo": "image/png"}`. Without it a file goes as `application/octet-stream`. An
+  `input.filename` entry gives the file a name, and without one it is `blob`.
 - An empty query or form value is sent only where the parameter declares
   `allowEmptyValue: true`. A `null` parameter value cannot be sent.
 - A response declared as `type: file` is Base64 text. Decode it with `output` where the
   operation promises something else.
 - `failure` lists exact codes such as `"404"`, or is an expression. There are no ranges.
+- `responseRecords: true` reads a reply of JSON lines or events one value at a time.
 - Context elects a server when `schemes` lists several, and a login when several are
-  usable.
+  usable, also when it holds the credential of only one.
 
 ## Why it differs from 3.x
 
@@ -69,9 +71,10 @@ The earlier candidate was written for a 0.2.0 draft whose sources and bindings c
 | `target`, a JSON Pointer to the Operation Object | `path` and `method` (OA20-014) |
 | One `parameters` map, keyed `<location>/<name>` on a collision | One map for each location, and a `formData` map (OA20-019) |
 | Context `requestMedia` and `propertyMedia` | Binding `media` and `partMedia` (OA20-014, OA20-029) |
-| A file part named after its parameter | A file part named `blob` (OA20-029) |
+| A file part named after its parameter | A file part named by `filename`, or `blob` (OA20-029) |
+| One response never read as several values | `responseRecords` reads records and events one by one (OA31-137) |
 | `https` preferred among declared schemes | Context elects a server (OA20-034) |
-| The first alternative, in order, whose credentials context held | Context elects when several are satisfied (OA31-100) |
+| The first alternative, in order, whose credentials context held | Context elects when several usable ones need credentials (OA31-100) |
 | JSON beside other types, `application/*`, or `*/*` outside `post` and `put` needed `media` | JSON is sent, unless the body is a string or binary (OA20-048) |
 | A string or `format: binary` body sent as JSON when no `consumes` applied | It needs `media` (OA20-048) |
 | `text/json` read as text outside `PATCH` | JSON in every body and response, and `application/json` is sent when both are listed (OA20-048, OA31-073, OA31-121) |
@@ -86,6 +89,12 @@ The earlier candidate was written for a 0.2.0 draft whose sources and bindings c
 Unchanged from the earlier text: `application/json` as the type of an ordinary body when
 no `consumes` applies, `PATCH` media, `allowEmptyValue` and `readOnly` with discriminators.
 
+## The 3.1 revision this text names
+
+OA20-003 names a draft revision of the 3.1 document that has not merged. Before this
+document lands or is published, OA20-003 must name the merged revision and its SHA-256, and
+any change the 3.1 text still takes must be read against the rules here.
+
 ## Open choices
 
 The candidate gives each of these a definite answer. The project has not settled them.
@@ -97,8 +106,8 @@ The candidate gives each of these a definite answer. The project has not settled
 3. **No `consumes`.** OA20-048 sends `application/json`, and OA20-029 a form type. The
    alternative asks for `media`.
 4. **Several usable logins, or `http` beside `https`.** Context elects one (OA31-100,
-   OA20-034). The alternatives take the first satisfied login in declaration order, and
-   prefer `https`.
+   OA20-034). The alternatives take a login whose credential context holds, and prefer
+   `https`.
 5. **An expression that yields nothing.** `input` then gives an empty native request, and
    `output` a success without a value (OA31-041, OA31-045).
 6. **A `body` under a form type.** OA20-030 excludes it, as OAS 2.0 gives a body schema no

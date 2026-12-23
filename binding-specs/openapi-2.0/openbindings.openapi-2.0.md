@@ -23,10 +23,10 @@ has its own kind.
 
 **OA20-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `3fa9b7ae8645` of this repository, the revision
+document here, as it stands at commit `caec157dd66f` of this repository, the revision
 whose bytes have SHA-256
-`6974ab97316d1991bf44950a18a1437882e9c9748b297b2fdec0279680bd7491`. Its rules OA31-003
-to OA31-135, with the definitions, tables and schemas they contain, are rules of this
+`ea3a43a9a17d3b7e2e541cfe45fccd3b5cce458c4636bb5528dc3919ae3a33a0`. Its rules OA31-003
+to OA31-142, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA20-001 and OA20-002 replace OA31-001 and OA31-002. In incorporated text,
 "this kind" and "this document" mean this kind and this document, the identifier
@@ -60,8 +60,8 @@ giving this document's rules precedence. OA31-008's table applies with these cha
 | HTML 4.01 forms | [HTML 4.01](https://www.w3.org/TR/html401/) §17.13.4, through OAS §6.4.9 | `formData` content (OA20-029) |
 | Form data | [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578), as OA31-008 names it, in place of its OAS citation | `multipart/form-data` content (OA20-029) |
 
-The rows for URI templates, cookies, HTML 2.0 forms and MIME transfer encodings govern
-only rules this document displaces. Every other row holds as OA31-008 states it.
+The rows for URI templates, cookies and HTML 2.0 forms govern only rules this document
+displaces. Every other row holds as OA31-008 states it.
 
 **OA20-006 [convention]** An incorporated rule's citation of OAS 3.1.2 reads as the OAS 2.0
 section this table gives for the same object. Where OAS 2.0 has no counterpart, the rule
@@ -321,11 +321,11 @@ the source names.
 
 **OA20-014 [convention]** In place of OA31-024's member list and schema, binding data is an
 object holding `path` and `method`, optionally `media`, `partMedia`, `responseMedia`,
-`input`, `output` and `failure`, and meaningless `x-` members. OA31-024's conditions on
-JSONata strings, `media`, `partMedia`, `responseMedia` and `output` member maps hold. Its
-member `arrayFormat` does not exist here, since OAS 2.0 has no parameter styles. Absent
-data, other values and any other member are not valid. It is valid only when it also
-satisfies the schema below the table.
+`responseRecords`, `input`, `output` and `failure`, and meaningless `x-` members.
+OA31-024's conditions on JSONata strings, `media`, `partMedia`, `responseMedia` and
+`output` member maps hold. Its member `arrayFormat` does not exist here, since OAS 2.0 has
+no parameter styles. Absent data, other values and any other member are not valid. It is
+valid only when it also satisfies the schema below the table.
 
 | Member | Value | Meaning |
 | --- | --- | --- |
@@ -334,6 +334,7 @@ satisfies the schema below the table.
 | `media` | A string | The request content's media type (OA20-027 to OA20-029) |
 | `partMedia` | An object of strings keyed by exact `formData` parameter name | The media type of each file it names (OA20-029) |
 | `responseMedia` | A string | The media type from which to read final 2xx content (OA20-041, OA31-117) |
+| `responseRecords` | `true` | Read a final 2xx of records or events as one value for each (OA31-137, OA20-042) |
 | `input` | A member map, or a string | How the input value becomes the native request (§8.2, OA20-019) |
 | `output` | A member map, or a string | How a final 2xx response becomes the output value (§8.4) |
 | `failure` | A string, or an array of exact status codes from 300 to 599 | Which final non-2xx responses become values (OA20-040) |
@@ -348,6 +349,7 @@ satisfies the schema below the table.
     "media": {"type": "string"},
     "partMedia": {"type": "object", "additionalProperties": {"type": "string"}},
     "responseMedia": {"type": "string"},
+    "responseRecords": {"const": true},
     "input": {
       "oneOf": [
         {"type": "string"},
@@ -358,7 +360,8 @@ satisfies the schema below the table.
             "query": {"$ref": "#/$defs/slots"},
             "header": {"$ref": "#/$defs/slots"},
             "formData": {"oneOf": [{"const": "*"}, {"$ref": "#/$defs/slots"}]},
-            "body": {"$ref": "#/$defs/slot"}
+            "body": {"$ref": "#/$defs/slot"},
+            "filename": {"$ref": "#/$defs/slots"}
           },
           "additionalProperties": false,
           "not": {
@@ -444,12 +447,13 @@ target usable without it, in place of OA31-023's case of a parameter declaring n
 ### 4.3 The native request
 
 **OA20-019 [convention]** In place of OA31-053, the native request is an object whose members
-are among `path`, `query`, `header`, `formData` and `body`. The first four are objects
-keyed by the declared name of a parameter in that location, compared exactly except that
-`header` names compare ignoring case (OA20-016). `body` is the value of the `body`
+are among `path`, `query`, `header`, `formData`, `body` and `filename`. The first four are
+objects keyed by the declared name of a parameter in that location, compared exactly except
+that `header` names compare ignoring case (OA20-016). `body` is the value of the `body`
 parameter, whose name "has no effect on the parameter itself" (OAS §6.4.9) and is no key.
-A member map takes the same shape. Each parameter entry is a slot, except a query
-parameter a literal pair fixes (OA31-091). The rest slot is `body`, or `formData` written
+`filename` names uploaded files (OA20-029). A member map takes the same shape. Each
+parameter entry is a slot, except a query parameter a literal pair fixes (OA31-091), and so
+is each `filename` entry. The rest slot is `body`, or `formData` written
 as `"*"` in place of its map, which gives the `formData` object every input member no
 other slot names. A member map has at most one rest slot. Anything else, two equal
 `header` members, a member naming no effective parameter in its location, and a string
@@ -460,6 +464,8 @@ holding an unpaired surrogate anywhere in it cannot be sent. The native request 
 `body` parameter or its `formData` parameters, and OA31-075 reads a declared request body
 the same way. So a `body` slot for a target without a `body` parameter, and a `formData`
 slot or rest slot for a target without `formData` parameters, make the binding unusable.
+So does a `filename` slot that names no effective `type: file` parameter, or whose content
+cannot be `multipart/form-data`.
 Content is sent exactly when the native request has a `body` member, `null` included, or a
 `formData` member, `{}` included. A member map gives the native request a `formData`
 member when one of its `formData` slots supplies a value or `formData` is the rest slot.
@@ -647,7 +653,7 @@ cases.
 - A reference there that cannot be resolved, which leaves the type unknown.
 
 In every other case the content cannot be sent without `media`. That covers two `+json`
-types, and XML beside plain text. Neither the order of the entries nor what an
+types, a patch document type beside another type (OA31-033), and XML beside plain text. Neither the order of the entries nor what an
 implementation can encode chooses. The losing readings refuse an ordinary JSON body whose
 description omits `consumes` or lists XML too, or send a text file's content inside JSON
 quotes.
@@ -680,7 +686,11 @@ rules replace OA31-076 to OA31-085 except where they apply them.
 - **Multipart content.** Each field is a part as OA31-077 and OA31-082 give a style-branch
   part, the UTF-8 octets of its text with no `Content-Type`.
 - **Files.** A `type: file` value is a canonical Base64 string, as OA31-073's last row
-  admits. Its part carries the octets, `filename="blob"` and a `Content-Type` (OA31-082).
+  admits. Its part carries the octets, a file name and a `Content-Type` (OA31-082).
+- **File names.** `filename` in the native request names a file as OA31-136 says, keyed by
+  the `type: file` parameter and always one string, since a file is never an array. HTML
+  4.01 says the sender "should attempt to supply a file name for each submitted file". A
+  file without one goes as `blob`. No other parameter's part takes a name.
 - **File types.** OAS 2.0 has no field for the media type of a file, and HTML 4.01 says a
   file "should be identified by the appropriate content type". So `partMedia` names it, as
   written and the same for every call. A file it does not name goes as
@@ -799,24 +809,13 @@ OA31-101 writes for the credential the elected alternative holds. The losing rea
 ignores the parameter, as OAS 3.x directs, and sends a credential the caller replaced.
 
 **OA20-039 [pin]** OAS §6.4.24 gives each `oauth2` scheme one `flow`, `implicit`,
-`password`, `application` or `accessCode`, with the `authorizationUrl` and `tokenUrl` that
-flow requires, and its `scopes` map (§6.4.25) is that flow's declaration of scopes. A
-credential supplied for an `oauth2` scheme of any of the four flows is an access token,
-placed as OA20-037 says and elected, compared and refused only as OA31-098, OA31-100 and
-OA31-127 say, so the flows differ in nothing a request carries and no rule but OA31-131
-reads `flow`. A missing or unknown `flow` therefore disables no alternative, and withholds
-only the sign-in. OA31-131's authorization code sign-in reads an `accessCode` scheme as an
-`authorizationCode` flow, with that scheme's own `authorizationUrl` and `tokenUrl`, and no
-scheme of another flow supplies one. Where OA31-131 asks for evidence about other `oauth2`
-members of a group, each member's URLs are those its flow declares: an `implicit` member
-has no token URL and a `password` or `application` member no authorization URL, and
-neither absence is an unresolved URL. No host is required to acquire a token,
-interactively or by any grant: OA31-131 binds only a sign-in a host chooses to offer, and
-the implicit, resource owner password and client credentials grants stay outside it.
-Scopes are requested from one Security Requirement Object as OA31-131 says. OAS 2.0 has no
-`openIdConnect` scheme, so OA31-131's provisions for one do not arise. The losing reading
-admits supplied tokens only for the flows a sign-in could use, which leaves a `password` or
-`application` scheme with no credential a caller could supply.
+`password`, `application` or `accessCode`. A credential supplied for a scheme of any flow
+is an access token, placed as OA20-037 says and elected, compared and refused only as
+OA31-098, OA31-100 and OA31-127 say. The flows differ in nothing a request carries, so a
+missing or unknown `flow` disables no alternative. How a host obtains a token, and whether
+it offers a sign-in, is no part of what a binding means. The losing reading admits supplied
+tokens only for the flows a sign-in could use, which leaves a `password` or `application`
+scheme with no credential a caller could supply.
 
 ### 4.8 Responses
 
@@ -849,7 +848,8 @@ which declares "the response as being a file" (§6.3). When the Response Object 
 selects (OA20-040) declares one, directly or through a reference, content is read as its
 octets, in Base64, whatever its `Content-Type`, in place of OA31-118 and OA31-121's table.
 The checks before that table hold (OA31-117, OA31-119, OA31-120), `responseMedia`
-included. So a JSON export, a CSV in any charset and a PDF all give the same kind of value
+included. A declared file is also one value under `responseRecords`, whatever type of
+OA31-137 it arrives with. So a JSON export, a CSV in any charset and a PDF all give the same kind of value
 that a `type: file` parameter takes (OA20-029), and `output` can decode it.
 
 No 3.x line has this type, so this differs from OA31-118. The losing reading follows the
@@ -874,8 +874,8 @@ request is sent once, and may be sent again only where OA31-038 and OA31-039 per
 request whose method is idempotent (RFC 9110 §9.2.2) and that received no response, or one
 the protocol shows was not processed (RFC 9113 §8.7). Those rules permit a resend and never
 require one, so an implementation that never resends conforms. This kind adds no retry of
-its own: a final response, `Retry-After` included (OA31-134), an exchange failure and a
-refusal are never answered by sending again (OA31-133). A followed redirect is a new
+its own: a final response, an exchange failure and a refusal are never answered by sending
+again (OA31-133). A followed redirect is a new
 request of the same invocation (OA31-114), not a resend. An invocation that ends in context
 required, or completes unsuccessfully, is not resumed. Whether to invoke again is the
 caller's choice, and an invocation supplying the context an earlier one asked for is formed
@@ -895,7 +895,7 @@ description leaves open or that OA20-048 makes by convention, and on refresh it 
 
 **OA20-046 [exclusion]** In place of OA31-132's table, these are outside the accepted
 domain. A request that needs one is refused, and a response that needs one cannot be
-read. OA31-135's `excluded` class names a request needing a row of this table.
+read.
 
 | Excluded | Applied by | Reopened by |
 | --- | --- | --- |
@@ -908,7 +908,6 @@ read. OA31-135's `excluded` class names a request needing a row of this table.
 | Text in a charset other than UTF-8 or US-ASCII, sent, or received other than as a file response | OA31-074, OA31-121, OA20-042 | A demonstrated need |
 | An item holding the separator of its own or an enclosing array | OA20-025 | OAS defining an escape for `collectionFormat` |
 | Multipart part names outside printable ASCII | OA31-082 | A demonstrated need |
-| One value per event of a streamed response | This row | A later OpenAPI line, under its own kind |
 
 OA31-132's rows for webhooks and callbacks, for `http` schemes, for form members needing a
 `contentType` choice and for undefined parameter styles do not arise under OAS 2.0.
@@ -920,7 +919,7 @@ OA31-132's rows for webhooks and callbacks, for `http` schemes, for form members
 - A header parameter named `Cookie` is an ordinary header, as OAS 2.0 has no cookie
   parameters or cookie API keys.
 - OA31-133's item on form property schemas does not arise. A form field carries octets only
-  as a `type: file` parameter, always named `blob`, with one media type for every call.
+  as a `type: file` parameter.
 - Media neither JSON nor text, XML included, are Base64 strings. The XML Object (OAS
   §6.4.19) changes nothing.
 - Text is one string whatever `type` the response's `schema` declares (OA31-121). A body
@@ -951,8 +950,9 @@ The incorporated rules apply unchanged in these matters.
 - JSON, text and octet bodies and content with every method (OA31-073 to OA31-075), with
   `text/json` as JSON in requests and responses, request fields, redirects and request
   equality (§9.7 to §9.9).
-- Responses, the response view, a 401 and host diagnostics (§10), except where OA20-040 to
-  OA20-043 differ.
+- Responses, the response view, a 401, and records and events (§10), except where OA20-040
+  to OA20-043 differ. A cut-off reply, and one whose end only the closed connection shows,
+  end as OA31-117 and OA31-141 say.
 - Context, credentials bound to canonical origins and the cases requiring context (§11),
   with OA20-034's reading of `server`.
 - OA31-109 does not arise, since OAS 2.0 has no `trace` operation.
@@ -967,7 +967,7 @@ OA20-007 on are the differences.
 | --- | --- | --- | --- |
 | OA20-001 | convention | | Replaces OA31-001 |
 | OA20-002 | convention | §6.4.1.1 | Replaces OA31-002 |
-| OA20-003 | convention | | Incorporates OA31-003 to OA31-135 |
+| OA20-003 | convention | | Incorporates OA31-003 to OA31-142 |
 | OA20-004 | convention | | Extends OA31-004 |
 | OA20-005 | convention | §6.1, §6.4.17 | Changes OA31-008 and OA31-009 |
 | OA20-006 | convention | As its table gives | Renumbers OAS citations |
@@ -994,7 +994,7 @@ OA20-007 on are the differences.
 | OA20-027 | pin | §6.4.1.1, §6.4.7.1, §6.4.9 | Changes OA31-023, OA31-033, OA31-035 and OA31-036 |
 | OA20-048 | convention | §6.4.7.1, §6.4.9 | Changes OA31-033 |
 | OA20-028 | pin | | Applies OA31-033 |
-| OA20-029 | pin | §6.4.9 | Replaces OA31-076 to OA31-085 except where it applies them |
+| OA20-029 | pin | §6.4.9 | Replaces OA31-076 to OA31-085 except where it applies them, and changes OA31-136 |
 | OA20-030 | exclusion | §6.4.9 | Changes OA31-073 |
 | OA20-031 | pin | §6.4.9 | Changes OA31-056 and OA31-104 |
 | OA20-032 | pin | §6.4.9 | Changes OA31-104 and OA31-105 |
@@ -1004,10 +1004,10 @@ OA20-007 on are the differences.
 | OA20-036 | incorporated | §6.4.7.1, §6.4.26 | Grounds OA31-096 |
 | OA20-037 | pin | §6.4.24, §6.4.26 | Changes OA31-098 and OA31-101 |
 | OA20-038 | pin | §6.4.9 | Extends OA31-098 |
-| OA20-039 | pin | §6.4.24, §6.4.25 | Applies OA31-098, OA31-100, OA31-101 and OA31-127, and grounds OA31-131 |
+| OA20-039 | pin | §6.4.24 | Applies OA31-098, OA31-100, OA31-101 and OA31-127 |
 | OA20-040 | pin | §6.4.11 | Changes OA31-046, OA31-105 and OA31-117 |
 | OA20-041 | pin | §6.4.1.1, §6.4.7.1 | Changes OA31-105 |
-| OA20-042 | pin | §6.3, §6.4.12 | Changes OA31-118 and OA31-121 |
+| OA20-042 | pin | §6.3, §6.4.12 | Changes OA31-118, OA31-121 and OA31-137 |
 | OA20-043 | pin | §6.4.12 | Changes OA31-119 and applies OA31-118 |
 | OA20-044 | convention | | Applies OA31-037 to OA31-039 |
 | OA20-045 | convention | | None |
