@@ -58,7 +58,8 @@ the text governs. Examples name the vectors that carry them.
   members this kind reads.
 - **Native input**: the value the kind's interaction is formed from; here, the native
   request (§9.1). Value adaptation (§8) turns the operation's input value into it.
-- **Input closes**: the caller signals that no further input value will arrive.
+- **Input closes**: the caller has completed its input, as by ending a stream of input values
+  or passing one argument. A stream that breaks off first has not closed.
 - **Target**: what a binding identifies; here, one Operation Object (§6.2).
 - **Sent**: a request is sent once the target may observe any part of it; here, once any
   octet of it may have been written to a connection.
@@ -75,11 +76,17 @@ the text governs. Examples name the vectors that carry them.
   of a condition of one invocation's request. Every invocation depending on any of them
   is refused.
 
-**OA31-006 [convention]** An implementation conforms when every invocation it does not refuse
-sends the request, and ends in the value and outcome, this document states. Refusing is
-always allowed, but only before the first request is sent, so an implementation that
-cannot evaluate a binding's string `input`, `output` or `failure` refuses before sending.
-This document says what acting on a binding means, never what must be supported.
+**OA31-006 [convention]** An implementation that acts on bindings conforms when every
+invocation it does not refuse sends the request, and ends in the value and outcome, this
+document states. Refusing is always allowed, but only before the first request is sent, so
+an implementation that cannot evaluate a binding's string `input`, `output` or `failure`
+refuses before sending. This document says what acting on a binding means, never what must
+be supported.
+
+A service, simulator or inspector reads the same rules for which request a binding describes
+and which value or outcome a response to it gives. Several bindings can describe one request,
+and a mapping can drop values, so nothing here promises a way back from a request to its
+binding or input value, or from an output value to a response.
 
 **OA31-007 [incorporated]** Header field names, the type, subtype and parameter names of media
 types, and `charset` values compare ignoring ASCII case (RFC 9110 §5.1, §5.6.6, §8.3.1),
@@ -357,8 +364,7 @@ base (RFC 3986 §5.1.3), never dereferenced to obtain the entry document.
 
 **OA31-012 [pin]** These gates, and no others, make a whole source unusable before its targets are
 considered. Failing one makes embedded source data not valid, and a retrieved source
-unusable for that use. For a plain, untagged `<<` key, the refusal names the key's line
-and path and tells the author to expand the merge.
+unusable for that use.
 
 | Gate | Passes when |
 | --- | --- |
@@ -653,11 +659,10 @@ type as follows:
    aside, and their Media Type Objects have `schema` values that are all absent or all the
    same JSON value as written, compared as OA31-116 compares JSON content. Among such keys
    `application/json` comes first, then fewer parameters, and keys still tied choose
-   nothing. Otherwise content cannot be sent, and the refusal names the declared keys and
-   says that `media` must select one. Declaration order and what the implementation can
-   encode select nothing. With `media`, step 1 applies, also when only a range matches it,
-   and a refusal under it names `media` and the declared keys. A `patch` request without
-   content needs no `media` and carries no `Content-Type`, whatever keys are declared.
+   nothing. Otherwise content cannot be sent. Declaration order and what the implementation
+   can encode select nothing. With `media`, step 1 applies, also when only a range matches
+   it. A `patch` request without content needs no `media` and carries no `Content-Type`,
+   whatever keys are declared.
 
 A media type or key is concrete when neither its type nor its subtype holds `*`, which media
 ranges use for "any" (RFC 9110 §12.5.1). So `application/*+json` is a range, and for a
@@ -844,14 +849,13 @@ defaults, nesting or computation), so it is no second transform language beside 
 
 **OA31-044 [convention]** A member map takes the input members its string slots name.
 One member can supply several slots. A `"*"` rest slot also takes every remaining
-member. These names and the presence of the rest slot are determined by binding data
-alone and are available to the host before invocation. If a declared input member has
-no place, the binding is unusable for every invocation. The host compares the map
-with names in `properties` and `required` at the top level of the operation input
-schema, following local references and every `allOf`, `anyOf` and `oneOf` branch.
-A supplied member the map cannot place, or a supplied non-object input, cannot be
-sent. The refusal names the unplaced member or identifies the whole non-object input.
-With no input value, only constant slots supply values.
+member. These names and the presence of the rest slot follow from binding data alone,
+before any invocation. If a declared input member has no place, the binding is unusable
+for every invocation. The declared input members are the names in `properties` and
+`required` at the top level of the operation input schema, following local references
+and every `allOf`, `anyOf` and `oneOf` branch. A supplied member the map cannot place,
+or a supplied non-object input, cannot be sent. With no input value, only constant slots
+supply values.
 
 ### 8.4 `output` and `failure`
 
@@ -1006,8 +1010,9 @@ nothing, and nothing is coerced. The value's own JSON type selects its serializa
 
 **OA31-057 [convention]** When several conditions that end an invocation before sending hold, the
 earliest in this list decides between refused and context required, so a defect of the
-binding or of the closed input is reported before any context is asked for. A refusal
-OA31-006 permits may come at any point:
+binding or of the closed input is reported before any context is asked for. The list ranks
+conditions and schedules nothing: checks can run in any order that reaches the same outcome.
+A refusal OA31-006 permits may come at any point:
 
 1. Source and binding data are valid, the target resolves, and the checks that need no
    supplied value pass (§5, §6, OA31-044, OA31-059, §9.7).
@@ -1083,9 +1088,9 @@ inside a value an entry writes, or beside an item an entry indexes. Where two
 supplied fields emit the same name, every pair is sent, in order. OA31-067 governs
 indistinguishable delimiters.
 
-A value with no representation cannot be sent. If an optional entry would carry
-it, the refusal gives the `arrayFormat` line to add. In path, header and cookie
-styles, nested values and combinations OAS leaves undefined remain excluded.
+A value with no representation cannot be sent, also when an optional entry the
+binding lacks would carry it. In path, header and cookie styles, nested values and
+combinations OAS leaves undefined remain excluded.
 
 **OA31-060 [pin]** A string is its characters, a boolean `true` or `false`, and a number the plain
 decimal numeral of its exact value: an optional `-`, digits, and a fraction only when it
@@ -1603,7 +1608,7 @@ same field are one group: bearer (HTTP bearer, OAuth 2 or OpenID Connect), basic
 or an API key with the same location and name. Header names compare ignoring ASCII
 case. A credential under any name of the group satisfies it. Send its field once.
 If values held for a group of the elected alternative differ, the request cannot
-be sent. Name the conflicting schemes without their values.
+be sent. A report of the conflict never shows the values.
 
 An effective parameter with the location and name of an API key of the effective
 security is the same field, and the description lets either supply it:
@@ -1947,8 +1952,8 @@ never reaches `failure`, when both of these hold:
 **OA31-125 [pin]** The context this requires describes only the security election and credentials
 for the destination origin, and nothing from the response (no content, no
 `WWW-Authenticate` parameters, no realm) or derived from a credential the request carried.
-It asks once per group under OA31-131. It keeps the server election and supersedes
-the security election, even an explicit
+It calls for one credential per group, under any name of the group (OA31-130). It keeps
+the server election and supersedes the security election, even an explicit
 `security: []`. RFC 9110 §15.5.2 says such a request "has not been applied"; with no
 redirect and no earlier transmission that requested or may have had an effect, asking
 again cannot repeat one.
@@ -2247,6 +2252,18 @@ failure is `ERR_EXECUTION_FAILED`, claiming nothing about effects, and cancellat
 `ERR_CANCELLED`. Whether an output value is checked against the operation's `output` schema is
 outside this kind.
 
+**Refusal diagnostics.** What an implementation tells an author about a refusal is its own,
+and no outcome depends on it. The project's tools aim to say what to change:
+
+| Refused under | What helps the author |
+| --- | --- |
+| OA31-012, a plain, untagged `<<` key | The key's line and path, and the advice to expand the merge |
+| OA31-033, `patch` content whose format is open | The declared keys, and that `media` must select one |
+| OA31-033, a `patch` binding's `media` that selects no key | `media` and the declared keys |
+| OA31-044, a member map | The unplaced member, or that the whole input is not an object |
+| OA31-059, a value an optional entry would carry | The `arrayFormat` line to add |
+| OA31-098, conflicting credentials | The schemes' names, never the values |
+
 **Source check.** In the kind descriptor's realization, `checkSource` returns a valid
 entry unchanged and rejects data not valid under the kind (§5.1), deriving no description;
 fetching and embedding one is a tool's action, giving `{document, location}`. The schemas
@@ -2256,7 +2273,7 @@ condition; `checkSource` also checks the further conditions those sections state
 ## 15. Rules
 
 Each rule is the paragraph carrying its identifier; this list gives every rule in order
-with its label.
+with its label. OA31-099 is a retired identifier and names no rule.
 
 - §1 Status and identifier: OA31-001 to 002 convention.
 - §2 Conventions: OA31-003 incorporated; OA31-004 to 006 convention; OA31-007 incorporated.

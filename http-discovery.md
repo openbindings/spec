@@ -54,7 +54,7 @@ Discovery inherits the OpenBindings specification's considerations for processin
 Registration of the well-known URI suffix per [RFC 8615](https://www.rfc-editor.org/rfc/rfc8615), in the [IANA Well-Known URIs registry](https://www.iana.org/assignments/well-known-uris/well-known-uris.xhtml):
 
 - **URI suffix:** `openbindings`
-- **Change controller:** openbindings project
+- **Change controller:** OpenBindings project
 - **Reference:** this specification
 - **Related information:** the OpenBindings specification defines the OBI document format and registers the `application/vnd.openbindings+json` media type.
 
