@@ -23,7 +23,7 @@ text governs each vector.
 | File | Contents |
 | --- | --- |
 | [requests.json](requests.json) | 251 complete invocations with exact request expectations or no-send outcomes |
-| [responses.json](responses.json) | 70 complete invocations with scripted responses and expected outputs and outcomes |
+| [responses.json](responses.json) | 72 complete invocations with scripted responses and expected outputs and outcomes |
 | [format.json](format.json) | Counts, the incorporated vector format and its sequence extension |
 
 Run the vectors as the incorporated format describes. Q32-001, Q32-002 and S32-001
@@ -99,21 +99,24 @@ that terminal. Every 3.1 failure vector has no values.
 
 ## Event streams
 
-OA32-037 to OA32-040 read the `text/event-stream` content of a final 2xx. Each
+OA32-037 to OA32-040 read `text/event-stream` content. In a final 2xx, each
 dispatch whose block holds `data` gives one event object, and the record rules
 above apply to it. Unmapped, the value is the singleton array holding the
 object. The object has only the fields its own block supplied: `data` joined
 with LF and never parsed as JSON, `event` and `id` as strings, and `retry` as an
 exact integer. A block not dispatched when complete content ends gives nothing.
-A non-2xx event stream stays unreadable, and the kind never reconnects.
+A non-2xx event stream gives `failure` one array of all its event objects, and the kind
+never reconnects.
 
-Two vectors that asserted the former exclusion changed. Their IDs, fixtures and
+Four vectors that asserted the former exclusion changed. Their IDs, fixtures and
 scripted responses are kept.
 
 | Vector | Former expectation, withdrawn | Current expectation |
 | --- | --- | --- |
 | S32-008 | Unsuccessful, `openbindings.openapi.response`, no value | `[{"data":"one"}]`, then `[{"data":"two"}]`, success |
 | S32-011 | Exchange failure, no value | `[{"data":"one"}]`, then exchange failure. The event was dispatched before truncation. One request is sent. |
+| S32-057 | `{"code":422,"read":false}`, success | `{"code":422,"read":true}`, success |
+| S32-058 | Unsuccessful, `openbindings.openapi.response`, no value | `[{"data":"a"}]`, success |
 
 S32-010 keeps its expectation. Its 204 has no content and is not a stream.
 These vectors were added:
@@ -135,8 +138,8 @@ These vectors were added:
 | S32-053 | An `output` evaluation failing on a later event keeps the earlier value |
 | S32-054, S32-055 | No event objects, from comments and data-less blocks or from zero octets, give no value |
 | S32-056 | A 204 labeled `text/event-stream` keeps one view, so `{"body":"b"}` gives `{}` |
-| S32-057, S32-058 | String and array `failure` on a non-2xx event stream find it unreadable |
 | S32-059, S32-060 | An exact `retry` beyond binary64, and a host that cannot hold it |
+| S32-071, S32-072 | An array `failure` on a non-2xx event stream gives all events as one array, `[]` for none |
 
 The other vectors keep their expectations.
 
@@ -169,7 +172,7 @@ The other vectors keep their expectations.
 | OA32-023 | pin | Q32-038, Q32-039, Q32-040, Q32-143, S32-020 |
 | OA32-024 | pin | Q32-042, Q32-043, Q32-092, Q32-137 |
 | OA32-025 | convention | Q32-044, Q32-045, Q32-091 |
-| OA32-026 | exclusion | Q32-041, Q32-049, Q32-062, Q32-075, Q32-076, Q32-077, Q32-106, Q32-110, Q32-116, Q32-117, Q32-120, Q32-122, Q32-123, Q32-124, Q32-125, Q32-205, Q32-221, Q32-243, Q32-246, Q32-250, S32-008, S32-009, S32-010, S32-011, S32-013, S32-015, S32-016, S32-018, S32-057, S32-058 |
+| OA32-026 | exclusion | Q32-041, Q32-049, Q32-062, Q32-075, Q32-076, Q32-077, Q32-106, Q32-110, Q32-116, Q32-117, Q32-120, Q32-122, Q32-123, Q32-124, Q32-125, Q32-205, Q32-221, Q32-243, Q32-246, Q32-250, S32-008, S32-009, S32-010, S32-011, S32-013, S32-015, S32-016, S32-018 |
 | OA32-027 | limit | Q32-025, Q32-029, Q32-092, Q32-110, S32-015 |
 | OA32-028 | pin | Q32-046, Q32-087, Q32-116, S32-022 |
 | OA32-029 | incorporated | Q32-047, Q32-122, Q32-230 |
@@ -180,9 +183,9 @@ The other vectors keep their expectations.
 | OA32-034 | convention | S32-004, S32-005, S32-006, S32-007, S32-012, S32-013, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039, S32-050, S32-051, S32-052, S32-053, S32-056, S32-061, S32-062, S32-063, S32-064, S32-065, S32-066, S32-067, S32-068, S32-069, S32-070 |
 | OA32-035 | convention | S32-063 |
 | OA32-036 | convention | S32-064 |
-| OA32-037 | incorporated | Q32-201, Q32-202, Q32-209, S32-008, S32-011, S32-040, S32-041, S32-042, S32-043, S32-044, S32-045, S32-046, S32-047, S32-048, S32-049 |
-| OA32-038 | pin | Q32-200, Q32-201, S32-008, S32-040, S32-041, S32-042, S32-043, S32-044, S32-045, S32-046, S32-049, S32-054, S32-059, S32-060 |
-| OA32-039 | convention | S32-008, S32-011, S32-040, S32-041, S32-042, S32-048, S32-050, S32-051, S32-052, S32-053, S32-054, S32-055, S32-056, S32-057, S32-058, S32-060 |
+| OA32-037 | incorporated | Q32-201, Q32-202, Q32-209, S32-008, S32-011, S32-040, S32-041, S32-042, S32-043, S32-044, S32-045, S32-046, S32-047, S32-048, S32-049, S32-057, S32-058, S32-071, S32-072 |
+| OA32-038 | pin | Q32-200, Q32-201, S32-008, S32-040, S32-041, S32-042, S32-043, S32-044, S32-045, S32-046, S32-049, S32-054, S32-057, S32-058, S32-059, S32-060, S32-071, S32-072 |
+| OA32-039 | convention | S32-008, S32-011, S32-040, S32-041, S32-042, S32-048, S32-050, S32-051, S32-052, S32-053, S32-054, S32-055, S32-056, S32-057, S32-058, S32-060, S32-071, S32-072 |
 | OA32-040 | limit | S32-011, S32-040, S32-048 |
 | OA32-041 | pin | Q32-031, Q32-032, Q32-048, Q32-069, Q32-070, Q32-121, Q32-196, Q32-197, Q32-198, Q32-199, Q32-200, Q32-201, Q32-202, Q32-203, Q32-204, Q32-206, Q32-207, Q32-208, Q32-209, Q32-210 |
 | OA32-042 | pin | Q32-033, Q32-099, Q32-220, Q32-221, Q32-222, Q32-223, Q32-224, Q32-225, Q32-226, Q32-227, Q32-228, Q32-229, Q32-230, Q32-231, Q32-232, Q32-233, Q32-234, Q32-235, Q32-236, Q32-237, Q32-238, Q32-239, Q32-240, Q32-241, Q32-242, Q32-243, Q32-244, Q32-245, Q32-246, Q32-247, Q32-251 |
@@ -214,7 +217,7 @@ The other vectors keep their expectations.
 | OA31-041 | S32-063 |
 | OA31-043 | Q32-001, Q32-002, S32-001 |
 | OA31-045 | S32-017, S32-028, S32-031, S32-032, S32-034, S32-035, S32-036, S32-037, S32-050, S32-051, S32-052, S32-053, S32-054, S32-055, S32-056 |
-| OA31-046 | Q32-116, S32-002, S32-003, S32-012, S32-020, S32-023, S32-038, S32-039, S32-057, S32-058, S32-062, S32-068 |
+| OA31-046 | Q32-116, S32-002, S32-003, S32-012, S32-020, S32-023, S32-038, S32-039, S32-057, S32-058, S32-062, S32-068, S32-071, S32-072 |
 | OA31-047 | S32-014, S32-017, S32-031, S32-034, S32-035, S32-037, S32-050 |
 | OA31-048 | S32-014, S32-037 |
 | OA31-052 | S32-034, S32-053 |
@@ -261,7 +264,7 @@ The other vectors keep their expectations.
 | OA31-113 | Q32-013, Q32-097 |
 | OA31-114 | Q32-013, Q32-097 |
 | OA31-116 | Q32-002, Q32-129 |
-| OA31-117 | S32-001, S32-002, S32-003, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-011, S32-012, S32-025, S32-026, S32-027, S32-028, S32-031, S32-032, S32-033, S32-034, S32-038, S32-039, S32-057, S32-058, S32-061, S32-062, S32-065, S32-066, S32-067, S32-068, S32-069, S32-070 |
+| OA31-117 | S32-001, S32-002, S32-003, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-011, S32-012, S32-025, S32-026, S32-027, S32-028, S32-031, S32-032, S32-033, S32-034, S32-038, S32-039, S32-057, S32-058, S32-061, S32-062, S32-065, S32-066, S32-067, S32-068, S32-069, S32-070, S32-071, S32-072 |
 | OA31-118 | S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024, S32-064 |
 | OA31-119 | S32-010, S32-028, S32-032, S32-055, S32-056 |
 | OA31-121 | S32-001, S32-002, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-013, S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024, S32-026, S32-028, S32-047 |

@@ -95,6 +95,8 @@ Under OpenAPI 3.2, an empty line in an NDJSON response is ignored (OA32-021). Be
 not be read, so a server that sends one to keep the connection open ended the call.
 OA32-021 now says that it stops at a malformed text where RFC 7464 would let a parser go on.
 No value or outcome changes.
+Under OpenAPI 3.2, `failure` reads a non-2xx event stream as one array of its events
+(OA32-039).
 Under OpenAPI 3.2, a request body or `content` parameter in JSON Lines, NDJSON, a JSON text
 sequence or an event stream is sent from one array of its items (OA32-041). `itemSchema` no
 longer refuses a request, so a JSON key that declares it counts in the choice of a media type.

@@ -5031,10 +5031,11 @@
   },
   {
     "id": "S32-057",
-    "case": "A string failure on a non-2xx event stream sees its content unread",
+    "case": "A string failure on a non-2xx event stream sees its content",
     "rules": [
       "OA32-021",
-      "OA32-026",
+      "OA32-037",
+      "OA32-038",
       "OA32-039",
       "OA31-046",
       "OA31-117"
@@ -5105,16 +5106,17 @@
       "outcome": "success",
       "code": null,
       "valuesJson": [
-        "{\"code\":422,\"read\":false}"
+        "{\"code\":422,\"read\":true}"
       ]
     }
   },
   {
     "id": "S32-058",
-    "case": "An array failure listing a non-2xx event stream cannot read it",
+    "case": "An array failure listing a non-2xx event stream yields its event in an array",
     "rules": [
       "OA32-021",
-      "OA32-026",
+      "OA32-037",
+      "OA32-038",
       "OA32-039",
       "OA31-046",
       "OA31-117"
@@ -5184,9 +5186,11 @@
       }
     ],
     "expected": {
-      "outcome": "unsuccessful",
-      "code": "openbindings.openapi.response",
-      "valuesJson": []
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[{\"data\":\"a\"}]"
+      ]
     }
   },
   {
@@ -6163,6 +6167,170 @@
       "code": "openbindings.openapi.response",
       "valuesJson": [
         "[1]"
+      ]
+    }
+  },
+  {
+    "id": "S32-071",
+    "case": "An array failure listing a non-2xx event stream yields every event as one array, and a comment or a block without data gives none",
+    "rules": [
+      "OA32-037",
+      "OA32-038",
+      "OA32-039",
+      "OA31-046",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "failure": [
+              "422"
+            ]
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 422,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream"
+          ]
+        ],
+        "bodyHex": "3a20776169740a0a6576656e743a2070696e670a0a6576656e743a206572726f720a646174613a207b226e223a317d0a0a646174613a20620a0a"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[{\"event\":\"error\",\"data\":\"{\\\"n\\\":1}\"},{\"data\":\"b\"}]"
+      ]
+    }
+  },
+  {
+    "id": "S32-072",
+    "case": "A non-2xx event stream that dispatches nothing is an empty array to an array failure",
+    "rules": [
+      "OA32-037",
+      "OA32-038",
+      "OA32-039",
+      "OA31-046",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "failure": [
+              "422"
+            ]
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 422,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream"
+          ]
+        ],
+        "bodyHex": "3a20776169740a0a"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[]"
       ]
     }
   }
