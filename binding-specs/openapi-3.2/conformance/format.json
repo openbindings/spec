@@ -1,8 +1,8 @@
 {
   "title": "OpenBindings OpenAPI 3.2 kind candidate. Informative delta conformance corpus.",
   "files": {
-    "requests.json": 274,
-    "responses.json": 74
+    "requests.json": 275,
+    "responses.json": 76
   },
   "format": "../../openapi-3.1/conformance/format.json",
   "use": [

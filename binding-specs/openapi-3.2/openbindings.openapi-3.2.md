@@ -557,7 +557,8 @@ bound to the request's destination origin (OA31-128).
 **OA32-033 [convention]** If a scheme in the effective security declaration needs
 a base it lacks or its reference is ambiguous, refuse before sending (`unusable`
 under OA31-135). If the only obstacle to resolving schemes is the unavailability
-of one or more external resources, apply the following rules instead of automatic
+of one or more external resources, and nothing else makes unusable an alternative that names
+such a scheme (OA31-098), apply the following rules instead of automatic
 election. These rules do not excuse malformed declarations or waive other
 dependencies of the target.
 
@@ -579,8 +580,9 @@ dependencies of the target.
   For a first-request 401, consider only that alternative under OA31-124 and
   OA31-125. An anonymous election therefore keeps the 401 as an ordinary response.
 
-With every scheme resolved, OA31-097 and OA31-100 continue to apply as modified
-by OA32-023.
+Otherwise OA31-097 and OA31-100 continue to apply as modified by OA32-023. That is so with
+every scheme resolved. It is also so when each alternative with a missing scheme is unusable
+anyway, since the missing resource could not add a choice.
 
 **OA32-023 [pin]** An otherwise usable alternative with a `deprecated: true` scheme
 can be elected through explicit context `security`. Skip it in step 3 of OA31-100, the
@@ -845,7 +847,7 @@ is then each of these values, in order.
 | Cancellation | At any point. Emitted values stand, no further value is owed, and a sent request's effects may have happened |
 
 Late failure. Checks that precede content, such as `responseMedia` under step 6 of
-OA31-117, are decided before any view. After values may have been emitted, each of
+OA31-117, are decided before any view, and so ahead of a cut (step 1 there). After values may have been emitted, each of
 these completes the invocation, and the record it concerns gives no value.
 
 - A record that cannot be read under OA32-021, including content OA31-120 cannot
@@ -862,7 +864,8 @@ the end or both, each record that ended in it is mapped as above, in order and o
 the first failure. If none fails, the invocation then completes as an exchange failure.
 The first failure in content order decides the outcome, ahead of step 1 of OA31-117. So a bad
 record before the cut completes with `openbindings.openapi.response`, whether the transport
-hands over the content in pieces or whole.
+hands over the content in pieces or whole. Only a record that has ended can fail this way.
+What the cut leaves unended gives neither a value nor a failure of its own.
 A host that ends the exchange itself, at a deadline for example, may stop mapping there, and
 no record after that point gives a value. The kind requires no value for a record whose
 octets the transport withheld or rejected, and demands no delivery after cancellation or

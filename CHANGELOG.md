@@ -125,6 +125,8 @@ When an OpenAPI 3.2 response is cut off after a bad record, the bad record decid
 (OA32-034).
 When the description of one OpenAPI 3.2 login cannot be retrieved, a login listed twice with
 different scopes can still be named, as in OpenAPI 3.1 (OA32-033).
+A record that a cut leaves unended cannot fail (OA32-034). A login whose document cannot be
+retrieved asks nothing when its alternative is unusable for another reason (OA32-033).
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

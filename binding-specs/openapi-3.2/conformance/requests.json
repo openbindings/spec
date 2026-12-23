@@ -27704,5 +27704,129 @@
         "valuesJson": []
       }
     }
+  },
+  {
+    "id": "Q32-275",
+    "case": "A missing login document asks nothing when its alternative is unusable anyway",
+    "rules": [
+      "OA32-033",
+      "OA31-098",
+      "OA31-100"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": [],
+                  "d": []
+                },
+                {
+                  "auth.key": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  },
+                  "d": {
+                    "type": "http",
+                    "scheme": "digest"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      }
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-Key",
+              "secret"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
   }
 ]
