@@ -48,7 +48,7 @@ same rule. A QUERY that offers `application/json` beside another type, or only `
 `media`.
 
 OA32-021 adds two differences for all of these targets. Excluded keys and keys with unusable
-values, such as `application/jsonl`, still count, so one usable key beside such a key
+values, such as `text/plain; charset=iso-8859-1`, still count, so one usable key beside such a key
 needs `media`. For the `application/json` and `text/json` test, Media Type Object
 references are followed, and the keys stay automatic only when every reference resolves,
 all resolved objects lie in one document and their `itemSchema` values agree as their
@@ -56,7 +56,7 @@ all resolved objects lie in one document and their `itemSchema` values agree as 
 
 For any method, the key that `media` matches most specifically applies even when this
 kind cannot use its representation. Content is then refused, and no less specific key
-takes its place. So `"media": "application/jsonl"` against `{application/jsonl, */*}` is
+takes its place. So `"media": "text/csv; charset=iso-8859-1"` against that key and `*/*` is
 refused and is never sent under `*/*`. A sole malformed key works as in the 3.1 document.
 `media` supplies its type and selects that entry. Without `media`, a `patch`, `query` or
 `additionalMethod` target refuses content, and the binding of any other target is unusable.

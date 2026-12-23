@@ -91,6 +91,9 @@ OpenAPI 3.2 permits only an object under `deepObject`, so a single value or an a
 is no longer sent (OA32-031).
 When the description of one OpenAPI 3.2 login cannot be retrieved and context names no
 `security`, the caller is asked to choose among the logins that can still be used (OA32-033).
+Under OpenAPI 3.2, a request body or `content` parameter in JSON Lines, NDJSON, a JSON text
+sequence or an event stream is sent from one array of its items (OA32-041). `itemSchema` no
+longer refuses a request, so a JSON key that declares it counts in the choice of a media type.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

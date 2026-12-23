@@ -3043,12 +3043,12 @@
   },
   {
     "id": "Q32-031",
-    "case": "Request election excludes sequential media while Accept includes readable JSON Lines",
+    "case": "Two JSON keys need binding media, also where one declares itemSchema",
     "rules": [
       "OA32-021",
-      "OA32-026",
+      "OA32-041",
       "OA31-033",
-      "OA31-105"
+      "OA31-135"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -3124,48 +3124,23 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [
-        {
-          "method": "POST",
-          "targetUri": "https://api.example/items",
-          "headers": [
-            [
-              "Host",
-              "api.example"
-            ],
-            [
-              "User-Agent",
-              "Corpus/1"
-            ],
-            [
-              "Accept-Encoding",
-              "identity"
-            ],
-            [
-              "Accept",
-              "application/json, application/jsonl"
-            ],
-            [
-              "Content-Type",
-              "application/json"
-            ],
-            [
-              "Content-Length",
-              "7"
-            ]
-          ],
-          "bodyHex": "7b2261223a317d"
-        }
-      ]
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
     }
   },
   {
     "id": "Q32-032",
-    "case": "Explicit sequential media choice refuses before sending",
+    "case": "An array of records is sent as JSON Lines, and Accept includes readable JSON Lines",
     "rules": [
       "OA32-021",
-      "OA32-026",
-      "OA31-033"
+      "OA32-041",
+      "OA31-033",
+      "OA31-105"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -3242,13 +3217,39 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "excluded",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Accept",
+              "application/json, application/jsonl"
+            ],
+            [
+              "Content-Type",
+              "application/jsonl"
+            ],
+            [
+              "Content-Length",
+              "4"
+            ]
+          ],
+          "bodyHex": "310a320a"
+        }
+      ]
     }
   },
   {
@@ -4660,10 +4661,9 @@
   },
   {
     "id": "Q32-048",
-    "case": "An explicit item schema in a request needs a sequential value mapping",
+    "case": "itemSchema gives no framing for a media type the kind does not frame, whose body is Base64",
     "rules": [
-      "OA32-021",
-      "OA32-026",
+      "OA32-041",
       "OA31-033",
       "OA31-073"
     ],
@@ -4730,13 +4730,35 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "excluded",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/vnd.example.events"
+            ],
+            [
+              "Content-Length",
+              "2"
+            ]
+          ],
+          "bodyHex": "0102"
+        }
+      ]
     }
   },
   {
@@ -6684,10 +6706,10 @@
   },
   {
     "id": "Q32-069",
-    "case": "Automatic JSON matches the excluded concrete key over the wildcard",
+    "case": "Automatic JSON matches the concrete key over the wildcard, and its itemSchema changes nothing",
     "rules": [
       "OA32-021",
-      "OA32-026",
+      "OA32-041",
       "OA31-023",
       "OA31-033"
     ],
@@ -6755,21 +6777,43 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "excluded",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "1"
+            ]
+          ],
+          "bodyHex": "31"
+        }
+      ]
     }
   },
   {
     "id": "Q32-070",
-    "case": "Explicit JSON matches the excluded concrete key over the wildcard",
+    "case": "Explicit JSON matches the concrete key over the wildcard, and its itemSchema changes nothing",
     "rules": [
       "OA32-021",
-      "OA32-026",
+      "OA32-041",
       "OA31-023",
       "OA31-033"
     ],
@@ -6838,13 +6882,35 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "excluded",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/json"
+            ],
+            [
+              "Content-Length",
+              "1"
+            ]
+          ],
+          "bodyHex": "31"
+        }
+      ]
     }
   },
   {
@@ -11772,12 +11838,11 @@
   },
   {
     "id": "Q32-121",
-    "case": "An excluded suffix key wins for vendor JSON even when a broader type wildcard is usable",
+    "case": "A suffix key with itemSchema is the most specific key for vendor JSON, beside a broader type wildcard",
     "rules": [
       "OA32-021",
-      "OA32-026",
-      "OA31-033",
-      "OA31-135"
+      "OA32-041",
+      "OA31-033"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -11849,13 +11914,35 @@
     ],
     "context": {},
     "expected": {
-      "operationRequests": [],
-      "terminal": {
-        "outcome": "refused",
-        "code": "ERR_REFUSED",
-        "refusal": "excluded",
-        "valuesJson": []
-      }
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/vnd.corpus+json"
+            ],
+            [
+              "Content-Length",
+              "7"
+            ]
+          ],
+          "bodyHex": "7b2261223a317d"
+        }
+      ]
     }
   },
   {
@@ -18796,7 +18883,7 @@
   },
   {
     "id": "Q32-184",
-    "case": "A PATCH with JSON beside an excluded sequence key needs binding media",
+    "case": "A PATCH with JSON beside a sequence key needs binding media",
     "rules": [
       "OA32-021",
       "OA31-033",
@@ -19936,6 +20023,1348 @@
         "headers": [],
         "bodyHex": ""
       }
+    }
+  },
+  {
+    "id": "Q32-196",
+    "case": "NDJSON writes each record as compact JSON text ended by LF",
+    "rules": [
+      "OA32-041",
+      "OA31-073",
+      "OA31-063"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-ndjson": {
+                          "itemSchema": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[{\"b\":\"x\\ny\",\"a\":[1,null]},null,\"s\",[2]]}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/x-ndjson"
+            ],
+            [
+              "Content-Length",
+              "39"
+            ]
+          ],
+          "bodyHex": "7b2261223a5b312c6e756c6c5d2c2262223a22785c6e79227d0a6e756c6c0a2273220a5b325d0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-197",
+    "case": "A JSON text sequence starts each record with RS, also under a +json-seq subtype",
+    "rules": [
+      "OA32-041",
+      "OA31-073"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/geo+json-seq": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[{\"type\":\"Point\"},1]}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/geo+json-seq"
+            ],
+            [
+              "Content-Length",
+              "21"
+            ]
+          ],
+          "bodyHex": "1e7b2274797065223a22506f696e74227d0a1e310a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-198",
+    "case": "An empty array of records sends content of zero octets",
+    "rules": [
+      "OA32-041",
+      "OA31-073",
+      "OA31-055"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/jsonl": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[]}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/jsonl"
+            ],
+            [
+              "Content-Length",
+              "0"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-199",
+    "case": "One record that is not in an array cannot be sent as JSON Lines",
+    "rules": [
+      "OA32-041",
+      "OA31-073",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/jsonl": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"n\":1}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-200",
+    "case": "An event stream body writes each event's fields, one data line per line of data",
+    "rules": [
+      "OA32-041",
+      "OA31-073",
+      "OA32-038"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "text/event-stream": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[{\"data\":\"This data is formatted\\nacross two lines\",\"event\":\"addString\",\"retry\":5},{\"data\":\"\",\"id\":\"\"},{\"data\":\" x\"}]}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "text/event-stream"
+            ],
+            [
+              "Content-Length",
+              "102"
+            ]
+          ],
+          "bodyHex": "6576656e743a20616464537472696e670a646174613a2054686973206461746120697320666f726d61747465640a646174613a206163726f73732074776f206c696e65730a72657472793a20350a0a646174613a200a69643a200a0a646174613a2020780a0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-201",
+    "case": "An event without data cannot be sent, since no reader would dispatch it",
+    "rules": [
+      "OA32-041",
+      "OA31-073",
+      "OA32-037",
+      "OA32-038",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "text/event-stream": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[{\"event\":\"ping\"}]}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-202",
+    "case": "An event whose data holds a CR cannot be sent, since a reader would change it",
+    "rules": [
+      "OA32-041",
+      "OA31-073",
+      "OA32-037",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "text/event-stream": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[{\"data\":\"a\\rb\"}]}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-203",
+    "case": "A query parameter with JSON Lines content holds its records, each LF as it is",
+    "rules": [
+      "OA32-041",
+      "OA31-073",
+      "OA32-018",
+      "OA31-063",
+      "OA31-081"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "r",
+                        "in": "query",
+                        "content": {
+                          "application/jsonl": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"query\":{\"r\":[1,2]}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?r=1%0A2%0A",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-204",
+    "case": "A header cannot hold the line breaks of JSON Lines",
+    "rules": [
+      "OA32-041",
+      "OA31-073",
+      "OA31-063",
+      "OA31-071",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "X-R",
+                        "in": "header",
+                        "content": {
+                          "application/jsonl": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"header\":{\"X-R\":[1]}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-205",
+    "case": "An excluded charset key wins for its own type even beside a usable */*",
+    "rules": [
+      "OA32-021",
+      "OA32-026",
+      "OA31-033",
+      "OA31-074",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "text/csv; charset=iso-8859-1": {},
+                        "*/*": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "media": "text/csv; charset=iso-8859-1"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":\"a,b\"}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "excluded",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-206",
+    "case": "A non-ASCII event stream is UTF-8 without a label",
+    "rules": [
+      "OA32-041",
+      "OA31-073",
+      "OA31-074"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "text/event-stream": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[{\"data\":\"é\"}]}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "text/event-stream"
+            ],
+            [
+              "Content-Length",
+              "10"
+            ]
+          ],
+          "bodyHex": "646174613a20c3a90a0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-207",
+    "case": "A non-ASCII record cannot be sent under charset=us-ascii",
+    "rules": [
+      "OA32-041",
+      "OA31-073",
+      "OA31-074",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/jsonl; charset=us-ascii": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[\"é\"]}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-208",
+    "case": "Text whose format the kind does not frame is a string that already holds its framing",
+    "rules": [
+      "OA32-041",
+      "OA31-073"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "text/csv": {
+                          "itemSchema": {
+                            "type": "array"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":\"a,b\\n1,2\\n\"}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "text/csv"
+            ],
+            [
+              "Content-Length",
+              "8"
+            ]
+          ],
+          "bodyHex": "612c620a312c320a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-209",
+    "case": "An event with a negative retry cannot be sent, since a reader would ignore the field",
+    "rules": [
+      "OA32-041",
+      "OA31-073",
+      "OA32-037",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "text/event-stream": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[{\"data\":\"a\",\"retry\":-1}]}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-210",
+    "case": "A form member under JSON Lines sends one part per item of its array, each holding an array of records",
+    "rules": [
+      "OA32-041",
+      "OA31-073",
+      "OA32-019",
+      "OA31-082"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "encoding": {
+                            "log": {
+                              "contentType": "application/jsonl"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"log\":[[1,2],[3]]}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/form-data; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "224"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226c6f67220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e6c0d0a0d0a310a320a0d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226c6f67220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e6c0d0a0d0a330a0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
     }
   }
 ]

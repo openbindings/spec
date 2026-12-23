@@ -90,7 +90,8 @@ text differs.
 The two ordinary calls in the 3.1 overview use the same binding data, context and
 exchange with an OpenAPI 3.2 description. The new targets use `method: "query"` for
 `query` and `additionalMethod` for an exact key of `additionalOperations`. The
-`querystring` slot supplies the whole query as a form object or JSON value. The source's `location`
+`querystring` slot supplies the whole query as a form object or JSON value. A request body
+in a JSON sequence format or an event stream is one array of its items. The source's `location`
 still says where a document was obtained. A `$self` can give that document a different
 identity and reference base. Except for a final 2xx in a JSON sequence format or an
 event stream, the invocation still yields at most one value, after the complete final
@@ -407,6 +408,38 @@ excluded representation. A key fixing `text/event-stream` counts as excluded onl
 Response Object that covers no status from 200 to 299, as OA31-105 reads a `2XX` or
 `default` response. A range never makes an excluded representation readable.
 
+**OA32-041 [pin]** The value of request content in a sequence format is one array holding
+its items in order, as OAS §4.14.3.1 requires. These rows come before OA31-073's, compared
+as OA32-021 compares media essences, and apply wherever that table does, a `content`
+parameter included (OA31-063).
+
+| Media type | Each item | Written as |
+| --- | --- | --- |
+| `application/jsonl`, `application/x-ndjson` | Any JSON value | Its compact JSON text (OA31-063), then LF |
+| `application/json-seq`, or a subtype ending in `+json-seq` | Any JSON value | RS (U+001E), its compact JSON text, then LF (RFC 7464 §2.2) |
+| `text/event-stream` | An event object as OA32-038 defines it | The lines below, then a blank line |
+
+An event's lines are its `event`, `data`, `id` and `retry`, in that order. Each member
+present gives the member's name, a colon, a space, its value and LF, and `data` gives one
+such line for each piece between its LFs. `retry` is written in base-ten digits. An event
+that OA32-037 and OA32-038 would not read back as supplied cannot be sent: one without
+`data`, with another member, a value of another type or a negative `retry`, with a CR in any
+value, an LF in `event` or `id`, or U+0000 in `id`.
+
+These formats are UTF-8 and need no label to say so. OA31-074 governs only a `charset` the
+media type declares. In a form or a query, OA32-018 keeps each LF as it is. An empty array
+gives content of zero octets. A value that is not an array cannot be sent. JSON Lines makes
+the last LF optional and NDJSON requires it, so both end with one. The losing reading sends
+one record per input value, which OA31-037's single input value cannot carry.
+
+`itemSchema`, like `schema`, changes nothing about how a value is written (OA31-056). It
+gives no framing for a media type outside these rows. OA31-073 then applies as it stands,
+and a string for a text type, or Base64 for another type, holds content already framed.
+
+For example, the body `[{"n":1},null]` under `application/jsonl` sends the lines `{"n":1}`
+and `null`. The body `[{"event":"add","data":"a\nb"}]` under `text/event-stream` sends the
+lines `event: add`, `data: a` and `data: b`, then a blank line.
+
 ### 4.5 Security, Paths and servers
 
 **OA32-022 [pin]** Resolve each Security Requirement key first by exact name in
@@ -494,7 +527,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 
 | Excluded | Applied by | Reopened by |
 | --- | --- | --- |
-| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content of a final 2xx, with at most one value per dispatched event. Non-2xx event-stream content, and reconnection or resumption of any stream (OA32-040), stay excluded. Request, parameter and header content in those formats stays excluded. OA32-030 admits a nested mixed part in a named form. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA32-035, OA32-039, OA32-040, OA31-063, OA31-073 and OA31-121 | For mixed multipart bodies in responses, define framing and the correspondence of parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. For non-2xx event streams, a correspondence of their events to the one value `failure` reads. For reconnection, a resumption contract saying which request is sent, what it carries and how resumed values relate to the invocation's input and outcome. For sequential request content, a demonstrated need together with a correspondence of input values to records, which OA31-037's single input value cannot carry. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 describes `itemSchema`. |
+| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-041 admits request and parameter content in all of these but `multipart/mixed`. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content of a final 2xx, with at most one value per dispatched event. Non-2xx event-stream content, and reconnection or resumption of any stream (OA32-040), stay excluded. OA32-030 admits a nested mixed part in a named form. | OA32-021, OA32-035, OA32-039, OA32-040, OA31-063, OA31-073 and OA31-121 | For mixed multipart bodies in responses, define framing and the correspondence of parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. For non-2xx event streams, a correspondence of their events to the one value `failure` reads. For reconnection, a resumption contract saying which request is sent, what it carries and how resumed values relate to the invocation's input and outcome. |
 | Top-level multipart requests other than named `multipart/form-data`, including positional form-data (an array value, an array-only schema or positional Encoding). | OA32-021 and OA31-073 | Admit positional input arrays and choose how callers select or decline each part's media and headers. OAS §4.14.5.2 already supplies part order and identity. |
 | Tunnels (`CONNECT`) and protocol switching. | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
 | Nested Encoding beyond OA32-030, including other first-level formats and all additional levels. | OA32-019 and OA32-030 | Defined nested multipart and positional carriage for the remaining required first-level formats (OAS §4.15.2). Deeper nesting is optional. |
@@ -719,10 +752,10 @@ Separately, OA31-041's construction without an input value is unchanged. An abse
 `input` gives `{}`, a member map supplies only its constant slots, and a string sees `$`
 undefined, an undefined result giving `{}`. OA31-037's request limits are unchanged too.
 There is at most one input value, a second one is refused before sending, the request is
-formed once input closes, and request content is written whole from that value. No
-request, parameter or header carries sequential media or uses `itemSchema` (OA32-026).
-No input value streams into request content, and this kind defines no upload of several
-values.
+formed once input closes, and request content is written whole from that value, all
+records of a sequence included (OA32-041). No input value streams into request content,
+and this kind defines no upload of several values. Records that arise only while the
+request is being sent are therefore outside it.
 
 Where the host's HTTP stack supports it, the request and the response have independent
 lifetimes. The response, and with it OA32-034's values, can begin before the request
@@ -924,7 +957,7 @@ a convention of OpenBindings or of the kind.
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
 | OA32-024 | pin | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
 | OA32-025 | convention | §4.6 | Changes OA31-090 and OA31-130. Applies OA31-023 and OA31-088. |
-| OA32-026 | exclusion | §§4.9.1, 4.12.7, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039, OA32-040, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
+| OA32-026 | exclusion | §§4.9.1, 4.12.7, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039 to OA32-041, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
 | OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024 and OA31-027. |
 | OA32-028 | pin | §4.17.1 | Changes OA31-023 and OA31-105. Applies OA31-118 and OA31-121. |
 | OA32-029 | incorporated | §4.14.5.1 and §4.15.4 | Applies OA31-023, OA31-073 and OA31-078 without a required schema |
@@ -933,12 +966,13 @@ a convention of OpenBindings or of the kind.
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
 | OA32-033 | convention | §4.30 and §6.3 | Changes OA31-023, OA31-097, OA31-098, OA31-100, OA31-124, OA31-125 and OA31-130. Applies OA31-055, OA31-127, OA31-128 and OA31-135. |
 | OA32-034 | convention | §4.14.3.1 and §4.14.3.1.1 | Changes OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx responses. Applies OA31-038, OA31-039, OA31-046, OA31-052, OA31-112, OA31-118 to OA31-122, OA31-133 and OA31-134. |
-| OA32-035 | convention | | Applies OA31-037, OA31-041 to OA31-044, OA31-112 and OA32-026 |
+| OA32-035 | convention | | Applies OA31-037, OA31-041 to OA31-044, OA31-112 and OA32-041 |
 | OA32-036 | convention | §§4.14.1, 4.14.3.1 and 4.14.3.1.1 | Applies OA31-118 |
 | OA32-037 | incorporated | §4.14.4, with the HTML and Encoding Standards | Changes OA31-121 for this media. Applies OA31-118 to OA31-120. |
 | OA32-038 | pin | §4.14.4, §4.14.1 | Applies OA31-118 and OA31-122 |
 | OA32-039 | convention | §§4.14.3.1 and 4.14.3.1.1 | Changes OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx event streams, as OA32-034. Applies OA32-034 to OA32-036, OA31-046, OA31-052, OA31-119 and OA31-120. |
 | OA32-040 | limit | | Extends OA31-133. Applies OA31-037 to OA31-039 and OA32-034. |
+| OA32-041 | pin | §§4.14.1, 4.14.3.1, 4.14.4 and 4.14.6.2 | Changes OA31-063 and OA31-073. Applies OA31-037, OA31-056, OA31-074, OA32-018, OA32-019, OA32-037 and OA32-038. |
 
 ## 14. Realization through the project's interfaces (informative)
 
@@ -968,6 +1002,9 @@ OA32-038 as the item. An `itemSchema` there describes the event object, not the 
 singleton array. Pull discloses that `data` arrives as a string even where the
 declaration gives it a `contentMediaType` or `contentSchema`, and that `id` and `retry`
 drive no reconnection (OA32-040).
+
+For a request body in a sequence format, pull describes an array whose items are what
+`itemSchema` and the `items` of `schema` describe (OA32-041).
 
 In the binding invoker's realization, OA32-034's values are output values delivered
 in record order, and OA32-039's in dispatch order. A later `openbindings.openapi.response` error,
