@@ -290,12 +290,20 @@ restriction of YAML tags to the JSON types and its reading of a key written `200
 `"200"` rest here on OAS 2.0's description of a document as a JSON object that YAML may
 also represent (§6.1), since OAS 2.0 has no rule of its own on tags or quoted keys.
 
-**OA20-010 [pin]** OAS 2.0 requires `paths` (§6.4.1.1) and an Operation Object's
-`responses` (§6.4.7.1). A document without `paths` still passes the load gates (OA31-012)
-and has no targets, and so does one whose Paths Object is empty, as "The Paths may be
-empty, due to ACL constraints" (§6.4.5). An Operation Object without `responses` lacks a
-required field, so its target is unusable (OA31-023). The losing reading sends its request
-as though the description had declared its responses.
+**OA20-010 [convention]** OAS 2.0 requires `paths` (§6.4.1.1), an Operation Object's
+`responses` (§6.4.7.1) and "at least one response code" in it (§6.4.11). A document without
+`paths` still passes the load gates (OA31-012) and has no targets, and so does one whose
+Paths Object is empty, as "The Paths may be empty, due to ACL constraints" (§6.4.5).
+
+An Operation Object stays callable when its `responses` is absent, is empty, or has no key
+that declares a response (OA20-040), as when `2XX` is its only one. The 3.0 kind decides the
+same (OA30-009). This departs from OA31-023, under which a missing required field makes the
+target unusable. The missing field describes only replies, and the request needs nothing
+from it. A reply is then read as one whose status the description does not mention
+(OA31-118, OA31-119). The evidence is swagger-js 3.28.0, which builds an OAS 2.0 request
+without reading `responses`, and Swagger Codegen 2.4.43, whose generator passes over an
+absent or empty one. A `responses` that is not an object is malformed (OA31-023). The losing reading
+refuses a request the description states in full.
 
 **OA20-011 [incorporated]** In place of OA31-019, every reference is a Reference Object, a
 Schema Object's `$ref` or a Path Item's `$ref` (OAS §6.4.6.1, §6.4.17, §6.4.18). A JSON
@@ -992,7 +1000,7 @@ OA20-007 on are the differences.
 | OA20-007 | convention | §6.4.1.1 | Changes OA31-010 |
 | OA20-008 | pin | | Changes OA31-011 |
 | OA20-009 | pin | §6.1, §6.4.1.1 | Changes OA31-012 and replaces OA31-013 |
-| OA20-010 | pin | §6.4.1.1, §6.4.5, §6.4.7.1 | Applies OA31-012 and OA31-023 |
+| OA20-010 | convention | §6.4.1.1, §6.4.5, §6.4.7.1, §6.4.11 | Applies OA31-012 and changes OA31-023 |
 | OA20-011 | incorporated | §6.4.6.1, §6.4.17, §6.4.18 | Replaces OA31-019 and grounds OA31-020 |
 | OA20-012 | pin | §6.4.17 | Grounds OA20-011 |
 | OA20-013 | pin | §6.4.1.1 | Changes OA31-022 |
