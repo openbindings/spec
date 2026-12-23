@@ -30,10 +30,9 @@ sits beside the document.
 - Name the operation by `path`, the Paths key exactly as written, and `method`.
 - Map input into `path`, `query`, `header`, `formData` and `body`. A `body` slot or a
   `formData` slot can be `"*"`, which takes the members no other slot names.
-- Add `media` when `consumes` leaves a body's type open, such as JSON beside XML,
-  `application/*`, or two form types. An object body needs none under `application/json`,
-  under `application/json` beside `text/json`, when no `consumes` applies, or for a `post`
-  or `put` under `*/*`.
+- Leave `media` out for an ordinary JSON body, also when `consumes` lists XML too, says
+  `*/*` or is missing. Add it for a string or binary body that could go as plain text or
+  octets, for two JSON types, and for two form types.
 - For `patch`, add `media` unless `consumes` leaves one format.
 - Add `partMedia` to name an uploaded file's media type, such as
   `{"photo": "image/png"}`. Without it a file goes as `application/octet-stream`.
@@ -51,7 +50,7 @@ sits beside the document.
 | --- | --- |
 | OA20-024, empty values | OAS 2.0 defaults `allowEmptyValue` to false |
 | OA20-025, separators in items | `collectionFormat` has no escape |
-| OA20-027, JSON beside other types | One `consumes` list often serves a whole document and gives an entry no schema of its own, so it does not say what one body holds |
+| OA20-048, string and binary bodies | One `schema` serves every `consumes` entry, so a string can be the text itself or a JSON string |
 | OA20-029, forms | OAS 2.0 describes form fields as parameters and sends them by HTML 4.01 |
 | OA20-031, OA20-032, OA20-038, header parameters | OAS 2.0 has no sentence ignoring `Content-Type`, `Accept` and `Authorization` parameters |
 | OA20-033 to OA20-035, destination | `host`, `basePath` and `schemes`, whose defaults come from the document's own location |
@@ -73,8 +72,9 @@ The earlier candidate was written for a 0.2.0 draft whose sources and bindings c
 | A file part named after its parameter | A file part named `blob` (OA20-029) |
 | `https` preferred among declared schemes | Context elects a server (OA20-034) |
 | The first alternative, in order, whose credentials context held | Context elects when several are satisfied (OA31-100) |
-| A string or `format: binary` body sent as JSON when no `consumes` applied | It needs `media` (OA20-027) |
-| `text/json` read as text outside `PATCH` | JSON in every body and response, and `application/json` is sent when both are listed (OA20-027, OA31-073, OA31-121) |
+| JSON beside other types, `application/*`, or `*/*` outside `post` and `put` needed `media` | JSON is sent, unless the body is a string or binary (OA20-048) |
+| A string or `format: binary` body sent as JSON when no `consumes` applied | It needs `media` (OA20-048) |
+| `text/json` read as text outside `PATCH` | JSON in every body and response, and `application/json` is sent when both are listed (OA20-048, OA31-073, OA31-121) |
 | Text responses decoded as a number or boolean when the schema said so | Text is a string, which `output` can convert (OA31-121, OA20-047) |
 | File responses read by their `Content-Type` | Octets in Base64 (OA20-042) |
 | An operation requiring a `Content-Type` header parameter refused | The field the kind writes satisfies it (OA20-031) |
@@ -90,12 +90,11 @@ no `consumes` applies, `PATCH` media, `allowEmptyValue` and `readOnly` with disc
 
 The candidate gives each of these a definite answer. The project has not settled them.
 
-1. **JSON beside other types.** OA20-027 asks for `media` where OA31-033 sends the one JSON
-   type a list or a range offers. Taking OA31-033 whole would also cover a `delete` body
-   under `*/*`.
+1. **JSON beside other types.** OA20-048 sends the one JSON type, as OA31-033 does. The
+   alternative asks for `media`.
 2. **File responses.** OA20-042 reads them as octets. The alternative reads them by their
    `Content-Type`, as OA31-118 does.
-3. **No `consumes`.** OA20-027 sends `application/json`, and OA20-029 a form type. The
+3. **No `consumes`.** OA20-048 sends `application/json`, and OA20-029 a form type. The
    alternative asks for `media`.
 4. **Several usable logins, or `http` beside `https`.** Context elects one (OA31-100,
    OA20-034). The alternatives take the first satisfied login in declaration order, and

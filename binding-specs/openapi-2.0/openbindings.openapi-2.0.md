@@ -252,12 +252,12 @@ carries the octets its canonical Base64 string encodes. Corpus vector Q20-002.
 
 For a first binding, `path` is the Paths key exactly as written and `method` its lowercase
 field. A request without content needs no `media`. A body needs `media` in these cases
-(OA20-027, OA20-028).
+(OA20-028, OA20-048).
 
-- The effective `consumes` lists several types, unless all are `application/json` or
-  `text/json`.
-- It includes a range, except that an ordinary `post` or `put` body under exactly `*/*`
-  goes as `application/json`.
+- The effective `consumes` lists several types and not exactly one JSON type, or only a
+  range other than `*/*` and `application/*`.
+- The body is declared as a string or as `format: binary`, and `consumes` also admits plain
+  text or octets.
 - The method is `patch` and the list does not leave one format.
 
 A form needs `media` when both form types are open and it holds no file (OA20-029).
@@ -476,7 +476,7 @@ dropped to avoid a choice.
 of the request". A body value that supplies a `readOnly` member, `null` included, cannot
 be sent, and the member is never removed to make the rest sendable. To find such members,
 walk the value with the schemas that apply at each position, starting with the `body`
-parameter's `schema` at the root.
+parameter's `schema` at the root. A value that is no object or array has no members to find.
 
 - A schema applies together with every schema it reaches through `$ref` and `allOf`. A
   `$ref` stands for its target alone (OA20-011).
@@ -622,29 +622,35 @@ under OA31-033 step 1, or be of a type open to that content when the effective c
 has no entry. Otherwise the binding is unusable when content is sent, as OA31-033 says, and
 nothing else is sent in its place.
 
-Without `media`, a `body` for any method but `patch` goes in these cases.
+**OA20-048 [convention]** Without `media`, a `body` for any method but `patch` takes its type
+from OA31-033 step 2, read over the entries OA20-027 leaves open to it, and is
+`application/json` when the effective consumes has no entry. So a sole concrete entry is the
+type, and JSON is sent when it is the one JSON type among several entries, or when the only
+entry is `*/*` or `application/*`.
 
-| Entries open to the body | Media type |
-| --- | --- |
-| One, and it is concrete | That entry |
-| Only `application/json` and `text/json` | The one OA31-033 step 2 elects |
-| None, as the effective consumes has no entry | `application/json` |
-| Exactly `*/*`, for `post` or `put` | `application/json` |
+Every choice but the sole concrete entry is a convention of this project, since OAS 2.0 says
+nothing about it. Its evidence is Swagger Codegen 2.4.43. For every method, its Java, C# and
+Python clients send the JSON entry beside others, and `application/json` when none is
+declared. Its Java and Python clients send `application/json` under `*/*`. A binding that
+means another declared type names it in `media`.
 
-In the last two rows OA31-033's exceptions apply to every method the row covers. When the
-body's `schema`, at its root and through `$ref` and `allOf`, declares `type: string` or
-`format: binary`, or holds a reference there that cannot be resolved, the content needs
-`media`. Text and raw octets are different content from the JSON that would carry them.
+The convention does not reach a body that another open entry would carry as it is. OAS 2.0
+gives all entries one `schema`, so `type: string` can describe the text itself as well as a
+JSON string. For every method, in place of step 2's exceptions for `post` and `put`, look at
+the body's `schema` at its root and through `$ref` and `allOf`. A declared `type` that
+excludes strings leaves the choice in place. Otherwise the content needs `media` in these
+cases.
 
-In every other case the content cannot be sent without `media`. That covers
-`application/json` beside `application/xml`, two `+json` types, `application/*`, `*/*`
-for another method, and a range beside another entry. Neither the order of the entries nor
-what an implementation can encode chooses.
+- A declared `type` of `string`, when an open entry admits a `text/*` type other than
+  `text/json`, or there is no entry.
+- `format: binary`, when an open entry admits a type that is not JSON, or there is no entry.
+- A reference there that cannot be resolved, which leaves the type unknown.
 
-The two JSON choices are conventions of this kind. OAS 2.0 names no default, and clients
-written for it send JSON there. The losing readings refuse an ordinary JSON body whose
-description omits `consumes`, or send JSON beside another serialization, where one list
-often serves a whole document and does not say what one body holds.
+In every other case the content cannot be sent without `media`. That covers two `+json`
+types, and XML beside plain text. Neither the order of the entries nor what an
+implementation can encode chooses. The losing readings refuse an ordinary JSON body whose
+description omits `consumes` or lists XML too, or send a text file's content inside JSON
+quotes.
 
 **OA20-028 [pin]** The media type of a `patch` body names the patch document's format and so
 the edit applied. Without `media`, OA31-033 step 3 decides over the entries OA20-027
@@ -652,7 +658,7 @@ leaves open to the body. Its comparison of schemas always holds, since the entri
 one. So a sole concrete entry is the type, and `application/json` is chosen beside a
 `text/json` alike in parameters. JSON Patch beside JSON Merge Patch or `text/plain`, a
 range, and an effective consumes with no entry all need `media`. The losing reading
-applies OA20-027's table, which picks an edit the description never names.
+applies OA20-048, which picks an edit the description never names.
 
 **OA20-029 [pin]** OAS §6.4.9 sends `formData` parameters only as
 `application/x-www-form-urlencoded` or `multipart/form-data`, by HTML 4.01 §17.13.4. These
@@ -881,7 +887,7 @@ afresh from its own input value (OA31-125, OA31-131).
 names them are free. For each binding it writes, it makes the claims of OpenBindings §5.3,
 which hold only as this document gives the binding's behavior. A schema it writes is its
 inference and validates nothing here (OA31-056). It writes no `media` for a choice the
-description leaves open or that OA20-027 makes by convention, and on refresh it keeps a
+description leaves open or that OA20-048 makes by convention, and on refresh it keeps a
 `media` the author recorded. Every Operation Object under Paths stays a target
 (OA20-015), and a binding without `media` stays valid and sends requests without content.
 
@@ -926,7 +932,7 @@ OA31-132's rows for webhooks and callbacks, for `http` schemes, for form members
   is never formed from a value. An empty value goes as `name=` or an empty field, and only for a
   parameter declaring `allowEmptyValue: true` (OA20-024).
 - Where the media type stays open, content goes only once the binding's `media` names one
-  (OA20-027 to OA20-029).
+  (OA20-027 to OA20-029, OA20-048).
 
 ### 4.12 Where the two texts agree (informative)
 
@@ -986,6 +992,7 @@ OA20-007 on are the differences.
 | OA20-025 | pin | §6.4.9, §6.4.10 | Replaces OA31-067 |
 | OA20-026 | pin | | Applies OA31-064, OA31-068, OA31-069 and OA31-071 |
 | OA20-027 | pin | §6.4.1.1, §6.4.7.1, §6.4.9 | Changes OA31-023, OA31-033, OA31-035 and OA31-036 |
+| OA20-048 | convention | §6.4.7.1, §6.4.9 | Changes OA31-033 |
 | OA20-028 | pin | | Applies OA31-033 |
 | OA20-029 | pin | §6.4.9 | Replaces OA31-076 to OA31-085 except where it applies them |
 | OA20-030 | exclusion | §6.4.9 | Changes OA31-073 |
