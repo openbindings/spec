@@ -90,7 +90,7 @@ text differs.
 The two ordinary calls in the 3.1 overview use the same binding data, context and
 exchange with an OpenAPI 3.2 description. The new targets use `method: "query"` for
 `query` and `additionalMethod` for an exact key of `additionalOperations`. The
-`querystring` slot supplies the whole query as a form object or JSON value. A request body
+`querystring` slot supplies the whole query as one value, a form object or the value of its media type. A request body
 in a JSON sequence format or an event stream is one array of its items. The source's `location`
 still says where a document was obtained. A `$self` can give that document a different
 identity and reference base. Except for a final 2xx in a JSON sequence format or an
@@ -198,25 +198,36 @@ first 401 can require context if the no-earlier-processing condition holds.
 **OA32-014 [pin]** A `querystring` parameter adds a `querystring` location to
 OA31-024's input-map schema and OA31-053 to OA31-055. Its value there is an object
 keyed by the declared parameter name, as for `query`. It admits only a `content` map
-with one concrete form-urlencoded or JSON entry (OA31-073), and no `schema` or style
-fields. More than one effective `querystring`, or one alongside any effective
-`query`, makes the target unusable (OA31-023). An Operation Object can override the
-same parameter at Path Item level under OA31-029.
+with one entry, and no `schema` or style fields. A key `*/*` or `text/*` without parameters
+is read as `text/plain`, and any other range is malformed, as in OA31-063. More than one
+effective `querystring`, or one alongside any effective `query`, makes the target unusable
+(OA31-023). An Operation Object can override the same parameter at Path Item level under
+OA31-029.
 
-For a JSON media type, write the supplied parameter value as compact JSON
-under OA31-062 and OA31-063. Append `?` and that text percent-encoded once
+For a media type other than `application/x-www-form-urlencoded`, write the supplied
+parameter value under OA31-062 and OA31-063, JSON as compact text and text as its own
+characters. `application/jsonpath` is text here, as OAS §4.12.8 shows. A `multipart/*`
+value cannot be sent, since a query has no field to name its boundary.
+Append `?` and that content percent-encoded once
 under OA31-064. Keep only RFC 3986 unreserved characters as written.
-Include no parameter name, equals sign or other pair. This covers every JSON
-value, including null. For example, `{"a":1}` gives `?%7B%22a%22%3A1%7D`
-(OAS §4.12.8). An absent optional parameter contributes nothing. A missing
-required value cannot be sent. A JSON value cannot be sent with a Paths key
+Include no parameter name, equals sign or other pair. This covers every value the media
+type admits, including JSON null and the empty string, which gives `?` alone. For example,
+`{"a":1}` gives `?%7B%22a%22%3A1%7D` and the text `a[0]=b` gives `?a%5B0%5D%3Db`.
+OAS §4.12.4 and Appendix E.4 have a value percent-encoded for its place in a URL when its
+media type does not do so itself, and §4.12.8 encodes a JSONPath's `$`, `[`, `:` and `]`. The
+losing reading sends the delimiters of a plain-text query as written, but a delimiter and the
+same character in data look alike in the text. The cost is that a server that parses its
+query as a form sees one name and no pairs in `a%5B0%5D%3Db%26c%3Dd`, sent for the text
+`a[0]=b&c=d`. Form content with the members `a[0]` and `c` sends both pairs.
+An absent optional parameter contributes nothing. A missing
+required value cannot be sent. A value of these types cannot be sent with a Paths key
 that supplies a query or with an elected query credential, since appending
-a pair changes the single JSON text. For that invocation, an alternative
+a pair changes the single value. For that invocation, an alternative
 requiring a query API key is unusable under OA31-098, OA31-100 and OA31-130,
 including when offering alternatives after a 401. A JSON object member
 does not supply a query API key. An explicit election of an unusable
 alternative goes to OA31-100 step 5. Do not silently elect another.
-An absent optional JSON parameter leaves any independent query or
+An absent optional parameter of these types leaves any independent query or
 credential in place.
 
 For `application/x-www-form-urlencoded`, the supplied parameter value is a
@@ -535,7 +546,6 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | Sending modeled `application/linkset` outside a request body or header parameter | OA32-032, OA31-063 | Placement-specific encodings of the RFC 9264 representation |
 | Optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
-| `querystring` media other than form-urlencoded or JSON. | OA32-014 | A whole-query serialization for the additional media type, including delimiter handling |
 | Credential acquisition through `oauth2MetadataUrl` or the device authorization flow. An already supplied token can still be sent. | OA31-101, OA31-103 and OA31-128 | A separate flow and caller consent contract |
 | Interpretation of XML through `nodeType` and related XML modeling, and schema selection through Discriminator `defaultMapping`. | OA31-056, OA31-073, OA31-121 and OA32-020 | An XML value mapping, or an admitted use that requires discriminator-based schema selection, respectively |
 
@@ -945,7 +955,7 @@ a convention of OpenBindings or of the kind.
 | OA32-011 | incorporated | §4.5.1 and §4.5.2 | Changes OA31-090. Applies OA31-094 and OA31-095. |
 | OA32-012 | pin | §4.9.1, §4.10.1 | Changes OA31-024, OA31-026 and OA31-055. Applies OA31-038, OA31-113, OA31-114 and OA31-124. |
 | OA32-013 | pin | §4.9.1 | Changes OA31-024 to OA31-026, OA31-028, OA31-038 and OA31-124. Applies OA31-023 and OA31-039. |
-| OA32-014 | pin | §4.12.1, §4.12.2.2, §4.12.2.3, §4.12.8, §4.15.3 | Changes OA31-024, OA31-029, OA31-053 to OA31-055, OA31-063, OA31-069, OA31-091, OA31-098, OA31-100 and OA31-130 |
+| OA32-014 | pin | §4.12.1, §4.12.2.2, §4.12.2.3, §4.12.4, §4.12.7, §4.12.8, §4.15.3, Appendix E.4 | Changes OA31-024, OA31-029, OA31-053 to OA31-055, OA31-063, OA31-069, OA31-091, OA31-098, OA31-100 and OA31-130 |
 | OA32-015 | pin | §4.12.2.2, §4.12.3, §4.12.6, Appendix D.1 | Changes OA31-058 and OA31-072. Applies OA31-061 and OA31-062. |
 | OA32-016 | pin | §4.12.2.2, §4.12.4, Appendix D.1 | Changes OA31-064 and OA31-065. Applies OA31-067, OA31-068, OA31-091 and OA31-093. |
 | OA32-017 | incorporated | §4.7.1, §4.12.2.3, §4.13.1, §4.17.1, §4.21.1.3, §4.23 | Applies OA31-019, OA31-023, OA31-033, OA31-063, OA31-118 and OA31-121 |
@@ -957,7 +967,7 @@ a convention of OpenBindings or of the kind.
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
 | OA32-024 | pin | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
 | OA32-025 | convention | §4.6 | Changes OA31-090 and OA31-130. Applies OA31-023 and OA31-088. |
-| OA32-026 | exclusion | §§4.9.1, 4.12.7, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039 to OA32-041, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
+| OA32-026 | exclusion | §§4.9.1, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.25 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039 to OA32-041, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
 | OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024 and OA31-027. |
 | OA32-028 | pin | §4.17.1 | Changes OA31-023 and OA31-105. Applies OA31-118 and OA31-121. |
 | OA32-029 | incorporated | §4.14.5.1 and §4.15.4 | Applies OA31-023, OA31-073 and OA31-078 without a required schema |

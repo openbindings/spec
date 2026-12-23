@@ -94,6 +94,8 @@ When the description of one OpenAPI 3.2 login cannot be retrieved and context na
 Under OpenAPI 3.2, a request body or `content` parameter in JSON Lines, NDJSON, a JSON text
 sequence or an event stream is sent from one array of its items (OA32-041). `itemSchema` no
 longer refuses a request, so a JSON key that declares it counts in the choice of a media type.
+A whole query (`in: querystring`) can use any media type but `multipart/*` (OA32-014). Text
+and JSONPath are sent as their own characters, all percent-encoded once.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
