@@ -19,7 +19,7 @@ that changes a request, a value, an outcome or the context. A source carries `ki
 | 4. Composition and bases | OA20-008, OA20-011 to OA20-013, with OA31-011 and OA31-020 |
 | 5. Target and binding data | OA20-014, OA20-015, with OA31-026 to OA31-031 |
 | 6. Interaction, cardinality and lifecycle | OA31-037 to OA31-040, with OA20-044 |
-| 7. Value correspondence, success, failure and runtime choices | OA20-016 to OA20-043 and OA20-046 to OA20-048, with the 3.1 document's §8 to §12 |
+| 7. Value correspondence, success, failure and runtime choices | OA20-016 to OA20-043 and OA20-046 to OA20-049, with the 3.1 document's §8 to §12 |
 
 §5 of the candidate lists every rule with its label, the OAS 2.0 sections it rests on and
 the incorporated rules it changes. The informative [delta corpus](conformance/README.md)
@@ -43,8 +43,9 @@ sits beside the document.
   turns an ASCII file into text, but not one with other characters (OA20-042).
 - `failure` lists exact codes such as `"404"`, or is an expression. There are no ranges.
 - `responseRecords: true` reads a reply of JSON lines or events one value at a time.
-- Context elects a server when `schemes` lists several, and a login when several are
-  usable, also when it holds the credential of only one.
+- `https` is used when `schemes` lists it. Context can name the `http` server instead.
+- Context elects a login when several are usable, also when it holds the credential of
+  only one.
 
 ## Why it differs from 3.x
 
@@ -56,6 +57,7 @@ sits beside the document.
 | OA20-029, forms | OAS 2.0 describes form fields as parameters and sends them by HTML 4.01 |
 | OA20-031, OA20-032, OA20-038, header parameters | OAS 2.0 has no sentence ignoring `Content-Type`, `Accept` and `Authorization` parameters |
 | OA20-033 to OA20-035, destination | `host`, `basePath` and `schemes`, whose defaults come from the document's own location |
+| OA20-049, `https` first | One operation's servers share a host and differ only in scheme, where 3.x servers can be different services |
 | OA20-040, `failure` | OAS 2.0 has no status ranges |
 | OA20-042, file responses | Only OAS 2.0 declares a response to be a file |
 | OA20-043, empty replies | OAS 2.0 says that a response without `schema` returns no content |
@@ -81,7 +83,6 @@ The earlier candidate was written for a 0.2.0 draft whose sources and bindings c
 | Header values in UTF-8 | Only visible ASCII, space and tab (OA31-071) |
 | Any content coding a `Content-Encoding` header parameter named | `gzip` and `identity` (OA31-104) |
 | An operation requiring a `Content-Type` header parameter refused | The field the kind writes satisfies it (OA20-031) |
-| `https` preferred among declared schemes | Context elects a server (OA20-034) |
 | The first alternative, in order, whose credentials context held | Context elects when several usable ones need credentials (OA31-100) |
 | Redirects followed with credentials withheld from other origins | Header parameters are withheld too, and `https` never goes to `http` (OA31-113 to OA31-115) |
 | A response read only as `produces` and a schema declared it, unless JSON | Read by its own `Content-Type`, whatever is declared (OA31-118) |
@@ -97,7 +98,7 @@ The earlier candidate was written for a 0.2.0 draft whose sources and bindings c
 | Path Item `$ref` conflicts confined to the conflicting operation | OA31-028 |
 
 Unchanged from the earlier text: `application/json` as the type of an ordinary body when
-no `consumes` applies, `PATCH` media, `allowEmptyValue`, `readOnly` with discriminators, and
+no `consumes` applies, `https` where `schemes` declares it, `PATCH` media, `allowEmptyValue`, `readOnly` with discriminators, and
 `type: file` replies as Base64 whatever their `Content-Type`.
 
 ## The 3.1 revision this text names
@@ -108,14 +109,7 @@ any change the 3.1 text still takes must be read against the rules here.
 
 ## Open choices
 
-The candidate gives each of these a definite answer. The project has not settled them.
-
-1. **`http` beside `https`.** Context elects one (OA20-034). The alternative uses `https`
-   unless context names the other.
-2. **An expression that finds nothing.** `input` then gives an empty native request, and
-   `output` a success without a value (OA31-041, OA31-045). The alternative fails the
-   invocation.
-3. **JSON beside other types.** OA20-048 sends the one JSON type, as OA31-033 does. The
-   alternative asks for `media`.
-4. **Cases without a reason for leaving them out.** OA20-046 names three that wait for the
+1. **Several usable logins.** Context elects one (OA31-100). The project has not settled
+   when a held login may be used without asking, for any OpenAPI kind.
+2. **Cases without a reason for leaving them out.** OA20-046 names three that wait for the
    3.1 document.

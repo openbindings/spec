@@ -262,8 +262,9 @@ field. A request without content needs no `media`. A body needs `media` in these
 - The method is `patch` and the list does not leave one format.
 
 A form needs `media` when both form types are open and it holds no file (OA20-029).
-Context needs `server` when the effective schemes give several servers, as
-`["http", "https"]` does, and `server.baseUrl` when no scheme or host can be determined.
+With `"schemes": ["http", "https"]` the request goes over `https`, unless context `server`
+names the other (OA20-049). Context needs `server.baseUrl` when no scheme or host can be
+determined.
 
 ## 4. Differences
 
@@ -785,14 +786,29 @@ operation's own declaration rules out.
 **OA20-034 [pin]** In OA31-126 a `server.url` names an effective server by the URL OA20-033
 writes for it, compared exactly. OAS 2.0 servers have no variables, so a
 `server.variables` member naming one cannot be sent (OA31-089). OA31-088 and OA31-089
-otherwise hold, and with several effective servers, as `schemes: ["http", "https"]` gives,
-context must elect one. In OA31-130 the case of a relative server URL reads as the case
+otherwise hold, and OA20-049 elects among several effective servers when context names
+none. In OA31-130 the case of a relative server URL reads as the case
 where OA20-033 gives no effective server, or gives one whose scheme or host comes from a
 retrieval URI whose scheme is not `http` or `https`, and a context that proceeds holds
 `server.baseUrl`. OA31-092 does not apply, since OAS 2.0 states no rule matching concrete
-paths before templated ones, and OA31-133's limit for such paths reaches every key. The
-losing reading for several schemes prefers `https`, which elects a destination the
-description leaves open.
+paths before templated ones, and OA31-133's limit for such paths reaches every key.
+
+**OA20-049 [convention]** When context names no server, the effective server whose scheme is
+`https` is elected, and where there is none, the one whose scheme is `http`. This takes the
+place of OA31-130's first case for an absent `server`. A context `server.url` still names
+either, and one that names no effective server still needs another choice.
+
+OAS 2.0 does not say which declared scheme to use (§6.4.1.1, §6.4.7.1). The servers of one
+operation have the same host and base path (OA20-033) and differ only in how the request
+travels. `https` is the safer form of the same host, since it encrypts the request and
+checks who answers. So the choice has a safe answer, and no author or caller is asked for
+it. The order of `schemes` plays no part. To use `http` where both are declared, context
+names it, as in `{"server": {"url": "http://api.example/v1"}}`.
+
+The election does not relax the rules on where a request may go. A server that OA20-035
+allows only when context names it still needs context, and `http` is never used in its
+place. The losing readings ask at every such call, or take the scheme listed first, which
+can send a request unencrypted to a host that offers `https`.
 
 **OA20-035 [pin]** A scheme or host OA20-033 takes from the retrieval URI comes from a
 retrieval base in OA31-094's sense. With `location` alone, a server so formed is the
@@ -1033,6 +1049,7 @@ OA20-007 on are the differences.
 | OA20-032 | pin | §6.4.9 | Changes OA31-104 and OA31-105 |
 | OA20-033 | pin | §6.4.1.1, §6.4.7.1 | Replaces OA31-086, OA31-087 and OA31-090 |
 | OA20-034 | pin | | Changes OA31-088, OA31-089, OA31-126 and OA31-130, and displaces OA31-092 |
+| OA20-049 | convention | §6.4.1.1, §6.4.7.1 | Changes OA31-088 and OA31-130 |
 | OA20-035 | pin | §6.4.1.1 | Applies OA31-094 and OA31-095 |
 | OA20-036 | incorporated | §6.4.7.1, §6.4.26 | Grounds OA31-096 |
 | OA20-037 | pin | §6.4.24, §6.4.26 | Changes OA31-098 and OA31-101 |

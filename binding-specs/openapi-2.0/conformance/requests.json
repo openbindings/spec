@@ -13686,11 +13686,10 @@
  },
  {
   "id": "Q20-141",
-  "case": "Two schemes give two servers, and context elects one",
+  "case": "https is used without asking when both schemes are declared, http listed first",
   "rules": [
    "OA20-033",
-   "OA20-034",
-   "OA31-130"
+   "OA20-049"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13748,29 +13747,36 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "contextRequired",
-    "code": "CONTEXT_REQUIRED",
-    "valuesJson": [],
-    "requires": {
-     "server": {
-      "declaredUrls": [
-       "http://api.example",
-       "https://api.example"
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
       ],
-      "allowBaseUrl": true
-     }
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
     }
-   }
+   ]
   }
  },
  {
   "id": "Q20-142",
-  "case": "server.url elects a scheme",
+  "case": "server.url names the http server where both are declared",
   "rules": [
    "OA20-033",
-   "OA20-034"
+   "OA20-034",
+   "OA20-049"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13828,14 +13834,14 @@
   ],
   "context": {
    "server": {
-    "url": "https://api.example"
+    "url": "http://api.example"
    }
   },
   "expected": {
    "operationRequests": [
     {
      "method": "GET",
-     "targetUri": "https://api.example/items",
+     "targetUri": "http://api.example/items",
      "headers": [
       [
        "Host",
@@ -21625,6 +21631,249 @@
      "bodyHex": ""
     }
    ]
+  }
+ },
+ {
+  "id": "Q20-222",
+  "case": "http is used when it is the only scheme this kind can send to",
+  "rules": [
+   "OA20-033",
+   "OA20-049"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "wss",
+        "http"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "http://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q20-223",
+  "case": "A server.url naming no declared server is not replaced by https",
+  "rules": [
+   "OA20-034",
+   "OA20-049",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "http",
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "server": {
+    "url": "https://other.example"
+   }
+  },
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "contextRequired",
+    "code": "CONTEXT_REQUIRED",
+    "valuesJson": [],
+    "requires": {
+     "server": {
+      "declaredUrls": [
+       "http://api.example",
+       "https://api.example"
+      ],
+      "allowBaseUrl": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "Q20-224",
+  "case": "An https server at another origin than a fetched document's needs context, and http does not take its place",
+  "rules": [
+   "OA20-033",
+   "OA20-035",
+   "OA20-049",
+   "OA31-094",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "location": "http://docs.example/spec/entry.json"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "resources": {
+   "http://docs.example/spec/entry.json": {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b2273776167676572223a22322e30222c22696e666f223a7b227469746c65223a2246697874757265222c2276657273696f6e223a2231227d2c22736368656d6573223a5b2268747470222c226874747073225d2c227061746873223a7b222f6974656d73223a7b22676574223a7b22726573706f6e736573223a7b22323030223a7b226465736372697074696f6e223a224669787475726520726573706f6e7365227d7d7d7d7d7d"
+   }
+  },
+  "resourceReads": [
+   "http://docs.example/spec/entry.json"
+  ],
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "contextRequired",
+    "code": "CONTEXT_REQUIRED",
+    "valuesJson": [],
+    "requires": {
+     "server": {
+      "requireBaseUrl": true
+     }
+    }
+   }
   }
  }
 ]
