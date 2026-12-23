@@ -692,13 +692,20 @@ no form serialization, so binding data could only state one the description does
 support. An OAS 2.0 erratum defining one would reopen it. OA31-073's other rows apply to a
 body, and `multipart/*` other than `multipart/form-data` stays excluded.
 
-**OA20-031 [pin]** An effective header parameter named `Content-Type` (OA20-017) never
-chooses a media type. A value supplied for it cannot be sent, whatever supplies the value.
-A required one makes the target unusable, since the request's own field does not satisfy
-it, in place of OA31-104. When an optional one is absent, the `Content-Type` this kind
-writes must meet the constraints the parameter declares, such as an `enum`, and otherwise
-the content cannot be sent. The losing readings ignore the parameter, as OAS 3.x directs
-for its own editions, or let a header pick a patch format the binding does not record.
+**OA20-031 [pin]** OAS §6.4.9 lets a header parameter be named `Content-Type` (OA20-017).
+It never chooses a media type.
+
+- When content is sent, the `Content-Type` this kind writes satisfies the parameter, a
+  required one included, and must meet the constraints it declares, such as an `enum`. A
+  value supplied for it must name the same media type with the same parameters, leaving out
+  a multipart `boundary` and the `charset` of a JSON type. Otherwise the request cannot be
+  sent.
+- When no content is sent, a supplied value is sent as given, and a required parameter with
+  no value cannot be sent.
+
+This takes the place of OA31-104 for this field. The losing readings ignore the parameter,
+as OAS 3.x directs for its own editions, refuse an operation that requires it, which OAS
+2.0 permits, or let a header pick a patch format the binding does not record.
 
 **OA20-032 [pin]** A value supplied for an effective header parameter named `Accept`
 (OA20-017) is sent as the `Accept` field in place of the one OA20-041 writes, and a
@@ -917,7 +924,6 @@ OA31-132's rows for webhooks and callbacks, for `http` schemes, for form members
   parameter declaring `allowEmptyValue: true` (OA20-024).
 - Where the media type stays open, content goes only once the binding's `media` names one
   (OA20-027 to OA20-029).
-- A target with a required `Content-Type` header parameter cannot be used (OA20-031).
 
 ### 4.12 Where the two texts agree (informative)
 
