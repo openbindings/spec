@@ -19,7 +19,7 @@ that changes a request, a value, an outcome or the context. A source carries `ki
 | 4. Composition and bases | OA20-008, OA20-011 to OA20-013, with OA31-011 and OA31-020 |
 | 5. Target and binding data | OA20-014, OA20-015, with OA31-026 to OA31-031 |
 | 6. Interaction, cardinality and lifecycle | OA31-037 to OA31-040, with OA20-044 |
-| 7. Value correspondence, success, failure and runtime choices | OA20-016 to OA20-043, OA20-046 and OA20-047, with the 3.1 document's §8 to §12 |
+| 7. Value correspondence, success, failure and runtime choices | OA20-016 to OA20-043 and OA20-046 to OA20-048, with the 3.1 document's §8 to §12 |
 
 §5 of the candidate lists every rule with its label, the OAS 2.0 sections it rests on and
 the incorporated rules it changes. The informative [delta corpus](conformance/README.md)

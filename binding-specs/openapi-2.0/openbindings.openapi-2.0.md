@@ -23,9 +23,9 @@ has its own kind.
 
 **OA20-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `caec157dd66f` of this repository, the revision
+document here, as it stands at commit `12bfd748bcc2` of this repository, the revision
 whose bytes have SHA-256
-`ea3a43a9a17d3b7e2e541cfe45fccd3b5cce458c4636bb5528dc3919ae3a33a0`. Its rules OA31-003
+`79c8a4d11c2f93761ee886af0873c4fc37e88b7c04005fd6e2b1b4fdc656ef85`. Its rules OA31-003
 to OA31-142, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA20-001 and OA20-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -1015,7 +1015,7 @@ OA20-007 on are the differences.
 | OA20-015 | pin | §6.4.5, §6.4.6.1 | Replaces OA31-025 and grounds OA31-026 to OA31-028 |
 | OA20-016 | pin | §6.4.9 | Grounds OA31-030 |
 | OA20-017 | pin | §6.4.9 | Replaces OA31-032 |
-| OA20-018 | pin | §6.4.7.1, §6.4.9, §6.4.10 | Applies OA31-023 and OA31-029 |
+| OA20-018 | pin | §6.4.6.1, §6.4.7.1, §6.4.9, §6.4.10 | Changes OA31-023 and applies OA31-029 |
 | OA20-019 | convention | §6.4.9 | Replaces OA31-053 |
 | OA20-020 | convention | §6.4.9 | Changes OA31-023, OA31-054, OA31-055 and OA31-075 |
 | OA20-021 | pin | §6.4.17, §6.4.18, §6.4.18.1, §6.4.18.2.1, §6.4.18.3.6 | Changes OA31-056 |
