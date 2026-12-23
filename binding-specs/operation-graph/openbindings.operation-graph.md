@@ -28,7 +28,7 @@ This document also carries its own edition label: it defines **version 0.2.0** o
 
 ## 2. Scope and incorporated authorities
 
-This is the **openbindings project's** candidate binding specification for **operation graphs** — a source family the project itself defines. There is no external artifact authority to incorporate for the artifact itself: the graph-unit format, its node semantics, and its execution model are this document's own normative content, the graph semantics chapters ([§10](#10-overview) through [§23](#23-deferred-from-020)). This document is a companion to the [OpenBindings Specification v0.2.0](../../openbindings.md) and depends on concepts defined there (operations, bindings, sources, transforms, invocations).
+This is the **OpenBindings project's** candidate binding specification for **operation graphs** — a source family the project itself defines. There is no external artifact authority to incorporate for the artifact itself: the graph-unit format, its node semantics, and its execution model are this document's own normative content, the graph semantics chapters ([§10](#10-overview) through [§23](#23-deferred-from-020)). This document is a companion to the [OpenBindings Specification v0.2.0](../../openbindings.md) and depends on concepts defined there (operations, bindings, sources, transforms, invocations).
 
 Incorporated authorities: [JSONata 2.1](https://docs.jsonata.org/) for graph-embedded expressions and [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) for graph-embedded schemas — both incorporated on this specification's own terms, which rule the evaluation semantics at each embedding ([Transforms](#transforms), [Embedded schemas](#embedded-schemas)) — and [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901) JSON Pointer for `selector` addressing ([§7](#7-selector)).
 
@@ -100,7 +100,7 @@ The OpenBindings specification deliberately defines no invocation API or runtime
 
 Cardinality descriptors used in this document — no-input, unary, server-streaming, client-streaming, bidirectional — are informal names for observed write/read counts under a selected binding, not declarations; per the OpenBindings specification, neither an operation nor this format declares them.
 
-_Correspondence (informative)._ The openbindings project's `binding-invoker` interface expresses this same surface as a typed frame stream (`open`/`input`/`close` in; `output`/`complete`/`error` out, with `input_closed` signalling closure from below), and states the same principle: cardinality is observed by how the caller drives the frames, not declared. That interface is an informational artifact, not part of this format's normative dependencies; the definitions above stand on their own.
+_Correspondence (informative)._ The OpenBindings project's `binding-invoker` interface expresses this same surface as a typed frame stream (`open`/`input`/`close` in; `output`/`complete`/`error` out, with `input_closed` signalling closure from below), and states the same principle: cardinality is observed by how the caller drives the frames, not declared. That interface is an informational artifact, not part of this format's normative dependencies; the definitions above stand on their own.
 
 ## 9. Operation-boundary correspondence
 
@@ -916,6 +916,6 @@ The specification repository carries a conformance corpus for this format under 
 - **[RFC 6901]** "JavaScript Object Notation (JSON) Pointer." <https://www.rfc-editor.org/rfc/rfc6901>. Incorporated authority for `selector` addressing ([§7](#7-selector)).
 - **[RFC 3986]** "Uniform Resource Identifier (URI): Generic Syntax." <https://www.rfc-editor.org/rfc/rfc3986>
 - **[SemVer]** "Semantic Versioning 2.0.0." <https://semver.org/spec/v2.0.0.html> — the graph-unit version field's grammar and precedence (OG-V-01, OG-T-02).
-- **[binding-invoker]** The openbindings project's [`binding-invoker`](https://openbindings.com/interfaces/binding-invoker) interface (informative) — the frame-stream correspondence noted under [§8](#8-target-and-interaction).
+- **[binding-invoker]** The OpenBindings project's [`binding-invoker`](https://openbindings.com/interfaces/binding-invoker) interface (informative) — the frame-stream correspondence noted under [§8](#8-target-and-interaction).
 - **[BCP 14]** RFC 2119 / RFC 8174 (key words).
 - The [catalog README](../README.md) (informative) — identifier discipline, the completeness doctrine, and the JSON-based-specification unit pattern this specification follows.
