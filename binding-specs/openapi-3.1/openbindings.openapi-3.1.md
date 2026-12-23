@@ -108,6 +108,9 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | JSON Schema | Draft 2020-12, [Core](https://json-schema.org/draft/2020-12/json-schema-core.html) and [Validation](https://json-schema.org/draft/2020-12/json-schema-validation.html), the OAS [3.1 dialect](https://spec.openapis.org/oas/3.1/dialect/base) of OAS §4.8.24 ([2024-11-10](https://spec.openapis.org/oas/3.1/dialect/2024-11-10)) | Data schemas, Schema Object references, form property schemas |
 | URI | [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986) | `location`, references, target URLs |
 | URI templates | [RFC 6570](https://www.rfc-editor.org/rfc/rfc6570), through OAS Appendix C | Parameter styles |
+| JSON records | [JSON Lines](https://jsonlines.org/); [NDJSON](https://github.com/ndjson/ndjson-spec) 1.0.0; [RFC 7464](https://www.rfc-editor.org/rfc/rfc7464) | Records of a streamed response (§10.5) |
+| HTML Standard, server-sent events | The `source` file of `whatwg/html` at commit `24c5e48bf66ea61bc199ec6338c81258275ba9c6`, not the living text | `text/event-stream` content (§10.5) |
+| Encoding Standard | The `encoding.bs` file of `whatwg/encoding` at commit `2e7ee1f8bbbb92f5d35a932e72fb01f8e1bc84ca`, not the living text | The UTF-8 decode of event streams (§10.5) |
 | JSON Pointer | [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901), through OAS §4.6 | Reference fragments |
 | HTTP semantics | [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) | The exchange |
 | HTTP caching | [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111) | Reusing a stored retrieval response (§5.3) |
@@ -464,9 +467,9 @@ scheme disables only the alternatives that name it (OA31-098).
 ### 6.1 Members
 
 **OA31-024 [convention]** Binding data is an object holding `path` and `method`, optionally
-`media`, `partMedia`, `arrayFormat`, `responseMedia`, `input`, `output` and `failure`, and meaningless `x-` members.
-Absent data, other values and any other member are not valid. It is valid only when it also satisfies the
-schema below the table, and:
+`media`, `partMedia`, `arrayFormat`, `responseMedia`, `responseRecords`, `input`, `output` and
+`failure`, and meaningless `x-` members. Absent data, other values and any other member are not
+valid. It is valid only when it also satisfies the schema below the table, and:
 
 - its strings are JSONata expressions where §8.5 reads them;
 - its `media` is a media type (RFC 9110 §8.3.1) with no `*`, CR, LF or `boundary`
@@ -484,6 +487,7 @@ schema below the table, and:
 | `partMedia` | An object of strings keyed by exact form member name | The concrete media type for a multipart part or the type used to write a URL-encoded member (§9.4) |
 | `arrayFormat` | An object keyed by `query` or `body`, then by exact parameter or form member name | The form for values whose style leaves their serialization undefined (§9.3) |
 | `responseMedia` | A string | The media type from which to read final 2xx content (§9.7, §10.1) |
+| `responseRecords` | `true` | Read a final 2xx of records or events as one value for each (§10.5) |
 | `input` | A member map, or a string | How the input value becomes the native request (§8.2) |
 | `output` | A member map, or a string | How a final 2xx response becomes the output value (§8.4) |
 | `failure` | A string, or an array of response keys | Which final non-2xx responses become values (§8.4) |
@@ -513,6 +517,7 @@ schema below the table, and:
       "additionalProperties": false
     },
     "responseMedia": {"type": "string"},
+    "responseRecords": {"const": true},
     "input": {
       "oneOf": [
         {"type": "string"},
@@ -797,9 +802,9 @@ so the request carries no content and no `Content-Type`, with or without `media`
 | --- | --- |
 | Input cardinality and timing | At most one input value. The request is formed once input closes, from that value or none; a second value refuses the invocation before anything is sent |
 | Requests and repeats | One request of the operation and the redirects it follows (§9.8), repeated only as the next two rules permit |
-| Output cardinality and ordering | At most one value, from the complete final response, only on success |
+| Output cardinality and ordering | At most one value, from the complete final response, only on success. Under `responseRecords`, at most one for each record or event, in order (§10.5) |
 | Completion | Exactly one of the outcomes below |
-| Partial output and late failure | None: no value is emitted before the outcome is known |
+| Partial output and late failure | None: no value is emitted before the outcome is known. Under `responseRecords`, values can precede a failure, and stand (OA31-141) |
 | Cancellation | At any point; a sent request's effects may have happened |
 
 **OA31-038 [pin]** The implementation sends the operation's request once, and sends it again
@@ -814,7 +819,7 @@ frame's last stream identifier (RFC 9113 §8.7).
 
 **OA31-040 [convention]** An invocation ends in exactly one of these outcomes:
 
-- **Success**, with zero or one output value;
+- **Success**, with zero or one output value, or any number under OA31-141;
 - **Refused**, before sending (§9.2);
 - **Context required**, before sending (§11.4) or after a first-request 401 (§10.4);
 - **Unsuccessful with a kind identifier**, spelled `openbindings.openapi.<reason>`:
@@ -823,7 +828,7 @@ frame's last stream identifier (RFC 9113 §8.7).
 - **Exchange failure**;
 - **Cancelled**.
 
-No outcome carries more than its output value: an identifier carries no status, field or
+No outcome carries more than its output values: an identifier carries no status, field or
 content, which reach the caller only through value adaptation (§8). Nothing an
 implementation tells its host about a refusal or a response enters a value or changes an
 outcome. Keeping protocol facts out of operation values is what lets one operation be bound
@@ -879,10 +884,10 @@ report (§14).
 
 ### 8.4 `output` and `failure`
 
-**OA31-045 [convention]** For a complete final 2xx whose content is read (§10.1), `output` takes one
-of three forms:
+**OA31-045 [convention]** For a complete final 2xx whose content is read (§10.1), or for each
+item under OA31-141, `output` takes one of three forms:
 
-- **Absent.** The value §10.2 reads is the output value, none without content.
+- **Absent.** The value §10.2 reads, or the item, is the output value, none without content.
 - **A member map** of the response view's shape, `{"body": <member name or "*">,
   "header": {<field name>: <member name>}}`. The output value is an object. The member
   `body` names holds the value read, and is omitted without content; `"*"` places the
@@ -1938,10 +1943,11 @@ equal under it are the same request:
 
 An implementation can stop taking in content at a size it bounds, counted before or after
 content codings are removed (OA31-112). Where item 5 or 6 reads that content, it has no
-complete final response, and the outcome is an exchange failure. Items 2 to 4 and a redirect
-that is followed read no content, so the bound changes nothing there: an unmapped 503 of any
-size completes with `openbindings.openapi.status`. Content taken in whole that passes another
-bound, such as nesting depth or a number of values, cannot be read.
+complete final response, and the outcome is an exchange failure (OA31-141 for records and
+events). Items 2 to 4 and a redirect that is followed read no content, so the bound changes
+nothing there: an unmapped 503 of any size completes with `openbindings.openapi.status`.
+Content taken in whole that passes another bound, such as nesting depth or a number of values,
+cannot be read.
 
 A response that only the connection's close delimits counts as complete (RFC 9112 §8), so a cut
 in it is truncation only when the connection reports an error.
@@ -1963,7 +1969,8 @@ The output mapping in §8.4 determines what crosses the caller-facing boundary.
 order listed, since RFC 9110 §8.4 lists them in the order applied; content in a coding the
 implementation cannot remove, or that does not decode, cannot be read.
 
-**OA31-121 [pin]** Content becomes one value according to its `Content-Type`:
+**OA31-121 [pin]** Content, unless OA31-137 gives its items, becomes one value according to its
+`Content-Type`:
 
 | `Content-Type` | Value |
 | --- | --- |
@@ -1988,7 +1995,7 @@ exact value; an implementation that cannot hold it completes with
 **OA31-123 [pin]** `output` and a string `failure` see this view, and an `output` member map reads
 `$headers` from it:
 
-- `$`: the value §10.2 reads, or undefined without content;
+- `$`: the value §10.2 reads, the item under OA31-141, or undefined without content;
 - `$status`: the final status code, an integer;
 - `$headers`: an object of the final response's header fields, not trailers and not
   earlier responses of a redirect chain, keyed by lowercase name, repeated field lines
@@ -2041,6 +2048,101 @@ the server election and supersedes the security election, even an explicit
 `security: []`. RFC 9110 §15.5.2 says such a request "has not been applied"; with no
 redirect and no earlier transmission that requested or may have had an effect, asking
 again cannot repeat one.
+
+### 10.5 Records and events
+
+OAS 3.1 has no model of content made of successive records or events, and no field says that
+a client reads it one item at a time. A declared `schema` can describe one item or the whole
+content, and descriptions do both. So the binding says which reading its operation has.
+
+**OA31-137 [configuration point]** Binding data `responseRecords: true` reads a final 2xx one
+item at a time when it has content (OA31-119) of one of these types, compared by type and
+subtype alone, ignoring ASCII case:
+
+| Received type | Item |
+| --- | --- |
+| `application/jsonl`, `application/x-ndjson` | The JSON value of each line (OA31-138) |
+| `application/json-seq`, or a subtype ending in `+json-seq` | The JSON value of each text (OA31-138) |
+| `text/event-stream` | An object for each event (OA31-139, OA31-140) |
+
+Content of any other type, and every non-2xx, is read as it is without the member. A binding
+that takes nothing but items also names `responseMedia`. Without the member, the content of
+such a type is one value under OA31-121, given when it is complete. The losing reading gives
+items to every binding, also where the description declares the content as one string.
+
+**OA31-138 [pin]** Each record is one JSON text in UTF-8, read under OA31-122 but with no byte
+order mark. A record that is malformed, or incomplete when the content ends, cannot be read. It
+is never skipped, and no part of it is a value. The type decides where a record ends:
+
+- For `application/jsonl` ([JSON Lines](https://jsonlines.org/)), at each LF, and at the end of
+  the content for a last line without one. A blank line cannot be read.
+- For `application/x-ndjson` ([NDJSON](https://github.com/ndjson/ndjson-spec) 1.0.0 §3), at each
+  LF or CR LF, which the last record needs too. An empty line is ignored. NDJSON §3.2 lets a
+  parser do so if it says so, and servers send empty lines to keep a quiet connection open. The
+  losing reading ends such a response at its first pause.
+- For the `json-seq` types, by the parser rules of
+  [RFC 7464](https://www.rfc-editor.org/rfc/rfc7464) §2.1 and §2.4. One or more RS octets
+  precede each text, which ends at the next RS or at the end of the content. A number, `true`,
+  `false` or `null` needs JSON whitespace after it. An RS with no text after it is incomplete.
+
+**OA31-139 [incorporated]** `text/event-stream` content is parsed as the HTML Standard's
+"Parsing an event stream" and "Interpreting an event stream" say. Its octets go through the
+Encoding Standard's UTF-8 decode, which removes one leading byte order mark and replaces invalid
+sequences with U+FFFD, whatever a `charset` parameter says. A line ends at CR LF, at LF, or at
+a CR with no LF after it, also when it is the last octet. A blank line dispatches the lines
+since the previous one, and lines not dispatched when the content ends give nothing.
+
+**OA31-140 [pin]** Each dispatch with at least one `data` field gives an object with the members
+its own lines supply:
+
+| Member | Value |
+| --- | --- |
+| `data` | A string: the `data` values joined with LF, still a string when it is JSON text |
+| `event` | A string: the last `event` value, when there is one |
+| `id` | A string: the last `id` value that holds no U+0000, when there is one |
+| `retry` | An exact integer: the last `retry` value of one or more ASCII digits, when there is one |
+
+A dispatch without `data` gives nothing. The losing readings add what a browser's `EventSource`
+keeps between events: the type `message` for an event that names none, and the last `id` for an
+event that has none. An implementation that cannot hold an exact `retry` cannot read that event.
+
+**OA31-141 [convention]** Under OA31-137, `output` applies to one response view per item, in
+order (§8.4). The view's `$` is the item, and its `$status` and `$headers` are the response's.
+Each view gives at most one output value: an `output` with an undefined result gives none for
+that item, and later items still apply. Content with no items gives no view and no value. No
+value holds two items, and none is reordered, repeated or withheld as a duplicate.
+
+- **Timing.** An item is available once its record or event has ended. The implementation maps
+  it then, without waiting for more content, where its transport delivers content as it arrives.
+- **Completion.** Success follows the last value when the content is complete.
+- **Late failure.** An item or content coding that cannot be read, or an `output` that fails,
+  completes with `openbindings.openapi.response`. A transport failure or truncation is an
+  exchange failure, and so is content past a size bound. Values already given stand, and no
+  value follows.
+- **Repeats.** Nothing after the final response begins makes the implementation send again.
+
+**OA31-142 [limit]** An invocation reads one response. The kind does not reconnect when an event
+stream ends, wait for a `retry` time, or send a `Last-Event-ID` of its own. `id` and `retry` are
+values the caller can use in a new invocation, through a header parameter the operation
+declares.
+
+This binding data reads a chat completion as it is written. The API sends each chunk as JSON
+text in an event's `data`, and ends with the event `[DONE]`:
+
+```json
+{
+  "path": "/chat/completions",
+  "method": "post",
+  "responseMedia": "text/event-stream",
+  "responseRecords": true,
+  "output": "data != '[DONE]' ? $eval(data)"
+}
+```
+
+The events `data: {"text": "Hel"}`, `data: {"text": "lo"}` and `data: [DONE]` give the two
+values `{"text": "Hel"}` and `{"text": "lo"}`, each when its event arrives (S125). `$eval` would
+also run an expression the server sends, which sees only this view and is bounded like any other
+(OA31-052).
 
 ## 11. Context
 
@@ -2127,7 +2229,6 @@ request that needs one is refused, and a response that needs one cannot be read:
 These are outside it too, but PB-02 allows no reason to leave them out. Each is admitted, or
 given a reason, before this document is published:
 
-- one value per record or event of a streamed response (OA31-037);
 - `http` security schemes other than `basic` and `bearer` whose credential is one fixed value
   (OA31-098);
 - requests with `multipart/*` content other than `multipart/form-data` (OA31-073);
@@ -2156,7 +2257,8 @@ given a reason, before this document is published:
   embedded, or supplied under OA31-016.
 - The kind does not paginate, retry a failure or follow `links`: the described call is one
   request.
-- A response that never ends never completes.
+- A response that never ends never completes. Its records or events are values only under
+  `responseRecords` (OA31-141).
 
 ## 13. Security considerations (informative)
 
@@ -2219,6 +2321,9 @@ to its caller. The rules cited carry the force.
   hosts redact diagnostics before logging them or passing them on. After a redirect to
   another origin the content is that origin's, and a 407's is a proxy's. `Retry-After` is a
   request, not an obligation: a host bounds any wait it accepts.
+- **Endless responses.** Under `responseRecords`, a server decides how many values arrive and
+  for how long. A host bounds the size of one item, and its caller cancels what it no longer
+  wants.
 - **Unbounded input.** Descriptions, YAML aliases, reference chains, responses and
   expressions can exhaust memory or time; OA31-052 lets an implementation stop any
   evaluation at its own bound.
@@ -2301,6 +2406,10 @@ and no other key replaces the recorded one.
 
 For a form member that carries a file, pull can offer an optional input member for the file's
 name (OA31-136). Otherwise it says that the file goes as `blob` or without a name (OA31-082).
+
+When a 2xx response declares one of the types of OA31-137, pull says that the content is one
+value without `responseRecords`, and offers the member. It cannot tell whether the declared
+schema describes an item or the whole content, so the author settles the operation's `output`.
 
 For a multipart field sent as encoded text, pull names the part and its
 `Content-Transfer-Encoding` header.
@@ -2386,6 +2495,7 @@ with its label. OA31-099, OA31-134 and OA31-135 are retired identifiers and name
 - §10.2 Reading content: OA31-119 to 122 pin.
 - §10.3 The response view: OA31-123 pin.
 - §10.4 A 401: OA31-124 to 125 pin.
+- §10.5 Records and events: OA31-137 configuration point; OA31-138 pin; OA31-139 incorporated; OA31-140 pin; OA31-141 convention; OA31-142 limit.
 - §11.1 Members: OA31-126 to 127 convention.
 - §11.2 Where credentials go: OA31-128 convention.
 - §11.3 Canonical origins: OA31-129 pin.

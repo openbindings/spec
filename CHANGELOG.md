@@ -110,7 +110,9 @@ parameter whose `content` key is `*/*` or `text/*` is read as `text/plain`.
 Under the OpenAPI 3.1 kind, a caller can name the files of a `multipart/form-data` body. The
 native request and the member map gain `filename`. A file without a name still goes as `blob`.
 A header, path or cookie value that OAS defines no form for goes as the text a string `input`
-builds. Each exclusion now states its reason.
+builds. Each exclusion now states its reason. A binding with `responseRecords: true` gives one
+value for each JSON Lines, NDJSON or JSON text sequence record, or each server-sent event, of a
+2xx response, as it arrives. Without it, such a response is still one value at its end.
 
 In the OpenAPI 3.1 kind, JSONata means what jsonata-js 2.2.2 does, not what its documentation
 says where the two disagree. The kind keeps its rules for what an expression sees, results JSON
