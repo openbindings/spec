@@ -586,11 +586,11 @@ nothing. The losing readings send an empty value the declaration's default refus
 send `name=` for an absent parameter, which invents a value.
 
 **OA20-025 [pin]** OAS 2.0 defines `collectionFormat` by its separator alone and gives no
-escape (§6.4.9, §6.4.10), and nothing in binding data could give the server one. In place
-of OA31-067, an item whose text contains the separator of its own array or of an array
-enclosing it cannot be sent, at every location and whatever percent-encoding follows. The losing reading relies on percent-encoding to keep a
-query item's `,` apart from the separator, which a server that decodes before splitting
-does not do.
+escape (§6.4.9, §6.4.10), and nothing in binding data could give the server one. In place of
+OA31-067, an item whose text contains the separator of its own array or of an array
+enclosing it cannot be sent, at every location and whatever percent-encoding follows. The
+losing reading relies on percent-encoding to keep a query item's `,` apart from the
+separator, which a server that decodes before splitting does not do.
 
 **OA20-026 [pin]** In a path or query, each name and item is percent-encoded as OA31-064
 encodes it, and separators are then written as `,`, `%20`, `%09` and `%7C` for `csv`,
@@ -664,16 +664,16 @@ excludes strings leaves the choice in place. A `type` may be a list, as Draft 4 
 excludes strings when `string` is not in it. Otherwise the content needs `media` in these
 cases.
 
-- A declared `type` that is `string` or a list holding it, when an open entry admits a `text/*` type other than
-  `text/json`, or there is no entry.
+- A declared `type` that is `string` or a list holding it, when an open entry admits a
+  `text/*` type other than `text/json`, or there is no entry.
 - `format: binary`, when an open entry admits a type that is not JSON, or there is no entry.
 - A reference there that cannot be resolved, which leaves the type unknown.
 
 In every other case the content cannot be sent without `media`. That covers two `+json`
-types, a patch document type beside another type (OA31-033), and XML beside plain text. Neither the order of the entries nor what an
-implementation can encode chooses. The losing readings refuse an ordinary JSON body whose
-description omits `consumes` or lists XML too, or send a text file's content inside JSON
-quotes.
+types, a patch document type beside another type (OA31-033), and XML beside plain text.
+Neither the order of the entries nor what an implementation can encode chooses. The losing
+readings refuse an ordinary JSON body whose description omits `consumes` or lists XML too,
+or send a text file's content inside JSON quotes.
 
 **OA20-028 [pin]** The media type of a `patch` body names the patch document's format and so
 the edit applied. Without `media`, OA31-033 step 3 decides over the entries OA20-027
@@ -814,15 +814,15 @@ are the alternatives, and all schemes of one are required (§6.4.26).
 **OA20-037 [pin]** OAS §6.4.24 defines the scheme types `basic`, `apiKey` and `oauth2`, and
 places an API key `in` `query` or `header`. In OA31-098 and OA31-101, `basic` reads as the
 `http` `basic` scheme and `oauth2`, whatever its `flow` (OA20-039), as the bearer form
-OA31-101 gives it, since OAS 2.0 does not say how an `oauth2` token is carried and
-RFC 6750 §2.1 is the placement OA31-101 pins. A scheme of another `type`, or an API key in
-another location, is malformed, so an alternative naming it is unusable (OA31-023,
-OA31-098), in place of OA31-098's conditions on `http` and `mutualTLS` schemes. OAS 2.0 has no `http`, `openIdConnect` or `mutualTLS`
-scheme, and OA31-101's cookie placement does not arise. For a scheme other than `oauth2`,
-a Security Requirement Object's array "MUST be empty" (§6.4.26), and a nonempty one changes
-nothing, since scopes do not change the request (OA31-097). An empty Security Requirement
-Object is an alternative that needs no credentials, as
-[OAS 3.0.4](https://spec.openapis.org/oas/v3.0.4.html) later stated.
+OA31-101 gives it, since OAS 2.0 does not say how an `oauth2` token is carried and RFC 6750
+§2.1 is the placement OA31-101 pins. A scheme of another `type`, or an API key in another
+location, is malformed, so an alternative naming it is unusable (OA31-023, OA31-098), in
+place of OA31-098's conditions on `http` and `mutualTLS` schemes. OAS 2.0 has no `http`,
+`openIdConnect` or `mutualTLS` scheme, and OA31-101's cookie placement does not arise. For a
+scheme other than `oauth2`, a Security Requirement Object's array "MUST be empty" (§6.4.26),
+and a nonempty one changes nothing, since scopes do not change the request (OA31-097). An
+empty Security Requirement Object is an alternative that needs no credentials, as [OAS
+3.0.4](https://spec.openapis.org/oas/v3.0.4.html) later stated.
 
 **OA20-038 [pin]** An effective header parameter named `Authorization` (OA20-017) names the
 field `basic` and `oauth2` credentials take. OA31-098's rules for a parameter sharing a
