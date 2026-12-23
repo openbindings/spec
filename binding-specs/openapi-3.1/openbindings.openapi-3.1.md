@@ -1048,7 +1048,18 @@ Appendix C), and the styles without an RFC 6570 equivalent as OAS §4.8.12.6 sho
 
 **OA31-059 [pin]** OAS §4.8.12.6 and Appendix C.1 leave some style and value
 combinations undefined. For `deepObject`, read `explode` as true even when absent or
-false, as in [OAS 3.2.1](https://spec.openapis.org/oas/v3.2.1.html) §4.12.2.2. A primitive writes `name=value` (OA31-060).
+false. A primitive writes `name=value` (OA31-060).
+
+That reading is this project's convention. OAS 3.1 gives the style no result without
+`explode: true`: false is its default, and "the combination of `false` with `deepObject` is
+undefined" (OAS §4.8.12.2.2). The evidence is practice under OAS 3.0 and 3.1. When `explode`
+is absent, openapi-fetch 0.12.0, swagger-client 3.28.0, kin-openapi 0.128.0 and oapi-codegen
+2.4.0 use one `name[member]` pair per member, and openapi-core 0.19.4 refuses. When it is
+false, the first two write the same pairs and the other three refuse. None of the five uses
+another form, and OAS shows no other for the style, so binding data has none to select.
+[OAS 3.2.1](https://spec.openapis.org/oas/v3.2.1.html) §4.12.2.2 gives `explode` no effect on
+the style. That agrees, and does not decide an earlier edition. The losing reading refuses
+both.
 
 Only a style-serialized query parameter or a style-branch form member can take an
 `arrayFormat` entry. Read its declared shapes from `type`, `properties`,
