@@ -57,6 +57,7 @@ giving this document's rules precedence. OA31-008's table applies with these cha
 | JSON Reference | [draft-pbryan-zyp-json-ref-03](https://datatracker.ietf.org/doc/html/draft-pbryan-zyp-json-ref-03), through OAS §6.4.17 | References (OA20-011, OA20-012) |
 | JSON Pointer | [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901), through OAS §6.4.17 | Reference fragments (OA20-011) |
 | JSON Schema | Draft 2020-12, [Core](https://json-schema.org/draft/2020-12/json-schema-core.html) and [Validation](https://json-schema.org/draft/2020-12/json-schema-validation.html), as OA31-008 names them | Only the data schemas of OA31-010 and OA20-014. Schema Objects are OAS 2.0's own (§6.4.18) |
+| JSON Schema Draft 4 | [Core](https://datatracker.ietf.org/doc/html/draft-zyp-json-schema-04) and [Validation](https://datatracker.ietf.org/doc/html/draft-fge-json-schema-validation-00), through OAS §6.3 and §6.4.18 | `type`, `allOf`, `items`, `properties` and `additionalProperties` in a Schema Object (OA20-021, OA20-048) |
 | HTML 4.01 forms | [HTML 4.01](https://www.w3.org/TR/html401/) §17.13.4, through OAS §6.4.9 | `formData` content (OA20-029) |
 | Form data | [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578), as OA31-008 names it, in place of its OAS citation | `multipart/form-data` content (OA20-029) |
 
@@ -487,7 +488,9 @@ parameter's `schema` at the root. A value that is no object or array has no memb
 - A schema applies together with every schema it reaches through `$ref` and `allOf`. A
   `$ref` stands for its target alone (OA20-011).
 - An object member takes, from each applicable schema, the schema `properties` gives its
-  name, or else the `additionalProperties` schema. An array item takes `items`.
+  name, or else the `additionalProperties` schema. An array item takes `items`. Where
+  `items` is a list, which Draft 4 allows, the item at each position takes the schema at
+  that position, and an item past the end of the list takes none.
 - An applicable schema with a string `discriminator` reads the object's member of that
   name. When its value is a string equal to a key of the entry document's `definitions`,
   and the definition there is that schema or reaches it through `$ref` and `allOf`, that
@@ -645,10 +648,11 @@ The convention does not reach a body that another open entry would carry as it i
 gives all entries one `schema`, so `type: string` can describe the text itself as well as a
 JSON string. For every method, in place of step 2's exceptions for `post` and `put`, look at
 the body's `schema` at its root and through `$ref` and `allOf`. A declared `type` that
-excludes strings leaves the choice in place. Otherwise the content needs `media` in these
+excludes strings leaves the choice in place. A `type` may be a list, as Draft 4 allows, and
+excludes strings when `string` is not in it. Otherwise the content needs `media` in these
 cases.
 
-- A declared `type` of `string`, when an open entry admits a `text/*` type other than
+- A declared `type` that is `string` or a list holding it, when an open entry admits a `text/*` type other than
   `text/json`, or there is no entry.
 - `format: binary`, when an open entry admits a type that is not JSON, or there is no entry.
 - A reference there that cannot be resolved, which leaves the type unknown.

@@ -977,17 +977,17 @@
       "kind": "url",
       "url": "https://www.ietf.org/archive/id/draft-zyp-json-schema-04.txt",
       "citedUrls": [
-        "https://tools.ietf.org/html/draft-zyp-json-schema-04"
+        "https://datatracker.ietf.org/doc/html/draft-zyp-json-schema-04"
       ],
       "sha256": "416d309dbb8254b7d0b374925991be5bc2082ff7195598418f56be2b99eeee25",
       "bytes": 24220,
       "retrievedAt": "2026-08-24T23:27:03Z",
-      "citedBy": [],
+      "citedBy": [
+        "binding-specs/openapi-2.0/openbindings.openapi-2.0.md"
+      ],
       "matchTokens": [
         "draft-zyp-json-schema-04"
-      ],
-      "status": "reference-only",
-      "reason": "Historical authority bytes retained; the reduced OpenAPI candidates no longer directly cite this resource."
+      ]
     },
     {
       "id": "json-schema-draft-04-validation",
@@ -999,17 +999,17 @@
       "kind": "url",
       "url": "https://www.ietf.org/archive/id/draft-fge-json-schema-validation-00.txt",
       "citedUrls": [
-        "https://tools.ietf.org/html/draft-fge-json-schema-validation-00"
+        "https://datatracker.ietf.org/doc/html/draft-fge-json-schema-validation-00"
       ],
       "sha256": "d87e72f3df3249843322cded0800b4729cb64e6280d8eb1ac10a8aeeb140cbf1",
       "bytes": 41082,
       "retrievedAt": "2026-08-24T23:27:03Z",
-      "citedBy": [],
+      "citedBy": [
+        "binding-specs/openapi-2.0/openbindings.openapi-2.0.md"
+      ],
       "matchTokens": [
         "draft-fge-json-schema-validation-00"
-      ],
-      "status": "reference-only",
-      "reason": "Historical authority bytes retained; the reduced OpenAPI candidates no longer directly cite this resource."
+      ]
     },
     {
       "id": "rfc3339",
