@@ -57,6 +57,7 @@ sits beside the document.
 | OA20-033 to OA20-035, destination | `host`, `basePath` and `schemes`, whose defaults come from the document's own location |
 | OA20-040, `failure` | OAS 2.0 has no status ranges |
 | OA20-042, file responses | Only OAS 2.0 declares a response to be a file |
+| OA20-043, empty replies | OAS 2.0 says that a response without `schema` returns no content |
 
 ## Migration record
 

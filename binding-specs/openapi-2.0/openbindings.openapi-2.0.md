@@ -851,11 +851,14 @@ received `Content-Type`, which gives a declared file as an object, a string or B
 depending on the reply, and loses a text file whose charset OA31-121 does not read.
 
 **OA20-043 [pin]** OAS §6.4.12 says that without `schema` "no content is returned as part of
-the response". The received response still decides how content is read (OA31-118), so
-content that arrives anyway is read under OA31-121, absent content gives no body value
-(OA31-119), and the declaration changes no outcome. The losing readings discard such
-content, which loses a value the server sent, or fail the response, which makes a failure
-of a status the description calls successful.
+the response". So when the Response Object a status selects (OA20-040) declares none, zero
+octets are no content, whatever the `Content-Type`, in place of OA31-119's reading of a
+labelled empty reply. An empty `200` labelled `application/json` is then success without a
+value. Content that arrives anyway is read under OA31-121, since the received response
+still decides how it is read (OA31-118). The losing readings report the empty reply as a
+failure, though the server did what the description says, or lose a value the server sent.
+An empty reply where a `schema` is declared, or where no Response Object is selected,
+follows OA31-119.
 
 ### 4.9 Interaction
 
@@ -998,7 +1001,7 @@ OA20-007 on are the differences.
 | OA20-040 | pin | §6.4.11 | Changes OA31-046, OA31-105 and OA31-117 |
 | OA20-041 | pin | §6.4.1.1, §6.4.7.1 | Changes OA31-105 |
 | OA20-042 | pin | §6.3, §6.4.12 | Changes OA31-118 and OA31-121 |
-| OA20-043 | pin | §6.4.12 | Applies OA31-118 and OA31-119 |
+| OA20-043 | pin | §6.4.12 | Changes OA31-119 and applies OA31-118 |
 | OA20-044 | convention | | Applies OA31-037 to OA31-039 |
 | OA20-045 | convention | | None |
 | OA20-046 | exclusion | §6.4.9 | Replaces OA31-132's table |
