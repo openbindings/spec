@@ -541,7 +541,7 @@ reading leaves a declared header out, and in OAS §4.15.4.7's example the page's
 lead nowhere.
 
 For example, with the body `["<p>"]`, `{"partHeaders":{"/0":{"Content-Location":
-"https://a.example/"}}}` sends that field on the one part.
+"/page.html"}}}` sends that field on the one part.
 
 ### 4.5 Security, Paths and servers
 

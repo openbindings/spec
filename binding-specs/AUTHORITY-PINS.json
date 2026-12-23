@@ -103,7 +103,8 @@
         "binding-specs/README.md",
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
         "rfc6901",
@@ -2604,7 +2605,8 @@
     {
       "id": "rfc2045",
       "families": [
-        "openapi-3.1"
+        "openapi-3.1",
+        "openapi-3.2"
       ],
       "name": "RFC 2045: Multipurpose Internet Mail Extensions Part One",
       "kind": "url",
@@ -2616,7 +2618,8 @@
       "bytes": 72932,
       "retrievedAt": "2026-10-05T12:56:47Z",
       "citedBy": [
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
         "rfc2045",
