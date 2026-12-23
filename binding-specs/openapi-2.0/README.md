@@ -70,19 +70,30 @@ The earlier candidate was written for a 0.2.0 draft whose sources and bindings c
 | Source and binding `content` | Source and binding `data` |
 | `target`, a JSON Pointer to the Operation Object | `path` and `method` (OA20-014) |
 | One `parameters` map, keyed `<location>/<name>` on a collision | One map for each location, and a `formData` map (OA20-019) |
-| Context `requestMedia` and `propertyMedia` | Binding `media` and `partMedia` (OA20-014, OA20-029) |
-| A file part named after its parameter | A file part named by `filename`, or `blob` (OA20-029) |
-| One response never read as several values | `responseRecords` reads records and events one by one (OA31-137) |
-| `https` preferred among declared schemes | Context elects a server (OA20-034) |
-| The first alternative, in order, whose credentials context held | Context elects when several usable ones need credentials (OA31-100) |
+| Context `requestMedia` and `propertyMedia`, chosen by the caller for each call | Binding `media` and `partMedia`, the same for every call (OA20-014, OA20-029) |
 | JSON beside other types, `application/*`, or `*/*` outside `post` and `put` needed `media` | JSON is sent, unless the body is a string or binary (OA20-048) |
 | A string or `format: binary` body sent as JSON when no `consumes` applied | It needs `media` (OA20-048) |
-| `text/json` read as text outside `PATCH` | JSON in every body and response, and `application/json` is sent when both are listed (OA20-048, OA31-073, OA31-121) |
-| Text responses decoded as a number or boolean when the schema said so | Text is a string, which `output` can convert (OA31-121, OA20-047) |
-| An operation requiring a `Content-Type` header parameter refused | The field the kind writes satisfies it (OA20-031) |
-| Redirects followed with credentials withheld from other origins | Header parameters are withheld too, and `https` never goes to `http` (OA31-113 to OA31-115) |
+| A number or boolean body written as text under a text type | It cannot be sent, and `input` can make it a string (OA31-073) |
+| A file part named after its parameter | A file part named by `filename`, or `blob` (OA20-029) |
+| A file could not be sent as URL-encoded content | It goes as its Base64 text (OA20-029) |
 | URL-encoded line breaks left unconverted | CR LF, as HTML 4.01 §17.13.4 says (OA20-029) |
+| Form part names in UTF-8 | A name outside printable ASCII cannot be sent (OA31-082) |
+| Header values in UTF-8 | Only visible ASCII, space and tab (OA31-071) |
+| Any content coding a `Content-Encoding` header parameter named | `gzip` and `identity` (OA31-104) |
+| An operation requiring a `Content-Type` header parameter refused | The field the kind writes satisfies it (OA20-031) |
+| `https` preferred among declared schemes | Context elects a server (OA20-034) |
+| The first alternative, in order, whose credentials context held | Context elects when several usable ones need credentials (OA31-100) |
+| Redirects followed with credentials withheld from other origins | Header parameters are withheld too, and `https` never goes to `http` (OA31-113 to OA31-115) |
+| A response read only as `produces` and a schema declared it, unless JSON | Read by its own `Content-Type`, whatever is declared (OA31-118) |
+| `text/json` read as text outside `PATCH` | JSON in every body and response, and `application/json` is sent when both are listed (OA20-048, OA31-073, OA31-121) |
+| Text in any charset the reader knew | UTF-8 and US-ASCII, and any other charset cannot be read (OA31-121) |
+| Text responses decoded as a number or boolean when the schema said so | Text is a string, which `output` can convert (OA31-121, OA20-047) |
+| An empty reply gave no value | The same where no `schema` is declared. With one, empty JSON cannot be read and empty text is `""` (OA20-043, OA31-119) |
+| One response never read as several values | `responseRecords` reads records and events one by one (OA31-137) |
+| An `input` or `output` expression that finds nothing failed | `input` sends an empty native request, and `output` succeeds without a value (OA31-041, OA31-045) |
 | `failure` as one JSONata expression with `$status` | An array of exact codes, or an expression over the response view (OA20-040, OA31-046) |
+| Expressions saw no headers | `output` and `failure` can read the response's headers (OA31-045, §10.3 of the 3.1 document) |
+| JSONata defined by its documentation | JSONata as the jsonata-js program behaves at a pinned release (OA31-047) |
 | Path Item `$ref` conflicts confined to the conflicting operation | OA31-028 |
 
 Unchanged from the earlier text: `application/json` as the type of an ordinary body when
@@ -99,16 +110,12 @@ any change the 3.1 text still takes must be read against the rules here.
 
 The candidate gives each of these a definite answer. The project has not settled them.
 
-1. **JSON beside other types.** OA20-048 sends the one JSON type, as OA31-033 does. The
+1. **`http` beside `https`.** Context elects one (OA20-034). The alternative uses `https`
+   unless context names the other.
+2. **An expression that finds nothing.** `input` then gives an empty native request, and
+   `output` a success without a value (OA31-041, OA31-045). The alternative fails the
+   invocation.
+3. **JSON beside other types.** OA20-048 sends the one JSON type, as OA31-033 does. The
    alternative asks for `media`.
-2. **No `consumes`.** OA20-048 sends `application/json`, and OA20-029 a form type. The
-   alternative asks for `media`.
-3. **Several usable logins, or `http` beside `https`.** Context elects one (OA31-100,
-   OA20-034). The alternatives take a login whose credential context holds, and prefer
-   `https`.
-4. **An expression that yields nothing.** `input` then gives an empty native request, and
-   `output` a success without a value (OA31-041, OA31-045).
-5. **A `body` under a form type.** OA20-030 excludes it, as OAS 2.0 gives a body schema no
-   form serialization.
-6. **YAML `2.0`.** OA20-009 accepts the plain scalar, which needs a reader that keeps a
-   scalar's spelling.
+4. **Cases without a reason for leaving them out.** OA20-046 names three that wait for the
+   3.1 document.

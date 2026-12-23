@@ -439,7 +439,11 @@ drops a value the description asks the caller for.
 **OA20-018 [pin]** OAS §6.4.9 allows one `body` parameter and forbids `body` and `formData`
 parameters in one operation. Two effective `body` parameters, or a `body` parameter beside
 a `formData` one, make the target unusable, since the defect belongs to its effective
-parameter list (OA31-023, OA31-029). Each of these makes the declaration holding it
+parameter list (OA31-023, OA31-029). A Path Item's `body` parameter and an Operation
+Object's under another name are two, since "a unique parameter is defined by a combination
+of a name and location". The losing reading lets the operation's replace the path's
+whatever their names, which removes a parameter that "cannot be removed there" (§6.4.6.1).
+Each of these makes the declaration holding it
 malformed (OA31-023).
 
 - An `in` other than `query`, `header`, `path`, `formData` or `body`, so a cookie
@@ -687,17 +691,19 @@ rules replace OA31-076 to OA31-085 except where they apply them.
   When it admits both, content holding a `type: file` field goes as `multipart/form-data`,
   which HTML 4.01 says "should be used for submitting forms that contain files", and other
   content needs `media`. When it has entries and admits neither, the content cannot be
-  sent. When it has no entry,
-  the type is `multipart/form-data` if the target declares a `type: file` parameter, else
-  `application/x-www-form-urlencoded`, HTML 4.01's "default content type". This holds for
-  every method, `patch` included.
+  sent. When it has no entry, the type is `multipart/form-data` if the target declares a
+  `type: file` parameter, else `application/x-www-form-urlencoded`, HTML 4.01's "default
+  content type". This holds for every method, `patch` included.
 - **Fields.** Each supplied parameter gives one field, or one per item under `multi`, its
   text formed as OA20-022 to OA20-025 form a query parameter's. Fields follow the
   effective parameter order.
 - **URL-encoded content.** Names and values are written by the serializer OA31-081 uses
   for media-branch members, its line-break rule included, and joined with `&`.
 - **Multipart content.** Each field is a part as OA31-077 and OA31-082 give a style-branch
-  part, the UTF-8 octets of its text with no `Content-Type`.
+  part, the UTF-8 octets of its text with no `Content-Type`. HTML 4.01 says a sender
+  "should supply" one with a `charset`. This kind leaves it out, as the 3.x kinds do, since
+  RFC 7578 §4.4 gives a part without one the type `text/plain`, and §4.5 reports that
+  senders in practice do not give each part a `charset`.
 - **Files.** A `type: file` value is a canonical Base64 string, as OA31-073's last row
   admits. Its part carries the octets, a file name and a `Content-Type` (OA31-082).
 - **File names.** `filename` in the native request names a file as OA31-136 says, keyed by
@@ -709,8 +715,9 @@ rules replace OA31-076 to OA31-085 except where they apply them.
   written and the same for every call. A file it does not name goes as
   `application/octet-stream`, the label RFC 7578 §4.4 gives a file whose type is not known.
   A `partMedia` entry that names no effective `type: file` parameter, or stands beside
-  URL-encoded content, makes the binding unusable when content is sent. The losing reading sends every file as
-  `application/octet-stream`, which a server that accepts only images can refuse.
+  URL-encoded content, makes the binding unusable when content is sent. The losing reading
+  sends every file as `application/octet-stream`, which a server that accepts only images
+  can refuse.
 - **Files in URL-encoded content.** OAS §6.4.9 also allows a file where `consumes` lists only
   `application/x-www-form-urlencoded`. Neither it nor HTML 4.01 says how the octets are
   written there. The field's text is the canonical Base64 string itself, as OA31-085 sends
