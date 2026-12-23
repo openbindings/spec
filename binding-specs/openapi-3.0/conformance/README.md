@@ -36,7 +36,7 @@ Q30-001, Q30-002, Q30-012, Q30-024 and S30-001.
 | --- | --- | --- |
 | OA30-001 | convention | None |
 | OA30-002 | convention | Q30-001, Q30-005, Q30-006 |
-| OA30-003 | convention | Q30-001, Q30-002, Q30-054 to Q30-057, Q30-060, Q30-062 to Q30-067, Q30-069, Q30-070, Q30-071, Q30-072, Q30-073, Q30-074, S30-001 to S30-004, S30-006 to S30-009 |
+| OA30-003 | convention | Q30-001, Q30-002, Q30-051 to Q30-057, Q30-060 to Q30-067, Q30-069 to Q30-074, S30-001 to S30-004, S30-006 to S30-009 |
 | OA30-004 | convention | None |
 | OA30-005 | convention | None |
 | OA30-006 | incorporated | None |
@@ -58,7 +58,7 @@ Q30-001, Q30-002, Q30-012, Q30-024 and S30-001.
 | OA30-022 | pin | Q30-039 |
 | OA30-023 | pin | Q30-040 |
 | OA30-024 | incorporated | Q30-041, Q30-042 |
-| OA30-025 | exclusion | Q30-005, Q30-006, Q30-046, Q30-051 to Q30-053, Q30-061 |
+| OA30-025 | exclusion | Q30-005, Q30-006 |
 | OA30-026 | limit | Q30-026, Q30-028, Q30-047 |
 
 ## Incorporated rules these vectors also exercise

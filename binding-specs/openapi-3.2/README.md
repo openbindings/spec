@@ -17,8 +17,8 @@ The candidate's sections are unqualified in the table below.
 | 3. Source data and its presence or absence | OA32-007 and the 3.1 document's §5.1 |
 | 4. Composition and bases | OA32-009 to OA32-011, and the 3.1 document's §5.1 and §5.4 |
 | 5. Target and binding data | §4.2 and §4.3, and the 3.1 document's §6 |
-| 6. Interaction, cardinality and lifecycle | §4.6, §4.9 and the 3.1 document's §7 and §9.8 |
-| 7. Value correspondence, success, failure and runtime choices | §4.3 to §4.6, §4.9 and the 3.1 document's §8 to §11 |
+| 6. Interaction, cardinality and lifecycle | §4.6, §4.8, §4.9 and the 3.1 document's §7 and §9.8 |
+| 7. Value correspondence, success, failure and runtime choices | §4.3 to §4.6, §4.8, §4.9 and the 3.1 document's §8 to §11 |
 
 The 3.1 document's §12 applies as changed in §4.6. Its security considerations
 and project interface material also apply, subject to the stated differences.
@@ -36,7 +36,7 @@ Apply OA32-021 to determine the eligible keys before applying this convention.
 
 ## Migration: `PATCH` request media
 
-The candidate incorporates the 3.1 document at commit `3fa9b7ae8645` (OA32-003). That
+The candidate incorporates the 3.1 document at commit `cacfa7b1e40a` (OA32-003). That
 revision carries OA31-033's rule for `patch` request media and OA31-131's rule for sign-in
 from a description's OAuth flows. OA31-033 treats a `patch` target's request media type as
 its patch format, as the [3.1 migration note](../openapi-3.1/README.md#migration-patch-request-media)
