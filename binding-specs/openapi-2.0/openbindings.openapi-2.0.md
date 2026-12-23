@@ -571,9 +571,9 @@ nothing. The losing readings send an empty value the declaration's default refus
 send `name=` for an absent parameter, which invents a value.
 
 **OA20-025 [pin]** OAS 2.0 defines `collectionFormat` by its separator alone and gives no
-escape (§6.4.9, §6.4.10). In place of OA31-067, an item whose text contains the separator
-of its own array or of an array enclosing it cannot be sent, at every location and
-whatever percent-encoding follows. The losing reading relies on percent-encoding to keep a
+escape (§6.4.9, §6.4.10), and nothing in binding data could give the server one. In place
+of OA31-067, an item whose text contains the separator of its own array or of an array
+enclosing it cannot be sent, at every location and whatever percent-encoding follows. The losing reading relies on percent-encoding to keep a
 query item's `,` apart from the separator, which a server that decodes before splitting
 does not do.
 
@@ -712,8 +712,7 @@ rules replace OA31-076 to OA31-085 except where they apply them.
 `application/x-www-form-urlencoded` or `multipart/form-data` is excluded. OAS 2.0 settles
 that form payloads are described by `formData` parameters (§6.4.9) and gives a body schema
 no form serialization, so binding data could only state one the description does not
-support. An OAS 2.0 erratum defining one would reopen it. OA31-073's other rows apply to a
-body, and `multipart/*` other than `multipart/form-data` stays excluded.
+support. OA31-073's other rows apply to a body.
 
 **OA20-031 [pin]** OAS §6.4.9 lets a header parameter be named `Content-Type` (OA20-017).
 It never chooses a media type.
@@ -901,22 +900,24 @@ description leaves open or that OA20-048 makes by convention, and on refresh it 
 ### 4.11 Exclusions and limits
 
 **OA20-046 [exclusion]** In place of OA31-132's table, these are outside the accepted
-domain. A request that needs one is refused, and a response that needs one cannot be
-read.
+domain, each for the reason given. A request that needs one is refused.
 
-| Excluded | Applied by | Reopened by |
+| Excluded | Applied by | Reason |
 | --- | --- | --- |
-| Documents of other OpenAPI lines | OA20-002, OA20-009 | Nothing, as each line has its own kind |
-| Servers whose scheme is not `http` or `https`, `ws` and `wss` included | OA20-033, OA31-093 | A kind for another protocol |
-| Signed requests OAS cannot declare, such as AWS Signature Version 4 | This row | An OpenAPI line able to declare them |
-| A `body` value under a form media type | OA20-030 | An OAS 2.0 erratum defining its serialization |
-| Requests with `multipart/*` content other than `multipart/form-data` | OA31-073 | OAS defining how a schema correlates with unnamed parts |
-| Text in a charset other than UTF-8 or US-ASCII, sent, or received other than as a file response | OA31-074, OA31-121, OA20-042 | A demonstrated need |
-| An item holding the separator of its own or an enclosing array | OA20-025 | OAS defining an escape for `collectionFormat` |
-| Multipart part names outside printable ASCII | OA31-082 | A demonstrated need |
+| Documents of other OpenAPI lines | OA20-002, OA20-009 | This kind accepts one edition, and each other line has a kind of its own |
+| Servers whose scheme is not `http` or `https`, `ws` and `wss` included | OA20-033, OA31-093 | This kind sends HTTP requests, and no binding data could state another protocol's exchange |
+| Signed requests, such as AWS Signature Version 4 | This row | OAS 2.0 cannot declare one, and no binding or context data given before the request could state the signature |
+| A `body` value under a form media type | OA20-030 | OAS §6.4.9 describes form content by `formData` parameters, so binding data could only state a mapping the description does not support |
 
-OA31-132's rows for webhooks and callbacks, for `http` schemes, for form members needing a
-`contentType` choice and for undefined parameter styles do not arise under OAS 2.0.
+OA31-132 then lists cases that PB-02 allows no reason to leave out, each to be admitted or
+given a reason before publication. Three of them reach OAS 2.0: requests with `multipart/*`
+content other than `multipart/form-data` (OA31-073), text in a charset other than UTF-8 or
+US-ASCII, except in a file response (OA31-074, OA31-121, OA20-042), and part names that
+OA31-082 cannot send. One answer serves every OpenAPI line, so the 3.1 document's holds
+here.
+
+OA31-132's rows for webhooks and callbacks and for `http` schemes do not arise under OAS
+2.0.
 
 **OA20-047 [limit]** OA31-133 applies with these changes.
 
@@ -1017,5 +1018,5 @@ OA20-007 on are the differences.
 | OA20-043 | pin | §6.4.12 | Changes OA31-119 and applies OA31-118 |
 | OA20-044 | convention | | Applies OA31-037 to OA31-039 |
 | OA20-045 | convention | | None |
-| OA20-046 | exclusion | §6.4.9 | Replaces OA31-132's table |
+| OA20-046 | exclusion | §6.4.9, §6.4.24 | Replaces OA31-132's table |
 | OA20-047 | limit | §6.4.9, §6.4.19 | Changes OA31-133 |
