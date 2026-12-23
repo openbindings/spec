@@ -34,7 +34,7 @@ the JSON convention for ordinary objects. A binding needs an explicit
 `media` selection where text or raw bytes leave the representation open.
 Apply OA32-021 to determine the eligible keys before applying this convention.
 
-## Migration: `PATCH` request media
+## Migration: `PATCH`, `QUERY` and additional methods
 
 The candidate incorporates the 3.1 document at commit `cacfa7b1e40a` (OA32-003). That
 revision carries OA31-033's rule for `patch` request media and OA31-131's rule for sign-in
@@ -43,7 +43,11 @@ its patch format, as the [3.1 migration note](../openapi-3.1/README.md#migration
 describes. A request that omits an optional body needs no `media` and sends no
 `Content-Type`.
 
-OA32-021 adds two differences for a `patch` target. Excluded keys and keys with unusable
+A `query` target, and one named by `additionalMethod`, choose their request media by the
+same rule. A QUERY that offers `application/json` beside another type, or only `*/*`, needs
+`media`.
+
+OA32-021 adds two differences for all of these targets. Excluded keys and keys with unusable
 values, such as `application/jsonl`, still count, so one usable key beside such a key
 needs `media`. For the `application/json` and `text/json` test, Media Type Object
 references are followed, and the keys stay automatic only when every reference resolves,
@@ -54,5 +58,5 @@ For any method, the key that `media` matches most specifically applies even when
 kind cannot use its representation. Content is then refused, and no less specific key
 takes its place. So `"media": "application/jsonl"` against `{application/jsonl, */*}` is
 refused and is never sent under `*/*`. A sole malformed key works as in the 3.1 document.
-`media` supplies its type and selects that entry. Without `media`, a `patch` target
-refuses content, and the binding of a target of another method is unusable.
+`media` supplies its type and selects that entry. Without `media`, a `patch`, `query` or
+`additionalMethod` target refuses content, and the binding of any other target is unusable.

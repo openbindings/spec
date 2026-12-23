@@ -348,7 +348,14 @@ OAS §4.15.1.1's row for an absent `type`.
 representations only when proposing a concrete type from the remaining usable keys.
 For a `patch` target discard nothing. OA31-033's step 3 considers excluded keys and
 keys with unusable values too, so such a key beside one usable key leaves the choice to
-`media`, and the kind never infers the patch format from what it can send. For step 3's
+`media`, and the kind never infers the patch format from what it can send.
+A `query` target, and one named by `additionalMethod`, elect as a `patch` target does, by
+OA31-033's step 3 and with OA31-023's exception for `patch` request media. RFC 10008 §2
+says that the content of a QUERY and its media type define the query, so two types can ask
+two questions. OAS §4.9.1 says nothing about what an additional method's content means,
+so the kind cannot tell that its types are equivalent. The cost is that a QUERY offering
+one question both as JSON and as a form needs `media` too. The losing reading elects the
+one JSON key beside another type, or reads a sole `*/*` as `application/json`. For step 3's
 comparison, follow a Media Type Object reference under OA32-017. Keys agree only when
 every value resolves and all resolved objects lie in one document, so that their schemas
 share a base and dialect. Their `itemSchema` values must also be equal JSON values or all
@@ -899,7 +906,7 @@ a convention of OpenBindings or of the kind.
 | OA32-018 | incorporated | §4.12.4, §4.15.3, Appendix E.4 | Changes OA31-063 and OA31-081 |
 | OA32-019 | incorporated | §4.14.5.1, §4.15.1.2 | Changes OA31-076 to OA31-080 |
 | OA32-020 | pin | §4.15.1.1, §4.24.1, §4.24.4.2, §4.24.7 | Changes OA31-078 and OA31-079. Applies OA31-056, OA31-059, OA31-084 and OA31-085. |
-| OA32-021 | pin | §4.13.1, §4.14.3, §4.14.5, §4.17.1 | Changes OA31-033, OA31-105 and OA31-121. Applies OA31-046, OA31-117 to OA31-120 and OA31-122, and OA32-037 to OA32-039. |
+| OA32-021 | pin | §4.9.1, §4.13.1, §4.14.3, §4.14.5, §4.17.1 | Changes OA31-023, OA31-033, OA31-105 and OA31-121. Applies OA31-046, OA31-117 to OA31-120 and OA31-122, and OA32-037 to OA32-039. |
 | OA32-022 | pin | §4.1.2.2, §4.1.2.3, §4.30, §6.3, Appendix G.3 | Changes OA31-022. Applies OA31-020, OA31-126 and OA31-128. |
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
 | OA32-024 | pin | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
