@@ -320,18 +320,19 @@ the source names.
 ### 4.2 Targets and binding data
 
 **OA20-014 [convention]** In place of OA31-024's member list and schema, binding data is an
-object holding `path` and `method`, optionally `media`, `responseMedia`, `input`, `output`
-and `failure`, and meaningless `x-` members. OA31-024's conditions on JSONata strings,
-`media`, `responseMedia` and `output` member maps hold. Its members `partMedia` and
-`arrayFormat` do not exist here, since OAS 2.0 has no Encoding Objects and no parameter
-styles. Absent data, other values and any other member are not valid. It is valid only
-when it also satisfies the schema below the table.
+object holding `path` and `method`, optionally `media`, `partMedia`, `responseMedia`,
+`input`, `output` and `failure`, and meaningless `x-` members. OA31-024's conditions on
+JSONata strings, `media`, `partMedia`, `responseMedia` and `output` member maps hold. Its
+member `arrayFormat` does not exist here, since OAS 2.0 has no parameter styles. Absent
+data, other values and any other member are not valid. It is valid only when it also
+satisfies the schema below the table.
 
 | Member | Value | Meaning |
 | --- | --- | --- |
 | `path` | A string | An exact key of the entry document's Paths Object (OA31-026) |
 | `method` | `get`, `put`, `post`, `delete`, `options`, `head` or `patch` | The Path Item field holding the target |
 | `media` | A string | The request content's media type (OA20-027 to OA20-029) |
+| `partMedia` | An object of strings keyed by exact `formData` parameter name | The media type of each file it names (OA20-029) |
 | `responseMedia` | A string | The media type from which to read final 2xx content (OA20-041, OA31-117) |
 | `input` | A member map, or a string | How the input value becomes the native request (§8.2, OA20-019) |
 | `output` | A member map, or a string | How a final 2xx response becomes the output value (§8.4) |
@@ -345,6 +346,7 @@ when it also satisfies the schema below the table.
     "path": {"type": "string", "pattern": "^/"},
     "method": {"enum": ["get", "put", "post", "delete", "options", "head", "patch"]},
     "media": {"type": "string"},
+    "partMedia": {"type": "object", "additionalProperties": {"type": "string"}},
     "responseMedia": {"type": "string"},
     "input": {
       "oneOf": [
@@ -672,8 +674,14 @@ rules replace OA31-076 to OA31-085 except where they apply them.
 - **Multipart content.** Each field is a part as OA31-077 and OA31-082 give a style-branch
   part, the UTF-8 octets of its text with no `Content-Type`.
 - **Files.** A `type: file` value is a canonical Base64 string, as OA31-073's last row
-  admits. Its part carries the octets, `filename="blob"` and
-  `Content-Type: application/octet-stream` (OA31-082).
+  admits. Its part carries the octets, `filename="blob"` and a `Content-Type` (OA31-082).
+- **File types.** OAS 2.0 has no field for the media type of a file, and HTML 4.01 says a
+  file "should be identified by the appropriate content type". So `partMedia` names it, as
+  written and the same for every call. A file it does not name goes as
+  `application/octet-stream`, the label RFC 7578 §4.4 gives a file whose type is not known.
+  A `partMedia` entry that names no effective `type: file` parameter makes the binding
+  unusable when content is sent. The losing reading sends every file as
+  `application/octet-stream`, which a server that accepts only images can refuse.
 - **No fields.** A `formData` member `{}` sends empty URL-encoded content, and cannot be
   sent as `multipart/form-data` (OA31-082).
 
@@ -896,7 +904,7 @@ OA31-132's rows for webhooks and callbacks, for `http` schemes, for form members
 - A header parameter named `Cookie` is an ordinary header, as OAS 2.0 has no cookie
   parameters or cookie API keys.
 - OA31-133's item on form property schemas does not arise. A form field carries octets only
-  as a `type: file` parameter, always named `blob` with `application/octet-stream`.
+  as a `type: file` parameter, always named `blob`, with one media type for every call.
 - Media neither JSON nor text, XML included, are Base64 strings. The XML Object (OAS
   §6.4.19) changes nothing.
 - Text is one string whatever `type` the response's `schema` declares (OA31-121). A body

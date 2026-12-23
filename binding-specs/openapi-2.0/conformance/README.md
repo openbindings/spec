@@ -12,7 +12,7 @@ the incorporated rules on OpenAPI 3.1 descriptions.
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 174 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
+| [`requests.json`](requests.json) | 178 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
 | [`responses.json`](responses.json) | 27 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | The counts, and how this corpus departs from the [OpenAPI 3.1 corpus format](../../openapi-3.1/conformance/format.json) it uses |
 
@@ -49,7 +49,7 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | OA20-011 | incorporated | Q20-011 to Q20-013, Q20-035, Q20-037, Q20-046, Q20-047, Q20-063 |
 | OA20-012 | pin | Q20-013 |
 | OA20-013 | pin | Q20-013 |
-| OA20-014 | convention | Q20-001, Q20-014 to Q20-017 |
+| OA20-014 | convention | Q20-001, Q20-014 to Q20-017, Q20-175, Q20-178 |
 | OA20-015 | pin | Q20-001, Q20-009, Q20-015 |
 | OA20-016 | pin | Q20-018 |
 | OA20-017 | pin | Q20-135, Q20-136, Q20-139, Q20-140, Q20-165, Q20-166 |
@@ -64,7 +64,7 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | OA20-026 | pin | Q20-001, Q20-048 to Q20-053, Q20-082 |
 | OA20-027 | pin | Q20-002, Q20-027, Q20-029, Q20-084 to Q20-104, Q20-106 |
 | OA20-028 | pin | Q20-107 to Q20-118 |
-| OA20-029 | pin | Q20-002, Q20-119 to Q20-134 |
+| OA20-029 | pin | Q20-002, Q20-119 to Q20-134, Q20-175 to Q20-177 |
 | OA20-030 | exclusion | Q20-104, Q20-105 |
 | OA20-031 | pin | Q20-135 to Q20-138 |
 | OA20-032 | pin | Q20-139, Q20-140 |
@@ -92,6 +92,7 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | OA31-012 | Q20-003, Q20-009 |
 | OA31-015 | Q20-013, Q20-046, Q20-047 |
 | OA31-023 | Q20-010, Q20-021, Q20-042 |
+| OA31-024 | Q20-178 |
 | OA31-033 | Q20-091, Q20-092, Q20-097, Q20-102, Q20-107 to Q20-117 |
 | OA31-036 | Q20-096 |
 | OA31-041 | Q20-031 |

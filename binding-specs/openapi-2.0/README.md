@@ -35,6 +35,8 @@ sits beside the document.
   under `application/json` beside `text/json`, when no `consumes` applies, or for a `post`
   or `put` under `*/*`.
 - For `patch`, add `media` unless `consumes` leaves one format.
+- Add `partMedia` to name an uploaded file's media type, such as
+  `{"photo": "image/png"}`. Without it a file goes as `application/octet-stream`.
 - An empty query or form value is sent only where the parameter declares
   `allowEmptyValue: true`. A `null` parameter value cannot be sent.
 - A response declared as `type: file` is Base64 text. Decode it with `output` where the
@@ -66,7 +68,8 @@ The earlier candidate was written for a 0.2.0 draft whose sources and bindings c
 | Source and binding `content` | Source and binding `data` |
 | `target`, a JSON Pointer to the Operation Object | `path` and `method` (OA20-014) |
 | One `parameters` map, keyed `<location>/<name>` on a collision | One map for each location, and a `formData` map (OA20-019) |
-| Context `requestMedia` and `propertyMedia` | Binding `media`, and file parts always sent as `application/octet-stream` with the filename `blob` (OA20-029) |
+| Context `requestMedia` and `propertyMedia` | Binding `media` and `partMedia` (OA20-014, OA20-029) |
+| A file part named after its parameter | A file part named `blob` (OA20-029) |
 | `https` preferred among declared schemes | Context elects a server (OA20-034) |
 | The first alternative, in order, whose credentials context held | Context elects when several are satisfied (OA31-100) |
 | A string or `format: binary` body sent as JSON when no `consumes` applied | It needs `media` (OA20-027) |
