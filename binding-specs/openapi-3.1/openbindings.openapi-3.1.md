@@ -1442,12 +1442,14 @@ from the member's. For example, `{"filename": {"file": "name"}, "body": "*"}` wi
 optional file needs a string `input`.
 
 **OA31-083 [pin]** A multipart Encoding `headers` entry other than `Content-Type` is not sent,
-unless its value follows from OA31-084. RFC 7578 §4.8 allows a form part no fields but
-`Content-Disposition`, `Content-Type` and, in limited cases, `Content-Transfer-Encoding`. Others
-"MUST NOT be included and MUST be ignored". OAS §4.8.15.1 lets a description declare one, and
-§4.8.15.3 points to that restriction. The losing reading sends the declared header to a
-receiver that is told to ignore it. A required header with no value, or a transfer
-header whose declaration conflicts with the declared coding, makes the request body unusable.
+unless its value follows from OA31-084. The part goes without the header even when the
+description requires it. RFC 7578 §4.8 allows a form part no fields but `Content-Disposition`,
+`Content-Type` and, in limited cases, `Content-Transfer-Encoding`. Others "MUST NOT be included
+and MUST be ignored". OAS §4.8.15.1 lets a description declare one, and §4.8.15.3 points to that
+restriction. A required transfer header that settles no coding is left out too, since RFC 7578
+§4.7 says that senders "SHOULD NOT generate" one. The losing readings send a header that the
+receiver is told to ignore, or refuse a body that any other client can send. A transfer header
+whose declaration conflicts with the declared coding makes the request body unusable (OA31-084).
 
 **OA31-084 [pin]** OAS §4.8.15.3 equates a multipart field's `contentEncoding` with a
 `Content-Transfer-Encoding` part header carrying that coding. If its header schema requires one coding,
@@ -1716,7 +1718,7 @@ order:
 3. Otherwise, an alternative that needs credentials and no `mutualTLS` is satisfied when
    each of its groups is supplied by a parameter or has a credential under the destination
    origin (§11.2). A satisfied alternative is elected when it is the only usable one that
-   needs credentials.
+   needs credentials, a client certificate counted as one.
 4. Otherwise, when none is satisfied, the anonymous alternative if it exists.
 5. Otherwise context is required when some usable alternative exists (§11.4), and the
    invocation is refused when none does.
@@ -1944,11 +1946,12 @@ equal under it are the same request:
 
 A `charset` on a JSON type carries no information. RFC 8259 §11 defines none for
 `application/json` and says that adding one "really has no effect on compliant recipients", and
-§8.1 requires UTF-8. RFC 9110 §8.3.1 leaves it to a type's definition whether the presence of a
-parameter matters. So `responseMedia` `application/json; charset=utf-8` admits a response
-labelled `application/json`, or labelled with another `charset`, and OA31-121 reads either as
-UTF-8 or not at all. The losing reading refuses a good answer from a server that leaves out a
-label its description wrote.
+§8.1 requires UTF-8 for any JSON text exchanged between systems, under a `+json` type too. RFC
+9110 §8.3.1 leaves it to a type's definition whether the presence of a parameter matters. So
+`responseMedia` `application/json; charset=utf-8` admits a response labelled
+`application/json`, or labelled with another `charset`, and OA31-121 reads either as UTF-8 or
+not at all. The losing reading refuses a good answer from a server that leaves out a label its
+description wrote.
 
 An implementation can stop taking in content at a size it bounds, counted before or after
 content codings are removed (OA31-112). Where item 5 or 6 reads that content, it has no
@@ -2080,19 +2083,31 @@ such a type is one value under OA31-121, given when it is complete. The losing r
 items to every binding, also where the description declares the content as one string.
 
 **OA31-138 [pin]** Each record is one JSON text in UTF-8, read under OA31-122 but with no byte
-order mark. A record that is malformed, or incomplete when the content ends, cannot be read. It
-is never skipped, and no part of it is a value. The type decides where a record ends:
+order mark. The type decides where a record ends:
 
 - For `application/jsonl` ([JSON Lines](https://jsonlines.org/)), at each LF, and at the end of
-  the content for a last line without one. A blank line cannot be read.
+  complete content for a last line without one. A blank line cannot be read.
 - For `application/x-ndjson` ([NDJSON](https://github.com/ndjson/ndjson-spec) 1.0.0 §3), at each
-  LF or CR LF, which the last record needs too. An empty line is ignored. NDJSON §3.2 lets a
-  parser do so if it says so, and servers send empty lines to keep a quiet connection open. The
-  losing reading ends such a response at its first pause.
+  LF or CR LF, which the last record needs too. A CR anywhere else makes the record malformed
+  (§3.1). An empty line is ignored. NDJSON §3.2 lets a parser do so if it says so, and servers
+  send empty lines to keep a quiet connection open. The losing reading ends such a response at
+  its first pause.
 - For the `json-seq` types, by the parser rules of
   [RFC 7464](https://www.rfc-editor.org/rfc/rfc7464) §2.1 and §2.4. One or more RS octets
-  precede each text, which ends at the next RS or at the end of the content. A number, `true`,
-  `false` or `null` needs JSON whitespace after it. An RS with no text after it is incomplete.
+  precede each text, which ends at the next RS or at the end of complete content. A number,
+  `true`, `false` or `null` needs JSON whitespace after it. An RS with no text after it is
+  incomplete.
+
+Complete content is content whose exchange completes (OA31-117). Where content is cut off, a
+record that has not ended gives no value: the JSON Lines octets `1`, LF, `2` give `1` alone,
+since the server may have been writing `23` (S147).
+
+A record that is malformed, or incomplete at the end of complete content, cannot be read. It is
+never skipped, and no part of it is a value, so it ends the invocation (OA31-141). RFC 7464 §2.1
+and §2.3 say that a parser should skip such a text and go on, and §2.1 lets an application stop
+instead. This kind stops, for every type. The values alone would not show that one is missing,
+and a caller would take those it got for all that were sent. The cost is that the good records
+after a bad one are lost to the caller. The losing reading skips it.
 
 **OA31-139 [incorporated]** `text/event-stream` content is parsed as the HTML Standard's
 "Parsing an event stream" and "Interpreting an event stream" say. Its octets go through the
@@ -2121,13 +2136,20 @@ Each view gives at most one output value: an `output` with an undefined result g
 that item, and later items still apply. Content with no items gives no view and no value. No
 value holds two items, and none is reordered, repeated or withheld as a duplicate.
 
-- **Timing.** An item is available once its record or event has ended. The implementation maps
-  it then, without waiting for more content, where its transport delivers content as it arrives.
+- **Timing.** An item is available once its record or event has ended. Its value is given
+  without waiting for more content, where the transport delivers content as it arrives.
 - **Completion.** Success follows the last value when the content is complete.
 - **Late failure.** An item or content coding that cannot be read, or an `output` that fails,
   completes with `openbindings.openapi.response`. A transport failure or truncation is an
-  exchange failure, and so is content past a size bound. Values already given stand, and no
-  value follows.
+  exchange failure, and so is content past a size bound, one on a single item included. Values
+  already given stand, and no value follows.
+- **Cut-off content.** When the transport hands over the received part of a cut-off body, as it
+  arrives, at the end or both, each item that ended in it is mapped, in order and once, up to
+  the first failure. If none fails, the invocation then completes as an exchange failure. A host
+  that ends the exchange itself, at a deadline for example, may stop mapping there, and no item
+  after that point gives a value. The kind requires no value for an item whose octets the
+  transport withheld or rejected, and demands no delivery after cancellation or without
+  downstream capacity.
 - **Repeats.** Nothing after the final response begins makes the implementation send again.
 
 **OA31-142 [limit]** An invocation reads one response. The kind does not reconnect when an event
@@ -2229,20 +2251,26 @@ request that needs one is refused, and a response that needs one cannot be read:
 
 | Excluded | Applied by | Reason |
 | --- | --- | --- |
-| Documents of OpenAPI lines other than 3.1, OpenAPI 2.0 included | OA31-002, OA31-012 | This kind accepts one edition line. Each other line is its own kind, and a 2.0 description is converted to 3.0 |
-| Webhooks and callbacks as targets | OA31-025 | The API sends these requests (OAS §4.8.1.1, §4.8.18). A call to one would go to a destination the document declares as no server of its own |
-| `http` security schemes whose credential is computed from the request or from a challenge, such as Digest and AWS Signature Version 4's header form | OA31-098 | No binding or context data given before the request could state the value |
-| Signed requests OAS cannot declare, such as AWS Signature Version 4's query-string form | This row | The same, and the description does not say that a signature is needed |
+| Documents of OpenAPI lines other than 3.1, OpenAPI 2.0 included | OA31-002, OA31-012 | This kind accepts one edition line, and each other line has a kind of its own |
+| Webhooks and callbacks as targets | OA31-025 | Protection against an undeclared destination. The API sends these requests (OAS §4.8.1.1, §4.8.18), and a call to one would go where the document declares no server of its own |
+| `http` security schemes that no registered scheme defines and whose credential is computed from the request, such as AWS Signature Version 4's header form | OA31-098 | OAS §4.8.27.1 points to the registered schemes, none of which defines it, and no binding or context data given before the request could state the value |
+| Signed requests OAS cannot declare, such as AWS Signature Version 4's query-string form | This row | The description does not say that a signature is needed, and no binding or context data given before the request could state it |
 | Servers whose scheme is not `http` or `https` | OA31-093 | This kind sends HTTP requests, and no binding data could state another protocol's exchange |
 
-These are outside it too, but PB-02 allows no reason to leave them out. Each is admitted, or
-given a reason, before this document is published:
+These are outside it too, but PB-02 allows no reason to leave them out. An authority settles how
+to carry each out, or binding data could state it. Each is admitted, or the project's policy
+gives a reason for it, before this document is published:
 
-- `http` security schemes other than `basic` and `bearer` whose credential is one fixed value
+- registered `http` security schemes whose credential is computed from the request or from a
+  server's challenge, such as Digest, whose own specification settles the computation
   (OA31-098);
-- requests with `multipart/*` content other than `multipart/form-data` (OA31-073);
-- text in a charset other than UTF-8 or US-ASCII, sent or received (OA31-074, OA31-121);
-- multipart part names that OA31-082 cannot send.
+- `http` security schemes other than `basic` and `bearer` whose credential is one fixed value,
+  which RFC 9110 §11.4 says how to send (OA31-098);
+- requests with `multipart/*` content other than `multipart/form-data`, which binding data could
+  give as finished content (OA31-073);
+- text in a charset other than UTF-8 or US-ASCII, sent or received, which the media type names
+  (OA31-074, OA31-121);
+- multipart part names that OA31-082 cannot send, which RFC 7578 §5.1 covers.
 
 **OA31-133 [limit]** These are admitted, with what is not covered:
 

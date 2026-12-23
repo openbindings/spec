@@ -27902,7 +27902,7 @@
  },
  {
   "id": "Q283",
-  "case": "A required multipart Encoding header other than Content-Type makes the request body unusable",
+  "case": "A part goes without an Encoding header other than Content-Type, also when it is required",
   "rules": [
    "OA31-083"
   ],
@@ -27991,13 +27991,35 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "unusable",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "111"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266220d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a780d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
   }
  },
  {

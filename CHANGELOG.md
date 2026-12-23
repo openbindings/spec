@@ -112,7 +112,10 @@ native request and the member map gain `filename`. A file without a name still g
 A header, path or cookie value that OAS defines no form for goes as the text a string `input`
 builds. Each exclusion now states its reason. A binding with `responseRecords: true` gives one
 value for each JSON Lines, NDJSON or JSON text sequence record, or each server-sent event, of a
-2xx response, as it arrives. Without it, such a response is still one value at its end.
+2xx response, as it arrives. A malformed record ends the call and is never skipped. When the
+response is cut off, each record that ended still gives its value. Without the member, such a
+response is still one value at its end. A multipart body whose description requires a part header
+that form data does not allow is now sent without that header.
 
 In the OpenAPI 3.1 kind, a `charset` on a JSON type in `responseMedia` no longer has to appear
 in the response, because JSON is read as UTF-8 whatever it says.
