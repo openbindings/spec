@@ -7026,9 +7026,9 @@
  },
  {
   "id": "Q078",
-  "case": "Multipart part declares media range",
+  "case": "A multipart part under a media range cannot be sent without a choice",
   "rules": [
-   "OA31-132"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7112,7 +7112,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
-    "refusal": "excluded",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
@@ -30464,9 +30464,9 @@
   "id": "Q307",
   "case": "OAS 3.1.2 section 4.8.15.2.2 example: a base64url member under an image contentType list is sent as its own text",
   "rules": [
+   "OA31-078",
    "OA31-081",
-   "OA31-085",
-   "OA31-132"
+   "OA31-085"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -34982,10 +34982,9 @@
  },
  {
   "id": "Q350",
-  "case": "A multipart member with a contentType list and no choice is excluded",
+  "case": "A multipart member with a contentType list cannot be sent without a choice",
   "rules": [
-   "OA31-078",
-   "OA31-132"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -35069,7 +35068,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
-    "refusal": "excluded",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
@@ -38980,8 +38979,7 @@
   "id": "Q387",
   "case": "A URL-encoded field with distinct representations requires a media choice",
   "rules": [
-   "OA31-078",
-   "OA31-132"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -39065,7 +39063,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
-    "refusal": "excluded",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
@@ -41366,8 +41364,7 @@
   "id": "Q410",
   "case": "A URL-encoded JSON suffix range requires a concrete choice",
   "rules": [
-   "OA31-078",
-   "OA31-132"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -41451,7 +41448,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
-    "refusal": "excluded",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
@@ -50007,6 +50004,119 @@
     "refusal": "cannotBeSent",
     "valuesJson": []
    }
+  }
+ },
+ {
+  "id": "Q487",
+  "case": "A nested header value goes as the text a string input gives it",
+  "rules": [
+   "OA31-041",
+   "OA31-059",
+   "OA31-070",
+   "OA31-071"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "parameters": [
+           {
+            "name": "X-Filter",
+            "in": "header",
+            "schema": {
+             "type": "object",
+             "properties": {
+              "tags": {
+               "type": "array",
+               "items": {
+                "type": "string"
+               }
+              }
+             }
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "input": "{\"header\": {\"X-Filter\": $string(filter)}}"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"filter\":{\"tags\":[\"a\",\"b\"]}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "X-Filter",
+       "{\"tags\":[\"a\",\"b\"]}"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
   }
  }
 ]

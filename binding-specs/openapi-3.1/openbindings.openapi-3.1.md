@@ -36,7 +36,7 @@ provenance labels; §15 lists them in order:
 | `[pin]` | An incorporated authority governs the matter but leaves this point ambiguous or open, and this document decides, naming the losing reading where it is not obvious. |
 | `[convention]` | The matter is this document's own construct (source, binding or context data, outcomes, precedence), which no incorporated authority governs, and this document decides. |
 | `[configuration point]` | The rule says where the caller can supply a choice and when it applies. |
-| `[exclusion]` | Outside the accepted domain, with what would reopen it. |
+| `[exclusion]` | Outside the accepted domain, with the reason ([PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness)). |
 | `[limit]` | Admitted, with what is not covered. |
 
 The status line, the overview (§4), §13, §14, examples, and paragraphs that explain the
@@ -403,7 +403,9 @@ only when RFC 9111 §4 allows reusing it.
 **OA31-015 [pin]** A retrieval request carries only the fields its HTTP version requires,
 `Accept-Encoding` as OA31-106 sends it, a `User-Agent` of the host's and, where the host's
 HTTP stack adds one, `Accept: */*` (OA31-105): never a credential, a cookie, another
-`Accept` or a caller-supplied field. It follows redirects as §9.8 does.
+`Accept` or a caller-supplied field. It follows redirects as §9.8 does. A credential in
+context is held for the API's origin (§11.2). Sent with a retrieval, it could leave that
+origin for whoever hosts the description.
 
 **OA31-016 [configuration point]** The caller may supply, through the host, a representation for
 a URI in place of dereferencing it: it is a reading of that URI, with that URI as its
@@ -1098,8 +1100,11 @@ supplied fields emit the same name, every pair is sent, in order. OA31-067 gover
 indistinguishable delimiters.
 
 A value with no representation cannot be sent, also when an optional entry the
-binding lacks would carry it. In path, header and cookie styles, nested values and
-combinations OAS leaves undefined remain excluded.
+binding lacks would carry it. Path, header and cookie styles take no entry. OAS defines
+no form there for a nested value and for some combinations. A binding that means one builds
+the text in a string `input` (§8.2), and the parameter is then a string like any other.
+For a header parameter `X-Filter`, `{"header": {"X-Filter": $string(filter)}}` sends the
+input member `filter` as JSON text (Q487).
 
 **OA31-060 [pin]** A string is its characters, a boolean `true` or `false`, and a number the plain
 decimal numeral of its exact value: an optional `-`, digits, and a fraction only when it
@@ -1183,7 +1188,9 @@ ending with space or tab (RFC 9110 §5.5); otherwise it cannot be sent.
 **OA31-072 [pin]** A cookie parameter expands to exactly one `name=value` pair with its declared
 name unchanged, or cannot be sent: with `schema`, `form` style without the leading `?`,
 percent-encoded as in a path; with `content`, its representation, not percent-encoded (OAS
-Appendix D.1). The name must be a token and the value cookie-octets (RFC 6265 §4.1.1). A
+Appendix D.1). The name must be a token and the value cookie-octets (RFC 6265 §4.1.1), which
+hold no `,`. So an array or object that `form` writes as several pairs, or joins with commas,
+cannot be sent, and a binding gives its text as OA31-059 describes. A
 request's pairs go in one `Cookie` field, separated by `; ` (§4.2.1), in effective parameter
 order, then the elected alternative's cookie API keys that no parameter supplies, ordered as
 query API keys are. OAS §4.8.12.2.1 does not forbid a header parameter named `Cookie` and leaves
@@ -1290,12 +1297,12 @@ The value must equal a listed concrete type, including its parameters, or match 
 range by OA31-033's wildcard, structured-suffix and parameter comparisons. OA31-007,
 OA31-034 and OA31-035 govern comparisons in both cases. An entry naming no such member,
 or a choice with no match, makes the binding unusable. A binding sends one type per part,
-using the chosen type as written. A multipart list or range without a choice is excluded
-(§12). In `application/x-www-form-urlencoded`, a range always needs a
-`partMedia` choice. A list of concrete types needs none if every type writes
-the admitted values alike. Otherwise choose a listed or matching type that can
-write the member. The choice determines the representation under OA31-073,
-OA31-074 and OA31-085. A URL-encoded field has no media header. For example, a string
+using the chosen type as written. In `multipart/form-data`, a list or range always needs a
+`partMedia` choice, and so does a range in `application/x-www-form-urlencoded`. There a list
+of concrete types needs none if every type writes the admitted values alike. Otherwise
+choose a listed or matching type that can write the member. The description leaves the type
+open, so a member without a choice it needs cannot be sent. The choice determines the
+representation under OA31-073, OA31-074 and OA31-085. A URL-encoded field has no media header. For example, a string
 under `application/json, application/problem+json` is JSON text under either type:
 `"x"` in field `v` sends `v=%22x%22`. Under `text/plain, application/json`, choosing
 `text/plain` sends `v=x`.
@@ -1399,8 +1406,12 @@ request body is required, because RFC 7578 §4 follows RFC 2046 §5.1, which req
 one part, and the close delimiter alone supplies no part with the disposition and name
 required by RFC 7578 §4.2.
 
-**OA31-083 [limit]** A multipart Encoding `headers` entry other than `Content-Type` is not sent,
-unless its value follows from OA31-084. A required header with no value, or a transfer
+**OA31-083 [pin]** A multipart Encoding `headers` entry other than `Content-Type` is not sent,
+unless its value follows from OA31-084. RFC 7578 §4.8 allows a form part no fields but
+`Content-Disposition`, `Content-Type` and, in limited cases, `Content-Transfer-Encoding`. Others
+"MUST NOT be included and MUST be ignored". OAS §4.8.15.1 lets a description declare one, and
+§4.8.15.3 points to that restriction. The losing reading sends the declared header to a
+receiver that is told to ignore it. A required header with no value, or a transfer
 header whose declaration conflicts with the declared coding, makes the request body unusable.
 
 **OA31-084 [pin]** OAS §4.8.15.3 equates a multipart field's `contentEncoding` with a
@@ -1559,6 +1570,8 @@ invocation's first target URL.
 of `location` as written in the source data, not of its base after redirects (§5.3),
 unless context names the destination: `server.baseUrl`, or a `server.url` whose template
 fixes an absolute origin by its literal text and variables `server.variables` supplies.
+Such a document can change after the binding was written. A server it then names elsewhere
+is a destination nobody has declared to the caller.
 An origin a relative server takes from a retrieval or reference base is named only by
 `server.baseUrl`.
 
@@ -2070,43 +2083,49 @@ credential, and a required parameter that is also an API key and has no value ne
 
 ## 12. Exclusions and limits
 
-**OA31-132 [exclusion]** These are outside the accepted domain. A request that needs one is
-refused, and a response that needs one cannot be read:
+**OA31-132 [exclusion]** These are outside the accepted domain, each for the reason given. A
+request that needs one is refused, and a response that needs one cannot be read:
 
-| Excluded | Applied by | Reopened by |
+| Excluded | Applied by | Reason |
 | --- | --- | --- |
-| Documents of OpenAPI lines other than 3.1, OpenAPI 2.0 included | OA31-002, OA31-012 | Nothing: each line is its own kind, and a 2.0 description is converted to 3.0 |
-| Webhooks and callbacks as targets | OA31-025 | A kind for receiving requests |
-| `http` security schemes other than `basic` and `bearer`, with the signing procedures of schemes OAS can name through `http.scheme`, such as AWS Signature Version 4's header form | OA31-098 | A demonstrated need, with the scheme's mechanics defined by its own authority |
-| Signed requests OAS cannot declare, such as AWS Signature Version 4's query-string form | This row | An OpenAPI line able to declare them |
-| Requests with `multipart/*` content other than `multipart/form-data` | OA31-073 | OAS defining how schema properties correlate with unnamed parts (OAS §4.8.15.3) |
-| A media-branch form member with a `contentType` list or range needing a concrete choice | OA31-078 | A matching `partMedia` entry |
-| Text in a charset other than UTF-8 or US-ASCII, sent or received | OA31-074, OA31-121 | A demonstrated need |
-| Undefined style combinations and nested values in path, header or cookie parameters | OA31-059 | A serialization for their location |
-| Servers whose scheme is not `http` or `https` | OA31-093 | A kind for another protocol |
-| Multipart part names outside printable ASCII | OA31-082 | A demonstrated need |
-| One value per event of a streamed response | This row | The OpenAPI 3.2 line's `itemSchema`, under its own kind |
+| Documents of OpenAPI lines other than 3.1, OpenAPI 2.0 included | OA31-002, OA31-012 | This kind accepts one edition line. Each other line is its own kind, and a 2.0 description is converted to 3.0 |
+| Webhooks and callbacks as targets | OA31-025 | The API sends these requests (OAS §4.8.1.1, §4.8.18). A call to one would go to a destination the document declares as no server of its own |
+| `http` security schemes whose credential is computed from the request or from a challenge, such as Digest and AWS Signature Version 4's header form | OA31-098 | No binding or context data given before the request could state the value |
+| Signed requests OAS cannot declare, such as AWS Signature Version 4's query-string form | This row | The same, and the description does not say that a signature is needed |
+| Servers whose scheme is not `http` or `https` | OA31-093 | This kind sends HTTP requests, and no binding data could state another protocol's exchange |
+
+These are outside it too, but PB-02 allows no reason to leave them out. Each is admitted, or
+given a reason, before this document is published:
+
+- one value per record or event of a streamed response (OA31-037);
+- `http` security schemes other than `basic` and `bearer` whose credential is one fixed value
+  (OA31-098);
+- requests with `multipart/*` content other than `multipart/form-data` (OA31-073);
+- text in a charset other than UTF-8 or US-ASCII, sent or received (OA31-074, OA31-121);
+- multipart part names that OA31-082 cannot send.
 
 **OA31-133 [limit]** These are admitted, with what is not covered:
 
 - A description that declares no security scheme, or models authorization as a header
   parameter (which OAS ignores), carries no credentials; its 401 is an ordinary status.
-- An unmapped non-2xx completes without its status: a caller cannot tell a 503 from a 400
-  unless the binding maps it (§8.4). Its status, `Retry-After` and content may reach the
-  host as diagnostics (§14), never a value.
-- A 2xx selects the success path, but reading its content or `output` can still fail; an
-  error an API carries in a 2xx body can only be shaped by `output`.
-- Media neither JSON nor text and without `charset`, XML included, are Base64 strings.
+- A 2xx selects the success path, as HTTP defines the class (RFC 9110 §15.3), but reading its
+  content or `output` can still fail. An error an API reports in a 2xx body is a value, which
+  `output` can shape.
+- Media neither JSON nor text and without `charset`, XML included, are Base64 strings. They
+  keep every octet, and a string `output` can decode them.
 - A form property schema admitting every type (OA31-079) makes its member
-  `application/octet-stream`, so a plain string that is not canonical Base64 cannot be sent.
+  `application/octet-stream`, as OAS §4.8.15.1.1's table gives, so a plain string that is not
+  canonical Base64 cannot be sent.
   One admitting several types follows the value's JSON type.
-- A multipart file part is always named `blob`; the caller supplies neither a filename nor
-  a part media type.
-- A cookie parameter carries one scalar, or `content`.
+- A multipart file part is always named `blob`. Its media type is the one the description
+  settles or `partMedia` chooses.
+- A cookie parameter gives one pair, from a scalar or `content` (OA31-072).
 - A request whose path another templated Paths key also matches goes as built; which
   operation the server applies is its own, as OAS §4.8.8.1 leaves such matches to tooling.
-- Retrieval carries no credential, so a description behind authentication is embedded.
-- The kind does not paginate, retry a failure or follow `links`.
+- Retrieval carries no credential (OA31-015), so a description behind authentication is
+  embedded, or supplied under OA31-016.
+- The kind does not paginate, retry a failure or follow `links`: the described call is one
+  request.
 - A response that never ends never completes.
 
 ## 13. Security considerations (informative)
@@ -2321,7 +2340,7 @@ with its label. OA31-099, OA31-134 and OA31-135 are retired identifiers and name
 - §9.1 The native request: OA31-053 to 054 convention; OA31-055 to 056 pin.
 - §9.2 Outcome precedence: OA31-057 convention.
 - §9.3 Parameters: OA31-058 incorporated; OA31-059 to 060 pin; OA31-061 incorporated; OA31-062 to 064 pin; OA31-065 incorporated; OA31-066 to 069 pin; OA31-070 incorporated; OA31-071 to 072 pin.
-- §9.4 Content: OA31-073 to 075 pin; OA31-076 incorporated; OA31-077 to 082 pin; OA31-083 limit; OA31-084 to 085 pin.
+- §9.4 Content: OA31-073 to 075 pin; OA31-076 incorporated; OA31-077 to 085 pin.
 - §9.5 Servers and the destination: OA31-086 incorporated; OA31-087 pin; OA31-088 configuration point; OA31-089 to 095 pin.
 - §9.6 Security: OA31-096 incorporated; OA31-097 to 098 pin; OA31-100 configuration point; OA31-101 to 103 pin.
 - §9.7 Fields: OA31-104 to 109 pin; OA31-110 incorporated; OA31-111 pin; OA31-112 convention.
