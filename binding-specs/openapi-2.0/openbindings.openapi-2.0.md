@@ -558,7 +558,8 @@ one goes as `name=` or as an empty form field, and a literal pair as the key wri
   `["", "x"]` is not.
 - Under `multi` each item counts alone, so `["", "x"]` needs the permission. `[]` emits
   nothing that would tell it from absence, so it cannot be sent either way.
-- A `type: file` value of zero octets is a file and not an empty value.
+- A `type: file` value of zero octets is a file and not an empty value, except in
+  URL-encoded content, where its field is empty.
 - An absent parameter sends nothing. The permission supplies no value and satisfies no
   required parameter.
 - A header or path parameter is not judged. An empty header value is sent, and OA31-068
@@ -670,11 +671,11 @@ applies OA20-048, which picks an edit the description never names.
 `application/x-www-form-urlencoded` or `multipart/form-data`, by HTML 4.01 §17.13.4. These
 rules replace OA31-076 to OA31-085 except where they apply them.
 
-- **Media type.** Content holding a `type: file` field goes only as `multipart/form-data`,
-  as HTML 4.01 directs, and cannot be sent where the effective consumes does not admit
-  that type. For other content without `media`, the one form type the effective consumes
-  admits is used. When it admits both, the content needs `media`. When it has entries and
-  admits neither, the content cannot be sent. When it has no entry,
+- **Media type.** Without `media`, the one form type the effective consumes admits is used.
+  When it admits both, content holding a `type: file` field goes as `multipart/form-data`,
+  which HTML 4.01 says "should be used for submitting forms that contain files", and other
+  content needs `media`. When it has entries and admits neither, the content cannot be
+  sent. When it has no entry,
   the type is `multipart/form-data` if the target declares a `type: file` parameter, else
   `application/x-www-form-urlencoded`, HTML 4.01's "default content type". This holds for
   every method, `patch` included.
@@ -695,9 +696,15 @@ rules replace OA31-076 to OA31-085 except where they apply them.
   file "should be identified by the appropriate content type". So `partMedia` names it, as
   written and the same for every call. A file it does not name goes as
   `application/octet-stream`, the label RFC 7578 §4.4 gives a file whose type is not known.
-  A `partMedia` entry that names no effective `type: file` parameter makes the binding
-  unusable when content is sent. The losing reading sends every file as
+  A `partMedia` entry that names no effective `type: file` parameter, or stands beside
+  URL-encoded content, makes the binding unusable when content is sent. The losing reading sends every file as
   `application/octet-stream`, which a server that accepts only images can refuse.
+- **Files in URL-encoded content.** OAS §6.4.9 also allows a file where `consumes` lists only
+  `application/x-www-form-urlencoded`. Neither it nor HTML 4.01 says how the octets are
+  written there. The field's text is the canonical Base64 string itself, as OA31-085 sends
+  octets in that content. This is a convention of this project, for which no practice under
+  OAS 2.0 is known. The losing readings refuse a declaration OAS permits, or percent-encode
+  the octets, which a form reader decoding UTF-8 does not recover.
 - **No fields.** A `formData` member `{}` sends empty URL-encoded content, and cannot be
   sent as `multipart/form-data` (OA31-082).
 
@@ -903,7 +910,6 @@ read.
 | Servers whose scheme is not `http` or `https`, `ws` and `wss` included | OA20-033, OA31-093 | A kind for another protocol |
 | Signed requests OAS cannot declare, such as AWS Signature Version 4 | This row | An OpenAPI line able to declare them |
 | A `body` value under a form media type | OA20-030 | An OAS 2.0 erratum defining its serialization |
-| A file in `application/x-www-form-urlencoded` content | OA20-029 | A definition of file fields for that media type |
 | Requests with `multipart/*` content other than `multipart/form-data` | OA31-073 | OAS defining how a schema correlates with unnamed parts |
 | Text in a charset other than UTF-8 or US-ASCII, sent, or received other than as a file response | OA31-074, OA31-121, OA20-042 | A demonstrated need |
 | An item holding the separator of its own or an enclosing array | OA20-025 | OAS defining an escape for `collectionFormat` |
