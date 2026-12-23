@@ -2545,7 +2545,10 @@
     },
     {
       "id": "rfc9112",
-      "family": "graphql",
+      "families": [
+        "graphql",
+        "openapi-3.1"
+      ],
       "name": "RFC 9112: HTTP/1.1",
       "kind": "url",
       "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
@@ -2556,7 +2559,8 @@
       "bytes": 109913,
       "retrievedAt": "2026-09-06T10:15:06Z",
       "citedBy": [
-        "binding-specs/graphql/openbindings.graphql.md"
+        "binding-specs/graphql/openbindings.graphql.md",
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "rfc9112",

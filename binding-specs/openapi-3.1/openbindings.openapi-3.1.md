@@ -111,6 +111,7 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | JSON Pointer | [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901), through OAS §4.6 | Reference fragments |
 | HTTP semantics | [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) | The exchange |
 | HTTP caching | [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111) | Reusing a stored retrieval response (§5.3) |
+| HTTP/1.1 | [RFC 9112](https://www.rfc-editor.org/rfc/rfc9112) §8 | When a response that states no length is complete (§10.1) |
 | HTTP/2 | [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113) §8.7 | Resending a request the protocol shows was not processed (§7) |
 | Cookies | [RFC 6265](https://www.rfc-editor.org/rfc/rfc6265) | Cookie parameters and API keys |
 | Origins | [RFC 6454](https://www.rfc-editor.org/rfc/rfc6454) | Destination and credential keys (§11.2) |
@@ -1898,6 +1899,9 @@ complete final response, and the outcome is an exchange failure. Items 2 to 4 an
 that is followed read no content, so the bound changes nothing there: an unmapped 503 of any
 size completes with `openbindings.openapi.status`. Content taken in whole that passes another
 bound, such as nesting depth or a number of values, cannot be read.
+
+A response that only the connection's close delimits counts as complete (RFC 9112 §8), so a cut
+in it is truncation only when the connection reports an error.
 
 **OA31-118 [convention]** The received response decides: declarations never change how it is read.
 
