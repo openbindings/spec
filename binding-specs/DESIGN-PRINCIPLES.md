@@ -158,10 +158,10 @@ outputs already delivered.
 
 The kind states when a complete request is ready in terms any implementation
 can observe. A function may receive the complete request as one argument, and a
-stream may signal that input has ended. An input-close frame is one SDK's way
-of carrying that signal, and the kind does not make frames mandatory. Where
-only transmission is observable, the text says a message was sent without
-claiming the peer consumed it.
+stream may signal that input has ended. A close frame is how the project's
+invoker interfaces carry that signal, and the kind does not make frames
+mandatory. Where only transmission is observable, the text says a message was
+sent without claiming the peer consumed it.
 
 ## Binding context
 
