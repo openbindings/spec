@@ -1598,9 +1598,11 @@ satisfied", all schemes of that entry must be, and `{}` is anonymous access (OAS
 
 **OA31-097 [pin]** All schemes of the elected alternative apply. Only their credentials
 are sent, with any a required parameter takes under OA31-098. Alternatives with the same set of scheme names are one
-election for sending, since scopes do not change credential placement. For sign-in,
-take the scopes from one Security Requirement Object (OA31-131). An absent or empty effective security has
-one alternative, the anonymous one.
+election for sending, since scopes do not change credential placement. The
+scopes one credential needs for a group are the union of those that one Security Requirement
+Object lists for the group's `oauth2` and `openIdConnect` schemes, never the roles it lists
+for other schemes. An absent or empty effective security has one alternative, the anonymous
+one.
 
 **OA31-098 [pin]** OAS §4.8.30 requires every scheme in one alternative to be
 satisfied. Schemes in that alternative that place the same credential form in the
@@ -2040,33 +2042,7 @@ credential, and a required parameter that is also an API key and has no value ne
 (OA31-098).
 
 **OA31-131 [convention]** A context that proceeds keeps the choices already made, such as
-`server`, except as §10.4 supersedes the security election. A challenge asks once per
-credential group and accepts any name in it. Storing or renewing the credential must
-leave no older value under another name of the group at that origin. A host need not
-offer sign-in. This rule binds only an authorization code sign-in offered from the
-description's OAuth flow declarations (OAS §4.8.28, §4.8.29). Standalone OpenID Connect
-discovery, ordinary OAuth, renewing a grant at the authority that issued it and a
-provider the host trusts independently of the description are unchanged. Such a sign-in
-requests the union of the scopes that one selected Security Requirement Object
-(OAS §4.8.30) lists for the group's `oauth2` and `openIdConnect` schemes, never roles
-listed for other schemes. It uses one declared `authorizationCode` flow with that flow's
-own `authorizationUrl` and `tokenUrl`, never URLs from different flows. When the group
-has several `oauth2` or `openIdConnect` members, it also needs evidence that this flow
-declares every requested scope and that the members share one authority. Each endpoint
-URL resolves against the elected server, and authorization URLs compare with
-authorization URLs and token URLs with token URLs, so the same host with another path
-conflicts. A member with an unresolved or conflicting URL, or an `openIdConnect` member
-whose issuer is unknown, fails that evidence. An `implicit` flow need not supply a token
-URL. Without that evidence the description-derived sign-in is withheld, never offered
-with fewer scopes. A supplied credential is still used only as the refusal, destination
-and election rules allow (OA31-098, OA31-127, OA31-128, OA31-100), and this rule does not
-ensure it is sent. For example, one requirement names `a`, with an implicit flow, and
-`b`, with an authorization code flow, listing `read` for `a` and `write` for `b`. Both
-flows give the authorization URL `/oauth/authorize`, and `b`'s flow declares both scopes.
-One bearer token under either name supplies `Authorization`. Sign-in uses `b`'s flow and
-requests `read` and `write`. Had `a` given `/legacy/authorize` on the same host, the
-authorization URLs would conflict. Neither flow would then show that the other's
-authority issues the token, so no sign-in comes from the description.
+`server`, except as §10.4 supersedes the security election.
 
 ## 12. Exclusions and limits
 
@@ -2152,7 +2128,9 @@ to its caller. The rules cited carry the force.
   `evil.test/x` names the host `evil.test`. A host passing on context it does not trust applies
   destination policy in its transport, or refuses such values before sending (OA31-006).
 - **OAuth and OpenID Connect URLs** in a description are its claims; running a flow or
-  fetching discovery from them invites phishing and forgery.
+  fetching discovery from them invites phishing and forgery. Whether to offer a sign-in
+  from them, and how its result is kept, is the host's choice and no part of what a
+  binding means.
 - **Rejected credentials.** Context required after a request that carried credentials
   means they were rejected. Resending them can lock accounts. The caller can seek
   replacements through the authorized supplier before a new attempt.

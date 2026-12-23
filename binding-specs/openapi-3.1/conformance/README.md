@@ -170,7 +170,7 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-128 | convention | Q110, Q126, Q127, Q159, Q197, Q198, Q205, Q240 |
 | OA31-129 | pin | Q109, Q110, Q202 to Q205 |
 | OA31-130 | convention | Q084, Q085, Q088, Q097, Q098, Q102, Q106, Q110, Q156, Q164, Q171, Q189, Q197, Q205, Q221, Q254, Q270, Q279, Q379, Q417, Q418, Q420, Q432, Q433, S039, S040, S074, S098, S109, S113, S114 |
-| OA31-131 | convention | Q106, Q110, Q197, Q379 |
+| OA31-131 | convention | Q106, Q110, Q197 |
 | OA31-132 | exclusion | Q054, Q071, Q078, Q307, Q350, Q387, Q410 |
 | OA31-133 | limit | S041, S105 |
 | OA31-134 | convention | None |

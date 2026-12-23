@@ -66,6 +66,9 @@ and cite each OAS 3.2.1 section by number. OA30-008 and OA32-008 no longer requi
 refusal for a YAML merge key tells the author. Both texts take the 3.1 changes above with
 the new pin. No request, value, outcome or protection changes.
 
+How a host signs in from a description's OAuth flows, and how it stores and renews the
+credential, is no longer part of the OpenAPI 3.1 kind.
+
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
 Multipart parts send their declared transfer coding. URL-encoded members use their
