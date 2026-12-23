@@ -107,6 +107,11 @@ supplied `Content-Encoding` header parameter is sent: `gzip` compresses the cont
 writes, `identity` leaves it as it is, and octets the binding supplies are sent unchanged. A
 parameter whose `content` key is `*/*` or `text/*` is read as `text/plain`.
 
+Under the OpenAPI 3.1 kind, a caller can name the files of a `multipart/form-data` body. The
+native request and the member map gain `filename`. A file without a name still goes as `blob`.
+A header, path or cookie value that OAS defines no form for goes as the text a string `input`
+builds. Each exclusion now states its reason.
+
 In the OpenAPI 3.1 kind, JSONata means what jsonata-js 2.2.2 does, not what its documentation
 says where the two disagree. The kind keeps its rules for what an expression sees, results JSON
 cannot hold, exact numbers and the regular-expression dialect and bounds. A number cast to a

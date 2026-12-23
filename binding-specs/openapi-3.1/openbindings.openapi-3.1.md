@@ -122,7 +122,7 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | Media suffixes | [RFC 6839](https://www.rfc-editor.org/rfc/rfc6839) §3.1 and §4 | `+json` types and structured syntax suffixes |
 | Form data | [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578), through OAS §4.8.15.3 | `multipart/form-data` content |
 | HTML 2.0 forms | [RFC 1866](https://www.rfc-editor.org/rfc/rfc1866) §8.2.1, through OAS Appendix E.4 | Line breaks in form-urlencoded content (§9.4) |
-| MIME transfer encodings | [RFC 2045](https://www.rfc-editor.org/rfc/rfc2045) §6.1 and §6.2 | Identity codings of multipart parts (§9.4) |
+| MIME part headers | [RFC 2045](https://www.rfc-editor.org/rfc/rfc2045) §5.1, §6.1 and §6.2 | Quoted file names and identity codings of multipart parts (§9.4) |
 | MIME media types | [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046) | Grounds of the text charset and multipart framing pins (§9.4, §10.2) |
 | XML media types | [RFC 7303](https://www.rfc-editor.org/rfc/rfc7303) §3.2, §9.2 and §9.4 | The charset of `text/xml` request content (§9.4) |
 | ECMAScript | ECMA-262, 11th edition (2020), the edition OpenBindings §13.1 cites | JSONata's host: regular expressions, number text, member order and approximated results (§8.5) |
@@ -142,7 +142,7 @@ incorporated authorities differ, the rule meeting the difference names its choic
 ## 4. Overview (informative)
 
 A binding names one operation of the source's OpenAPI document by path and method. The
-input value becomes a native request, `{path, query, header, cookie, body}`, which the
+input value becomes a native request, `{path, query, header, cookie, body, filename}`, which the
 kind sends as one HTTP request to the server the document and context select, with the
 credentials context holds for that destination; the final response becomes at most one
 output value or an outcome. This OBI binds `getTask` to an embedded description:
@@ -523,7 +523,8 @@ schema below the table, and:
             "query": {"$ref": "#/$defs/slots"},
             "header": {"$ref": "#/$defs/slots"},
             "cookie": {"$ref": "#/$defs/slots"},
-            "body": {"$ref": "#/$defs/slot"}
+            "body": {"$ref": "#/$defs/slot"},
+            "filename": {"$ref": "#/$defs/slots"}
           },
           "additionalProperties": false
         }
@@ -851,9 +852,9 @@ request cannot be sent. Any number taken from the input value keeps its exact va
 
 ### 8.3 The member map
 
-**OA31-043 [convention]** A member map names slots of the native input (here each parameter entry
-and `body`, §9.1). Each slot holds one of these values, and one slot, the rest slot, may
-hold `"*"`:
+**OA31-043 [convention]** A member map names slots of the native input (here each parameter
+entry, each `filename` entry and `body`, §9.1). Each slot holds one of these values, and one
+slot, the rest slot, may hold `"*"`:
 
 | Slot value | Supplies |
 | --- | --- |
@@ -991,17 +992,19 @@ OA31-047, not bounds of the implementation.
 ### 9.1 The native request
 
 **OA31-053 [convention]** The native request is an object whose members are among `path`, `query`,
-`header`, `cookie` and `body`. The first four are objects keyed by the declared name of a
-parameter in that location, as OAS identifies a parameter by `name` and `in`; `body` is
-the value of the request content. A member map takes the same shape: each parameter entry
-is a slot, except a query parameter fixed by a literal pair (OA31-091), and `body` is the rest slot (§8.3). Members of `path`, `query` and `cookie`
-match effective parameter names exactly. Anything else, two equal `header` members, or a
-member naming no effective parameter in its location, cannot be sent, and so cannot a
-string holding an unpaired surrogate anywhere in it.
+`header`, `cookie`, `body` and `filename`. The first four are objects keyed by the declared
+name of a parameter in that location, as OAS identifies a parameter by `name` and `in`; `body`
+is the value of the request content, and `filename` names files in it (OA31-136). A member map
+takes the same shape: each parameter entry is a slot, except a query parameter fixed by a
+literal pair (OA31-091), each `filename` entry is a slot, and `body` is the rest slot (§8.3).
+Members of `path`, `query` and `cookie` match effective parameter names exactly. Anything
+else, two equal `header` members, or a member naming no effective parameter in its location,
+cannot be sent, and so cannot a string holding an unpaired surrogate anywhere in it.
 
 **OA31-054 [convention]** A member map is static. A slot naming a parameter the target does not
-declare in that location or whose value the Paths key fixes (OA31-091), a `body` slot for a target without a Request Body Object, or two
-equal `header` slots, makes the binding unusable.
+declare in that location or whose value the Paths key fixes (OA31-091), a `body` slot for a
+target without a Request Body Object, a `filename` slot where the request media type is not
+`multipart/form-data`, or two equal `header` slots, makes the binding unusable.
 
 **OA31-055 [pin]** An absent member contributes nothing, and neither does a parameter with
 `schema` whose value is undefined (OA31-061). An absent or undefined required parameter (every
@@ -1018,6 +1021,7 @@ These conditions side by side:
 | A query parameter fixed by the Paths key | A slot for that parameter | A supplied member for that parameter |
 | An input a member map cannot place | Not checked: the operation's input schema is not read (OA31-044) | A supplied unplaced member or a non-object input |
 | Content for a target without a Request Body Object | A `body` slot | A `body` member |
+| A file name without a file part | A `filename` slot where the request media type is not `multipart/form-data` | A `filename` member OA31-136 does not admit |
 | Two equal header names | Two `header` slots | Two `header` members |
 | A required parameter without a value | Not checked: values arrive with the input | An absent or undefined required parameter that nothing in OA31-055 supplies |
 
@@ -1265,8 +1269,8 @@ either branch: the URL Standard's `application/x-www-form-urlencoded` serializer
 OA31-064). In `multipart/form-data`, if the `_charset_` member names a charset other than
 `utf-8` or `us-ascii` (compared ignoring ASCII case), the form cannot be sent, whatever its
 parts hold. If it names `us-ascii`, the form cannot be sent when a text part without a
-`charset` holds non-ASCII text. This includes a style-branch part, which has no `Content-Type`
-(OA31-077). Either conflict means the request cannot be sent.
+`charset` holds non-ASCII text, or a file name does (OA31-082). This includes a style-branch
+part, which has no `Content-Type` (OA31-077). Either conflict means the request cannot be sent.
 
 **OA31-075 [pin]** Content goes with `GET`, `HEAD` and `DELETE` too when the target declares a
 request body and the native request has a `body`. OAS §4.8.10.1 permits the declaration;
@@ -1329,8 +1333,8 @@ while §4.8.15.1.1's table gives `text/plain` for strings without `contentEncodi
 kind follows the 3.1.0 Encoding Object and the 3.1.1 multipart example for this row. OAS
 3.1.2 §4.8.15.1.1 gives `text/plain` to a string with no `contentEncoding` regardless of
 its `format`. A `multipart/form-data` part taking the `application/octet-stream` default
-carries decoded octets from canonical Base64 with filename `blob` under OA31-073 and
-OA31-082. A URL-encoded field follows OA31-085.
+carries decoded octets from canonical Base64, with filename `blob` when the caller names none,
+under OA31-073 and OA31-082. A URL-encoded field follows OA31-085.
 
 **OA31-079 [pin]** A member's property schema is its entry in the `properties` of the Media Type
 Object's `schema`, read under its effective dialect (OAS §4.8.24.5). The JSON types it admits
@@ -1395,16 +1399,42 @@ escapes names and values alike and whose percent-encoding the URL Standard super
 losing reading sends `%20`, as style-based values do.
 
 **OA31-082 [pin]** Each `multipart/form-data` part carries `Content-Disposition: form-data;
-name="<name>"`, with `filename="blob"` when its media type falls in the content table's
-last row, as the WHATWG XMLHttpRequest FormData convention names unnamed binary entries
-(RFC 7578 §4.2: file content SHOULD carry a filename). A media-branch part carries
+name="<name>"`, with `filename="<file name>"` when OA31-136 gives one. Without one, a part whose
+media type falls in the content table's last row carries `filename="blob"`, as the WHATWG
+XMLHttpRequest FormData convention names unnamed binary entries (RFC 7578 §4.2: file content
+SHOULD carry a filename). A media-branch part carries
 `Content-Type: <media>`; a style-branch part carries none, which RFC 7578 §4.4 reads as
 `text/plain`. The boundary is the implementation's choice and occurs in no part (RFC 7578
-§4.1). A name that is not ASCII, or holds `"`, `\`, or a control character, cannot be
+§4.1). A part name that is not ASCII, or holds `"`, `\`, or a control character, cannot be
 sent. A supplied `multipart/form-data` body that yields no part cannot be sent, even when the
 request body is required, because RFC 7578 §4 follows RFC 2046 §5.1, which requires at least
 one part, and the close delimiter alone supplies no part with the disposition and name
 required by RFC 7578 §4.2.
+
+A file name is written as given between the quotation marks, its characters as UTF-8 (RFC 7578
+§4.2, §5.1.2). The kind escapes nothing in it. OAS Appendix C expects users "to provide names
+and data with any escaping necessary for conformance with RFC7578 already applied", and
+Appendix E.3 says that percent-encoding "is not automatically applied". The field's value is a
+quoted string (RFC 2045 §5.1), in which `"` and `\` stand for themselves only after a `\`. So a
+name can hold them only as `\"` and `\\`, and one that holds either any other way, or a control
+character, cannot be sent. The losing readings escape the name for the caller, as `\"` or as
+browsers' `%22`, which changes a name already escaped, or send `filename*`, which RFC 7578 §4.2
+forbids.
+
+**OA31-136 [convention]** `filename` in the native request names files in a
+`multipart/form-data` body. OAS has no field for a file's name, and a server can depend on it,
+as when it reads the file's type from the extension. `filename` is an object keyed by form
+member name. The value is a string for a member that gives one part, and an array with one
+string or `null` per item for an array member. An absent or `null` name gives none. A
+media-branch part can take a name whatever its media type. A style-branch part is a serialized
+form value and takes none.
+
+A name cannot be sent when the request media type is not `multipart/form-data`, when `body`
+gives no part for it, when its part is of the style branch, or in an array whose length differs
+from the member's. For example, `{"filename": {"file": "name"}, "body": "*"}` with the input
+`{"file": "AAE=", "name": "usage.csv"}` sends the part `file` with `filename="usage.csv"`
+(Q488). A name fixed by a constant slot is given on every call, so a constant name for an
+optional file needs a string `input`.
 
 **OA31-083 [pin]** A multipart Encoding `headers` entry other than `Content-Type` is not sent,
 unless its value follows from OA31-084. RFC 7578 §4.8 allows a form part no fields but
@@ -2117,8 +2147,8 @@ given a reason, before this document is published:
   `application/octet-stream`, as OAS §4.8.15.1.1's table gives, so a plain string that is not
   canonical Base64 cannot be sent.
   One admitting several types follows the value's JSON type.
-- A multipart file part is always named `blob`. Its media type is the one the description
-  settles or `partMedia` chooses.
+- A multipart part's media type is the one the description settles or `partMedia` chooses, the
+  same for every call.
 - A cookie parameter gives one pair, from a scalar or `content` (OA31-072).
 - A request whose path another templated Paths key also matches goes as built; which
   operation the server applies is its own, as OAS §4.8.8.1 leaves such matches to tooling.
@@ -2159,6 +2189,9 @@ to its caller. The rules cited carry the force.
   sending the token in clear. Basic credentials and API keys travel in clear over `http`.
 - **A key can be an input.** Where a parameter is also an API key (OA31-098), a caller
   that supplies it as input puts a secret wherever the operation's input is kept or shown.
+- **File names travel.** A name can disclose a local path or something about its owner. A caller
+  gives only the name the recipient should see. Recipients are told not to trust one (RFC 7578
+  §4.2).
 - **Query API keys sit in URLs**, which logs keep; a document can move a key from a header
   to the query, and a server repeating a key in a `Location` discloses it. Diagnostics and
   logs hold no credential and no URL carrying one.
@@ -2266,6 +2299,9 @@ accept. An invocation through the kept binding follows OA31-033 as the descripti
 stands, so content under a `media` no key matches, or under a format left open, is refused,
 and no other key replaces the recorded one.
 
+For a form member that carries a file, pull can offer an optional input member for the file's
+name (OA31-136). Otherwise it says that the file goes as `blob` or without a name (OA31-082).
+
 For a multipart field sent as encoded text, pull names the part and its
 `Content-Transfer-Encoding` header.
 
@@ -2340,7 +2376,7 @@ with its label. OA31-099, OA31-134 and OA31-135 are retired identifiers and name
 - §9.1 The native request: OA31-053 to 054 convention; OA31-055 to 056 pin.
 - §9.2 Outcome precedence: OA31-057 convention.
 - §9.3 Parameters: OA31-058 incorporated; OA31-059 to 060 pin; OA31-061 incorporated; OA31-062 to 064 pin; OA31-065 incorporated; OA31-066 to 069 pin; OA31-070 incorporated; OA31-071 to 072 pin.
-- §9.4 Content: OA31-073 to 075 pin; OA31-076 incorporated; OA31-077 to 085 pin.
+- §9.4 Content: OA31-073 to 075 pin; OA31-076 incorporated; OA31-077 to 085 pin; OA31-136 convention.
 - §9.5 Servers and the destination: OA31-086 incorporated; OA31-087 pin; OA31-088 configuration point; OA31-089 to 095 pin.
 - §9.6 Security: OA31-096 incorporated; OA31-097 to 098 pin; OA31-100 configuration point; OA31-101 to 103 pin.
 - §9.7 Fields: OA31-104 to 109 pin; OA31-110 incorporated; OA31-111 pin; OA31-112 convention.
