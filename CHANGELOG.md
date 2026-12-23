@@ -112,12 +112,13 @@ form, and a `partMedia` object makes the choices inside nested content (OA32-030
 The 3.0 and 3.2 texts state as a limit that XML is carried whole, as text or Base64, without
 the structure an XML Object declares (OA30-026, OA32-027). The 3.2 text listed it as an
 exclusion. No request, value or outcome changes.
-The 3.2 text gives its evidence for a query or fragment in a Paths key (OA32-024), says why
-tunnels, forms in ordinary parameters and reconnection are left out, and states for unnamed
-parts itself that a required part header makes the body unusable (OA32-042). The 3.0 text names
-the client versions behind OA30-011. No request, value or outcome changes.
-The 3.2 text lists four cases that it leaves out without a reason the policy allows, to be
+The 3.2 text gives its evidence for a query or fragment in a Paths key (OA32-024) and says why
+tunnels, forms in ordinary parameters and reconnection are left out. The 3.0 text names the
+client versions behind OA30-011. No request, value or outcome changes.
+The 3.2 text lists three cases that it leaves out without a reason the policy allows, to be
 settled before publication (OA32-026).
+A binding or its caller can give the headers of unnamed multipart parts through `partHeaders`
+(OA32-043). Before, a part header that the description requires made the body unusable.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

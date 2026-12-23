@@ -490,12 +490,9 @@ more schema for every item.
   reaches only a form's parts. A null is sent under a JSON type. Under any other, or where
   neither the entry nor a schema gives a type, it cannot be sent, because leaving it out would
   move every later part.
-- The part carries `Content-Type` and no `Content-Disposition`. OA31-084 governs a transfer
-  field. A `Content-Type` in the entry's `headers` is ignored (OAS §4.15.1.1). Any other field
-  declared there is not sent, and a required one makes the body unusable. OA31-083 does not decide this, since RFC 7578 §4.8 limits the fields
-  of form parts only. Under other types RFC 2046 §5.1 gives `Content-` fields a meaning, so the
-  part without a required one would not be the part described. `style`, `explode` and
-  `allowReserved` are ignored (OAS §4.15.1.2).
+- The part carries `Content-Type`. OA31-084 governs a transfer field and OA32-043 the headers
+  its entry declares. It has no `Content-Disposition` unless its entry declares one. `style`,
+  `explode` and `allowReserved` are ignored (OAS §4.15.1.2).
 
 Where an item's `contentType` is a list or range, `partMedia` chooses under OA31-078. A key
 is the item's index in decimal digits, `"0"` for the first, or `"*"` for every item under
@@ -519,6 +516,28 @@ occurs in none of the parts it separates. OA31-116 compares every `multipart/*`
 `Content-Type`, a nested part's included, without its `boundary`, and multipart content at
 each level as the same parts in order. A parameter cannot carry such content, since it has no
 field to name the boundary.
+
+**OA32-043 [convention]** `partHeaders` in the native request gives the headers of unnamed
+parts, which OAS §4.15.1.1 lets an entry's `headers` declare. It is an object. A key is a JSON
+Pointer (RFC 6901) into `body` that names the value of an unnamed part, `/0` for the first part
+of the body and `/file/0/1` for the second part nested in the first item of the member `file`.
+Each value is an object from a header name that the part's entry declares, compared ignoring
+ASCII case, to the header's value. In a member map each entry is a slot, and OA31-024's schema
+admits it beside `header`. A slot for a target without a `multipart/*` request media type makes
+the binding unusable.
+
+Write a value as a header parameter with that `schema` or `content` is written (OA31-070,
+OA31-071), one field on its part. A header without a value, or with an undefined one
+(OA31-061), is left out, and the request cannot be sent when the header is required. Nor can it
+with a key that names no unnamed part, a name the entry does not declare or two equal names.
+`Content-Type` and `Content-Transfer-Encoding` take no value here, since the media choice and
+OA31-084 settle them. The parts of `multipart/form-data` take none either, and OA31-083 applies
+to them, because RFC 7578 §4.8 forbids them other fields. RFC 2046 §5.1 sets no such limit on
+other parts. The losing reading leaves a declared header out, and in OAS §4.15.4.7's example the
+page's links then lead nowhere.
+
+For example, with the body `["<p>"]`, `{"partHeaders":{"/0":{"Content-Location":
+"https://a.example/"}}}` sends that field on the one part.
 
 ### 4.5 Security, Paths and servers
 
@@ -622,7 +641,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
 | Credential acquisition through `oauth2MetadataUrl` or the device authorization flow. An already supplied token can still be sent. | OA31-101, OA31-103 and OA31-128 | A separate flow and caller consent contract |
 
-Four cases are outside it too, but PB-02 allows no reason to leave them out. OAS settles how
+Three cases are outside it too, but PB-02 allows no reason to leave them out. OAS settles how
 to carry them out, or binding data could state it. Each is admitted, or the project's policy
 gives a reason for it, before this document is published:
 
@@ -631,9 +650,7 @@ gives a reason for it, before this document is published:
 - URL-encoded form content in a path, header or cookie parameter, whose text does not meet a
   query's delimiters there (OA31-063);
 - modeled `application/linkset` in a path, query or cookie parameter, for which OAS §4.21.2
-  gives the text (OA32-032);
-- a part field that the description requires on an unnamed part, whose value the caller or
-  binding data could give (OA32-042).
+  gives the text (OA32-032).
 
 **OA32-027 [limit]** OA31-133 applies with its cookie item modified. Form or content
 cookies retain the one-pair limit. A cookie-style parameter can emit several pairs
@@ -1091,6 +1108,7 @@ a convention of OpenBindings or of the kind.
 | OA32-040 | limit | | Extends OA31-133. Applies OA31-037 to OA31-039 and OA32-034. |
 | OA32-041 | pin | §§4.14.1, 4.14.3.1, 4.14.4 and 4.14.6.2 | Changes OA31-063 and OA31-073. Applies OA31-037, OA31-056, OA31-074, OA32-018, OA32-019, OA32-037 and OA32-038. |
 | OA32-042 | pin | §§4.14.1, 4.14.5.2, 4.14.5.3, 4.15.1.1 and 4.15.1.2 | Changes OA31-024, OA31-063, OA31-073, OA31-074, OA31-078, OA31-082 and OA31-116. Applies OA31-036, OA31-083, OA31-084, OA32-020 and OA32-030. |
+| OA32-043 | convention | §4.15.1.1, §4.15.4.7 | Changes OA31-024, OA31-053, OA31-054 and OA31-083. Applies OA31-055, OA31-061, OA31-070, OA31-071, OA31-084 and OA32-042. |
 
 ## 14. Realization through the project's interfaces (informative)
 
@@ -1125,8 +1143,7 @@ For XML content, and for a response in a form type, pull describes a string and 
 declared structure is not applied (OA32-027).
 
 For a multipart body with unnamed parts, pull describes an array whose items are what
-`prefixItems`, `items` and `itemSchema` describe (OA32-042). No part field that a caller would have to supply is sent, so a required one makes
-the body unusable, as in OAS §4.15.4.7's example. For a request body in a sequence format, pull describes an array whose items are what
+`prefixItems`, `items` and `itemSchema` describe (OA32-042). It offers the headers their entries declare through `partHeaders` (OA32-043). For a request body in a sequence format, pull describes an array whose items are what
 `itemSchema` and the `items` of `schema` describe (OA32-041).
 
 In the binding invoker's realization, OA32-034's values are output values delivered

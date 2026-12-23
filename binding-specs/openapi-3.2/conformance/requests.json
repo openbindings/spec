@@ -23820,10 +23820,10 @@
   },
   {
     "id": "Q32-236",
-    "case": "A required part header has no value to send, so the body is unusable",
+    "case": "A part without a value for a header its description requires cannot be sent",
     "rules": [
       "OA32-042",
-      "OA31-073",
+      "OA32-043",
       "OA31-135"
     ],
     "obi": {
@@ -23901,7 +23901,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
-        "refusal": "unusable",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -26844,6 +26844,817 @@
         "outcome": "refused",
         "code": "ERR_REFUSED",
         "refusal": "notValid",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-267",
+    "case": "The OAS example of a web page sends a Content-Location on each part, names compared ignoring case",
+    "rules": [
+      "OA32-043",
+      "OA32-042",
+      "OA31-070"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/related; type=text/html": {
+                          "prefixEncoding": [
+                            {
+                              "contentType": "text/html",
+                              "headers": {
+                                "Content-Location": {
+                                  "required": true,
+                                  "schema": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          ],
+                          "itemEncoding": {
+                            "contentType": "text/css",
+                            "headers": {
+                              "Content-Location": {
+                                "required": true,
+                                "schema": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[\"<p>\",\"p{}\"],\"partHeaders\":{\"/0\":{\"Content-Location\":\"https://a.example/\"},\"/1\":{\"content-location\":\"https://a.example/s.css\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/related; type=text/html; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "200"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d547970653a20746578742f68746d6c0d0a436f6e74656e742d4c6f636174696f6e3a2068747470733a2f2f612e6578616d706c652f0d0a0d0a3c703e0d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d547970653a20746578742f6373730d0a436f6e74656e742d4c6f636174696f6e3a2068747470733a2f2f612e6578616d706c652f732e6373730d0a0d0a707b7d0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-268",
+    "case": "A binding fixes a part header with a constant slot",
+    "rules": [
+      "OA32-043",
+      "OA31-043",
+      "OA31-053"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/mixed": {
+                          "itemEncoding": {
+                            "contentType": "application/json",
+                            "headers": {
+                              "X-Kind": {
+                                "schema": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "input": {
+              "partHeaders": {
+                "/0": {
+                  "const": {
+                    "X-Kind": "a"
+                  }
+                }
+              },
+              "body": "parts"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"parts\":[1]}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/mixed; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "86"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a582d4b696e643a20610d0a0d0a310d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-269",
+    "case": "An optional part header without a value is left out",
+    "rules": [
+      "OA32-043",
+      "OA31-055"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/mixed": {
+                          "itemEncoding": {
+                            "contentType": "application/json",
+                            "headers": {
+                              "X-Kind": {
+                                "schema": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[1,2],\"partHeaders\":{\"/1\":{\"X-Kind\":\"b\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/mixed; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "141"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a310d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a582d4b696e643a20620d0a0d0a320d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-270",
+    "case": "A key reaches an unnamed part nested in a named one",
+    "rules": [
+      "OA32-043",
+      "OA32-030",
+      "OA32-042"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "encoding": {
+                            "file": {
+                              "contentType": "multipart/mixed",
+                              "itemEncoding": {
+                                "contentType": "application/json",
+                                "headers": {
+                                  "X-Kind": {
+                                    "schema": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"file\":[[1,2]]},\"partHeaders\":{\"/file/0/1\":{\"X-Kind\":\"b\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/form-data; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "272"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2266696c65220d0a436f6e74656e742d547970653a206d756c7469706172742f6d697865643b20626f756e646172793d436f72707573496e6e65720d0a0d0a2d2d436f72707573496e6e65720d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a310d0a2d2d436f72707573496e6e65720d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a582d4b696e643a20620d0a0d0a320d0a2d2d436f72707573496e6e65722d2d0d0a0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-271",
+    "case": "A part header that the entry does not declare cannot be sent",
+    "rules": [
+      "OA32-043",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/mixed": {
+                          "itemEncoding": {
+                            "contentType": "application/json",
+                            "headers": {
+                              "X-Kind": {
+                                "schema": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[1],\"partHeaders\":{\"/0\":{\"X-Other\":\"a\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-272",
+    "case": "A part header for a position without a part cannot be sent",
+    "rules": [
+      "OA32-043",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/mixed": {
+                          "itemEncoding": {
+                            "contentType": "application/json",
+                            "headers": {
+                              "X-Kind": {
+                                "schema": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[1],\"partHeaders\":{\"/1\":{\"X-Kind\":\"a\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-273",
+    "case": "A form part takes no header value",
+    "rules": [
+      "OA32-043",
+      "OA31-083",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/form-data": {
+                          "encoding": {
+                            "a": {
+                              "contentType": "application/json",
+                              "headers": {
+                                "X-Kind": {
+                                  "schema": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"a\":1},\"partHeaders\":{\"/a\":{\"X-Kind\":\"a\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-274",
+    "case": "A partHeaders slot without multipart request content makes the binding unusable",
+    "rules": [
+      "OA32-043",
+      "OA31-054",
+      "OA31-135"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "input": {
+              "partHeaders": {
+                "/0": {
+                  "const": {
+                    "X-Kind": "a"
+                  }
+                }
+              },
+              "body": "*"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"a\":1}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
         "valuesJson": []
       }
     }
