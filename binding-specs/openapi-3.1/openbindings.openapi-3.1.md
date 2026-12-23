@@ -806,9 +806,10 @@ frame's last stream identifier (RFC 9113 §8.7).
 - **Cancelled**.
 
 No outcome carries more than its output value: an identifier carries no status, field or
-content, which reach the caller only through value adaptation (§8). Keeping protocol facts
-out of operation values is what lets one operation be bound over another protocol without
-its callers changing.
+content, which reach the caller only through value adaptation (§8). Nothing an
+implementation tells its host about a refusal or a response enters a value or changes an
+outcome. Keeping protocol facts out of operation values is what lets one operation be bound
+over another protocol without its callers changing.
 
 ## 8. Value adaptation
 
@@ -1024,25 +1025,6 @@ A refusal OA31-006 permits may come at any point:
    placed (§9.6). A parameter that takes a credential as its value joins the request here.
 6. The fields of §9.7 are set and the request is sent; redirects follow §9.8.
 
-**OA31-135 [convention]** A refusal has exactly one of these classes, in the terms OA31-005,
-OA31-006 and OA31-132 use:
-
-| Class | Name | The refusal comes from |
-| --- | --- | --- |
-| Not valid | `notValid` | Source or binding data that is not valid, embedded source data failing a load gate included (OA31-012) |
-| Unusable | `unusable` | A source, the binding, the target or a declaration it depends on that is unusable, a retrieved source that is not obtained or fails a load gate included, or the lack of any usable security alternative (OA31-100) |
-| Excluded | `excluded` | A request needing what a row of OA31-132 names, whatever the rule applying the row calls it |
-| Cannot be sent | `cannotBeSent` | A condition of this invocation's request: a second input value (OA31-037), the native request, a supplied value, the context, or a string `input` whose evaluation fails as this document states |
-| Not supported | `notSupported` | A refusal OA31-006 permits where no rule requires one: an unsupported dialect needed for form inspection (OA31-079), the host's policy and bounds (OA31-112), or an evaluation the implementation fails under OA31-052 |
-
-Where several hold, the class is that of the condition OA31-057 places first, and within one
-step, the condition the step names first. An implementation that tells its host why it refused
-names the class this way. The class is the host's alone, as OA31-134's diagnostics are: it
-enters no value and no outcome, every refusal stays the one outcome of OA31-040, and no error
-frame carries it (§14). Naming it is not required, so conformance never depends on it; it lets
-a host, and the corpus, tell an excluded request from a defective description or a bad input
-value.
-
 ### 9.3 Parameters
 
 **OA31-058 [incorporated]** A parameter with `schema` is serialized by its `style` and `explode`,
@@ -1250,7 +1232,7 @@ OA31-064). In `multipart/form-data`, if the `_charset_` member names a charset o
 `utf-8` or `us-ascii` (compared ignoring ASCII case), the form cannot be sent, whatever its
 parts hold. If it names `us-ascii`, the form cannot be sent when a text part without a
 `charset` holds non-ASCII text. This includes a style-branch part, which has no `Content-Type`
-(OA31-077). The refusal class for either conflict is `cannotBeSent` (OA31-135).
+(OA31-077). Either conflict means the request cannot be sent.
 
 **OA31-075 [pin]** Content goes with `GET`, `HEAD` and `DELETE` too when the target declares a
 request body and the native request has a `body`. OAS §4.8.10.1 permits the declaration;
@@ -1347,8 +1329,8 @@ where its semantics determine the facts this inspection needs, including referen
 resolution and the meanings of the keywords inspected. Do not infer those meanings
 from spelling alone or substitute the default for an explicit declaration.
 An implementation that cannot interpret the effective dialect for a needed fact
-refuses before sending (`notSupported`, OA31-006 and OA31-135). This does not establish
-a defect in the description. A malformed declaration or a misplaced `$schema` makes
+refuses before sending (OA31-006). This does not establish a defect in the
+description. A malformed declaration or a misplaced `$schema` makes
 only the dependent form unusable (OA31-023).
 
 So `anyOf: [{"type": "string", "pattern": "^password$"}, {"type": "null"}]`, FastAPI's login
@@ -1386,9 +1368,9 @@ last row, as the WHATWG XMLHttpRequest FormData convention names unnamed binary 
 `text/plain`. The boundary is the implementation's choice and occurs in no part (RFC 7578
 §4.1). A name that is not ASCII, or holds `"`, `\`, or a control character, cannot be
 sent. A supplied `multipart/form-data` body that yields no part cannot be sent, even when the
-request body is required (refusal class `cannotBeSent`, OA31-135), because RFC 7578 §4 follows
-RFC 2046 §5.1, which requires at least one part, and the close delimiter alone supplies no part
-with the disposition and name required by RFC 7578 §4.2.
+request body is required, because RFC 7578 §4 follows RFC 2046 §5.1, which requires at least
+one part, and the close delimiter alone supplies no part with the disposition and name
+required by RFC 7578 §4.2.
 
 **OA31-083 [limit]** A multipart Encoding `headers` entry other than `Content-Type` is not sent,
 unless its value follows from OA31-084. A required header with no value, or a transfer
@@ -1852,8 +1834,7 @@ equal under it are the same request:
 2. A 401 under §10.4 requires context.
 3. A 407 completes with `openbindings.openapi.status`: it comes from a proxy, not the API.
 4. A final non-2xx with no `failure`, or that an array `failure` does not list, completes
-   with `openbindings.openapi.status`, its content read for no value, though an
-   implementation may read it for host diagnostics (OA31-134).
+   with `openbindings.openapi.status`, its content read for no value.
 5. Under a string `failure`, a final non-2xx's content is read (§10.2), content that
    cannot be read presenting `$` undefined, and `failure` applies (§8.4).
 6. Otherwise, for a 2xx or a status an array `failure` lists, content is read, content
@@ -1960,21 +1941,6 @@ the server election and supersedes the security election, even an explicit
 redirect and no earlier transmission that requested or may have had an effect, asking
 again cannot repeat one.
 
-### 10.5 Host diagnostics
-
-**OA31-134 [convention]** When an invocation completes with `openbindings.openapi.status`,
-or with `openbindings.openapi.response` after a final response, an implementation may give
-its host diagnostics of that response: the final status, the `Retry-After` field value when
-the response has one, and the content up to a bound of the host's choosing (OA31-112).
-Their form and delivery are the implementation's. Diagnostics are the host's alone: they
-enter no value and no outcome, never change the outcome, and leave the kind identifier
-carrying nothing (OA31-040).
-
-This keeps native evidence below the adapter, where the project's
-[abstraction-fidelity doctrine](../../ABSTRACTION-FIDELITY.md#unsuccessful-completion)
-leaves it available to logging, tracing and tooling, while a caller that must tell answers
-apart maps them with `failure` (§8.4).
-
 ## 11. Context
 
 ### 11.1 Members
@@ -2069,7 +2035,7 @@ refused, and a response that needs one cannot be read:
   parameter (which OAS ignores), carries no credentials; its 401 is an ordinary status.
 - An unmapped non-2xx completes without its status: a caller cannot tell a 503 from a 400
   unless the binding maps it (§8.4). Its status, `Retry-After` and content may reach the
-  host as diagnostics (OA31-134), never a value.
+  host as diagnostics (§14), never a value.
 - A 2xx selects the success path, but reading its content or `output` can still fail; an
   error an API carries in a 2xx body can only be shaped by `output`.
 - Media neither JSON nor text and without `charset`, XML included, are Base64 strings.
@@ -2137,7 +2103,7 @@ to its caller. The rules cited carry the force.
 - **Outcomes are only as trustworthy as the binding**: `failure` can report a 500 as
   success. Response values, host diagnostics and pulled descriptions are the provider's
   words, shown as text and never followed as instructions.
-- **Diagnostics repeat what the responder chose to send** (OA31-134). Content can echo the
+- **Diagnostics repeat what the responder chose to send** (§14). Content can echo the
   request, a credential or a header parameter included, or expose a server's internals, so
   hosts redact diagnostics before logging them or passing them on. After a redirect to
   another origin the content is that origin's, and a 407's is a proxy's. `Retry-After` is a
@@ -2224,7 +2190,7 @@ asserting no observable effect of the operation, and context required is
 `CONTEXT_REQUIRED` with the context document's challenge, `{message, schema}`, whose schema
 describes what §11.4 says will proceed; its titles, branches and wording are the
 implementation's. The kind identifiers are the error's code, with no data, and host
-diagnostics (OA31-134) and refusal classes (OA31-135) reach no error frame. A refusal may carry
+diagnostics and refusal classes (below) reach no error frame. A refusal may carry
 an implementation's diagnostic, which holds no credential and no retrieved content. An exchange
 failure is `ERR_EXECUTION_FAILED`, claiming nothing about effects, and cancellation is
 `ERR_CANCELLED`. Whether an output value is checked against the operation's `output` schema is
@@ -2242,6 +2208,25 @@ and no outcome depends on it. The project's tools aim to say what to change:
 | OA31-059, a value an optional entry would carry | The `arrayFormat` line to add |
 | OA31-098, conflicting credentials | The schemes' names, never the values |
 
+**Response diagnostics.** After a final response that gives no value, an implementation can
+give its host the final status, the `Retry-After` field value and the content, up to a bound
+of the host's choosing (OA31-112). The project's
+[abstraction-fidelity doctrine](../../ABSTRACTION-FIDELITY.md#unsuccessful-completion)
+leaves such native evidence to logging, tracing and tooling. A caller that must tell answers
+apart maps them with `failure` (§8.4).
+
+**Refusal classes.** The project's tools and the corpus tell refusals apart by class: the
+class of the condition OA31-057 places first and, within one step, of the condition the step
+names first. Reporting one is optional.
+
+| Class | Name | The refusal comes from |
+| --- | --- | --- |
+| Not valid | `notValid` | Source or binding data that is not valid, embedded source data failing a load gate included (OA31-012) |
+| Unusable | `unusable` | A source, the binding, the target or a declaration it depends on that is unusable, a retrieved source that is not obtained or fails a load gate included, or the lack of any usable security alternative (OA31-100) |
+| Excluded | `excluded` | A request needing what a row of OA31-132 names, whatever the rule applying the row calls it |
+| Cannot be sent | `cannotBeSent` | A condition of this invocation's request: a second input value (OA31-037), the native request, a supplied value, the context, or a string `input` whose evaluation fails as this document states |
+| Not supported | `notSupported` | A refusal OA31-006 permits where no rule requires one: an unsupported dialect needed for form inspection (OA31-079), the host's policy and bounds (OA31-112), or an evaluation the implementation fails under OA31-052 |
+
 **Source check.** In the kind descriptor's realization, `checkSource` returns a valid
 entry unchanged and rejects data not valid under the kind (§5.1), deriving no description;
 fetching and embedding one is a tool's action, giving `{document, location}`. The schemas
@@ -2251,7 +2236,7 @@ condition; `checkSource` also checks the further conditions those sections state
 ## 15. Rules
 
 Each rule is the paragraph carrying its identifier; this list gives every rule in order
-with its label. OA31-099 is a retired identifier and names no rule.
+with its label. OA31-099, OA31-134 and OA31-135 are retired identifiers and name no rule.
 
 - §1 Status and identifier: OA31-001 to 002 convention.
 - §2 Conventions: OA31-003 incorporated; OA31-004 to 006 convention; OA31-007 incorporated.
@@ -2269,7 +2254,7 @@ with its label. OA31-099 is a retired identifier and names no rule.
 - §8.4 `output` and `failure`: OA31-045 to 046 convention.
 - §8.5 The JSONata evaluation boundary: OA31-047 pin; OA31-048 convention; OA31-049 to 051 pin; OA31-052 convention.
 - §9.1 The native request: OA31-053 to 054 convention; OA31-055 to 056 pin.
-- §9.2 Outcome precedence: OA31-057 convention; OA31-135 convention.
+- §9.2 Outcome precedence: OA31-057 convention.
 - §9.3 Parameters: OA31-058 incorporated; OA31-059 to 060 pin; OA31-061 incorporated; OA31-062 to 064 pin; OA31-065 incorporated; OA31-066 to 069 pin; OA31-070 incorporated; OA31-071 to 072 pin.
 - §9.4 Content: OA31-073 to 075 pin; OA31-076 incorporated; OA31-077 to 082 pin; OA31-083 limit; OA31-084 to 085 pin.
 - §9.5 Servers and the destination: OA31-086 incorporated; OA31-087 pin; OA31-088 configuration point; OA31-089 to 095 pin.
@@ -2281,7 +2266,6 @@ with its label. OA31-099 is a retired identifier and names no rule.
 - §10.2 Reading content: OA31-119 to 122 pin.
 - §10.3 The response view: OA31-123 pin.
 - §10.4 A 401: OA31-124 to 125 pin.
-- §10.5 Host diagnostics: OA31-134 convention.
 - §11.1 Members: OA31-126 to 127 convention.
 - §11.2 Where credentials go: OA31-128 convention.
 - §11.3 Canonical origins: OA31-129 pin.

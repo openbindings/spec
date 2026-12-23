@@ -2814,8 +2814,7 @@
   "id": "Q031",
   "case": "Second input even when values agree",
   "rules": [
-   "OA31-037",
-   "OA31-135"
+   "OA31-037"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3215,8 +3214,7 @@
   "id": "Q036",
   "case": "Unknown source member",
   "rules": [
-   "OA31-010",
-   "OA31-135"
+   "OA31-010"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3512,8 +3510,7 @@
   "case": "An unmapped supplied member refuses the entire request",
   "rules": [
    "OA31-043",
-   "OA31-044",
-   "OA31-135"
+   "OA31-044"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3606,8 +3603,7 @@
   "case": "A member map refuses a non-object input",
   "rules": [
    "OA31-043",
-   "OA31-044",
-   "OA31-135"
+   "OA31-044"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4672,8 +4668,7 @@
   "case": "Other OpenAPI minor line",
   "rules": [
    "OA31-012",
-   "OA31-132",
-   "OA31-135"
+   "OA31-132"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13338,8 +13333,7 @@
   "id": "Q138",
   "case": "Host destination policy refuses the first operation request",
   "rules": [
-   "OA31-112",
-   "OA31-135"
+   "OA31-112"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -16867,8 +16861,7 @@
   "case": "With no usable alternative at the destination, the invocation is refused",
   "rules": [
    "OA31-098",
-   "OA31-100",
-   "OA31-135"
+   "OA31-100"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -23023,8 +23016,7 @@
   "rules": [
    "OA31-012",
    "OA31-014",
-   "OA31-015",
-   "OA31-135"
+   "OA31-015"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -23193,8 +23185,7 @@
   "case": "A rest slot cannot gather a non-object input",
   "rules": [
    "OA31-043",
-   "OA31-044",
-   "OA31-135"
+   "OA31-044"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -31305,8 +31296,7 @@
   "case": "A declared deepObject array needs an arrayFormat even when omitted",
   "rules": [
    "OA31-024",
-   "OA31-059",
-   "OA31-135"
+   "OA31-059"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -31835,8 +31825,7 @@
   "id": "Q318",
   "case": "Non-ASCII text/xml whose XML declaration names another encoding cannot be sent",
   "rules": [
-   "OA31-074",
-   "OA31-135"
+   "OA31-074"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -32019,8 +32008,7 @@
   "id": "Q320",
   "case": "A plain untagged << key at line 6 in x-map fails the YAML gate",
   "rules": [
-   "OA31-012",
-   "OA31-135"
+   "OA31-012"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -32070,8 +32058,7 @@
   "case": "A location-only YAML source with a plain << key is unusable at invocation",
   "rules": [
    "OA31-012",
-   "OA31-014",
-   "OA31-135"
+   "OA31-014"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -32198,8 +32185,7 @@
   "id": "Q323",
   "case": "A multipart UTF-16 default refuses the whole form even with only ASCII text",
   "rules": [
-   "OA31-074",
-   "OA31-135"
+   "OA31-074"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -32291,8 +32277,7 @@
   "case": "A US-ASCII form default conflicts with non-ASCII text in a style part",
   "rules": [
    "OA31-074",
-   "OA31-077",
-   "OA31-135"
+   "OA31-077"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -32629,8 +32614,7 @@
   "rules": [
    "OA31-047",
    "OA31-050",
-   "OA31-052",
-   "OA31-135"
+   "OA31-052"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -33118,8 +33102,7 @@
   "id": "Q332",
   "case": "A 2XX response covers every success, so media declared only under default cannot supply responseMedia",
   "rules": [
-   "OA31-105",
-   "OA31-135"
+   "OA31-105"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -33208,8 +33191,7 @@
   "id": "Q333",
   "case": "A wildcard responseMedia is invalid binding data",
   "rules": [
-   "OA31-024",
-   "OA31-135"
+   "OA31-024"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -33313,8 +33295,7 @@
   "id": "Q334",
   "case": "A responseMedia carrying an Accept weight is invalid binding data",
   "rules": [
-   "OA31-024",
-   "OA31-135"
+   "OA31-024"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -33791,8 +33772,7 @@
   "case": "A binary multipart part requires canonical Base64 even when its contentType is text/plain",
   "rules": [
    "OA31-073",
-   "OA31-084",
-   "OA31-135"
+   "OA31-084"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -33887,8 +33867,7 @@
   "case": "Conflicting binary and base64 declarations make the multipart part unusable",
   "rules": [
    "OA31-079",
-   "OA31-084",
-   "OA31-135"
+   "OA31-084"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -34299,8 +34278,7 @@
   "id": "Q343",
   "case": "A suffix key matches neither a different top-level type nor a different suffix",
   "rules": [
-   "OA31-033",
-   "OA31-135"
+   "OA31-033"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -34381,8 +34359,7 @@
   "id": "Q344",
   "case": "The bare subtype json has no +json suffix",
   "rules": [
-   "OA31-033",
-   "OA31-135"
+   "OA31-033"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -34917,8 +34894,7 @@
   "id": "Q349",
   "case": "A multipart choice outside the declared list makes the binding unusable",
   "rules": [
-   "OA31-078",
-   "OA31-135"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -35015,8 +34991,7 @@
   "case": "A multipart member with a contentType list and no choice is excluded",
   "rules": [
    "OA31-078",
-   "OA31-132",
-   "OA31-135"
+   "OA31-132"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -35492,8 +35467,7 @@
   "id": "Q354",
   "case": "A choice for an omitted member with a single concrete type makes the binding unusable when content is sent",
   "rules": [
-   "OA31-078",
-   "OA31-135"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -35702,8 +35676,7 @@
   "id": "Q356",
   "case": "A wildcard partMedia value is invalid binding data even without a request body",
   "rules": [
-   "OA31-024",
-   "OA31-135"
+   "OA31-024"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -35893,8 +35866,7 @@
   "case": "A different value for the same profile parameter makes the binding unusable before sending",
   "rules": [
    "OA31-035",
-   "OA31-105",
-   "OA31-135"
+   "OA31-105"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -35970,8 +35942,7 @@
   "case": "A supplied multipart body with every member absent yields no part",
   "rules": [
    "OA31-055",
-   "OA31-082",
-   "OA31-135"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -36060,8 +36031,7 @@
   "case": "A multipart body with only a null member yields no part",
   "rules": [
    "OA31-080",
-   "OA31-082",
-   "OA31-135"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -36153,8 +36123,7 @@
   "case": "A multipart body with only empty array members yields no part",
   "rules": [
    "OA31-080",
-   "OA31-082",
-   "OA31-135"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -36246,8 +36215,7 @@
   "case": "A supplied required multipart body with no members yields no part",
   "rules": [
    "OA31-055",
-   "OA31-082",
-   "OA31-135"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -36957,8 +36925,7 @@
   "id": "Q368",
   "case": "A value for an optional query parameter with type beside name cannot be sent",
   "rules": [
-   "OA31-023",
-   "OA31-135"
+   "OA31-023"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -37041,8 +37008,7 @@
   "case": "A required Operation parameter with neither schema nor content makes the target unusable even when a value is supplied",
   "rules": [
    "OA31-023",
-   "OA31-029",
-   "OA31-135"
+   "OA31-029"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -37133,8 +37099,7 @@
   "id": "Q370",
   "case": "An unresolved Parameter reference makes the target unusable even when no value is supplied",
   "rules": [
-   "OA31-023",
-   "OA31-135"
+   "OA31-023"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -38649,8 +38614,7 @@
   "case": "An unplaced declared input member invalidates the map even when absent",
   "rules": [
    "OA31-044",
-   "OA31-057",
-   "OA31-135"
+   "OA31-057"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -46007,8 +45971,7 @@
   "id": "Q450",
   "case": "A coding other than identity and gzip cannot be sent with content the kind writes",
   "rules": [
-   "OA31-104",
-   "OA31-135"
+   "OA31-104"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -48018,8 +47981,7 @@
   "case": "A PATCH with JSON Patch beside text/plain needs binding media",
   "rules": [
    "OA31-023",
-   "OA31-033",
-   "OA31-135"
+   "OA31-033"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -48722,8 +48684,7 @@
   "case": "A PATCH with a sole */* key needs binding media",
   "rules": [
    "OA31-023",
-   "OA31-033",
-   "OA31-135"
+   "OA31-033"
   ],
   "obi": {
    "openbindings": "0.2.0",

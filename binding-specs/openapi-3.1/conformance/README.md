@@ -25,7 +25,7 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 
 ## Rules no vector covers
 
-120 of 134 rules have a vector. These have none:
+119 of 132 rules have a vector. These have none:
 
 | Rules | Why |
 | --- | --- |
@@ -35,7 +35,6 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-038, OA31-039 | Repeats happen below what a scripted exchange observes |
 | OA31-051 | No pattern yet separates the two readings without depending on one engine's syntax extensions |
 | OA31-110 | Server identity verification is transport behaviour the fixtures assume |
-| OA31-134 | Host diagnostics are optional and reach no value or outcome a vector observes |
 
 ## Rule to vectors
 
@@ -173,5 +172,3 @@ S094 and S095, and it names Q072, Q135, S030 and S089 beside them.
 | OA31-131 | convention | Q106, Q110, Q197 |
 | OA31-132 | exclusion | Q054, Q071, Q078, Q307, Q350, Q387, Q410 |
 | OA31-133 | limit | S041, S105 |
-| OA31-134 | convention | None |
-| OA31-135 | convention | Q031, Q036, Q040, Q041, Q054, Q138, Q176, Q235, Q237, Q313, Q318, Q320, Q321, Q323, Q324, Q327, Q332 to Q334, Q338, Q339, Q343, Q344, Q349, Q350, Q354, Q356, Q358 to Q362, Q368 to Q370, Q384, Q450, Q468, Q475 |
