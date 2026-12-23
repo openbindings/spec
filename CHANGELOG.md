@@ -61,6 +61,8 @@ OA31-044 no longer requires the input member names to be available to the host b
 invocation, and no longer says that the host compares them with the operation's declared
 input members. That check stays, for the implementation as a whole. None of this changes a
 request, value, outcome or protection.
+The 3.0 and 3.2 texts drop rules they only restated and remarks about earlier drafts,
+and cite each OAS 3.2.1 section by number. Their meaning is unchanged.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

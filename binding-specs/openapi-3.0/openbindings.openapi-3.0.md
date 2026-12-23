@@ -140,9 +140,6 @@ Corpus vector Q30-024.
 followed by a patch number. In place of OA31-013, every document passing it is read under
 OAS 3.0.4, since "the patch version SHOULD NOT be considered by tooling" (OAS §4.1), so a
 document declaring `3.0.0` to `3.0.3` is read under the 3.0.4 text.
-A plain, untagged YAML mapping key `<<` fails the scalars and keys gate.
-In place of OA31-012's advice for this key, the refusal names its line and path and tells
-the author to expand the merge.
 
 **OA30-009 [pin]** OAS 3.0.4 requires `paths` (§4.7.1.1) and an Operation Object's
 `responses` (§4.7.10.1), which OAS 3.1.2 leaves optional. A document without `paths` still
@@ -165,7 +162,9 @@ percent-encoded, as OA31-070 states, on this ground. OAS 3.0.4 defines `simple` 
 6570 (§4.7.12.3, Appendix C), whose expansion percent-encodes, and advises `content` where
 that encoding does not suit a header (§4.7.12.2.2, Appendix D); the
 [OAS 3.1.2](https://spec.openapis.org/oas/v3.1.2.html) text states in its Appendix D.1
-that "percent-encoding was never intended to apply to headers". The losing
+that "percent-encoding was never intended to apply to headers". That later text is no
+evidence of how 3.0 descriptions were used, but clients built for them agree: swagger-js
+and the oapi-codegen runtime write a header value without percent-encoding. The losing
 reading percent-encodes header values, which servers do not decode, so a date, an entity
 tag or a token holding `/`, `+` or `=` would arrive altered. Corpus vector Q30-012.
 
@@ -344,10 +343,7 @@ A scheme whose `type` is `mutualTLS` is malformed, so an alternative naming it i
 ### 4.6 Exclusions and limits
 
 **OA30-025 [exclusion]** OA31-132's first row excludes documents of OpenAPI lines
-other than 3.0 (OA30-002, OA30-008). Each line has its own kind. For URL-encoded
-members OA30-020 governs declared encoded text under OA31-078. OAS §4.7.12.2.2
-leaves `deepObject` with `explode` absent or false undefined. OA31-059 reads it
-as exploded and supplies the same `arrayFormat` choices as for the 3.1 line.
+other than 3.0 (OA30-002, OA30-008). Each line has its own kind.
 
 **OA30-026 [limit]** OA31-133 applies with one item changed: a form property schema of
 `type` `string` with `format` `binary` makes its member `application/octet-stream`, so a
@@ -368,6 +364,8 @@ The two texts read alike in these matters, so the incorporated rules apply uncha
 - parameter locations, the style table and its defaults, `explode`, `allowEmptyValue` and
   `allowReserved` (§4.7.12.1 to §4.7.12.3), apart from the grounds OA30-011 and OA30-012
   restate;
+- `deepObject` with `explode` absent or false, which both texts leave undefined
+  (§4.7.12.2.2), so OA31-059's reading and its `arrayFormat` choices apply;
 - Appendix C's RFC 6570 equivalences and its undefined values;
 - an Encoding Object's `headers` and a `contentType` list or range (§4.7.15.1.1);
 - effective servers and the `/` default (§4.7.1.1, §4.7.9.1, §4.7.10.1), and a relative
@@ -414,5 +412,5 @@ OA30-007 on are the differences.
 | OA30-022 | pin | §4.7.5.1, §4.7.8.1 | Grounds OA31-090 |
 | OA30-023 | pin | §4.7.30.1 | Applies OA31-097 |
 | OA30-024 | incorporated | §4.7.27.1 | Changes OA31-098, OA31-101 and OA31-103 |
-| OA30-025 | exclusion | §4.7.12.2.2 | Changes OA31-132 and applies OA31-059 and OA31-078 |
+| OA30-025 | exclusion | §4.1 | Changes OA31-132 |
 | OA30-026 | limit | §4.7.15.1.1 | Changes OA31-133 |

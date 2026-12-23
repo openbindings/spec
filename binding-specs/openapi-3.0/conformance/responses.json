@@ -646,6 +646,7 @@
     "bodyHex": "7b"
    }
   ],
+  "expectedRequestsSent": 1,
   "expected": {
    "outcome": "contextRequired",
    "code": "CONTEXT_REQUIRED",

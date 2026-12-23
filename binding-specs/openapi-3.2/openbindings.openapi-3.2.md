@@ -54,7 +54,7 @@ incorporated rules. OA31-008's table applies with these changes.
 | URL Standard | The frozen edition OA31-008 names | Target URLs and hosts, and form-urlencoded serialization under OAS §4.15.3 and Appendix E.4 |
 | HTTP QUERY | [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html), through OAS §4.9.1 | The QUERY method |
 | HTML 2.0 forms | The edition OA31-008 names as historical background | Appendix E.4.1 describes its use in earlier OAS editions (OA32-018). |
-| HTML Standard, server-sent events | The `source` file of `whatwg/html` at commit `24c5e48bf66ea61bc199ec6338c81258275ba9c6`, a fixed revision rather than the living text. This candidate cites the sections "Parsing an event stream" and "Interpreting an event stream" by title | `text/event-stream` content, through OAS's special considerations for server-sent events (OA32-037) |
+| HTML Standard, server-sent events | The `source` file of `whatwg/html` at commit `24c5e48bf66ea61bc199ec6338c81258275ba9c6`, a fixed revision rather than the living text. This candidate cites the sections "Parsing an event stream" and "Interpreting an event stream" by title | `text/event-stream` content, through OAS §4.14.4 (OA32-037) |
 | Encoding Standard | The `encoding.bs` file of `whatwg/encoding` at commit `2e7ee1f8bbbb92f5d35a932e72fb01f8e1bc84ca`, a fixed revision rather than the living text | The UTF-8 decode the HTML Standard invokes for event streams (OA32-037) |
 
 **OA32-006 [convention]** Incorporated OAS 3.1.2 citations refer to their OAS 3.2.1
@@ -117,9 +117,6 @@ including a document declaring 3.2.0 or a later 3.2 patch (OAS §2.1). The revis
 recommendation (OAS §3.1 and [RFC 9512](https://www.rfc-editor.org/rfc/rfc9512) §3.4)
 does not impose OA31-012's tag restriction. Keep that restriction and its
 JSON-value, key and representation gates as kind pins.
-A plain, untagged YAML mapping key `<<` fails the scalars and keys gate.
-In place of OA31-012's advice for this key, the refusal names its line and path and tells
-the author to expand the merge.
 
 **OA32-009 [pin]** An OpenAPI Object at a document root has the reference identity its
 `$self` gives (OAS §4.1.1). Its retrieval URI is the final URI after redirects or the
@@ -179,9 +176,8 @@ content removed under OA31-114.
 **OA32-013 [pin]** OA31-024's binding data also accepts `additionalMethod`,
 a string holding a case-sensitive HTTP method token (RFC 9110 §9.1). The schema
 requires `path` and exactly one of `method` and `additionalMethod`, and admits
-`additionalMethod` with pattern `` ^[!#$%&'*+.^_`|~0-9A-Za-z-]+$ ``. The former
-standalone candidate's `target` member is outside this schema, including in an
-object with a structured selector. In OA31-025 and OA31-026, `additionalMethod`
+`additionalMethod` with pattern `` ^[!#$%&'*+.^_`|~0-9A-Za-z-]+$ ``.
+In OA31-025 and OA31-026, `additionalMethod`
 names an exact key under the resolved Path Item's `additionalOperations`. Send the
 token as written (OAS §4.9.1). A key with the uppercase spelling of a fixed-field
 method is forbidden by OAS. A malformed, reserved or excluded key (including
@@ -211,7 +207,7 @@ under OA31-062 and OA31-063. Append `?` and that text percent-encoded once
 under OA31-064. Keep only RFC 3986 unreserved characters as written.
 Include no parameter name, equals sign or other pair. This covers every JSON
 value, including null. For example, `{"a":1}` gives `?%7B%22a%22%3A1%7D`
-(OAS §4.12.7). An absent optional parameter contributes nothing. A missing
+(OAS §4.12.8). An absent optional parameter contributes nothing. A missing
 required value cannot be sent. A JSON value cannot be sent with a Paths key
 that supplies a query or with an elected query credential, since appending
 a pair changes the single JSON text. For that invocation, an alternative
@@ -335,6 +331,8 @@ Unrelated members and unused schemas do not cause refusal. The explicit style
 branch selects its encoding without a media default or a `type` intersection.
 For styled multipart parts use the schema selection only to apply OA31-084. This is
 inspection for serialization within OA31-056's limits on schema validation and coercion.
+The kind validates no value, so it holds no validated data to inspect in place of the
+schemas, and OAS §4.24.4.2 has it inspect the schemas.
 
 So FastAPI's login form field
 `anyOf: [{"type": "string", "pattern": "^password$"}, {"type": "null"}]` admits a string
@@ -467,8 +465,7 @@ server-url-template grammar or repeats the same server variable is unusable. It
 still counts as effective under OA31-023. A caller can elect another usable server or
 supply `server.baseUrl`. Add one case to OA31-130's context table. With every effective
 server unusable for this grammar defect and no supplied replacement, require context
-with `server.baseUrl` before sending. In the §14 realization, the challenge asks for
-that member.
+with `server.baseUrl` before sending.
 
 ### 4.6 Exclusions and limits
 
@@ -486,7 +483,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 
 | Excluded | Applied by | Reopened by |
 | --- | --- | --- |
-| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content of a final 2xx, with at most one value per dispatched event. Non-2xx event-stream content, and reconnection or resumption of any stream (OA32-040), stay excluded. Request, parameter and header content in those formats stays excluded. OA32-030 admits a nested mixed part in a named form. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA32-035, OA32-039, OA32-040, OA31-063, OA31-073 and OA31-121 | For mixed multipart bodies in responses, define framing and the correspondence of parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. For non-2xx event streams, a correspondence of their events to the one value `failure` reads. For reconnection, a resumption contract saying which request is sent, what it carries and how resumed values relate to the invocation's input and outcome. For sequential request content, a demonstrated need together with a correspondence of input values to records, which OA31-037's single input value cannot carry. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 supplies the `itemSchema` named in the old reopen condition. |
+| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content of a final 2xx, with at most one value per dispatched event. Non-2xx event-stream content, and reconnection or resumption of any stream (OA32-040), stay excluded. Request, parameter and header content in those formats stays excluded. OA32-030 admits a nested mixed part in a named form. A selected request or parameter Media Type Object with `itemSchema` is also outside the kind. | OA32-021, OA32-035, OA32-039, OA32-040, OA31-063, OA31-073 and OA31-121 | For mixed multipart bodies in responses, define framing and the correspondence of parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. For non-2xx event streams, a correspondence of their events to the one value `failure` reads. For reconnection, a resumption contract saying which request is sent, what it carries and how resumed values relate to the invocation's input and outcome. For sequential request content, a demonstrated need together with a correspondence of input values to records, which OA31-037's single input value cannot carry. OAS §4.14.3.1 already defines ordered arrays, and §4.14.3.1.1 describes `itemSchema`. |
 | Top-level multipart requests other than named `multipart/form-data`, including positional form-data (an array value, an array-only schema or positional Encoding). | OA32-021 and OA31-073 | Admit positional input arrays and choose how callers select or decline each part's media and headers. OAS §4.14.5.2 already supplies part order and identity. |
 | Tunnels (`CONNECT`) and protocol switching. | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
 | Nested Encoding beyond OA32-030, including other first-level formats and all additional levels. | OA32-019 and OA32-030 | Defined nested multipart and positional carriage for the remaining required first-level formats (OAS §4.15.2). Deeper nesting is optional. |
@@ -753,8 +750,8 @@ changes how it is read.
 
 **OA32-037 [incorporated]** A final 2xx with content (OA31-119) whose received media
 essence is `text/event-stream`, compared ASCII case-insensitively and ignoring
-parameters, is parsed as the HTML Standard's event stream, as OAS's special
-considerations for server-sent events require. Remove content codings first
+parameters, is parsed as the HTML Standard's event stream, as OAS §4.14.4 requires.
+Remove content codings first
 (OA31-120). Decode the octets with the Encoding Standard's UTF-8 decode, which removes
 one leading byte order mark and replaces each invalid sequence with U+FFFD. A later
 U+FEFF is an ordinary character. Event streams are always UTF-8, so no `charset`
@@ -795,7 +792,7 @@ four:
 | `retry` | A valid `retry` field | An integer, the exact base-ten value of the last valid digits, leading zeros allowed |
 
 So `data` with no colon gives `{"data":""}`, while a block of `event: ping` alone gives
-no object. As OAS requires, `retry` is the only member that is not a string. HTML and
+no object. As OAS §4.14.4 requires, `retry` is the only member that is not a string. HTML and
 OAS leave these points open for this correspondence, and the kind decides them:
 
 - An absent or empty `event` stays absent or `""`. The losing reading supplies
@@ -871,9 +868,8 @@ part of this kind's contract, and its restriction to status 200 does not apply.
 | Cardinality, timing, failure | §§4.14.3.1 and 4.14.3.1.1 model items as one ordered array | Silent | OA32-034 by convention |
 
 Ambiguous points decided here are listed in OA32-038 with their losing readings. The
-HTML and Encoding Standards are read at the source commits OA32-005 names. One point
-remains open for publication. This candidate cites OAS's special considerations for
-server-sent events by title rather than section number.
+HTML and Encoding Standards are read at the source commits OA32-005 names. The OAS column
+cites §4.14.4 unless it names another section.
 
 ## 5. Rules
 
@@ -896,7 +892,7 @@ a convention of OpenBindings or of the kind.
 | OA32-011 | incorporated | §4.5.1 and §4.5.2 | Changes OA31-090. Applies OA31-094 and OA31-095. |
 | OA32-012 | pin | §4.9.1, §4.10.1 | Changes OA31-024, OA31-026 and OA31-055. Applies OA31-038, OA31-113, OA31-114 and OA31-124. |
 | OA32-013 | pin | §4.9.1 | Changes OA31-024 to OA31-026, OA31-028, OA31-038 and OA31-124. Applies OA31-023 and OA31-039. |
-| OA32-014 | pin | §4.12.1, §4.12.2.2, §4.12.2.3, §4.12.7, §4.15.3 | Changes OA31-024, OA31-029, OA31-053 to OA31-055, OA31-063, OA31-069, OA31-091, OA31-098, OA31-100 and OA31-130 |
+| OA32-014 | pin | §4.12.1, §4.12.2.2, §4.12.2.3, §4.12.8, §4.15.3 | Changes OA31-024, OA31-029, OA31-053 to OA31-055, OA31-063, OA31-069, OA31-091, OA31-098, OA31-100 and OA31-130 |
 | OA32-015 | pin | §4.12.2.2, §4.12.3, §4.12.6, Appendix D.1 | Changes OA31-058 and OA31-072. Applies OA31-061 and OA31-062. |
 | OA32-016 | pin | §4.12.2.2, §4.12.4, Appendix D.1 | Changes OA31-064 and OA31-065. Applies OA31-067, OA31-068, OA31-091 and OA31-093. |
 | OA32-017 | incorporated | §4.7.1, §4.12.2.3, §4.13.1, §4.17.1, §4.21.1.3, §4.23 | Applies OA31-019, OA31-023, OA31-033, OA31-063, OA31-118 and OA31-121 |
@@ -919,12 +915,15 @@ a convention of OpenBindings or of the kind.
 | OA32-034 | convention | §4.14.3.1 and §4.14.3.1.1 | Changes OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx responses. Applies OA31-038, OA31-039, OA31-046, OA31-052, OA31-112, OA31-118 to OA31-122, OA31-133 and OA31-134. |
 | OA32-035 | convention | | Applies OA31-037, OA31-041 to OA31-044, OA31-112 and OA32-026 |
 | OA32-036 | convention | §§4.14.1, 4.14.3.1 and 4.14.3.1.1 | Applies OA31-118 |
-| OA32-037 | incorporated | Special considerations for server-sent events, with the HTML and Encoding Standards | Changes OA31-121 for this media. Applies OA31-118 to OA31-120. |
-| OA32-038 | pin | Special considerations for server-sent events, §4.14.1 | Applies OA31-118 and OA31-122 |
+| OA32-037 | incorporated | §4.14.4, with the HTML and Encoding Standards | Changes OA31-121 for this media. Applies OA31-118 to OA31-120. |
+| OA32-038 | pin | §4.14.4, §4.14.1 | Applies OA31-118 and OA31-122 |
 | OA32-039 | convention | §§4.14.3.1 and 4.14.3.1.1 | Changes OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx event streams, as OA32-034. Applies OA32-034 to OA32-036, OA31-046, OA31-052, OA31-119 and OA31-120. |
 | OA32-040 | limit | | Extends OA31-133. Applies OA31-037 to OA31-039 and OA32-034. |
 
 ## 14. Realization through the project's interfaces (informative)
+
+When every effective server is unusable for a grammar defect (OA32-025), the challenge
+asks for `server.baseUrl`.
 
 Pull keeps a member that no form can carry under OA32-030 in the offered
 operation, discloses that a supplied value cannot be sent and writes no

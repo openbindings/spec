@@ -1482,7 +1482,7 @@
         "RFCs 6839, 7464 and 8091"
       ],
       "status": "reference-only",
-      "reason": "JSON Text Sequence suffixes are excluded by the OpenAPI 3.2 kind."
+      "reason": "The OpenAPI 3.2 kind reads final +json-seq responses through OAS 3.2.1, whose §4.14.6.2 cites this RFC. No kind document cites it directly."
     },
     {
       "id": "ndjson-spec-1.0.0",

@@ -4705,7 +4705,6 @@
   "rules": [
    "OA30-018",
    "OA30-020",
-   "OA30-025",
    "OA31-081"
   ],
   "obi": {
@@ -5179,7 +5178,7 @@
   "id": "Q30-051",
   "case": "The deepObject parameter sends its members with explode omitted",
   "rules": [
-   "OA30-025",
+   "OA30-003",
    "OA31-058",
    "OA31-059"
   ],
@@ -5282,7 +5281,7 @@
   "id": "Q30-052",
   "case": "The deepObject parameter sends its members with explode false",
   "rules": [
-   "OA30-025",
+   "OA30-003",
    "OA31-058",
    "OA31-059"
   ],
@@ -5386,7 +5385,7 @@
   "id": "Q30-053",
   "case": "An omitted optional deepObject parameter contributes no query pair",
   "rules": [
-   "OA30-025",
+   "OA30-003",
    "OA31-058",
    "OA31-059"
   ],
@@ -6240,7 +6239,7 @@
   "id": "Q30-061",
   "case": "A multipart member with a contentType list and no choice is excluded",
   "rules": [
-   "OA30-025",
+   "OA30-003",
    "OA31-078",
    "OA31-132",
    "OA31-135"
