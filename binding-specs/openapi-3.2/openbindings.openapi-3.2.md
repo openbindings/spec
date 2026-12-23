@@ -860,6 +860,9 @@ Every value emitted before the failure stands, and a failure never removes or al
 one. When the transport hands over the received part of a cut-off body, as it arrives, at
 the end or both, each record that ended in it is mapped as above, in order and once, up to
 the first failure. If none fails, the invocation then completes as an exchange failure.
+The first failure in content order decides the outcome, ahead of step 1 of OA31-117. So a bad
+record before the cut completes with `openbindings.openapi.response`, whether the transport
+hands over the content in pieces or whole.
 A host that ends the exchange itself, at a deadline for example, may stop mapping there, and
 no record after that point gives a value. The kind requires no value for a record whose
 octets the transport withheld or rejected, and demands no delivery after cancellation or

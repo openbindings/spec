@@ -121,6 +121,8 @@ A binding or its caller can give the headers of unnamed multipart parts through 
 (OA32-043). Before, a part header that the description requires made the body unusable.
 Where context names a login that cannot be used, and another can, the caller is asked again
 instead of refused (OA32-033).
+When an OpenAPI 3.2 response is cut off after a bad record, the bad record decides the outcome
+(OA32-034).
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
