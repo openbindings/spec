@@ -3291,7 +3291,8 @@
     "responseDerivedData": false,
     "credentialDerivedData": false
    }
-  }
+  },
+  "expectedRequestsSent": 1
  },
  {
   "id": "S040",
@@ -3416,7 +3417,8 @@
     "responseDerivedData": false,
     "credentialDerivedData": false
    }
-  }
+  },
+  "expectedRequestsSent": 1
  },
  {
   "id": "S041",
@@ -3505,7 +3507,8 @@
    "valuesJson": [
     "true"
    ]
-  }
+  },
+  "expectedRequestsSent": 1
  },
  {
   "id": "S042",
@@ -3606,7 +3609,8 @@
    "valuesJson": [
     "true"
    ]
-  }
+  },
+  "expectedRequestsSent": 1
  },
  {
   "id": "S043",
@@ -3919,7 +3923,8 @@
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.status",
    "valuesJson": []
-  }
+  },
+  "expectedRequestsSent": 2
  },
  {
   "id": "S046",
@@ -4036,7 +4041,8 @@
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.status",
    "valuesJson": []
-  }
+  },
+  "expectedRequestsSent": 2
  },
  {
   "id": "S047",
@@ -5720,7 +5726,8 @@
    "valuesJson": [
     "false"
    ]
-  }
+  },
+  "expectedRequestsSent": 1
  },
  {
   "id": "S064",
@@ -6723,7 +6730,8 @@
     "responseDerivedData": false,
     "credentialDerivedData": false
    }
-  }
+  },
+  "expectedRequestsSent": 1
  },
  {
   "id": "S075",
@@ -10235,7 +10243,8 @@
    "outcome": "unsuccessful",
    "code": "openbindings.openapi.status",
    "valuesJson": []
-  }
+  },
+  "expectedRequestsSent": 1
  },
  {
   "id": "S109",
@@ -10243,6 +10252,7 @@
   "rules": [
    "OA31-098",
    "OA31-124",
+   "OA31-125",
    "OA31-130"
   ],
   "obi": {
@@ -10368,7 +10378,8 @@
     "responseDerivedData": false,
     "credentialDerivedData": false
    }
-  }
+  },
+  "expectedRequestsSent": 1
  },
  {
   "id": "S110",
@@ -10620,5 +10631,281 @@
    "code": null,
    "valuesJson": []
   }
+ },
+ {
+  "id": "S113",
+  "case": "A 401 from the elected server requires a credential for that server, not another declared one",
+  "rules": [
+   "OA31-046",
+   "OA31-117",
+   "OA31-124",
+   "OA31-125",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        },
+        {
+         "url": "https://other.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "h": []
+           },
+           {}
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "h": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-Key"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "failure": "'should never be evaluated'"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "server": {
+    "url": "https://other.example"
+   }
+  },
+  "responses": [
+   {
+    "status": 401,
+    "headers": [
+     [
+      "WWW-Authenticate",
+      "Basic realm=\"Untrusted fixture text\""
+     ],
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b"
+   }
+  ],
+  "expected": {
+   "outcome": "contextRequired",
+   "code": "CONTEXT_REQUIRED",
+   "valuesJson": [],
+   "requires": {
+    "credentialOrigin": "https://other.example",
+    "securityChoices": [
+     [
+      "h"
+     ]
+    ],
+    "credentialSchemes": [
+     "h"
+    ],
+    "responseDerivedData": false,
+    "credentialDerivedData": false
+   }
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S114",
+  "case": "A 401 to a rejected bearer token requires one new credential for its group",
+  "rules": [
+   "OA31-046",
+   "OA31-098",
+   "OA31-117",
+   "OA31-124",
+   "OA31-125",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "implicit": [
+             "read"
+            ],
+            "code": [
+             "write"
+            ]
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "implicit": {
+          "type": "oauth2",
+          "flows": {
+           "implicit": {
+            "authorizationUrl": "https://auth.example/authorize",
+            "scopes": {
+             "read": "Read",
+             "write": "Write"
+            }
+           }
+          }
+         },
+         "code": {
+          "type": "oauth2",
+          "flows": {
+           "authorizationCode": {
+            "authorizationUrl": "https://auth.example/authorize",
+            "scopes": {
+             "read": "Read",
+             "write": "Write"
+            },
+            "tokenUrl": "https://auth.example/token"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "failure": "'should never be evaluated'"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example": {
+     "code": "rejected-fixture"
+    }
+   }
+  },
+  "responses": [
+   {
+    "status": 401,
+    "headers": [
+     [
+      "WWW-Authenticate",
+      "Basic realm=\"Untrusted fixture text\""
+     ],
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b"
+   }
+  ],
+  "expected": {
+   "outcome": "contextRequired",
+   "code": "CONTEXT_REQUIRED",
+   "valuesJson": [],
+   "requires": {
+    "credentialOrigin": "https://api.example",
+    "securityChoices": [
+     [
+      "code",
+      "implicit"
+     ]
+    ],
+    "responseDerivedData": false,
+    "credentialDerivedData": false,
+    "credentialGroups": [
+     [
+      "code",
+      "implicit"
+     ]
+    ]
+   }
+  },
+  "expectedRequestsSent": 1
  }
 ]
