@@ -1441,15 +1441,16 @@ from the member's. For example, `{"filename": {"file": "name"}, "body": "*"}` wi
 (Q488). A name fixed by a constant slot is given on every call, so a constant name for an
 optional file needs a string `input`.
 
-**OA31-083 [pin]** A multipart Encoding `headers` entry other than `Content-Type` is not sent,
-unless its value follows from OA31-084. The part goes without the header even when the
-description requires it. RFC 7578 §4.8 allows a form part no fields but `Content-Disposition`,
-`Content-Type` and, in limited cases, `Content-Transfer-Encoding`. Others "MUST NOT be included
-and MUST be ignored". OAS §4.8.15.1 lets a description declare one, and §4.8.15.3 points to that
-restriction. A required transfer header that settles no coding is left out too, since RFC 7578
-§4.7 says that senders "SHOULD NOT generate" one. The losing readings send a header that the
-receiver is told to ignore, or refuse a body that any other client can send. A transfer header
-whose declaration conflicts with the declared coding makes the request body unusable (OA31-084).
+**OA31-083 [pin]** In `multipart/form-data`, an Encoding `headers` entry other than
+`Content-Type` is not sent, unless its value follows from OA31-084. The part goes without the
+header even when the description requires it. RFC 7578 §4.8 allows a form part no fields but
+`Content-Disposition`, `Content-Type` and, in limited cases, `Content-Transfer-Encoding`.
+Others "MUST NOT be included and MUST be ignored". OAS §4.8.15.1 lets a description declare
+one, and §4.8.15.3 points to that restriction. A required transfer header that settles no
+coding is left out too, since RFC 7578 §4.7 says that senders "SHOULD NOT generate" one. The
+losing readings send a header that the receiver is told to ignore, or refuse a body that any
+other client can send. A transfer header whose declaration conflicts with the declared coding
+makes the request body unusable (OA31-084).
 
 **OA31-084 [pin]** OAS §4.8.15.3 equates a multipart field's `contentEncoding` with a
 `Content-Transfer-Encoding` part header carrying that coding. If its header schema requires one coding,
@@ -1722,6 +1723,14 @@ order:
 4. Otherwise, when none is satisfied, the anonymous alternative if it exists.
 5. Otherwise context is required when some usable alternative exists (§11.4), and the
    invocation is refused when none does.
+
+Steps 2 to 4 elect nothing while an alternative of the effective security names a scheme whose
+reference leads to a document that cannot be obtained (OA31-014). The missing document says
+nothing against the other alternatives, so they stay usable and context can name one (OAS
+§4.8.10.1). But it may describe a login that the caller would choose, so the kind does not
+settle the choice by leaving that login out. The losing readings refuse the call, or elect the
+one alternative that is left. A scheme whose document was obtained and is defective only
+disables its alternatives (OA31-023).
 
 OAS requires that one alternative be satisfied and does not say which (OAS §4.8.10.1).
 Alternatives that need different credentials can act as different identities or with
