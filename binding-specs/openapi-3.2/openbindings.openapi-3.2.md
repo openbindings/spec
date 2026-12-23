@@ -490,8 +490,12 @@ more schema for every item.
   reaches only a form's parts. A null is sent under a JSON type. Under any other, or where
   neither the entry nor a schema gives a type, it cannot be sent, because leaving it out would
   move every later part.
-- The part carries `Content-Type` and no `Content-Disposition`. OA31-083 and OA31-084 govern
-  its other fields. `style`, `explode` and `allowReserved` are ignored (OAS §4.15.1.2).
+- The part carries `Content-Type` and no `Content-Disposition`. OA31-084 governs a transfer
+  field. A `Content-Type` in the entry's `headers` is ignored (OAS §4.15.1.1). Any other field
+  declared there is not sent, and a required one makes the body unusable. OA31-083 does not decide this, since RFC 7578 §4.8 limits the fields
+  of form parts only. Under other types RFC 2046 §5.1 gives `Content-` fields a meaning, so the
+  part without a required one would not be the part described. `style`, `explode` and
+  `allowReserved` are ignored (OAS §4.15.1.2).
 
 Where an item's `contentType` is a list or range, `partMedia` chooses under OA31-078. A key
 is the item's index in decimal digits, `"0"` for the first, or `"*"` for every item under
@@ -570,8 +574,13 @@ therefore takes the ordinary 401 path.
 This gives effect to OAS §4.27.1's recommendation and lets a caller select an API's
 deprecated scheme.
 
-**OA32-024 [pin]** OAS §4.8.2's path-template grammar has no query or fragment
-component. This kind tolerates both in a Paths key under OA31-027 and OA31-091.
+**OA32-024 [convention]** OAS §4.8.2's path-template grammar has no query or fragment
+component. This kind tolerates both in a Paths key under OA31-027 and OA31-091. The evidence
+is practice before OAS 3.2 stated a grammar. Box's description (version 2024.0) and the
+APIs.guru description of Amazon S3 (2006-03-01), both OAS 3.0, tell operations apart by a
+fragment in 19 and 46 keys, and swagger-client 3.28.0 appends a key to the server URL as
+written, its query included. The recovery covers these two components alone. The losing
+reading makes each such target unusable under a grammar its description predates.
 Read component delimiters outside template expressions. Percent-encode literal
 characters the URL cannot carry raw as in OA31-091. The path component otherwise
 follows the grammar, whose `path-segment = 1*( path-literal / template-expression )`
@@ -604,10 +613,10 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 
 | Excluded | Applied by | Reopened by |
 | --- | --- | --- |
-| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-041 admits request and parameter content in all of these but `multipart/mixed`, and OA32-042 admits that in a request. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content, and give a final 2xx at most one value per dispatched event. Reconnection or resumption of any stream (OA32-040) stays excluded. | OA32-021, OA32-035, OA32-039, OA32-040, OA31-063, OA31-073 and OA31-121 | For mixed multipart bodies in responses, define framing and the correspondence of parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. For reconnection, a resumption contract saying which request is sent, what it carries and how resumed values relate to the invocation's input and outcome. |
-| Tunnels (`CONNECT`) and protocol switching. | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
+| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-041 admits request and parameter content in all of these but `multipart/mixed`, and OA32-042 admits that in a request. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content, and give a final 2xx at most one value per dispatched event. | OA32-021, OA32-035, OA32-039, OA31-063, OA31-073 and OA31-121 | For mixed multipart bodies in responses, define framing and the correspondence of parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. |
+| Tunnels (`CONNECT`) and protocol switching. The connection then carries another protocol, which neither the description nor binding data can state in HTTP's terms (RFC 9110 §§7.8 and 9.3.6). | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
 | Nested `multipart/*` content in a URL-encoded member, which has no place to name a boundary. Nesting below the first level, which OAS §4.15.2 leaves optional. | OA32-019 and OA32-030 | OAS defining multipart content in a URL-encoded field. A demonstrated need for deeper nesting. |
-| Ordinary parameters whose `content` is `application/x-www-form-urlencoded` or `multipart/form-data`. | OA31-063 and OA32-014 | A form value mapping for these positions. The whole-query form in OA32-014 is supported. |
+| Ordinary parameters whose `content` is `application/x-www-form-urlencoded` or `multipart/form-data`. In a query, the `&` and `=` of a form that OAS §4.12.4 exempts from further encoding would read as the query's own. No parameter has a field to name a multipart boundary. | OA31-063 and OA32-014 | A form value mapping for these positions. The whole-query form in OA32-014 is supported. |
 | Sending modeled `application/linkset` outside a request body or header parameter | OA32-032, OA31-063 | Placement-specific encodings of the RFC 9264 representation |
 | Optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
@@ -796,7 +805,8 @@ values, promise nothing about when the server sends records or the transport del
 them, and add no cardinality member to the operation.
 
 For these responses, OA31-037's cells read as follows. Its other cells are unchanged,
-and OA31-040's success carries zero or more output values.
+and OA31-040's success carries zero or more output values. The value of which OA31-006 speaks
+is then each of these values, in order.
 
 | Cell | A final 2xx JSON sequence |
 | --- | --- |
@@ -994,7 +1004,9 @@ event as a duplicate. A `Last-Event-ID` the caller supplies through a header par
 the operation declares is sent as any other, where the request rules otherwise permit.
 `id` and `retry` are values for the caller, who may make a new invocation with its own
 input. `EventSource` reconnection, its reconnection time and its last event ID are not
-part of this kind's contract, and its restriction to status 200 does not apply.
+part of this kind's contract, and its restriction to status 200 does not apply. OAS asks for
+no reconnection. A reconnection is another request, which OA31-038 and OA31-039 do not permit
+once a response has arrived, and which the caller can make.
 
 ### 4.10 Grounds of the event stream rules (informative)
 
@@ -1047,7 +1059,7 @@ a convention of OpenBindings or of the kind.
 | OA32-021 | pin | §4.9.1, §4.13.1, §4.14.3, §4.14.5, §4.17.1 | Changes OA31-023, OA31-033, OA31-105 and OA31-121. Applies OA31-046, OA31-117 to OA31-120 and OA31-122, and OA32-037 to OA32-039. |
 | OA32-022 | pin | §4.1.2.2, §4.1.2.3, §4.30, §6.3, Appendix G.3 | Changes OA31-022. Applies OA31-020, OA31-126 and OA31-128. |
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
-| OA32-024 | pin | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
+| OA32-024 | convention | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
 | OA32-025 | convention | §4.6 | Changes OA31-090 and OA31-130. Applies OA31-023 and OA31-088. |
 | OA32-026 | exclusion | §§4.9.1, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.27 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039 to OA32-042, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
 | OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §4.25, §4.26, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024, OA31-027, OA31-056, OA31-073, OA31-121 and OA32-020. |
@@ -1057,12 +1069,12 @@ a convention of OpenBindings or of the kind.
 | OA32-031 | pin | §§4.12.2.2, 4.12.3, 4.12.6, 4.14.5.1 and 4.15.1.2 | Changes OA31-058, OA31-059, OA31-061, OA31-070, OA31-076 and OA31-077. Applies OA31-023. |
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
 | OA32-033 | convention | §4.30 and §6.3 | Changes OA31-023, OA31-097, OA31-098, OA31-100, OA31-124, OA31-125 and OA31-130. Applies OA31-055, OA31-127, OA31-128 and OA31-135. |
-| OA32-034 | convention | §4.14.3.1 and §4.14.3.1.1 | Changes OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx responses. Applies OA31-038, OA31-039, OA31-046, OA31-052, OA31-112, OA31-118 to OA31-122, OA31-133 and OA31-134. |
+| OA32-034 | convention | §4.14.3.1 and §4.14.3.1.1 | Changes OA31-006, OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx responses. Applies OA31-038, OA31-039, OA31-046, OA31-052, OA31-112, OA31-118 to OA31-122, OA31-133 and OA31-134. |
 | OA32-035 | convention | | Applies OA31-037, OA31-041 to OA31-044, OA31-112 and OA32-041 |
 | OA32-036 | convention | §§4.14.1, 4.14.3.1 and 4.14.3.1.1 | Applies OA31-118 |
 | OA32-037 | incorporated | §4.14.4, with the HTML and Encoding Standards | Changes OA31-121 for this media. Applies OA31-118 to OA31-120. |
 | OA32-038 | pin | §4.14.4, §4.14.1 | Applies OA31-118 and OA31-122 |
-| OA32-039 | convention | §§4.14.3.1 and 4.14.3.1.1 | Changes OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx event streams, as OA32-034, and OA31-121 for a non-2xx. Applies OA32-034 to OA32-036, OA31-046, OA31-052, OA31-119 and OA31-120. |
+| OA32-039 | convention | §§4.14.3.1 and 4.14.3.1.1 | Changes OA31-006, OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx event streams, as OA32-034, and OA31-121 for a non-2xx. Applies OA32-034 to OA32-036, OA31-046, OA31-052, OA31-119 and OA31-120. |
 | OA32-040 | limit | | Extends OA31-133. Applies OA31-037 to OA31-039 and OA32-034. |
 | OA32-041 | pin | §§4.14.1, 4.14.3.1, 4.14.4 and 4.14.6.2 | Changes OA31-063 and OA31-073. Applies OA31-037, OA31-056, OA31-074, OA32-018, OA32-019, OA32-037 and OA32-038. |
 | OA32-042 | pin | §§4.14.1, 4.14.5.2, 4.14.5.3, 4.15.1.1 and 4.15.1.2 | Changes OA31-024, OA31-063, OA31-073, OA31-074, OA31-078, OA31-082 and OA31-116. Applies OA31-036, OA31-083, OA31-084, OA32-020 and OA32-030. |
@@ -1100,9 +1112,8 @@ For XML content, and for a response in a form type, pull describes a string and 
 declared structure is not applied (OA32-027).
 
 For a multipart body with unnamed parts, pull describes an array whose items are what
-`prefixItems`, `items` and `itemSchema` describe (OA32-042). OA31-083 sends no part field
-that a caller would have to supply, so a required one makes the body unusable, as in OAS
-§4.15.4.7's example. For a request body in a sequence format, pull describes an array whose items are what
+`prefixItems`, `items` and `itemSchema` describe (OA32-042). No part field that a caller would have to supply is sent, so a required one makes
+the body unusable, as in OAS §4.15.4.7's example. For a request body in a sequence format, pull describes an array whose items are what
 `itemSchema` and the `items` of `schema` describe (OA32-041).
 
 In the binding invoker's realization, OA32-034's values are output values delivered

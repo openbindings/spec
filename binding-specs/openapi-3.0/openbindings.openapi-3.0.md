@@ -175,8 +175,8 @@ percent-encoded, as OA31-070 states, on this ground. OAS 3.0.4 defines `simple` 
 that encoding does not suit a header (§4.7.12.2.2, Appendix D); the
 [OAS 3.1.2](https://spec.openapis.org/oas/v3.1.2.html) text states in its Appendix D.1
 that "percent-encoding was never intended to apply to headers". That later text is no
-evidence of how 3.0 descriptions were used, but clients built for them agree: swagger-js
-and the oapi-codegen runtime write a header value without percent-encoding. The losing
+evidence of how 3.0 descriptions were used, but clients built for them agree: swagger-client
+3.28.0 and the oapi-codegen runtime 1.1.1 write a header value without percent-encoding. The losing
 reading percent-encodes header values, which servers do not decode, so a date, an entity
 tag or a token holding `/`, `+` or `=` would arrive altered. Corpus vector Q30-012.
 
