@@ -12,7 +12,7 @@ the incorporated rules on OpenAPI 3.1 descriptions.
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 224 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
+| [`requests.json`](requests.json) | 230 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
 | [`responses.json`](responses.json) | 37 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | The counts, and how this corpus departs from the [OpenAPI 3.1 corpus format](../../openapi-3.1/conformance/format.json) it uses |
 
@@ -63,16 +63,16 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | OA20-025 | pin | Q20-080 to Q20-083 |
 | OA20-026 | pin | Q20-001, Q20-048 to Q20-053, Q20-082 |
 | OA20-027 | pin | Q20-002, Q20-027, Q20-029, Q20-086, Q20-088, Q20-089, Q20-094, Q20-096, Q20-098, Q20-100, Q20-102 to Q20-104, Q20-106, Q20-180, Q20-185 |
-| OA20-048 | convention | Q20-084 to Q20-087, Q20-090 to Q20-093, Q20-095, Q20-097, Q20-099, Q20-101, Q20-184 to Q20-192, Q20-194, Q20-203, Q20-204 |
+| OA20-048 | convention | Q20-084 to Q20-087, Q20-090 to Q20-093, Q20-095, Q20-097, Q20-099, Q20-101, Q20-184 to Q20-192, Q20-194, Q20-203, Q20-204, Q20-227 |
 | OA20-028 | pin | Q20-107 to Q20-118 |
-| OA20-029 | pin | Q20-002, Q20-119 to Q20-134, Q20-175 to Q20-177, Q20-181, Q20-195 to Q20-197, Q20-199 to Q20-202 |
+| OA20-029 | pin | Q20-002, Q20-119 to Q20-134, Q20-175 to Q20-177, Q20-181, Q20-195 to Q20-197, Q20-199 to Q20-202, Q20-228 |
 | OA20-030 | exclusion | Q20-104, Q20-105 |
-| OA20-031 | pin | Q20-135 to Q20-138, Q20-179 to Q20-183 |
+| OA20-031 | pin | Q20-135 to Q20-138, Q20-179 to Q20-183, Q20-228 to Q20-230 |
 | OA20-032 | pin | Q20-139, Q20-140, Q20-221 |
-| OA20-033 | pin | Q20-001, Q20-141, Q20-142, Q20-144 to Q20-147, Q20-150 to Q20-154, Q20-211, Q20-218 to Q20-220, Q20-222, Q20-224 |
-| OA20-034 | pin | Q20-142 to Q20-145, Q20-223 |
-| OA20-049 | convention | Q20-141, Q20-142, Q20-222 to Q20-224 |
-| OA20-035 | pin | Q20-148 to Q20-150, Q20-218 to Q20-220, Q20-224 |
+| OA20-033 | pin | Q20-001, Q20-141, Q20-142, Q20-144 to Q20-147, Q20-150 to Q20-154, Q20-211, Q20-218 to Q20-220, Q20-222, Q20-224 to Q20-226 |
+| OA20-034 | pin | Q20-142 to Q20-145, Q20-223, Q20-225 |
+| OA20-049 | convention | Q20-141, Q20-142, Q20-222 to Q20-226 |
+| OA20-035 | pin | Q20-148 to Q20-150, Q20-218 to Q20-220, Q20-224, Q20-225 |
 | OA20-036 | incorporated | Q20-155 to Q20-158, Q20-193, S20-025, S20-026 |
 | OA20-037 | pin | Q20-001, Q20-157 to Q20-162, Q20-193 |
 | OA20-038 | pin | Q20-165, Q20-166 |
@@ -83,7 +83,7 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | OA20-043 | pin | S20-003, S20-019, S20-020, S20-028 to S20-032 |
 | OA20-044 | convention | None |
 | OA20-045 | convention | None |
-| OA20-046 | exclusion | Q20-007, Q20-105, Q20-154, S20-024 |
+| OA20-046 | exclusion | Q20-007, Q20-105, Q20-154, Q20-226, S20-024 |
 | OA20-047 | limit | S20-021, S20-022 |
 
 ## Incorporated rules these vectors also exercise
@@ -97,7 +97,7 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | OA31-024 | Q20-178 |
 | OA31-029 | Q20-212, Q20-213 |
 | OA31-033 | Q20-091 to Q20-093, Q20-095, Q20-097, Q20-099, Q20-101, Q20-102, Q20-107 to Q20-117, Q20-186, Q20-187, Q20-194, Q20-204 |
-| OA31-036 | Q20-096 |
+| OA31-036 | Q20-096, Q20-229, Q20-230 |
 | OA31-041 | Q20-031 |
 | OA31-043 | Q20-001, Q20-002 |
 | OA31-045 | S20-008, S20-013, S20-022 |
@@ -115,8 +115,8 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | OA31-085 | Q20-126, Q20-200 |
 | OA31-089 | Q20-143 |
 | OA31-091 | Q20-074 to Q20-076, Q20-153, Q20-211 |
-| OA31-093 | Q20-154 |
-| OA31-094 | Q20-148 to Q20-150, Q20-224 |
+| OA31-093 | Q20-154, Q20-226 |
+| OA31-094 | Q20-148 to Q20-150, Q20-224, Q20-225 |
 | OA31-095 | Q20-218 to Q20-220 |
 | OA31-097 | Q20-155 |
 | OA31-098 | Q20-077, Q20-161, Q20-163, Q20-164 |

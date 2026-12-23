@@ -654,24 +654,25 @@ entry is `*/*` or `application/*`.
 Every choice but the sole concrete entry is a convention of this project, since OAS 2.0 says
 nothing about it. Its evidence is Swagger Codegen 2.4.43. For every method, its Java, C# and
 Python clients send the JSON entry beside others, and `application/json` when none is
-declared. Its Java and Python clients send `application/json` under `*/*`. A binding that
-means another declared type names it in `media`.
+declared. Its Java and Python clients send `application/json` under `*/*`. No such practice
+is known for a sole `application/*`, where this kind follows OA31-033. A binding that means
+another declared type names it in `media`.
 
-The convention does not reach a body that another open entry would carry as it is. OAS 2.0
-gives all entries one `schema`, so `type: string` can describe the text itself as well as a
-JSON string. For every method, in place of step 2's exceptions for `post` and `put`, look at
-the body's `schema` at its root and through `$ref` and `allOf`. A declared `type` that
-excludes strings leaves the choice in place. A `type` may be a list, as Draft 4 allows, and
-excludes strings when `string` is not in it. Otherwise the content needs `media` in these
-cases.
+A sole concrete entry is the type whatever the `schema` says. The other choices do not reach
+a body that another open entry would carry as it is. OAS 2.0 gives all entries one `schema`,
+so `type: string` can describe the text itself as well as a JSON string. For every method,
+in place of step 2's exceptions for `post` and `put`, look at the body's `schema` at its
+root and through `$ref` and `allOf`. A declared `type` that excludes strings leaves the
+choice in place. A `type` may be a list, as Draft 4 allows, and excludes strings when
+`string` is not in it. Otherwise the content needs `media` in these cases.
 
 - A declared `type` that is `string` or a list holding it, when an open entry admits a
   `text/*` type other than `text/json`, or there is no entry.
 - `format: binary`, when an open entry admits a type that is not JSON, or there is no entry.
 - A reference there that cannot be resolved, which leaves the type unknown.
 
-In every other case the content cannot be sent without `media`. That covers two `+json`
-types, a patch document type beside another type (OA31-033), and XML beside plain text.
+Where this rule gives no type, the content cannot be sent without `media`. That covers two
+`+json` types, a patch document type beside another type (OA31-033), and XML beside plain text.
 Neither the order of the entries nor what an implementation can encode chooses. The losing
 readings refuse an ordinary JSON body whose description omits `consumes` or lists XML too,
 or send a text file's content inside JSON quotes.
@@ -738,10 +739,13 @@ support. OA31-073's other rows apply to a body.
 It never chooses a media type.
 
 - When content is sent, the `Content-Type` this kind writes satisfies the parameter, a
-  required one included, and must meet the constraints it declares, such as an `enum`. A
-  value supplied for it must name the same media type with the same parameters, leaving out
-  a multipart `boundary` and the `charset` of a JSON type. Otherwise the request cannot be
-  sent.
+  required one included. It must be a media type that the parameter's `enum`, if it has one,
+  lists, and meet its other declared constraints. A value supplied for the parameter must
+  name the same media type. Otherwise the request cannot be sent.
+- Both comparisons are made under OA31-034 and OA31-035, once these are set aside: a
+  multipart `boundary`, the `charset` of a JSON type, and a `charset=utf-8` on a type to
+  which OA31-036 can add one. So `text/plain` and `text/plain; charset=utf-8` name the same
+  type here, whatever text the content holds.
 - When no content is sent, a supplied value is sent as given, and a required parameter with
   no value cannot be sent.
 
@@ -795,15 +799,19 @@ paths before templated ones, and OA31-133's limit for such paths reaches every k
 
 **OA20-049 [convention]** When context names no server, the effective server whose scheme is
 `https` is elected, and where there is none, the one whose scheme is `http`. This takes the
-place of OA31-130's first case for an absent `server`. A context `server.url` still names
-either, and one that names no effective server still needs another choice.
+place of OA31-130's first case when context names no server. A context `server.url` still
+names either, and one that names no effective server still needs another choice. Where
+several servers are effective and none is `http` or `https`, as `["ws", "wss"]` gives, the
+request is excluded (OA20-046), as with one such server.
 
 OAS 2.0 does not say which declared scheme to use (§6.4.1.1, §6.4.7.1). The servers of one
 operation have the same host and base path (OA20-033) and differ only in how the request
 travels. `https` is the safer form of the same host, since it encrypts the request and
 checks who answers. So the choice has a safe answer, and no author or caller is asked for
 it. The order of `schemes` plays no part. To use `http` where both are declared, context
-names that server in `server.url` (Q20-142).
+names that server in `server.url` (Q20-142). Practice differs. The client runtime
+go-openapi/runtime 0.28.0 prefers `https`, while swagger-js 3.28.0 and Swagger Codegen
+2.4.43 take the first scheme listed.
 
 The election does not relax the rules on where a request may go. A server that OA20-035
 allows only when context names it still needs context, and `http` is never used in its

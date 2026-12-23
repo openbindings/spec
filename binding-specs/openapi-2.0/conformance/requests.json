@@ -21870,10 +21870,621 @@
     "valuesJson": [],
     "requires": {
      "server": {
-      "requireBaseUrl": true
+      "declaredUrls": [
+       "http://docs.example"
+      ],
+      "allowBaseUrl": true
      }
     }
    }
+  }
+ },
+ {
+  "id": "Q20-225",
+  "case": "Context names the http server at a fetched document's own origin",
+  "rules": [
+   "OA20-033",
+   "OA20-034",
+   "OA20-035",
+   "OA20-049",
+   "OA31-094"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "location": "http://docs.example/spec/entry.json"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "server": {
+    "url": "http://docs.example"
+   }
+  },
+  "resources": {
+   "http://docs.example/spec/entry.json": {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b2273776167676572223a22322e30222c22696e666f223a7b227469746c65223a2246697874757265222c2276657273696f6e223a2231227d2c22736368656d6573223a5b2268747470222c226874747073225d2c227061746873223a7b222f6974656d73223a7b22676574223a7b22726573706f6e736573223a7b22323030223a7b226465736372697074696f6e223a224669787475726520726573706f6e7365227d7d7d7d7d7d"
+   }
+  },
+  "resourceReads": [
+   "http://docs.example/spec/entry.json"
+  ],
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "http://docs.example/items",
+     "headers": [
+      [
+       "Host",
+       "docs.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q20-226",
+  "case": "Several servers without http or https are excluded",
+  "rules": [
+   "OA20-033",
+   "OA20-046",
+   "OA20-049",
+   "OA31-093"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "ws",
+        "wss"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "excluded",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q20-227",
+  "case": "A string body goes as text where plain text is the only entry",
+  "rules": [
+   "OA20-048"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "parameters": [
+           {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+             "type": "string"
+            }
+           }
+          ],
+          "consumes": [
+           "text/plain"
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"hi\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "text/plain"
+      ],
+      [
+       "Content-Length",
+       "2"
+      ]
+     ],
+     "bodyHex": "6869"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q20-228",
+  "case": "An enum of multipart/form-data is met whatever the boundary",
+  "rules": [
+   "OA20-029",
+   "OA20-031"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "parameters": [
+           {
+            "name": "label",
+            "in": "formData",
+            "type": "string"
+           },
+           {
+            "name": "Content-Type",
+            "in": "header",
+            "type": "string",
+            "required": true,
+            "enum": [
+             "multipart/form-data"
+            ]
+           }
+          ],
+          "consumes": [
+           "multipart/form-data"
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"formData\":{\"label\":\"x\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "89"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226c6162656c220d0a0d0a780d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q20-229",
+  "case": "A supplied text/plain with charset=utf-8 names the type sent for ASCII text",
+  "rules": [
+   "OA20-031",
+   "OA31-036"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "parameters": [
+           {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+             "type": "string"
+            }
+           },
+           {
+            "name": "Content-Type",
+            "in": "header",
+            "type": "string"
+           }
+          ],
+          "consumes": [
+           "text/plain"
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"e\",\"header\":{\"Content-Type\":\"text/plain; charset=utf-8\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "text/plain"
+      ],
+      [
+       "Content-Length",
+       "1"
+      ]
+     ],
+     "bodyHex": "65"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q20-230",
+  "case": "A supplied text/plain names the type sent for other text",
+  "rules": [
+   "OA20-031",
+   "OA31-036"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "parameters": [
+           {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+             "type": "string"
+            }
+           },
+           {
+            "name": "Content-Type",
+            "in": "header",
+            "type": "string"
+           }
+          ],
+          "consumes": [
+           "text/plain"
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"é\",\"header\":{\"Content-Type\":\"text/plain\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "text/plain; charset=utf-8"
+      ],
+      [
+       "Content-Length",
+       "2"
+      ]
+     ],
+     "bodyHex": "c3a9"
+    }
+   ]
   }
  }
 ]
