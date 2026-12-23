@@ -691,8 +691,13 @@ these completes the invocation, and the record it concerns gives no value.
   record not yet ended under OA32-021 gives no value.
 
 Every value emitted before the failure stands, and a failure never removes or alters
-one. The kind requires no value for a record whose octets the transport withheld or
-rejected, and demands no delivery after cancellation or without downstream capacity.
+one. When the transport hands over the received part of a cut-off body, as it arrives, at
+the end or both, each record that ended in it is mapped as above, in order and once, up to
+the first failure. If none fails, the invocation then completes as an exchange failure.
+A host that ends the exchange itself, at a deadline for example, may stop mapping there, and
+no record after that point gives a value. The kind requires no value for a record whose
+octets the transport withheld or rejected, and demands no delivery after cancellation or
+without downstream capacity.
 The kind identifier carries no record, count or position (OA31-040). A sequence that
 never ends keeps the invocation open, and its emitted values stand (OA31-133).
 
