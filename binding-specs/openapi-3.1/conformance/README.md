@@ -10,6 +10,10 @@ document differ, the document governs, and the difference is a defect in one of 
 | [`responses.json`](responses.json) | 114 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
+A request vector whose `inputEvents` hold no close event gives no outcome, since the document
+names none for input that breaks off. It passes when no operation request has been sent by the
+point `format.json` gives.
+
 A request vector's expected requests are compared under the document's request equality
 (§9.9): header names ignore case and header values do not, and the multipart boundary and
 the case of percent-escapes do not count. A response vector's values compare as JSON
