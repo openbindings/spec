@@ -83,6 +83,8 @@ method, a target that offers
 a patch document type beside another request media type now needs `media` in the binding.
 Under OpenAPI 3.0, an operation whose `responses` is absent or empty can be called
 (OA30-009). Its request carries no `Accept`.
+A `type` list in a 3.0 form schema no longer stops the whole body (OA30-017). It leaves its
+own member without a default media type, and a declared `contentType` still supplies one.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

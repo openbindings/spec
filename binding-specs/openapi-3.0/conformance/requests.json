@@ -3520,11 +3520,10 @@
  },
  {
   "id": "Q30-034",
-  "case": "A multipart type array is malformed, not absent: without its own contentType the value chooses no media type and the request body is unusable",
+  "case": "A multipart type array is malformed, not absent: without its own contentType the value chooses no media type and cannot be sent",
   "rules": [
    "OA30-016",
-   "OA30-017",
-   "OA31-023"
+   "OA30-017"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3606,7 +3605,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
-    "refusal": "unusable",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
@@ -8382,11 +8381,10 @@
  },
  {
   "id": "Q30-081",
-  "case": "A multipart type array makes the request body unusable when content is sent, even content omitting that member",
+  "case": "A multipart type array does not stop a body that omits its member",
   "rules": [
    "OA30-016",
-   "OA30-017",
-   "OA31-023"
+   "OA30-017"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8467,23 +8465,45 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "unusable",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/upload",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "114"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226e6f7465220d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a780d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
   }
  },
  {
   "id": "Q30-082",
-  "case": "A type array reached through a Reference Object is not rescued by the member's contentType, so the request body is unusable",
+  "case": "A type array reached through a Reference Object is sent under the member's own concrete contentType",
   "rules": [
    "OA30-010",
    "OA30-016",
    "OA30-017",
-   "OA31-023"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8573,22 +8593,44 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "unusable",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/upload",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "126"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226d657461220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a7b226e223a317d0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
   }
  },
  {
   "id": "Q30-083",
-  "case": "A type array repeating a name is no distinct list, so the member's contentType does not rescue it and the request body is unusable",
+  "case": "A type array repeating a name is sent under the member's own concrete contentType",
   "rules": [
    "OA30-016",
    "OA30-017",
-   "OA31-023"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8671,23 +8713,45 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "unusable",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/upload",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "126"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226d657461220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a7b226e223a317d0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
   }
  },
  {
   "id": "Q30-084",
-  "case": "A type array with format byte is not rescued by the member's contentType, so the request body is unusable and no transfer-encoded part is sent",
+  "case": "A type array with format byte keeps its Base64 text and transfer header under the member's own contentType",
   "rules": [
    "OA30-016",
    "OA30-017",
    "OA30-019",
-   "OA31-023"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -8771,13 +8835,35 @@
   ],
   "context": {},
   "expected": {
-   "operationRequests": [],
-   "terminal": {
-    "outcome": "refused",
-    "code": "ERR_REFUSED",
-    "refusal": "unusable",
-    "valuesJson": []
-   }
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/upload",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "183"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2269636f6e223b2066696c656e616d653d22626c6f62220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6f637465742d73747265616d0d0a436f6e74656e742d5472616e736665722d456e636f64696e673a206261736536340d0a0d0a4141453d0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
   }
  },
  {
@@ -8929,6 +9015,330 @@
      "bodyHex": ""
     }
    ]
+  }
+ },
+ {
+  "id": "Q30-087",
+  "case": "partMedia selects from the contentType list of a member with a type array",
+  "rules": [
+   "OA30-017",
+   "OA31-078"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/upload": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "meta": {
+                "type": [
+                 "object",
+                 "null"
+                ]
+               },
+               "note": {
+                "type": "string"
+               }
+              }
+             },
+             "encoding": {
+              "meta": {
+               "contentType": "application/json, application/yaml"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/upload",
+      "method": "post",
+      "partMedia": {
+       "meta": "application/json"
+      }
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"meta\":{\"n\":1}}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/upload",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "multipart/form-data; boundary=CorpusBoundary"
+      ],
+      [
+       "Content-Length",
+       "126"
+      ]
+     ],
+     "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d226d657461220d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a7b226e223a317d0d0a2d2d436f72707573426f756e646172792d2d0d0a"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q30-088",
+  "case": "The same list without a partMedia choice is excluded, as for any multipart member",
+  "rules": [
+   "OA30-017",
+   "OA31-078",
+   "OA31-132"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/upload": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "meta": {
+                "type": [
+                 "object",
+                 "null"
+                ]
+               },
+               "note": {
+                "type": "string"
+               }
+              }
+             },
+             "encoding": {
+              "meta": {
+               "contentType": "application/json, application/yaml"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/upload",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"meta\":{\"n\":1}}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "excluded",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q30-089",
+  "case": "A type array without a contentType gives partMedia nothing to select from, so the binding is unusable",
+  "rules": [
+   "OA30-017",
+   "OA31-078"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/upload": {
+         "post": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "requestBody": {
+           "content": {
+            "multipart/form-data": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "meta": {
+                "type": [
+                 "object",
+                 "null"
+                ]
+               },
+               "note": {
+                "type": "string"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/upload",
+      "method": "post",
+      "partMedia": {
+       "meta": "application/json"
+      }
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"meta\":{\"n\":1}}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "unusable",
+    "valuesJson": []
+   }
   }
  }
 ]
