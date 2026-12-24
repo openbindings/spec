@@ -19,7 +19,8 @@
 //   5. Every row's `text` encodes to its `hex` (only with --protoc PATH).
 //   6. The document's example is the first row's.
 //   7. The rules and sections the Connect candidate cites exist, and so do the rules
-//      incorporated from the OpenAPI 3.1 kind, in the bytes the document names.
+//      incorporated from the OpenAPI 3.1 kind, which say what they said at the commit
+//      the document names.
 //
 // It does not judge whether what a row expects follows from the document.
 //
@@ -174,6 +175,28 @@ export function coverageProblems(rules, rows, reasons) {
     covered.has(id) === reasons.has(id) ? [`${id} ${covered.has(id) ? "has both rows and a reason for none" : "has neither a row nor a reason"}`] : []);
 }
 
+// The rules GRPC-P-72 incorporates from the OpenAPI 3.1 kind, and what they say at the commit it names.
+const INCORPORATED = ["OA31-047", "OA31-049", "OA31-050", "OA31-051", "OA31-052"];
+const INCORPORATED_SHA256 = "a239ebc6b5fd87965c192032b5530c469d7fc8e31bcf59bb7639814af6e167f0";
+
+// The text of one rule: from its label to the next rule or heading.
+export function ruleText(markdown, id) {
+  const start = markdown.indexOf(`**${id} [`);
+  if (start < 0) return undefined;
+  const rest = markdown.slice(start);
+  const end = rest.slice(1).search(/\n\n(?=\*\*[A-Z0-9]+-[A-Z0-9-]*\d+ \[|#)/);
+  return end < 0 ? rest : rest.slice(0, end + 1);
+}
+
+// Each OpenAPI 3.1 rule cited exists, and the incorporated ones still say what they said. The rest of that document is free to change.
+export function incorporationProblems(markdown, openapi, expected = INCORPORATED_SHA256) {
+  const problems = [...new Set(markdown.match(/OA31-\d{3}/g))].filter((id) => ruleText(openapi, id) === undefined)
+    .map((id) => `the text cites ${id}, which the OpenAPI 3.1 kind does not define`);
+  const digest = createHash("sha256").update(INCORPORATED.map((id) => ruleText(openapi, id)).join("\n\n")).digest("hex");
+  if (digest !== expected) problems.push(`the rules GRPC-P-72 incorporates from the OpenAPI 3.1 kind have changed (${digest})`);
+  return problems;
+}
+
 const run = (command, args, input) => {
   const result = spawnSync(command, args, { input, maxBuffer: 1 << 26 });
   if (result.error) throw result.error;
@@ -243,10 +266,7 @@ function main(args) {
   const anchors = new Set([...markdown.matchAll(/^#{2,3} (.*)$/gm)].map((m) => m[1].toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-")));
   for (const [, anchor] of connect.matchAll(/openbindings\.grpc\.md#([\w-]+)/g)) if (!anchors.has(anchor)) problems.push(`Connect links to the missing section #${anchor}`);
 
-  // The rules incorporated from the OpenAPI 3.1 kind exist there, in the bytes named.
-  const openapi = readFileSync(join(ROOT, "binding-specs", "openapi-3.1", "openbindings.openapi-3.1.md"));
-  if (!markdown.includes(createHash("sha256").update(openapi).digest("hex"))) problems.push("the OpenAPI 3.1 kind is no longer the text GRPC-P-72 names");
-  for (const id of new Set(markdown.match(/OA31-\d{3}/g))) if (!openapi.includes(`**${id} [`)) problems.push(`the text cites ${id}, which the OpenAPI 3.1 kind does not define`);
+  problems.push(...incorporationProblems(markdown, readFileSync(join(ROOT, "binding-specs", "openapi-3.1", "openbindings.openapi-3.1.md"), "utf8")));
 
   const readmePath = join(corpus, "README.md");
   let readme = readFileSync(readmePath, "utf8");

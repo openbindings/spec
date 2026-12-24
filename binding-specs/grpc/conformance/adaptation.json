@@ -4990,5 +4990,185 @@
     "{}"
    ]
   }
+ },
+ {
+  "id": "G-467",
+  "case": "An expression that gives a name two fields have",
+  "rules": [
+   "GRPC-P-63",
+   "GRPC-P-67"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": {
+       "file": [
+        {
+         "name": "t.proto",
+         "package": "t.v1",
+         "messageType": [
+          {
+           "name": "In",
+           "field": [
+            {
+             "name": "a_b",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "aB"
+            },
+            {
+             "name": "aB",
+             "number": 2,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "aB"
+            }
+           ]
+          },
+          {
+           "name": "Out"
+          }
+         ],
+         "service": [
+          {
+           "name": "S",
+           "method": [
+            {
+             "name": "U",
+             "inputType": ".t.v1.In",
+             "outputType": ".t.v1.Out"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U",
+      "input": "{'aB': x}"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{\"x\":\"a\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "expected": {
+   "outcome": "refused",
+   "class": "cannotBeSent",
+   "rpc": null,
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "G-469",
+  "case": "A stream message whose output fails, with the status already behind it",
+  "rules": [
+   "GRPC-P-52",
+   "GRPC-P-70"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; service S { rpc U(In) returns (Out); rpc W(In) returns (stream Out); rpc C(stream In) returns (Out); rpc B(stream In) returns (stream Out); } message In { string s = 1; int64 n = 2; } message Out { string s = 1; int64 n = 2; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/W",
+      "output": "n = '2' ? $error('two') : n"
+     }
+    }
+   }
+  },
+  "host": {
+   "responseReceived": true
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   },
+   {
+    "hold": true
+   },
+   {
+    "server": {
+     "message": "1001"
+    }
+   },
+   {
+    "server": {
+     "message": "1002"
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   },
+   {
+    "hold": false
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.grpc.response",
+   "rpc": {
+    "path": "/t.v1.S/W",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "",
+      "text": ""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": [
+    "\"1\""
+   ]
+  }
  }
 ]

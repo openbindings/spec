@@ -5,7 +5,8 @@
 // Usage: node scripts/test-verify-grpc-kind.mjs
 
 import assert from "node:assert/strict";
-import { contextDefect, coverageProblems, formDefect, readRules, rowProblems, ruleTable } from "./verify-grpc-kind.mjs";
+import { createHash } from "node:crypto";
+import { contextDefect, coverageProblems, formDefect, incorporationProblems, readRules, rowProblems, ruleTable, ruleText } from "./verify-grpc-kind.mjs";
 
 const text = (body, closing) => `## 3. One\n\n${body}\n\n## 13. Rules\n\n- §3 One: ${closing}.\n`;
 const sound = text("**GRPC-D-04 [convention]** A.\n\n**GRPC-P-03 [pin]** B (GRPC-D-04).", "GRPC-D-04 convention, GRPC-P-03 pin");
@@ -100,4 +101,14 @@ assert.equal(coverageProblems(rules, [row()], new Set()).length, 1, "a rule with
 assert.equal(coverageProblems(rules, [row()], new Set(["GRPC-D-04", "GRPC-P-03"])).length, 1, "a rule with both");
 const rows = [1, 2, 3, 5].map((n) => row((r) => { r.id = `G-00${n}`; }));
 assert.match(ruleTable(rules, rows), /\| GRPC-D-04 \| §3 \| convention \| G-001 to G-003, G-005 \|\n\| GRPC-P-03 \| §3 \| pin \| None \|$/);
+
+const cited = ["047", "049", "050", "051", "052"];
+const openapi = (change = (text) => text) => change(`## 8\n\n**OA31-046 [pin]** Before.\n\n${cited.map((n) => `**OA31-${n} [pin]** Rule ${n}.\n\nMore of ${n}.\n\n`).join("")}## 9\n\nAfter.\n`);
+const digest = createHash("sha256").update(cited.map((n) => `**OA31-${n} [pin]** Rule ${n}.\n\nMore of ${n}.`).join("\n\n")).digest("hex");
+const cites = "OA31-047 and OA31-049 to OA31-052";
+assert.equal(ruleText(openapi(), "OA31-052"), "**OA31-052 [pin]** Rule 052.\n\nMore of 052.");
+assert.deepEqual(incorporationProblems(cites, openapi(), digest), []);
+assert.deepEqual(incorporationProblems(cites, openapi((text) => text.replace("Before", "Earlier").replace("After", "Later")), digest), [], "an edit elsewhere");
+assert.equal(incorporationProblems(cites, openapi((text) => text.replace("More of 050", "Less of 050")), digest).length, 1, "an edit in a cited rule");
+assert.equal(incorporationProblems(`${cites}, OA31-099`, openapi(), digest).length, 1, "a rule that does not exist");
 console.log("gRPC kind verifier controls: OK");

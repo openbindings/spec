@@ -5425,5 +5425,149 @@
    "rpc": null,
    "valuesJson": []
   }
+ },
+ {
+  "id": "G-463",
+  "case": "A FieldMask path that is no names joined by dots: foo-bar",
+  "rules": [
+   "GRPC-P-64"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/field_mask.proto\"; service S { rpc U(In) returns (Out); } message In { google.protobuf.FieldMask m = 1; } message Out { google.protobuf.FieldMask m = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{\"m\": \"foo-bar\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "expected": {
+   "outcome": "refused",
+   "class": "cannotBeSent",
+   "rpc": null,
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "G-464",
+  "case": "A FieldMask path that is no names joined by dots: a b",
+  "rules": [
+   "GRPC-P-64"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/field_mask.proto\"; service S { rpc U(In) returns (Out); } message In { google.protobuf.FieldMask m = 1; } message Out { google.protobuf.FieldMask m = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{\"m\": \"a b\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "expected": {
+   "outcome": "refused",
+   "class": "cannotBeSent",
+   "rpc": null,
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "G-465",
+  "case": "A FieldMask path that is no names joined by dots: a..b",
+  "rules": [
+   "GRPC-P-64"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/field_mask.proto\"; service S { rpc U(In) returns (Out); } message In { google.protobuf.FieldMask m = 1; } message Out { google.protobuf.FieldMask m = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{\"m\": \"a..b\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "expected": {
+   "outcome": "refused",
+   "class": "cannotBeSent",
+   "rpc": null,
+   "valuesJson": []
+  }
  }
 ]

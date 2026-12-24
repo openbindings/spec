@@ -516,9 +516,10 @@ URL is ever fetched. An empty object is an `Any` with nothing in it.
 
 **GRPC-P-64 [pin]** A `FieldMask` path goes between `snake_case` and `lowerCamelCase` only when it
 comes back unchanged. An input path that holds an underscore cannot be sent, and a response path such
-as `x_0`, `foo__bar` or `fooBar` cannot be read (GRPC-P-46). Both are what the suite recommends. An
-empty path, as in `a,,b`, is refused both ways too: alone it would come back as no path. The losing
-reading prints `x_0` as `x0`, which names another field.
+as `x_0`, `foo__bar` or `fooBar` cannot be read (GRPC-P-46). Both are what the suite recommends. A
+path is names of ASCII letters, digits and underscores, joined by dots. Any other, an empty one as in
+`a,,b` included, is refused both ways. The losing reading prints `x_0` as `x0`, which names another
+field.
 
 **GRPC-P-40 [pin]** A `string` field, map key or name holding an unpaired surrogate has no UTF-8
 form and cannot be sent. No replacement character is put in its place.
@@ -543,7 +544,8 @@ Protobuf schemas are meant to grow. A field that arrives with a wire type its de
 is left out in the same way, as protobuf's C++ and Go libraries read it. A repeated field can arrive
 packed or not, whichever its declaration says. The losing reading fails the message, so that a caller
 learns that its schema is old. An implementation may tell its host that it left something out. That
-changes no value and no outcome. Nothing else that the schema declares may be left out.
+changes no value and no outcome. Beyond this, GRPC-P-05 and GRPC-P-44, nothing the schema declares
+may be left out.
 
 **GRPC-P-44 [pin]** A number an open enum does not declare is given as a number. For a closed enum
 it is an unknown field, as the enum guide describes: the field is left unset, a list loses that element,
@@ -642,9 +644,12 @@ server's status, meaning what the effective target answered, a proxy there inclu
 the header block that ends the stream, which is the trailers or a response of trailers only: gRPC's
 own grammar has it nowhere else, so one in response headers that do not end the stream is ignored.
 gRPC's libraries also make up statuses of their own, with the same codes, and an implementation tells
-them apart. The response is complete when the server has ended its side of the RPC's stream (RFC 9113
-§8.1). A complete response decides the outcome, whatever follows on the stream or the connection,
-unless reading it needs a lookup that fails. These are exchange failures:
+them apart. The response is complete once the implementation has received the end of the server's side
+of the RPC's stream (RFC 9113 §8.1). A complete response decides the outcome, whatever follows on the
+stream or the connection, unless reading it needs a lookup that fails. Its messages count before its
+status, in order: a stream message that cannot be read (GRPC-P-46), or whose `output` fails
+(GRPC-P-70), ends the invocation as those rules say, also when the status has arrived behind it.
+These are exchange failures:
 
 - a complete response without a `grpc-status`, whatever its HTTP status, or with one that is no number;
 - before the response is complete, a reset of the RPC's stream, whatever its error code, or the loss or
@@ -820,7 +825,8 @@ refuse a larger value that the operation accepts.
 
 **GRPC-P-69 [convention]** A member map is static. When the request type is a message that ProtoJSON
 writes as an object of its fields, a slot that names no field or extension of it, a slot that is the
-JSON name of two (GRPC-P-63), or two slots that name one, make the binding unusable. For any other
+JSON name of two (GRPC-P-63), or two slots that name one, make the binding unusable, whatever the
+input. A name that an expression gives is judged with the value it stands in (§9.1). For any other
 type the object the map gives is read as §9.1 reads it.
 
 **GRPC-P-70 [convention]** `output` takes one of two forms:
@@ -872,12 +878,13 @@ same as the map (vectors G-268, G-269 and G-435).
 
 ### 9.8. The JSONata evaluation boundary
 
-**GRPC-P-72 [pin]** Rules OA31-047 and OA31-049 to OA31-052 of the
-[OpenAPI 3.1 kind](../openapi-3.1/openbindings.openapi-3.1.md#85-the-jsonata-evaluation-boundary) are
-rules of this kind, as that document stands at commit `622afc971d72` of this repository, whose bytes have
-SHA-256 `d76922487b0a368d3929ab58c1effe41e0d57f56584eca860a1a4de25509cb04`. They say what an expression
-means at the pinned release (§2.2), what its result is, when a number stays exact, how a pattern is read
-and when an evaluation fails. One expression so means the same in both kinds. They are read with these
+**GRPC-P-72 [pin]** Rules OA31-047 and OA31-049 to OA31-052 of the [OpenAPI 3.1
+kind](../openapi-3.1/openbindings.openapi-3.1.md#85-the-jsonata-evaluation-boundary) are rules of this
+kind, as that document stands at commit `622afc971d72` of this repository, whose bytes have SHA-256
+`d76922487b0a368d3929ab58c1effe41e0d57f56584eca860a1a4de25509cb04`. They say what an expression means
+at the pinned release (§2.2), what its result is, when a number stays exact, how a pattern is read and
+when an evaluation fails. One expression so means the same in both kinds. At publication this rule
+cites the published `openbindings.openapi-3.1@1` in place of the commit. They are read with these
 differences, and no others:
 
 | There | Here |
@@ -888,7 +895,7 @@ differences, and no others:
 | A failed `output` ends with `openbindings.openapi.response` | It ends with `openbindings.grpc.response` (GRPC-P-70) |
 | A failed `input` refuses the invocation | It is an input value that cannot be sent (GRPC-P-41), so on an RPC already open it ends as that rule says |
 | OA31-006, on refusing in advance | GRPC-P-12 |
-| Members of an object are in the order of the JSON text | So are those of an input value. Protobuf gives the members of a response value, a map's above all, no order. Any order conforms, and an expression that depends on it can give any of the results |
+| Members of an object are in the order of the JSON text | So are those of an input value. Protobuf gives the members of a response value no order, and gRPC gives the names in `$metadata` none. Any order conforms, and an expression that depends on it can give any of the results |
 
 A 64-bit integer of a response is a string (GRPC-P-05), so `$number` of it is a conversion, and gives the
 nearest binary64 value.

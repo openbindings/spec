@@ -5921,6 +5921,9 @@
   "context": {
    "timeout": "5s"
   },
+  "host": {
+   "responseReceived": true
+  },
   "steps": [
    {
     "input": "{}"
@@ -6013,6 +6016,9 @@
      }
     }
    }
+  },
+  "host": {
+   "responseReceived": true
   },
   "steps": [
    {
@@ -6553,6 +6559,92 @@
   ],
   "expected": {
    "outcome": "exchangeFailure",
+   "rpc": {
+    "path": "/t.v1.S/W",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "",
+      "text": ""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": [
+    "{\"n\":\"1\"}"
+   ]
+  }
+ },
+ {
+  "id": "G-468",
+  "case": "A stream message that cannot be read, with the status already behind it",
+  "rules": [
+   "GRPC-P-46",
+   "GRPC-P-52"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; service S { rpc U(In) returns (Out); rpc W(In) returns (stream Out); rpc C(stream In) returns (Out); rpc B(stream In) returns (stream Out); } message In { string s = 1; int64 n = 2; } message Out { string s = 1; int64 n = 2; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/W"
+     }
+    }
+   }
+  },
+  "host": {
+   "responseReceived": true
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   },
+   {
+    "hold": true
+   },
+   {
+    "server": {
+     "message": "1001"
+    }
+   },
+   {
+    "server": {
+     "message": "ff"
+    }
+   },
+   {
+    "server": {
+     "status": 14
+    }
+   },
+   {
+    "hold": false
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.grpc.response",
    "rpc": {
     "path": "/t.v1.S/W",
     "scheme": "https",

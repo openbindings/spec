@@ -5,7 +5,7 @@ This folder is informative. It holds language-neutral rows for the candidate
 governs, and the difference is a defect in one of them.
 
 <!-- generated: files -->
-462 rows cover 77 of the document's 81 rules: 131 in [`data.json`](data.json), 88 in [`input.json`](input.json), 46 in [`output.json`](output.json), 94 in [`exchange.json`](exchange.json), 72 in [`adaptation.json`](adaptation.json), 31 in [`context.json`](context.json).
+469 rows cover 77 of the document's 81 rules: 131 in [`data.json`](data.json), 91 in [`input.json`](input.json), 47 in [`output.json`](output.json), 95 in [`exchange.json`](exchange.json), 74 in [`adaptation.json`](adaptation.json), 31 in [`context.json`](context.json).
 <!-- end -->
 
 [`format.json`](format.json) says how to run and compare them. The document's examples are G-001 and
@@ -67,25 +67,25 @@ is no evidence that one conforms.
 | GRPC-P-33 | §9.1 | pin | G-109, G-110, G-118, G-119, G-147, G-148, G-150, G-165, G-223, G-300, G-315 |
 | GRPC-P-34 | §9.1 | incorporated | G-115 to G-117, G-142, G-144, G-146, G-148, G-151, G-152, G-162, G-454, G-455, G-274, G-301 |
 | GRPC-P-35 | §9.1 | pin | G-141 to G-145, G-393, G-394, G-446 to G-448, G-284, G-286 |
-| GRPC-P-63 | §9.1 | pin | G-399 to G-401, G-426, G-445 |
+| GRPC-P-63 | §9.1 | pin | G-399 to G-401, G-426, G-445, G-467 |
 | GRPC-P-36 | §9.1 | pin | G-153 to G-159 |
 | GRPC-P-37 | §9.1 | pin | G-160 to G-167, G-173, G-195, G-205, G-452, G-289 |
 | GRPC-P-38 | §9.1 | pin | G-085, G-160, G-168, G-169, G-194, G-287 |
 | GRPC-P-39 | §9.1 | pin | G-083, G-084, G-387, G-171 to G-175, G-397, G-398, G-204, G-206, G-408, G-409 |
-| GRPC-P-64 | §9.1 | pin | G-402, G-403, G-456, G-404 to G-407, G-457 |
+| GRPC-P-64 | §9.1 | pin | G-402, G-403, G-456, G-463 to G-465, G-404 to G-407, G-457, G-466 |
 | GRPC-P-40 | §9.1 | pin | G-176 |
 | GRPC-P-41 | §9.1 | convention | G-225 to G-227, G-307, G-317 to G-319 |
 | GRPC-P-05 | §9.2 | incorporated | G-001, G-069, G-386, G-180 to G-183, G-192, G-194, G-203, G-204, G-211, G-212, G-435, G-436 |
 | GRPC-P-43 | §9.2 | pin | G-391, G-184, G-185, G-187, G-451 to G-453 |
 | GRPC-P-44 | §9.2 | pin | G-186 to G-190, G-196 |
 | GRPC-P-45 | §9.2 | limit | G-191, G-193 |
-| GRPC-P-46 | §9.2 | pin | G-387, G-195 to G-202, G-205 to G-210, G-213, G-215, G-405 to G-409, G-452, G-457, G-410 to G-413, G-328 |
+| GRPC-P-46 | §9.2 | pin | G-387, G-195 to G-202, G-205 to G-210, G-213, G-215, G-405 to G-409, G-452, G-457, G-466, G-410 to G-413, G-468, G-328 |
 | GRPC-P-47 | §9.2 | convention | G-002, G-221, G-224, G-228 to G-230, G-363, G-410 to G-413, G-431 to G-434, G-461, G-312, G-327 |
 | GRPC-P-48 | §9.3 | configuration point | G-080, G-102 to G-105, G-333 to G-336, G-345, G-346 |
 | GRPC-P-49 | §9.3 | configuration point | G-088 to G-090, G-092, G-094 to G-098, G-339 to G-341 |
 | GRPC-P-06 | §9.4 | incorporated | G-001, G-229, G-231, G-232, G-237, G-367, G-410, G-432, G-458, G-327 |
 | GRPC-P-51 | §9.4 | convention | G-003, G-087, G-093, G-101, G-392, G-213, G-229, G-239, G-247, G-320, G-325 |
-| GRPC-P-52 | §9.4 | pin | G-073, G-101, G-388, G-389, G-430, G-462, G-227, G-237, G-238, G-240 to G-246, G-265, G-266, G-362 to G-373, G-377, G-431, G-433, G-434, G-458 to G-461 |
+| GRPC-P-52 | §9.4 | pin | G-073, G-101, G-388, G-389, G-430, G-462, G-227, G-237, G-238, G-240 to G-246, G-265, G-266, G-362 to G-373, G-377, G-431, G-433, G-434, G-458 to G-461, G-468, G-469 |
 | GRPC-P-53 | §9.4 | convention | G-073, G-081, G-082, G-084, G-107, G-108, G-311 |
 | GRPC-P-07 | §9.5 | convention | G-251, G-261 |
 | GRPC-P-65 | §9.5 | convention | G-342 to G-352, G-361, G-449, G-450 |
@@ -96,10 +96,10 @@ is no evidence that one conforms.
 | GRPC-P-58 | §9.6 | pin | G-392, G-264 to G-266, G-370, G-379, G-356 to G-360 |
 | GRPC-P-08 | §9.6 | pin | G-249, G-250, G-372, G-373 |
 | GRPC-P-59 | §9.6 | pin | G-250, G-372 to G-379 |
-| GRPC-P-67 | §9.7 | convention | G-268, G-269, G-271, G-280, G-299 to G-302, G-312 to G-316 |
+| GRPC-P-67 | §9.7 | convention | G-268, G-269, G-271, G-280, G-299 to G-302, G-312 to G-316, G-467 |
 | GRPC-P-68 | §9.7 | convention | G-268, G-270, G-272 to G-281, G-285, G-289, G-290 |
 | GRPC-P-69 | §9.7 | convention | G-282 to G-288, G-426, G-445 |
-| GRPC-P-70 | §9.7 | convention | G-268, G-269, G-312 to G-314, G-320 to G-328, G-331, G-435, G-436 |
+| GRPC-P-70 | §9.7 | convention | G-268, G-269, G-312 to G-314, G-320 to G-328, G-331, G-435, G-436, G-469 |
 | GRPC-P-71 | §9.7 | pin | G-331, G-332, G-427 to G-429, G-435, G-436 |
 | GRPC-P-72 | §9.8 | pin | G-269, G-303, G-305 to G-309, G-311, G-317 to G-323, G-329, G-330 |
 | GRPC-P-73 | §9.8 | convention | G-271, G-302 to G-304, G-310 |
