@@ -40,9 +40,9 @@ export const FILES = ["data", "input", "output", "exchange", "adaptation", "cont
 const OUTCOMES = new Set(["success", "refused", "contextRequired", "unsuccessful", "exchangeFailure", "cancelled", null]);
 const CLASSES = new Set(["notValid", "unusable", "excluded", "cannotBeSent", "notSupported"]);
 const CODES = new Set(["openbindings.grpc.status", "openbindings.grpc.response"]);
-const STEPS = new Set(["input", "close", "breakOff", "abandon", "elapseMs", "server", "observe", "mayEnd"]);
+const STEPS = new Set(["input", "close", "breakOff", "abandon", "elapseMs", "server", "observe", "mayEnd", "hold"]);
 const MEMBERS = new Set(["id", "case", "rules", "binding", "obi", "context", "reflection", "host", "steps", "expected"]);
-const EXPECTED = new Set(["outcome", "code", "class", "orElse", "requiresOneOf", "rpc", "reflection", "valuesJson"]);
+const EXPECTED = new Set(["outcome", "code", "class", "orElse", "requiresOneOf", "rpc", "reflection", "valuesJson", "valuesMayStop"]);
 const RULE = /GRPC-[DP]-\d{2}/g;
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const isHex = (value) => typeof value === "string" && /^([0-9a-f]{2})*$/.test(value);

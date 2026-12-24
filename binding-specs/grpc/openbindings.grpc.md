@@ -565,14 +565,18 @@ The losing reading of the third drops an unset `Value` in silence, as one librar
 `struct.proto` calls it "an invalid state", and to drop it would hide a declared field.
 
 **GRPC-P-47 [convention]** For a server-streaming or bidirectional method, a value is given when
-its message arrives. It waits neither for the next message, nor for the final status, nor for input. A
-message has arrived once the implementation has received it whole. From then on its value stands,
-whether or not the caller has taken it yet: when the RPC then ends in any way but the caller's
-abandoning it, a timeout at the client included, the caller still gets that value, and the outcome
-after it. How far an implementation receives ahead of its caller is its own choice. For a unary or
-client-streaming method, the value is given only once the RPC has ended `OK`. When the message is
-followed by another status, the invocation gives no value. The losing reading gives the value and then
-the failure, which leaves a caller unable to tell whether the operation had its one result.
+its message arrives. It waits neither for the next message, nor for the final status, nor for input.
+For a unary or client-streaming method, the value is given only once the RPC has ended `OK`. When the
+message is followed by another status, the invocation gives no value. The losing reading gives the
+value and then the failure, which leaves a caller unable to tell whether the operation had its one
+result.
+
+Values are given in the order of their messages, and the outcome after the last of them. With a complete
+response (GRPC-P-52) every value is given, however late the caller takes it. An exchange failure can find
+values that arrived and that the caller has not taken. Those may be withheld, but the values given are
+then the first ones, without a gap. The losing reading requires all that were received. How far an
+implementation receives ahead of its caller is its own choice, so no caller could tell a value withheld
+from one never received.
 
 ### 9.3. Configuration points
 
