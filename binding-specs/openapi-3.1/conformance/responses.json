@@ -14519,5 +14519,97 @@
    "valuesJson": []
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S155",
+  "case": "A record that is an array is one value and keeps its shape",
+  "rules": [
+   "OA31-137",
+   "OA31-138",
+   "OA31-141"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response",
+            "content": {
+             "application/jsonl": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseRecords": true
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/jsonl"
+     ]
+    ],
+    "bodyHex": "5b5d0a5b315d0a5b5b315d5d0a5b6e756c6c5d0a5b312c325d0a"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "[]",
+    "[1]",
+    "[[1]]",
+    "[null]",
+    "[1,2]"
+   ]
+  },
+  "expectedRequestsSent": 1
  }
 ]

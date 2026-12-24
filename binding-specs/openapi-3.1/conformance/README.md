@@ -7,7 +7,7 @@ document differ, the document governs, and the difference is a defect in one of 
 | File | Holds |
 | --- | --- |
 | [`requests.json`](requests.json) | 527 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
-| [`responses.json`](responses.json) | 154 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
+| [`responses.json`](responses.json) | 155 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
 A request vector whose `inputEvents` hold no close event gives no outcome, since the document
@@ -173,9 +173,9 @@ S094, S095 and S125, and it names Q072, Q135, Q487, Q488, S030 and S089 beside t
 | OA31-132 | exclusion | Q054, Q071 |
 | OA31-133 | limit | S105 |
 | OA31-136 | convention | Q488 to Q493, Q498 to Q501 |
-| OA31-137 | configuration point | S125 to S127, S131, S134, S140 to S142, S154 |
-| OA31-138 | pin | S126 to S132, S136, S147 to S151, S153 |
+| OA31-137 | configuration point | S125 to S127, S131, S134, S140 to S142, S154, S155 |
+| OA31-138 | pin | S126 to S132, S136, S147 to S151, S153, S155 |
 | OA31-139 | incorporated | S125, S133 to S135 |
 | OA31-140 | pin | S125, S133, S134 |
-| OA31-141 | convention | S125 to S132, S136 to S139, S147 to S154 |
+| OA31-141 | convention | S125 to S132, S136 to S139, S147 to S155 |
 | OA31-142 | limit | S135 |
