@@ -173,7 +173,8 @@
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md",
+        "binding-specs/grpc/openbindings.grpc.md"
       ],
       "matchTokens": [
         "rfc3986",
@@ -198,7 +199,8 @@
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.0/openbindings.openapi-3.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md",
+        "binding-specs/grpc/openbindings.grpc.md"
       ],
       "matchTokens": [
         "rfc9110",
@@ -229,7 +231,8 @@
       "id": "rfc9113",
       "families": [
         "openapi-3.1",
-        "openapi-2.0"
+        "openapi-2.0",
+        "grpc"
       ],
       "name": "RFC 9113: HTTP/2",
       "kind": "url",
@@ -242,7 +245,8 @@
       "retrievedAt": "2026-11-22T23:59:00Z",
       "citedBy": [
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/grpc/openbindings.grpc.md"
       ],
       "matchTokens": [
         "rfc9113",
@@ -2271,6 +2275,62 @@
       ]
     },
     {
+      "id": "protobuf-edition-features",
+      "family": "grpc",
+      "name": "Feature Settings for Editions",
+      "kind": "git-file",
+      "repo": "protocolbuffers/protocolbuffers.github.io",
+      "commit": "c42a0a804ac01e48631dbce5dc738bb9a4bb8190",
+      "path": "content/editions/features.md",
+      "sha256": "4105eedf6700c345d53d2088cc8437798cfd058fb16227c8220fe713e10e0a4f",
+      "bytes": 39020,
+      "retrievedAt": "2026-12-24T17:00:00Z",
+      "citedBy": [
+        "binding-specs/grpc/openbindings.grpc.md"
+      ],
+      "matchTokens": [
+        "c42a0a804ac01e48631dbce5dc738bb9a4bb8190"
+      ]
+    },
+    {
+      "id": "protobuf-encoding",
+      "family": "grpc",
+      "name": "Protocol Buffers Encoding guide",
+      "kind": "git-file",
+      "repo": "protocolbuffers/protocolbuffers.github.io",
+      "commit": "c42a0a804ac01e48631dbce5dc738bb9a4bb8190",
+      "path": "content/programming-guides/encoding.md",
+      "sha256": "ac75150822bf2092c4fcc40b5c687c7c3b6f4d2b45629bc37bb816f7feb05bee",
+      "bytes": 22489,
+      "retrievedAt": "2026-12-24T17:00:00Z",
+      "citedBy": [
+        "binding-specs/grpc/openbindings.grpc.md"
+      ],
+      "matchTokens": [
+        "c42a0a804ac01e48631dbce5dc738bb9a4bb8190"
+      ]
+    },
+    {
+      "id": "protobuf-conformance-json",
+      "family": "grpc",
+      "name": "Protobuf Conformance Test Suite, binary and JSON (v35.0)",
+      "edition": "v35.0",
+      "kind": "git-file",
+      "repo": "protocolbuffers/protobuf",
+      "tag": "v35.0",
+      "commit": "e59364c38e10de3686a3305ff11fbfc59a10dbd8",
+      "path": "conformance/binary_json_conformance_suite.cc",
+      "sha256": "74ddc2e98bfe841c89b517978226992306fc4fc35d3221811b6c46cb24cf8b2f",
+      "bytes": 163873,
+      "retrievedAt": "2026-12-24T17:00:00Z",
+      "citedBy": [
+        "binding-specs/grpc/openbindings.grpc.md"
+      ],
+      "matchTokens": [
+        "e59364c38e10de3686a3305ff11fbfc59a10dbd8"
+      ]
+    },
+    {
       "id": "grpc-protocol-http2",
       "family": "grpc",
       "name": "gRPC over HTTP/2 protocol (PROTOCOL-HTTP2.md, v1.83.0)",
@@ -2283,6 +2343,46 @@
       "sha256": "b51ea1b8cee67ad3477e73152bb60ac3ebf6e164962b46ba79434e980739256f",
       "bytes": 16105,
       "retrievedAt": "2026-08-20T17:06:56Z",
+      "citedBy": [
+        "binding-specs/grpc/openbindings.grpc.md"
+      ],
+      "matchTokens": [
+        "c876f4da50f7da2f331888b88b2a7243514139fe"
+      ]
+    },
+    {
+      "id": "grpc-status-codes",
+      "family": "grpc",
+      "name": "gRPC status codes (statuscodes.md, v1.83.0)",
+      "edition": "v1.83.0",
+      "kind": "git-file",
+      "repo": "grpc/grpc",
+      "tag": "v1.83.0",
+      "commit": "c876f4da50f7da2f331888b88b2a7243514139fe",
+      "path": "doc/statuscodes.md",
+      "sha256": "98d827f87849c1ab80b3f5f94e0e8f95278c0ff36a51493323f9ca2382bfaa73",
+      "bytes": 8957,
+      "retrievedAt": "2026-12-24T17:00:00Z",
+      "citedBy": [
+        "binding-specs/grpc/openbindings.grpc.md"
+      ],
+      "matchTokens": [
+        "c876f4da50f7da2f331888b88b2a7243514139fe"
+      ]
+    },
+    {
+      "id": "grpc-http-status-mapping",
+      "family": "grpc",
+      "name": "HTTP to gRPC status mapping (http-grpc-status-mapping.md, v1.83.0)",
+      "edition": "v1.83.0",
+      "kind": "git-file",
+      "repo": "grpc/grpc",
+      "tag": "v1.83.0",
+      "commit": "c876f4da50f7da2f331888b88b2a7243514139fe",
+      "path": "doc/http-grpc-status-mapping.md",
+      "sha256": "97e3539aceb55fe509006b50117b2fb462b9a0f656d5968e58b086b302dfbaf8",
+      "bytes": 1416,
+      "retrievedAt": "2026-12-24T17:00:00Z",
       "citedBy": [
         "binding-specs/grpc/openbindings.grpc.md"
       ],

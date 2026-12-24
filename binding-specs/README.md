@@ -7,8 +7,8 @@ maintains. They place no obligation on third-party kinds or implementations.
 **Sources revision in progress.** The current draft restores `sources`: each
 source carries `kind` and optional `data`, each binding names its source and
 carries optional `data`, and both are read under the source's kind. The OpenAPI
-2.0, 3.0, 3.1 and 3.2 candidates are written for that model, and the other
-candidates predate kinds. Each of those requires an explicit data-contract
+2.0, 3.0, 3.1 and 3.2 candidates and the gRPC candidate are written for that
+model, and the other candidates predate kinds. Each of those requires an explicit data-contract
 migration before claiming the current model.
 Their publication records and earlier evidence are unchanged; see
 [the draft status](../SOURCE-MODEL-DRAFT.md).
@@ -25,6 +25,8 @@ adaptation defined by the kind. [OpenAPI 3.0](openapi-3.0/openbindings.openapi-3
 and [OpenAPI 3.2](openapi-3.2/openbindings.openapi-3.2.md) incorporate the pinned 3.1
 source, binding and invocation rules and state their differences under OAS 3.0.4 and
 3.2.1. [OpenAPI 2.0](openapi-2.0/openbindings.openapi-2.0.md) does the same under OAS 2.0.
+[gRPC](grpc/openbindings.grpc.md) is written for the same model, with one kind for proto2,
+proto3 and Editions, and defines no value adaptation.
 Other family candidates still contain pre-kind fields (`bindingSpec`, `location`,
 `selector`) and require revision. [PROJECT-POLICY.md](PROJECT-POLICY.md) states the
 project's completeness and revision requirements; these are not OpenBindings requirements

@@ -52,6 +52,22 @@ arrive. The specification specifies the document model only.
   evidence can leave an assessment undetermined. Any proven violation
   establishes invalidity. Conformant by-value OBIs need no migration.
 
+### gRPC kind candidate
+
+- The unpublished [gRPC candidate](binding-specs/grpc/openbindings.grpc.md) is written for source
+  `kind` and `data` and binding `data`. One kind covers proto2, proto3 and Editions 2023 and 2024 in
+  any mixture, all four call shapes, TLS, and reflection v1 and v1alpha.
+- Required fields, groups, `DELIMITED` fields, extensions, message sets and files with
+  `json_format = LEGACY_BEST_EFFORT` are accepted. A descriptor set keeps its options, custom options
+  are ignored, and `x-` members of source and binding data mean nothing.
+- A request type that has no valid empty message, `google.protobuf.Value` among them, is refused
+  without an input value. Response fields the schema does not declare are left out. A status counts
+  as the server's only when it was received.
+- Its [corpus](binding-specs/grpc/conformance/README.md) stands beside the document and replaces the
+  earlier gRPC fixtures under `conformance/`. `scripts/verify-grpc-kind.mjs` checks the two against
+  each other.
+- Whether replacing a target can remove TLS, the JSON form of context, and value adaptation are open.
+
 ### OpenAPI 3.0, 3.1 and 3.2 kind candidates
 
 The OpenAPI 3.1 kind states conformance (OA31-006) for implementations that act on bindings,

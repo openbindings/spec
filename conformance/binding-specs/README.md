@@ -3,22 +3,21 @@
 **Status: pre-kind candidate corpus.** The fixture formats and family rules in
 this subtree target the unpublished binding-specification candidates, which
 still use the earlier `bindingSpec`, `location`, and `selector` source shape.
-The OpenAPI candidates have migrated to the current OpenBindings specification and have no evidence
-here. The dedicated verifier checks consistency with the unmigrated
+The OpenAPI and gRPC candidates have migrated to the current OpenBindings specification and have
+no evidence here. Each keeps its own corpus beside its document. The dedicated verifier checks consistency with the unmigrated
 candidates. A passing run
 does not establish that a synthesized or embedded OBI conforms to the current
 OpenBindings `kind` model. The candidates and this corpus must be migrated together
 before they can serve as current OpenBindings integration evidence.
 
 Source fixtures (D-rules) and portable processor scenarios (P-rules) for the
-six standalone brownfield synthesis binding specifications, keyed to each specification under
+five standalone brownfield synthesis binding specifications, keyed to each specification under
 [`binding-specs/`](../../binding-specs/):
 
 | Family   | Identifier                | Specification                                                                                | Source rules   | Processor rules   |
 | -------- | ------------------------- | -------------------------------------------------------------------------------------------- | -------------- | ----------------- |
 | usage    | `openbindings.usage@1`    | [`usage/openbindings.usage.md`](../../binding-specs/usage/openbindings.usage.md)             | USAGE-D-01..03 | USAGE-P-01..08    |
 | mcp      | `openbindings.mcp@1`      | [`mcp/openbindings.mcp.md`](../../binding-specs/mcp/openbindings.mcp.md)                     | MCP-D-01..03   | MCP-P-01..04,06..08 |
-| grpc     | `openbindings.grpc@1`     | [`grpc/openbindings.grpc.md`](../../binding-specs/grpc/openbindings.grpc.md)                 | GRPC-D-01..03  | GRPC-P-01..07     |
 | connect  | `openbindings.connect@1`  | [`connect/openbindings.connect.md`](../../binding-specs/connect/openbindings.connect.md)     | CONN-D-01..03  | CONN-P-01..07     |
 | asyncapi | `openbindings.asyncapi@1` | [`asyncapi/openbindings.asyncapi.md`](../../binding-specs/asyncapi/openbindings.asyncapi.md) | ASYNC-D-01..03 | ASYNC-P-01..07    |
 | graphql  | `openbindings.graphql@1`  | [`graphql/openbindings.graphql.md`](../../binding-specs/graphql/openbindings.graphql.md)     | GQL-D-01..05   | GQL-P-01..09      |
@@ -29,12 +28,12 @@ the OpenBindings corpus but is verified separately: the OpenBindings tooling
 (`verify-corpus.mjs`, `generate-conformance-manifest.mjs`) scans only
 `document/` and `scenarios/`, so it neither picks up nor is broken by this
 directory. The dedicated verifier is `scripts/verify-binding-specs.mjs`
-(run in CI). The six specifications share one source-fixture shape in
+(run in CI). The five specifications share one source-fixture shape in
 [`fixture.schema.json`](fixture.schema.json), one portable behavior shape in
 [`processor-scenario.schema.json`](processor-scenario.schema.json), and one
 shared reference-authoring shape in
 [`synthesis-scenario.schema.json`](synthesis-scenario.schema.json). Source
-fixtures live in six specification directories; processor scenarios live in
+fixtures live in five specification directories; processor scenarios live in
 [`processor/`](processor/), and synthesis scenarios live in
 [`synthesis/`](synthesis/).
 
@@ -76,7 +75,7 @@ Two boundaries keep the verdicts honest:
   OG-D-03 precedent).
 - **Capability gaps are inconclusive, not failed.** Judging embedded-artifact
   tests takes the family's artifact processor — a KDL descriptor parser for
-  usage, a protobuf compiler for grpc/connect, an AsyncAPI processor
+  usage, a protobuf compiler for connect, an AsyncAPI processor
   for that family. A validator without the capability reports those tests
   inconclusive rather than passing or failing them, mirroring the OpenBindings
   posture that an undecided rule is undetermined, not violated. Type-level and grammar-level tests
@@ -86,11 +85,9 @@ Two boundaries keep the verdicts honest:
 D-rules bind documents; each family's P-rules bind processors (wire
 behavior, configuration points, classification). The rule-keyed D fixture
 format remains document-only. A separate portable processor-scenario format
-under `processor/` covers all six standalone brownfield synthesis specifications. Where a
+under `processor/` covers all five standalone brownfield synthesis specifications. Where a
 family attributes a constraint to a P-rule (the YAML
-grammar pin and exact AsyncAPI edition discrimination under ASYNC-P-01,
-gRPC's bound-closure
-schema range under GRPC-P-03),
+grammar pin and exact AsyncAPI edition discrimination under ASYNC-P-01),
 the D fixtures deliberately do not duplicate it, even when the constraint
 reads document-shaped; the fixture files note each such exclusion.
 
@@ -225,8 +222,8 @@ by their RFC 8259 decimal spellings, with `-0` and `0` equal. These rules let
 equivalent whitespace, escaping, member order, and number spelling vary while
 preventing an adapter's host-number representation from changing a verdict.
 
-The current corpus contains 254 scenarios citing every P-rule of usage,
-AsyncAPI, MCP, gRPC, Connect, and GraphQL (45 distinct rules). A complete citation set is a structural guarantee: it
+The current corpus contains 243 scenarios citing every P-rule of usage,
+AsyncAPI, MCP, Connect, and GraphQL (38 distinct rules). A complete citation set is a structural guarantee: it
 means no defined P-rule lacks a scenario, not that one scenario exercises every
 clause collected by a legacy umbrella rule. New semantic-closure rules use one
 stable P-rule identifier per observable claim so the corresponding scenario is
@@ -278,8 +275,8 @@ entries: they are diagnostics, not cross-SDK behavior. Entry order is also
 non-semantic. A represented entry must point to an expected binding;
 `fullyRepresented` is true only when every coverage entry is represented;
 `invalid`, `excluded`, `lossy`, and `implementation-unsupported` entries are all
-coverage loss. The 104 scenarios
-exercise all six standalone brownfield synthesis specifications and mix faithful
+coverage loss. The 99 scenarios
+exercise all five standalone brownfield synthesis specifications and mix faithful
 targets with artifact alternatives, binding-spec exclusions, invalid source
 units, and required whole-source refusals. This corpus is designed to grow
 with newly discovered upstream edge cases; it is neither a crawler corpus nor
@@ -373,7 +370,7 @@ One JSON file per rule, in the family's directory, named for the rule
 [`fixture.schema.json`](../fixture.schema.json) with three changes, pinned
 by this subtree's own [`fixture.schema.json`](fixture.schema.json):
 
-- `rule` matches the published rule prefixes (`USAGE`, `MCP`, `GRPC`, `CONN`,
+- `rule` matches the published rule prefixes (`USAGE`, `MCP`, `CONN`,
   `ASYNC`, or `GQL`).
 - `bindingSpec` (required) carries the exact governing identifier
   (`"openbindings.usage@1"`), exact and opaque under project [PB-01](../../binding-specs/PROJECT-POLICY.md#pb-01-exact-project-identifiers).
@@ -404,9 +401,6 @@ core, and resolution clauses are fixtured via embedded content.
 | MCP-D-01   | 2/7         | pinned-listing grammar; pagination-member, stray-member, shape, and type negatives                                                                                                   |
 | MCP-D-02   | 2/4         | required absolute http/https address; content-only-source negative                                                                                                                   |
 | MCP-D-03   | 5/8         | entity/remainder grammar, verbatim remainders, template addressing; unknown-entity, byte-exactness, dangling, and ambiguity negatives (pinned listings)                              |
-| GRPC-D-01  | 4/5         | proto-string + FDS carriages, shared-type (DAG-reuse) source; import-prefix, unknown-member, extension-member, and type negatives                                                    |
-| GRPC-D-02  | 6/9         | all three port-explicit address forms and host shapes; component, portless, undefined-scheme, and content-only negatives                                                             |
-| GRPC-D-03  | 3/7         | packaged + packageless service selectors; separator, empty-segment, byte-exactness, and dangling negatives (embedded schemas)                                                             |
 | CONN-D-01  | 4/3         | incorporated carriages + descriptorless-mode positive + shared-type (DAG-reuse) source; import, type, unknown-member negatives                                                       |
 | CONN-D-02  | 3/8         | base-URL grammar incl. path prefix; trailing-slash, component, scheme, and content-only negatives                                                                                    |
 | CONN-D-03  | 2/4         | schema-mode + descriptorless-mode positives; separator, empty-segment, byte-exactness negatives                                                                                      |
@@ -423,17 +417,16 @@ core, and resolution clauses are fixtured via embedded content.
 ```
 binding-specs/
   README.md            (this file)
-  fixture.schema.json  (shared fixture shape for all six specifications)
+  fixture.schema.json  (shared fixture shape for all five specifications)
   processor-scenario.schema.json (portable P-rule scenario shape)
   synthesis-scenario.schema.json (shared reference-authoring scenario shape)
   adjudication.schema.json (discrepancy-disposition record shape)
   adjudications.json    (review decisions from corpus findings)
-  processor/            usage.json, asyncapi.json, mcp.json, grpc.json,
+  processor/            usage.json, asyncapi.json, mcp.json,
                         connect.json, graphql.json
   synthesis/            one reference-authoring file per indexed specification
   usage/               USAGE-D-01.json ... USAGE-D-03.json
   mcp/                 MCP-D-01.json   ... MCP-D-03.json
-  grpc/                GRPC-D-01.json  ... GRPC-D-03.json
   connect/             CONN-D-01.json  ... CONN-D-03.json
   asyncapi/            ASYNC-D-01.json ... ASYNC-D-03.json
   graphql/             GQL-D-01.json   ... GQL-D-05.json
@@ -456,18 +449,18 @@ of treating a shared major/minor line as implicitly accepted.
 internally consistent: every D-rule fixture file validates against this subtree's
 `fixture.schema.json`; each file's `rule` matches its filename, family
 directory, and `bindingSpec`; the cited `section` exists in the family
-spec; every family D-rule extracted from the six specifications is either
+spec; every family D-rule extracted from the five specifications is either
 fixtured here or listed as deferred in this README; every negative test
 carries `violates`, and every `violates` entry names a rule the family spec
 or the OpenBindings specification actually defines. Processor scenario files validate against
 their own schema; family, identifier, section, scenario ids, and every
 referenced P-rule are cross-checked verbatim against the owning family
-specification. The verifier requires complete P-rule citation coverage for all six
+specification. The verifier requires complete P-rule citation coverage for all five
 standalone specifications. Synthesis and
 invocation-fidelity scenario citations must likewise exist verbatim in their
 owning family specification or, for an OBI citation, in OpenBindings; no legacy-token
 or pattern-only fallback is accepted. Synthesis scenario files are also
-checked for all six specifications, including target/disposition consistency.
+checked for all five specifications, including target/disposition consistency.
 It asserts this README's three scenario counts against the corpus, and probes the
 synthesis schema with a source declaring neither `location` nor `content` to
 prove the adopted contract constraint is still enforced. It does not judge D
