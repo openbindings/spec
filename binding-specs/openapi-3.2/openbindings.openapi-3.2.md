@@ -666,21 +666,24 @@ gives a reason for it:
 - modeled `application/linkset` in a path, query or cookie parameter, for which OAS §4.21.2
   gives the text (OA32-032).
 
-**OA32-027 [limit]** OA31-133 applies with its cookie item modified. Form or content
-cookies retain the one-pair limit. A cookie-style parameter can emit several pairs
-(OA32-015). A form property schema that admits every type under OA32-020 takes
-OA31-078's octet-stream default. Neither Server `name`, Example
-Object `dataValue` and `serializedValue`, Tag `parent`, `kind` and `summary`, nor
-Response `summary` is read by this kind. Fixed fields and entries in normative maps or
-patterns are still checked when used (OA31-023). OAS §5 describes extension fields.
-Source and binding data follow OA31-010 and OA31-024.
+**OA32-027 [limit]** OA31-133 applies with two items modified. In its item on a response that
+never ends, the sentence on `responseRecords` does not apply, since OA32-034 and OA32-039 give
+the values without it. In its cookie item, form or content cookies retain the one-pair limit. A
+cookie-style parameter can emit several pairs (OA32-015). A form property schema that admits
+every type under OA32-020 takes OA31-078's octet-stream default. Neither Server `name`, Example
+Object `dataValue` and `serializedValue`, Tag `parent`, `kind` and `summary`, nor Response
+`summary` is read by this kind. Fixed fields and entries in normative maps or patterns are
+still checked when used (OA31-023). OAS §5 describes extension fields. Source and binding data
+follow OA31-010 and OA31-024.
 
 XML is carried whole, as one string that holds the finished document. The kind does not apply
 the XML Object (OAS §4.26), `nodeType` included. The media type alone decides what the string
 holds, for sending and for receiving (OA31-073, OA31-121):
 
-- under `text/xml`, or an XML type with a `charset` parameter, the XML text;
-- under any other XML type, plain `application/xml` included, the document's octets in Base64.
+- under a `text/*` XML type such as `text/xml`, or an XML type with a `charset` of `utf-8` or
+  `us-ascii`, the XML text;
+- under any other XML type without a `charset`, plain `application/xml` included, the document's
+  octets in Base64.
 
 So `<a/>` received as `application/xml` gives `PGEvPg==`, and received as `application/xml;
 charset=utf-8` gives `<a/>`. No call is refused for it, and the declared structure is what is

@@ -347,8 +347,10 @@ XML is carried whole, as one string that holds the finished document. The kind d
 the XML Object (OAS §4.7.26). The media type alone decides what the string holds, for sending
 and for receiving (OA31-073, OA31-121):
 
-- under `text/xml`, or an XML type with a `charset` parameter, the XML text;
-- under any other XML type, plain `application/xml` included, the document's octets in Base64.
+- under a `text/*` XML type such as `text/xml`, or an XML type with a `charset` of `utf-8` or
+  `us-ascii`, the XML text;
+- under any other XML type without a `charset`, plain `application/xml` included, the document's
+  octets in Base64.
 
 So `<a/>` received as `application/xml` gives `PGEvPg==`, and received as `application/xml;
 charset=utf-8` gives `<a/>`. No call is refused for it, and the declared structure is what is
