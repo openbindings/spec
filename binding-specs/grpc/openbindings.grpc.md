@@ -190,24 +190,20 @@ methods are considered. Failing one of the first three makes the source data not
 | Set | Object `content` is a descriptor set as GRPC-D-09 says |
 | Reflection | The server offers one of the two reflection services (GRPC-P-01) |
 
-A schema is valid Protobuf when the compiler, `protoc` at protobuf `v35.0`, accepts each of its files.
-`content` it refuses is not valid as a whole, whether or not the method needs the faulty part. Such
-faults are a full name declared twice or a field number used twice, files that import one another in a
-circle, and a name declared in a file that its user does not import. The losing reading goes on with the
-rest, but the compiler never writes such a set, so its author has a mistake to correct. Where
-protobuf's libraries admit more or less than the compiler, the compiler decides, since authors write for
-it. Two things are left to the methods whose closure needs them:
+An author can correct a text, so the compiler judges it (GRPC-D-08). A finished schema from a tool is
+what exists, so it is refused as a whole only where it has no single meaning (GRPC-D-09). Two other
+things concern only the methods whose closure needs them:
 
-- **A name that no file of a descriptor set declares**, its import missing or not. Such a method is
-  unusable. protobuf's C++ and Go libraries go on without the name when asked to. An import no name
-  comes from can be missing too, such as `google/api/annotations.proto`, which only options use: custom
-  options change neither messages nor values (GRPC-D-09).
+- **A name nothing in the schema declares**, its import missing or not. Such a method is unusable.
+  protobuf's C++ and Go libraries go on without the name when asked to. An import no name comes from
+  can be missing too, such as `google/api/annotations.proto`, which only options use: custom options
+  change neither messages nor values (GRPC-D-09).
 - **A file of an edition this document does not cover** (GRPC-P-61). It is no fault, since a later
   compiler accepts it.
 
-Under reflection the same is asked of the files that declare the service and of those they import. Where
-they would not be valid as `content`, every method of the service is unusable. A schema with no service
-is accepted, and every binding naming its source is unusable.
+The files a server gives by reflection are judged as a set is. Where they would not be valid as
+`content`, every method of the service is unusable, needing the faulty part or not. A schema with no
+service is accepted, and every binding naming its source is unusable.
 
 **GRPC-P-16 [incorporated]** Every method whose closure the descriptors define is accepted: messages
 and enums from proto2, proto3, Edition 2023 and Edition 2024 files, importing one another in any way
@@ -231,19 +227,21 @@ connection into a second attempt with the same outcome or a misleading one.
 
 **GRPC-P-17 [pin]** Under reflection, the source's schema is what the server declares. The
 invocation obtains the files that declare the service the selector names, with the files they import,
-before the bound RPC is opened. An import the server does not give when asked for it by name, for
-whatever reason, is missing (GRPC-P-15). Which of the protocol's requests it uses, and in which order,
-is its own. The server need not list the service, and may leave out a file it already sent on the same
-stream. When a message needs a declaration those files lack, the server is asked for that one too: the
-type an `Any` value names, an extension a request member names, or an extension a response field
-number within a declared extension range belongs to. A server that answers such a request with an
-`error_response` of code `NOT_FOUND`, which the protocol's description names, has none: the thing is
-not declared. Any other error settles nothing, and neither does a stream that breaks or ends without
-answering the request, whatever its status. They do not show that the thing is undeclared, nor that
-the server's answer is at fault: one server library ends the stream with `NOT_FOUND` for every request
-about an extension, declared or not. A request message whose lookup fails so cannot be sent. A
-response message whose lookup fails so ends the invocation as an exchange failure (GRPC-P-52): an RPC
-still open is cancelled, and values already given stand.
+before the bound RPC is opened. A name the method needs, such as a field's type, is found in any file
+the server sends, imported or not. One that none declares is asked for by name. Without a leading dot,
+each full name it can mean is asked for, the innermost first. An import or a name the server does not
+give when asked for it, for whatever reason, is missing (GRPC-P-15). Which of the protocol's requests
+it uses, and in which order, is its own. The server need not list the service, and may leave out a
+file it already sent on the same stream. When a message needs a declaration those files lack, the
+server is asked for that one too: the type an `Any` value names, an extension a request member names,
+or an extension a response field number within a declared extension range belongs to. A server that
+answers such a request with an `error_response` of code `NOT_FOUND`, which the protocol's description
+names, has none: the thing is not declared. Any other error settles nothing, and neither does a stream
+that breaks or ends without answering the request, whatever its status. They do not show that the
+thing is undeclared, nor that the server's answer is at fault: one server library ends the stream with
+`NOT_FOUND` for every request about an extension, declared or not. A request message whose lookup
+fails so cannot be sent. A response message whose lookup fails so ends the invocation as an exchange
+failure (GRPC-P-52): an RPC still open is cancelled, and values already given stand.
 
 With such a server, a response holding an undeclared number inside an extension range ends so, where
 another server's answer would let the field be left out (GRPC-P-43).
@@ -308,16 +306,30 @@ context.
 
 **GRPC-D-08 [pin]** String `content` is the text of one `.proto` file, in the language its `edition`
 or `syntax` statement names, and proto2 when it has neither, as the compiler assumes. It is valid when
-the compiler accepts it (GRPC-P-15). It can import only the bundled files (GRPC-D-11). A schema with
-files of its own to import is carried as a descriptor set. The losing reading resolves other imports
-beside the source, but `location` is a server's address and names no directory.
+the compiler, `protoc` at protobuf `v35.0`, accepts it. A fault refuses it whether or not the method
+needs the faulty part. It can import only the bundled files (GRPC-D-11). A schema with files of its
+own to import is carried as a descriptor set. The losing reading resolves other imports beside the
+source, but `location` is a server's address and names no directory.
 
 **GRPC-D-09 [pin]** Object `content` is a `google.protobuf.FileDescriptorSet` in ProtoJSON (GRPC-P-03).
-It is valid when it reads as one under `descriptor.proto`, no two files have the same name, and the
-compiler accepts its files (GRPC-P-15), taken with the bundled files read for it. The losing reading
-skips the second file of one name, as `protoc` does, so the order of the files decides which counts.
-Two points are decided here:
+It is valid when it reads as one under `descriptor.proto` and has a single meaning. With the bundled
+files read for it, it has none, whether or not the method needs the part, when:
 
+- two files have the same name, or a full name is declared twice, in one file or in two. Only a
+  package can be named by several files;
+- a field number is used twice in one message, by its fields or its extensions, or is one the encoding
+  has no place for, such as 0;
+- files import one another in a circle; or
+- a name stands where its declaration does not fit, such as an enum as a method's input.
+
+Nothing else makes a set not valid. The losing reading asks for what `protoc` accepts. But it refuses
+sets that tools write: protobufjs lists no imports, and `protoc` itself leaves out options that its
+own checks of names and of `local` in Edition 2024 then miss. Those checks are for an author, and
+change no meaning. Three points are decided here:
+
+- A name that is declared is found, whether or not its file is imported. One with a leading dot is the
+  full name. Any other is looked for from the innermost scope outwards, as `descriptor.proto` says,
+  first among what the file declares and imports, then in the whole set.
 - A member whose name is in brackets is an extension of an options message, or of `features`. It is
   ignored, whatever its value, since custom options change neither messages nor values. Any other
   member that `descriptor.proto` does not declare is not valid, as in any ProtoJSON input.

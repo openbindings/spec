@@ -203,7 +203,7 @@ const run = (command, args, input) => {
   return result;
 };
 
-// Compiles a row's schema and encodes every `text`. Descriptor sets go through protoc's text format.
+// Compiles a row's schema text and encodes every `text`. Descriptor sets go through protoc's text format.
 function encodingProblems(row, protoc, include) {
   const messages = [...(row.expected.rpc?.messages ?? []), ...row.steps.flatMap((step) => step.observe?.messages ?? [])];
   if (!messages.length) return [];
@@ -212,12 +212,13 @@ function encodingProblems(row, protoc, include) {
     const { content } = row.obi.sources[row.obi.bindings[row.binding ?? "call.api"].source].data;
     if (isObject(content)) return [];
     const files = typeof content === "string" ? { "source.proto": content } : (row.reflection.v1.files ?? row.reflection.v1alpha.files);
+    if (Object.values(files).some(isObject)) return [];
     for (const [name, text] of Object.entries(files)) {
       mkdirSync(dirname(join(directory, name)), { recursive: true });
       writeFileSync(join(directory, name), text);
     }
     const set = join(directory, "set.bin");
-    const compiled = run(protoc, ["-I", directory, ...(include ? ["-I", include] : []), "--include_imports", "-o", set, ...Object.keys(files)]);
+    const compiled = run(protoc, ["-I", directory, ...(include ? ["-I", include] : []), "--include_imports", "--retain_options", "-o", set, ...Object.keys(files)]);
     if (compiled.status !== 0) return [`${row.id}: protoc: ${compiled.stderr}`];
     const type = requestType(files, row);
     return messages.flatMap(({ hex, text }) => {
