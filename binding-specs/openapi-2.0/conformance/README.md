@@ -12,7 +12,7 @@ the incorporated rules on OpenAPI 3.1 descriptions.
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 233 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
+| [`requests.json`](requests.json) | 241 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
 | [`responses.json`](responses.json) | 41 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | The counts, and how this corpus departs from the [OpenAPI 3.1 corpus format](../../openapi-3.1/conformance/format.json) it uses |
 
@@ -38,7 +38,7 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | --- | --- | --- |
 | OA20-001 | convention | None |
 | OA20-002 | convention | Q20-001, Q20-007 |
-| OA20-003 | convention | Q20-001, Q20-031, Q20-163, Q20-164, Q20-171, S20-001, S20-008, S20-018, S20-023, S20-027 |
+| OA20-003 | convention | Q20-001, Q20-031, Q20-163, Q20-164, Q20-171, Q20-234 to Q20-236, Q20-240, Q20-241, S20-001, S20-008, S20-018, S20-023, S20-027 |
 | OA20-004 | convention | None |
 | OA20-005 | convention | None |
 | OA20-006 | convention | None |
@@ -54,7 +54,7 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | OA20-016 | pin | Q20-018 |
 | OA20-017 | pin | Q20-135, Q20-136, Q20-139, Q20-140, Q20-165, Q20-166, Q20-179, Q20-182 |
 | OA20-018 | pin | Q20-021 to Q20-025, Q20-212 to Q20-217 |
-| OA20-019 | convention | Q20-002, Q20-018 to Q20-020, Q20-195, Q20-198 |
+| OA20-019 | convention | Q20-002, Q20-018 to Q20-020, Q20-195, Q20-198, Q20-237 to Q20-239 |
 | OA20-020 | convention | Q20-002, Q20-026 to Q20-030, Q20-118, Q20-198, Q20-199 |
 | OA20-021 | pin | Q20-032 to Q20-047, Q20-205, Q20-206 |
 | OA20-022 | incorporated | Q20-001, Q20-002, Q20-048 to Q20-053, Q20-065 to Q20-069, Q20-132 |
@@ -98,13 +98,14 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | OA31-029 | Q20-212, Q20-213 |
 | OA31-033 | Q20-091 to Q20-093, Q20-095, Q20-097, Q20-099, Q20-101, Q20-102, Q20-107 to Q20-117, Q20-186, Q20-187, Q20-194, Q20-204 |
 | OA31-036 | Q20-096, Q20-229, Q20-230 |
-| OA31-041 | Q20-031 |
+| OA31-041 | Q20-031, Q20-235, Q20-238 |
 | OA31-043 | Q20-001, Q20-002 |
+| OA31-044 | Q20-234 to Q20-241 |
 | OA31-045 | S20-008, S20-013, S20-022 |
 | OA31-046 | S20-003, S20-004, S20-006, S20-007, S20-032 |
 | OA31-047 | S20-036 |
 | OA31-054 | Q20-026 |
-| OA31-055 | Q20-073, Q20-183 |
+| OA31-055 | Q20-073, Q20-183, Q20-240 |
 | OA31-056 | Q20-039 |
 | OA31-060 | Q20-054 |
 | OA31-068 | Q20-079 |

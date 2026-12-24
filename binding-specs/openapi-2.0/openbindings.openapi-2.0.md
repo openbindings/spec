@@ -23,9 +23,9 @@ has its own kind.
 
 **OA20-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `0fa8178ec13c` of this repository, the revision
+document here, as it stands at commit `9e92b55e3088` of this repository, the revision
 whose bytes have SHA-256
-`68afd51a9b7627c696ac45daaaa58a25dd4d78d39f1af6aa169f1269d1d122d2`. Its rules OA31-003
+`3111a2d3ceb990334a58e494a35bcca35e64e59e9953ac26713db9e1ac21304b`. Its rules OA31-003
 to OA31-142, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA20-001 and OA20-002 replace OA31-001 and OA31-002. In incorporated text,
