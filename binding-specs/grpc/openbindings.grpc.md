@@ -6,7 +6,7 @@
 place ([PB-03](../PROJECT-POLICY.md#pb-03-published-meaning-and-revisions)), and the
 identifier names nothing an implementation may claim. Until publication, implementations
 use private kind strings of their own, so a stored document cannot change meaning when
-this text does. Two open questions stand in the text where they matter, marked **Open
+this text does. Open questions stand in the text where they matter, marked **Open
 question**. Readers new to the kind can start at the overview ([§2.3](#23-overview-informative)).
 
 ## 1. Status and identifier
