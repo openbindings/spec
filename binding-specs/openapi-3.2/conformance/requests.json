@@ -10225,12 +10225,10 @@
   },
   {
     "id": "Q32-106",
-    "case": "A part media list is excluded when the binding supplies no choice, even with propertyMedia in context",
+    "case": "A part media list cannot be sent when the binding supplies no choice, even with propertyMedia in context",
     "rules": [
-      "OA32-026",
       "OA31-078",
-      "OA31-126",
-      "OA31-132"
+      "OA31-126"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -10305,7 +10303,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
-        "refusal": "excluded",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -22388,9 +22386,7 @@
     "rules": [
       "OA32-042",
       "OA31-073",
-      "OA32-026",
-      "OA31-078",
-      "OA31-132"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -22476,7 +22472,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
-        "refusal": "excluded",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -24515,11 +24511,9 @@
     "id": "Q32-243",
     "case": "A range inside a nested part needs a partMedia choice",
     "rules": [
-      "OA32-026",
       "OA32-030",
       "OA32-042",
-      "OA31-078",
-      "OA31-132"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -24598,7 +24592,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
-        "refusal": "excluded",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -24794,9 +24788,7 @@
       "OA32-030",
       "OA32-042",
       "OA31-024",
-      "OA31-078",
-      "OA32-026",
-      "OA31-132"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -24882,7 +24874,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
-        "refusal": "excluded",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
@@ -25487,9 +25479,7 @@
     "case": "A whole-query member with a range needs a querystringPartMedia choice, which partMedia does not make",
     "rules": [
       "OA32-014",
-      "OA32-026",
-      "OA31-078",
-      "OA31-132"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -25567,7 +25557,7 @@
       "terminal": {
         "outcome": "refused",
         "code": "ERR_REFUSED",
-        "refusal": "excluded",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
