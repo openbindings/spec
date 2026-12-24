@@ -13412,5 +13412,121 @@
     "{\"e\":\"E_ONE\"}"
    ]
   }
+ },
+ {
+  "id": "G-502",
+  "case": "A set whose file has an empty syntax is proto2, so its field has presence",
+  "rules": [
+   "GRPC-D-09"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": {
+       "file": [
+        {
+         "name": "t/v1/s.proto",
+         "package": "t.v1",
+         "messageType": [
+          {
+           "name": "In",
+           "field": [
+            {
+             "name": "s",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "s"
+            }
+           ]
+          },
+          {
+           "name": "Out",
+           "field": [
+            {
+             "name": "s",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "s"
+            }
+           ]
+          }
+         ],
+         "service": [
+          {
+           "name": "S",
+           "method": [
+            {
+             "name": "U",
+             "inputType": ".t.v1.In",
+             "outputType": ".t.v1.Out"
+            }
+           ]
+          }
+         ],
+         "syntax": ""
+        }
+       ]
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{\"s\": \"a\"}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": "0a00"
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "rpc": {
+    "path": "/t.v1.S/U",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "0a0161",
+      "text": "s: \"a\""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": [
+    "{\"s\":\"\"}"
+   ]
+  }
  }
 ]

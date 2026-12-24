@@ -5,7 +5,7 @@ This folder is informative. It holds language-neutral rows for the candidate
 governs, and the difference is a defect in one of them.
 
 <!-- generated: files -->
-501 rows cover 77 of the document's 81 rules: 160 in [`data.json`](data.json), 93 in [`input.json`](input.json), 48 in [`output.json`](output.json), 95 in [`exchange.json`](exchange.json), 74 in [`adaptation.json`](adaptation.json), 31 in [`context.json`](context.json).
+502 rows cover 77 of the document's 81 rules: 161 in [`data.json`](data.json), 93 in [`input.json`](input.json), 48 in [`output.json`](output.json), 95 in [`exchange.json`](exchange.json), 74 in [`adaptation.json`](adaptation.json), 31 in [`context.json`](context.json).
 <!-- end -->
 
 [`format.json`](format.json) says how to run and compare them. The document's examples are G-001 and
@@ -46,7 +46,7 @@ is no evidence that one conforms.
 | GRPC-P-20 | §4 | pin | G-099 |
 | GRPC-P-21 | §4 | convention | G-098 |
 | GRPC-D-08 | §5 | pin | G-014, G-046 to G-051, G-383, G-440, G-476, G-479, G-486, G-499 |
-| GRPC-D-09 | §5 | pin | G-053 to G-058, G-062, G-063, G-066, G-382, G-384, G-437, G-473 to G-475, G-477, G-478, G-480 to G-485, G-487 to G-494, G-496 to G-498, G-500, G-501 |
+| GRPC-D-09 | §5 | pin | G-053 to G-058, G-062, G-063, G-066, G-382, G-384, G-437, G-473 to G-475, G-477, G-478, G-480 to G-485, G-487 to G-494, G-496 to G-498, G-500 to G-502 |
 | GRPC-D-11 | §5 | pin | G-383, G-384, G-475 |
 | GRPC-D-10 | §5 | incorporated | G-067, G-069, G-386, G-189 |
 | GRPC-P-22 | §6 | convention | G-086, G-103 |

@@ -328,7 +328,7 @@ files read for it, it has none, whether or not the method needs the part, when:
 - a name stands where its declaration does not fit, such as an enum as a method's input; or
 - a declaration does not say enough to be read: a field without a type, a `oneofIndex` its message
   does not have, a map entry that is not one key and one value as `map` fields have them, or a
-  `syntax` that `descriptor.proto` does not name.
+  `syntax` that `descriptor.proto` does not name. An empty one counts as absent, so as proto2.
 
 Nothing else makes a set not valid. The losing reading asks for what `protoc` accepts. But it refuses
 sets that tools write: protobufjs lists no imports, and `protoc` itself leaves out options that its
