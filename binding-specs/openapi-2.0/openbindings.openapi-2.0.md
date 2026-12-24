@@ -23,10 +23,10 @@ has its own kind.
 
 **OA20-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `92b532457afa` of this repository, the revision
+document here, as it stands at commit `433484e766a8` of this repository, the revision
 whose bytes have SHA-256
-`3d6f325bca76d8a77bd3959c653022adfc1d18ae7c51d3fedaa832024a0bc1a6`. Its rules OA31-003
-to OA31-142, with the definitions, tables and schemas they contain, are rules of this
+`93dfb2589918e1327caea323c5ca02e106d241224f3694cfd5e692796c8255ed`. Its rules OA31-003
+to OA31-143, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA20-001 and OA20-002 replace OA31-001 and OA31-002. In incorporated text,
 "this kind" and "this document" mean this kind and this document, the identifier
@@ -898,7 +898,7 @@ selects (OA20-040) declares one, directly or through a reference, content is rea
 octets, in Base64, whatever its `Content-Type`, in place of OA31-118 and OA31-121's table.
 The checks before that table hold (OA31-117, OA31-119, OA31-120), `responseMedia`
 included. A declared file is also one value under `responseRecords`, whatever type of
-OA31-137 it arrives with.
+OA31-137 it arrives with. It is no event, so `output` has no `$json` for it (OA31-143).
 
 OAS says that the reply is a file and not how a value holds one, so Base64 is this kind's
 choice. It keeps every octet, whatever the file is and whatever charset its text uses. It
@@ -1028,7 +1028,7 @@ OA20-007 on are the differences.
 | --- | --- | --- | --- |
 | OA20-001 | convention | | Replaces OA31-001 |
 | OA20-002 | convention | §6.4.1.1 | Replaces OA31-002 |
-| OA20-003 | convention | | Incorporates OA31-003 to OA31-142 |
+| OA20-003 | convention | | Incorporates OA31-003 to OA31-143 |
 | OA20-004 | convention | | Extends OA31-004 |
 | OA20-005 | convention | §6.1, §6.4.17 | Changes OA31-008 and OA31-009 |
 | OA20-006 | convention | As its table gives | Renumbers OAS citations |

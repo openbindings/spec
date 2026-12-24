@@ -48,7 +48,10 @@ sits beside the document.
 - XML goes and comes as one string: text under `text/xml` or with a `charset`, and Base64
   under a bare `application/xml`. Nothing turns a JSON value into XML elements (OA20-047).
 - `failure` lists exact codes such as `"404"`, or is an expression. There are no ranges.
-- `responseRecords: true` reads a reply of JSON lines or events one value at a time.
+- `responseRecords: true` reads a reply of JSON lines or events one value at a time. An
+  event's `data` is text, which `$json(data)` in `output` reads as JSON. Text that is not
+  JSON then ends the call, so name an end marker first, as in
+  `data = '[DONE]' ? () : $json(data)` (OA31-143).
 - `https` is used when `schemes` lists it. Context can name the `http` server instead.
 - A credential does not choose between several usable logins, also when only one of them has
   one. Context `security` does, and it can be given in advance. The only login beside anonymous
