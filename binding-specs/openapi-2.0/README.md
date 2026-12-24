@@ -32,6 +32,8 @@ sits beside the document.
   `formData` slot can be `"*"`, which takes the members no other slot names. Without one,
   the map leaves those members out and the call goes. Under `formData: "*"` each of them
   must name a form field, so name the slots one by one when the input can hold more.
+- In an `input` expression, write `$$` to place the whole input inside another object, as in
+  `{"body": {"items": $$}}`. There `$` turns a list of one into its item (OA31-048).
 - Leave `media` out for an ordinary JSON body, also when `consumes` lists XML too, says
   `*/*` or is missing. Add it for a string or binary body that could go as plain text or
   octets, for two JSON types, and for two form types.

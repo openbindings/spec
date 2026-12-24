@@ -4068,5 +4068,96 @@
    ]
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-044",
+  "case": "$$ keeps an empty response list inside another object",
+  "rules": [
+   "OA20-003",
+   "OA31-045",
+   "OA31-047"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/json"
+          ],
+          "responses": {
+           "200": {
+            "description": "List",
+            "schema": {
+             "type": "array",
+             "items": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "output": "{'page': {'items': $$, 'status': $status}}"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "5b5d"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"page\":{\"items\":[],\"status\":200}}"
+   ]
+  },
+  "expectedRequestsSent": 1
  }
 ]
