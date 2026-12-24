@@ -4528,5 +4528,146 @@
    "valuesJson": []
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-049",
+  "case": "A 401 offers no login that would leave a required Authorization parameter without a value",
+  "rules": [
+   "OA20-038",
+   "OA31-098",
+   "OA31-124",
+   "OA31-125",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "securityDefinitions": {
+        "key": {
+         "type": "apiKey",
+         "in": "header",
+         "name": "X-Key"
+        },
+        "basic": {
+         "type": "basic"
+        },
+        "pw": {
+         "type": "oauth2",
+         "flow": "password",
+         "tokenUrl": "https://auth.example/token",
+         "scopes": {}
+        },
+        "ck": {
+         "type": "apiKey",
+         "in": "cookie",
+         "name": "sid"
+        }
+       },
+       "security": [
+        {
+         "key": []
+        },
+        {
+         "basic": []
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "parameters": [
+           {
+            "name": "Authorization",
+            "in": "header",
+            "type": "string",
+            "required": true
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "security": [
+    "basic"
+   ],
+   "credentials": {
+    "https://api.example": {
+     "basic": {
+      "username": "u",
+      "password": "p"
+     },
+     "key": "k"
+    }
+   }
+  },
+  "responses": [
+   {
+    "status": 401,
+    "headers": [],
+    "bodyHex": ""
+   }
+  ],
+  "expected": {
+   "outcome": "contextRequired",
+   "code": "CONTEXT_REQUIRED",
+   "valuesJson": [],
+   "requires": {
+    "credentialOrigin": "https://api.example",
+    "securityChoices": [
+     [
+      "basic"
+     ]
+    ],
+    "credentialSchemes": [
+     "basic"
+    ],
+    "responseDerivedData": false,
+    "credentialDerivedData": false
+   }
+  },
+  "expectedRequestsSent": 1
  }
 ]

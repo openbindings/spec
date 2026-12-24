@@ -37,7 +37,7 @@ Use 3.0 schema declarations. A type list is not a 3.0 type declaration.
 
 ## Migration: `PATCH` request media
 
-The candidate incorporates the 3.1 document at commit `c7988cd0a564` (OA30-003). That
+The candidate incorporates the 3.1 document at commit `622afc971d72` (OA30-003). That
 revision carries OA31-033's rule for `patch` request media. OA31-033 treats a `patch` target's request media type as
 its patch format, and OAS 3.0.4 changes nothing here. Migrate `patch` bindings as the
 [3.1 migration note](../openapi-3.1/README.md#migration-patch-request-media) describes. A

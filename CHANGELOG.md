@@ -85,7 +85,10 @@ login. Without a value it takes only the credential of the alternative elected, 
 one is held for the same field. When a login is elected that does not need the key, or no usable
 login needs it, the request cannot be sent and the input must give the value. When no login is
 elected and one could supply the value, context is required, and it offers only the logins that
-do. A value in the input still wins.
+do. A value in the input still wins. The OpenAPI 2.0, 3.0 and 3.2 kinds take this over. Under
+OpenAPI 2.0 it also holds for a header parameter named `Authorization`, and `null` there is a
+value that cannot be sent (OA20-038). Under OpenAPI 3.2, context offers a deprecated login only
+where it supplies the parameter (OA32-023).
 
 For any method, a target that offers
 a patch document type beside another request media type now needs `media` in the binding.
