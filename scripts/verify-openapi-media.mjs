@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Verifies the media choices in the OpenAPI 3.0, 3.1 and 3.2 kind corpora
-// (binding-specs/openapi-3.x/conformance/).
+// Verifies the media choices in the OpenAPI 2.0, 3.0, 3.1 and 3.2 kind corpora
+// (binding-specs/openapi-*/conformance/).
 //
 // A binding that names a media type its description does not declare is
 // refused before anything is sent, so a case that expects more than that
@@ -8,10 +8,12 @@
 //
 // Checks performed, for every request and response case:
 //   1. `responseMedia` matches a declared content key of a Response Object
-//      for a status from 200 to 299 (OA31-105).
+//      for a status from 200 to 299 (OA31-105). Under OpenAPI 2.0 it matches an
+//      effective produces entry (OA20-041).
 //   2. `media` matches a declared request content key, or the sole key is
 //      malformed (OA31-033). A case whose every expected request goes without
-//      a Content-Type sends no content, so it needs no match.
+//      a Content-Type sends no content, so it needs no match. Under OpenAPI
+//      2.0 it matches an effective consumes entry, if there is one (OA20-027).
 //   A case that expects the refusal `unusable` needs neither. Nor does one that
 //   expects `notValid`, since binding data is checked before it is matched.
 //
@@ -107,14 +109,21 @@ function target(vector, binding) {
   let item = { node: entry?.paths?.[path], document: entry };
   for (let steps = 0; item?.node && steps < 20; steps++) {
     const own = additionalMethod === undefined ? item.node[method] : item.node.additionalOperations?.[additionalMethod];
-    if (own) return { operation: own, within: (node) => follow(node, item.document, item.at) };
+    if (own) return { entry, operation: own, within: (node) => follow(node, item.document, item.at) };
     if (typeof item.node.$ref !== "string") return undefined;
     item = follow({ $ref: item.node.$ref }, item.document, item.at);
   }
   return undefined;
 }
 
-function responseKeys({ operation, within }) {
+// OpenAPI 2.0 lists media types on the operation or, where it has no list, on the
+// entry document. An empty list replaces the document's.
+const isSwagger = ({ entry }) => entry.swagger !== undefined;
+const effective = ({ entry, operation }, field) => operation[field] ?? entry[field] ?? [];
+
+function responseKeys(found) {
+  if (isSwagger(found)) return effective(found, "produces");
+  const { operation, within } = found;
   const responses = operation.responses ?? {};
   const codes = Object.keys(responses);
   const successful = codes.filter((code) => /^2(?:[0-9]{2}|XX)$/.test(code));
@@ -123,7 +132,10 @@ function responseKeys({ operation, within }) {
   return successful.flatMap((code) => Object.keys(within(responses[code])?.node.content ?? {}));
 }
 
-const requestKeys = ({ operation, within }) => Object.keys(within(operation.requestBody)?.node.content ?? {});
+function requestKeys(found) {
+  if (isSwagger(found)) return effective(found, "consumes");
+  return Object.keys(found.within(found.operation.requestBody)?.node.content ?? {});
+}
 
 // Every reason why the case's media choices stop it short of what it expects.
 export function mediaProblems(vector) {
@@ -149,7 +161,7 @@ export function mediaProblems(vector) {
       const bare = requests.length > 0
         && requests.every(({ headers }) => !headers.some(([field]) => field.toLowerCase() === "content-type"));
       const keys = requestKeys(found);
-      const supplies = keys.length === 1 && !parseMedia(keys[0]) && parseMedia(data.media);
+      const supplies = parseMedia(data.media) && (isSwagger(found) ? keys.length === 0 : keys.length === 1 && !parseMedia(keys[0]));
       if (!bare && !supplies && !keys.some((key) => requestKeyMatches(key, data.media))) {
         problems.push(`${name}: media ${JSON.stringify(data.media)} matches no declared request type (${keys.join(", ") || "none declared"})`);
       }
@@ -187,7 +199,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const root = join(SPEC_ROOT, "binding-specs");
     const directories = process.argv.length > 2
       ? process.argv.slice(2).map((path) => resolve(path))
-      : readdirSync(root).filter((name) => /^openapi-3\.\d+$/.test(name)).sort().map((name) => join(root, name, "conformance"));
+      : readdirSync(root).filter((name) => /^openapi-\d+\.\d+$/.test(name)).sort().map((name) => join(root, name, "conformance"));
     const missing = directories.filter((path) => !existsSync(join(path, "requests.json")));
     if (!directories.length || missing.length) throw new Error(`no corpus at ${missing.join(", ") || root}`);
     process.exitCode = main(directories);

@@ -569,10 +569,10 @@ covers any meaning it gives the document, not only the meaning of fields, which
   (`openbindings.openapi-2.0@1`, `openbindings.openapi-3.0@1`,
   `openbindings.openapi-3.1@1`, `openbindings.openapi-3.2@1`) and candidates
   for AsyncAPI, GraphQL, gRPC, Connect, MCP, usage (CLI), and operation
-  graphs. None is published. The OpenAPI 3.0, 3.1 and 3.2 candidates are
-  written for the current document model; the OpenAPI 2.0 candidate still uses
-  an earlier draft's source and binding `content`, and the others are not yet
-  revised to the kind model.
+  graphs. None is published. The four OpenAPI candidates are written
+  for the current document model, 2.0, 3.0 and 3.2 by incorporating the 3.1
+  document at a pinned revision; the others are not yet revised to the kind
+  model.
   The three OpenAPI 3.x candidates refuse an unquoted, untagged YAML `<<` key
   and identify its line, path and two remedies. The shared multipart rule refuses
   a form declaring a charset other than UTF-8 or US-ASCII in `_charset_`, or

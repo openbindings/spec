@@ -23,6 +23,8 @@ const body = (...keys) => ({ requestBody: types(...keys) });
 const answers = (responses) => ({ responses });
 const hex = (value) => Buffer.from(JSON.stringify(value)).toString("hex");
 
+const swagger = (operation, data, root, expected) => vector(operation, data, expected, { document: { swagger: "2.0", ...root } });
+
 const controls = [
   ["S154 as first written: another type is declared", 1, vector(answers({ 200: types("application/x-ndjson") }), jsonl)],
   ["S32-076 as first written: nothing is declared", 1, vector({}, jsonl)],
@@ -41,6 +43,14 @@ const controls = [
   ["media matches no request type", 1, vector(body("application/json"), { media: "text/plain" }, sent(["Content-Type", "text/plain"]))],
   ["media matches a request range", 0, vector(body("text/*"), { media: "text/plain" }, sent(["Content-Type", "text/plain"]))],
   ["media supplies the type of a sole malformed key", 0, vector(body("json"), { media: "application/json" }, sent(["Content-Type", "application/json"]))],
+  ["OpenAPI 2.0: the operation's consumes replaces the document's", 1, swagger({ consumes: ["application/xml"] }, { media: "application/json" },
+    { consumes: ["application/json"] }, sent(["Content-Type", "application/json"]))],
+  ["OpenAPI 2.0: the document's consumes applies to an operation without one", 0, swagger({}, { media: "application/json" },
+    { consumes: ["application/*"] }, sent(["Content-Type", "application/json"]))],
+  ["OpenAPI 2.0: media supplies the type when consumes is empty", 0, swagger({ consumes: [] }, { media: "text/plain" },
+    { consumes: ["application/json"] }, sent(["Content-Type", "text/plain"]))],
+  ["OpenAPI 2.0: responseMedia matches produces", 0, swagger({ produces: ["application/jsonl"] }, jsonl)],
+  ["OpenAPI 2.0: an empty produces declares nothing for responseMedia", 1, swagger({ produces: [] }, jsonl, { produces: ["application/jsonl"] })],
   ["media is not used when no content is sent", 0, vector(body("application/json"), { media: "text/plain" }, sent(["Host", "api.example"]))],
 ];
 for (const [name, count, input] of controls) {
