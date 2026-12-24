@@ -66,7 +66,13 @@ arrive. The specification specifies the document model only.
 - Its [corpus](binding-specs/grpc/conformance/README.md) stands beside the document and replaces the
   earlier gRPC fixtures under `conformance/`. `scripts/verify-grpc-kind.mjs` checks the two against
   each other.
-- Whether replacing a target can remove TLS, the JSON form of context, and value adaptation are open.
+- Binding data can hold `input`, a member map or a JSONata expression, and `output`, an expression that
+  also sees response metadata. Both apply to each message of a stream. Context has a JSON form:
+  `server`, `transport`, `credentials`, `metadata` and `timeout`.
+- A complete response stands when the connection closes or the stream is reset after it. A call is
+  sent again only when nothing of a response came and the protocol shows it was not processed.
+- Files of Edition 2026 are outside this revision. Whether replacing an address can remove TLS, and
+  whether chosen statuses can become values, are open.
 
 ### OpenAPI 3.0, 3.1 and 3.2 kind candidates
 

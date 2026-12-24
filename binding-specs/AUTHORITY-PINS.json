@@ -2185,6 +2185,106 @@
       ]
     },
     {
+      "id": "protobuf-cpp-features-proto",
+      "family": "grpc",
+      "name": "protobuf bundled google/protobuf/cpp_features.proto (v35.0)",
+      "edition": "v35.0",
+      "kind": "git-file",
+      "repo": "protocolbuffers/protobuf",
+      "tag": "v35.0",
+      "commit": "e59364c38e10de3686a3305ff11fbfc59a10dbd8",
+      "path": "src/google/protobuf/cpp_features.proto",
+      "sha256": "98b866a6533e4d7113ec037643db5a19707ee6953fa9b2655c0876c6f42bfb23",
+      "bytes": 2816,
+      "retrievedAt": "2026-12-24T18:00:00Z",
+      "citedBy": [
+        "binding-specs/grpc/openbindings.grpc.md"
+      ],
+      "matchTokens": [
+        "e59364c38e10de3686a3305ff11fbfc59a10dbd8"
+      ]
+    },
+    {
+      "id": "protobuf-c-sharp-features-proto",
+      "family": "grpc",
+      "name": "protobuf bundled google/protobuf/c_sharp_features.proto (v35.0)",
+      "edition": "v35.0",
+      "kind": "git-file",
+      "repo": "protocolbuffers/protobuf",
+      "tag": "v35.0",
+      "commit": "e59364c38e10de3686a3305ff11fbfc59a10dbd8",
+      "path": "csharp/google/protobuf/c_sharp_features.proto",
+      "sha256": "b562bb0f48dbab312cb5e7e16fcfea276a1e701e302a85d17e2da7b71a77bb2b",
+      "bytes": 612,
+      "retrievedAt": "2026-12-24T18:00:00Z",
+      "citedBy": [
+        "binding-specs/grpc/openbindings.grpc.md"
+      ],
+      "matchTokens": [
+        "e59364c38e10de3686a3305ff11fbfc59a10dbd8"
+      ]
+    },
+    {
+      "id": "protobuf-go-features-proto",
+      "family": "grpc",
+      "name": "protobuf bundled google/protobuf/go_features.proto (v35.0)",
+      "edition": "v35.0",
+      "kind": "git-file",
+      "repo": "protocolbuffers/protobuf",
+      "tag": "v35.0",
+      "commit": "e59364c38e10de3686a3305ff11fbfc59a10dbd8",
+      "path": "go/google/protobuf/go_features.proto",
+      "sha256": "bf4db7d7b0d40b612c985fcd2378c78ee49fd1c88cc76821cc4a65dbdc229f5f",
+      "bytes": 3594,
+      "retrievedAt": "2026-12-24T18:00:00Z",
+      "citedBy": [
+        "binding-specs/grpc/openbindings.grpc.md"
+      ],
+      "matchTokens": [
+        "e59364c38e10de3686a3305ff11fbfc59a10dbd8"
+      ]
+    },
+    {
+      "id": "protobuf-java-features-proto",
+      "family": "grpc",
+      "name": "protobuf bundled google/protobuf/java_features.proto (v35.0)",
+      "edition": "v35.0",
+      "kind": "git-file",
+      "repo": "protocolbuffers/protobuf",
+      "tag": "v35.0",
+      "commit": "e59364c38e10de3686a3305ff11fbfc59a10dbd8",
+      "path": "java/core/src/main/resources/google/protobuf/java_features.proto",
+      "sha256": "ac0253f236f9392a9c71c1b21297bc7ca892496ed550b12c93d0a4ae8e4120df",
+      "bytes": 4899,
+      "retrievedAt": "2026-12-24T18:00:00Z",
+      "citedBy": [
+        "binding-specs/grpc/openbindings.grpc.md"
+      ],
+      "matchTokens": [
+        "e59364c38e10de3686a3305ff11fbfc59a10dbd8"
+      ]
+    },
+    {
+      "id": "protobuf-compiler-plugin-proto",
+      "family": "grpc",
+      "name": "protobuf bundled google/protobuf/compiler/plugin.proto (v35.0)",
+      "edition": "v35.0",
+      "kind": "git-file",
+      "repo": "protocolbuffers/protobuf",
+      "tag": "v35.0",
+      "commit": "e59364c38e10de3686a3305ff11fbfc59a10dbd8",
+      "path": "src/google/protobuf/compiler/plugin.proto",
+      "sha256": "8f5ef6c36fad8e66e3347c0f8d8910dfb14239b8ccfd2a8d16dba8e775b57b7f",
+      "bytes": 8556,
+      "retrievedAt": "2026-12-24T18:00:00Z",
+      "citedBy": [
+        "binding-specs/grpc/openbindings.grpc.md"
+      ],
+      "matchTokens": [
+        "e59364c38e10de3686a3305ff11fbfc59a10dbd8"
+      ]
+    },
+    {
       "id": "protobuf-proto2-spec",
       "family": "grpc",
       "name": "Protocol Buffers proto2 language specification",
@@ -2431,6 +2531,46 @@
       ]
     },
     {
+      "id": "grpc-reflection-protocol",
+      "family": "grpc",
+      "name": "gRPC Server Reflection Protocol (server-reflection.md, v1.83.0)",
+      "edition": "v1.83.0",
+      "kind": "git-file",
+      "repo": "grpc/grpc",
+      "tag": "v1.83.0",
+      "commit": "c876f4da50f7da2f331888b88b2a7243514139fe",
+      "path": "doc/server-reflection.md",
+      "sha256": "cb1d61d1c048b6f2852faa96ee803611ed493d8618d70111d51d681d8c0cb45e",
+      "bytes": 8263,
+      "retrievedAt": "2026-12-24T18:00:00Z",
+      "citedBy": [
+        "binding-specs/grpc/openbindings.grpc.md"
+      ],
+      "matchTokens": [
+        "c876f4da50f7da2f331888b88b2a7243514139fe"
+      ]
+    },
+    {
+      "id": "grpc-service-config",
+      "family": "grpc",
+      "name": "gRPC Service Config (service_config.md, v1.83.0)",
+      "edition": "v1.83.0",
+      "kind": "git-file",
+      "repo": "grpc/grpc",
+      "tag": "v1.83.0",
+      "commit": "c876f4da50f7da2f331888b88b2a7243514139fe",
+      "path": "doc/service_config.md",
+      "sha256": "57b1eaca229f7a757098399038cf57b34975c703d7c2cfc67ee1c7160a997836",
+      "bytes": 4154,
+      "retrievedAt": "2026-12-24T18:00:00Z",
+      "citedBy": [
+        "binding-specs/grpc/openbindings.grpc.md"
+      ],
+      "matchTokens": [
+        "c876f4da50f7da2f331888b88b2a7243514139fe"
+      ]
+    },
+    {
       "id": "connect-protocol",
       "family": "connect",
       "name": "The Connect protocol (connectrpc.com protocol.md)",
@@ -2489,13 +2629,15 @@
       },
       "retrievedAt": "2026-11-22T20:58:46Z",
       "citedBy": [
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/grpc/openbindings.grpc.md"
       ],
       "matchTokens": [
         "6c7e95fdbf4405a1e741852a7cd8cd985b4305bb"
       ],
       "families": [
-        "openapi-3.1"
+        "openapi-3.1",
+        "grpc"
       ]
     },
     {

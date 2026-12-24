@@ -1481,7 +1481,7 @@
      "kind": "openbindings.grpc@1",
      "data": {
       "location": "grpcs://api.example.com:443",
-      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/struct.proto\"; service S { rpc U(In) returns (Out); rpc X(In) returns (google.protobuf.Value); rpc V(google.protobuf.Value) returns (Out); rpc G(google.protobuf.Struct) returns (Out); } message In { repeated string r = 1; google.protobuf.Value v = 2; repeated google.protobuf.Value vs = 3; google.protobuf.NullValue z = 4; } message Out { google.protobuf.Value v = 1; }"
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/struct.proto\"; service S { rpc U(In) returns (Out); rpc X(In) returns (google.protobuf.Value); rpc V(google.protobuf.Value) returns (Out); rpc G(google.protobuf.Struct) returns (Out); } message In { repeated string r = 1; google.protobuf.Value v = 2; repeated google.protobuf.Value vs = 3; optional google.protobuf.NullValue z = 4; } message Out { google.protobuf.Value v = 1; }"
      }
     }
    },
@@ -1550,7 +1550,7 @@
      "kind": "openbindings.grpc@1",
      "data": {
       "location": "grpcs://api.example.com:443",
-      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/struct.proto\"; service S { rpc U(In) returns (Out); rpc X(In) returns (google.protobuf.Value); rpc V(google.protobuf.Value) returns (Out); rpc G(google.protobuf.Struct) returns (Out); } message In { repeated string r = 1; google.protobuf.Value v = 2; repeated google.protobuf.Value vs = 3; google.protobuf.NullValue z = 4; } message Out { google.protobuf.Value v = 1; }"
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/struct.proto\"; service S { rpc U(In) returns (Out); rpc X(In) returns (google.protobuf.Value); rpc V(google.protobuf.Value) returns (Out); rpc G(google.protobuf.Struct) returns (Out); } message In { repeated string r = 1; google.protobuf.Value v = 2; repeated google.protobuf.Value vs = 3; optional google.protobuf.NullValue z = 4; } message Out { google.protobuf.Value v = 1; }"
      }
     }
    },
@@ -1619,7 +1619,7 @@
      "kind": "openbindings.grpc@1",
      "data": {
       "location": "grpcs://api.example.com:443",
-      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/struct.proto\"; service S { rpc U(In) returns (Out); rpc X(In) returns (google.protobuf.Value); rpc V(google.protobuf.Value) returns (Out); rpc G(google.protobuf.Struct) returns (Out); } message In { repeated string r = 1; google.protobuf.Value v = 2; repeated google.protobuf.Value vs = 3; google.protobuf.NullValue z = 4; } message Out { google.protobuf.Value v = 1; }"
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/struct.proto\"; service S { rpc U(In) returns (Out); rpc X(In) returns (google.protobuf.Value); rpc V(google.protobuf.Value) returns (Out); rpc G(google.protobuf.Struct) returns (Out); } message In { repeated string r = 1; google.protobuf.Value v = 2; repeated google.protobuf.Value vs = 3; optional google.protobuf.NullValue z = 4; } message Out { google.protobuf.Value v = 1; }"
      }
     }
    },
@@ -1688,7 +1688,7 @@
      "kind": "openbindings.grpc@1",
      "data": {
       "location": "grpcs://api.example.com:443",
-      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/struct.proto\"; service S { rpc U(In) returns (Out); rpc X(In) returns (google.protobuf.Value); rpc V(google.protobuf.Value) returns (Out); rpc G(google.protobuf.Struct) returns (Out); } message In { repeated string r = 1; google.protobuf.Value v = 2; repeated google.protobuf.Value vs = 3; google.protobuf.NullValue z = 4; } message Out { google.protobuf.Value v = 1; }"
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/struct.proto\"; service S { rpc U(In) returns (Out); rpc X(In) returns (google.protobuf.Value); rpc V(google.protobuf.Value) returns (Out); rpc G(google.protobuf.Struct) returns (Out); } message In { repeated string r = 1; google.protobuf.Value v = 2; repeated google.protobuf.Value vs = 3; optional google.protobuf.NullValue z = 4; } message Out { google.protobuf.Value v = 1; }"
      }
     }
    },
@@ -2660,6 +2660,426 @@
    {
     "server": {
      "message": "0a0161"
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.grpc.response",
+   "rpc": {
+    "path": "/t.v1.S/U",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "",
+      "text": ""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "G-404",
+  "case": "Paths of a FieldMask in a response",
+  "rules": [
+   "GRPC-P-64"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/field_mask.proto\"; service S { rpc U(In) returns (Out); } message In { google.protobuf.FieldMask m = 1; } message Out { google.protobuf.FieldMask m = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": "0a120a03666f6f0a0b6261725f62617a2e717578"
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "rpc": {
+    "path": "/t.v1.S/U",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "",
+      "text": ""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": [
+    "{\"m\":\"foo,barBaz.qux\"}"
+   ]
+  }
+ },
+ {
+  "id": "G-405",
+  "case": "A FieldMask path that does not come back: x_0",
+  "rules": [
+   "GRPC-P-46",
+   "GRPC-P-64"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/field_mask.proto\"; service S { rpc U(In) returns (Out); } message In { google.protobuf.FieldMask m = 1; } message Out { google.protobuf.FieldMask m = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": "0a050a03785f30"
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.grpc.response",
+   "rpc": {
+    "path": "/t.v1.S/U",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "",
+      "text": ""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "G-406",
+  "case": "A FieldMask path that does not come back: foo__bar",
+  "rules": [
+   "GRPC-P-46",
+   "GRPC-P-64"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/field_mask.proto\"; service S { rpc U(In) returns (Out); } message In { google.protobuf.FieldMask m = 1; } message Out { google.protobuf.FieldMask m = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": "0a0a0a08666f6f5f5f626172"
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.grpc.response",
+   "rpc": {
+    "path": "/t.v1.S/U",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "",
+      "text": ""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "G-407",
+  "case": "A FieldMask path that does not come back: fooBar",
+  "rules": [
+   "GRPC-P-46",
+   "GRPC-P-64"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/field_mask.proto\"; service S { rpc U(In) returns (Out); } message In { google.protobuf.FieldMask m = 1; } message Out { google.protobuf.FieldMask m = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": "0a080a06666f6f426172"
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.grpc.response",
+   "rpc": {
+    "path": "/t.v1.S/U",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "",
+      "text": ""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "G-408",
+  "case": "An Any whose type has no slash",
+  "rules": [
+   "GRPC-P-39",
+   "GRPC-P-46"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/any.proto\"; service S { rpc U(In) returns (Out); } message In { } message P { string p = 1; } message Out { google.protobuf.Any a = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": "0a0d0a06742e76312e5012030a0178"
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.grpc.response",
+   "rpc": {
+    "path": "/t.v1.S/U",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "",
+      "text": ""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "G-409",
+  "case": "An Any with content and no type",
+  "rules": [
+   "GRPC-P-39",
+   "GRPC-P-46"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/any.proto\"; service S { rpc U(In) returns (Out); } message In { } message P { string p = 1; } message Out { google.protobuf.Any a = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": "0a0512030a0178"
     }
    },
    {

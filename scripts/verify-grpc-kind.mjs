@@ -6,14 +6,16 @@
 //   1. Each rule of the document is defined once, carries one of the labels
 //      GRPC-P-10 names, and appears in the document's closing list, in order and
 //      with its label. Every rule cited exists.
-//   2. Each row of the corpus has a unique id, cites rules that exist, has the
+//   2. Each row of the corpus has an id, numbered without gaps over all files, cites rules that exist, has the
 //      members format.json describes, and is consistent in itself: a refusal opens
 //      no bound RPC, a code goes with its outcome, JSON texts and octets parse.
 //   3. Each rule has a row, or a reason in conformance/README.md for having
 //      none, and not both. The README's tables and format.json's counts are the
 //      ones derived from the rows.
 //   4. The rows refused as `notValid` include every one whose source or binding data
-//      breaks GRPC-D-01 to GRPC-D-05 in form, and no other row does.
+//      breaks GRPC-D-01 to GRPC-D-05 in form, and no other row does. A row whose
+//      context has not the form of GRPC-P-56 expects a refusal. Whether a string is
+//      a JSONata expression is not judged.
 //   5. Every row's `text` encodes to its `hex` (only with --protoc PATH).
 //   6. The document's example is the first row's.
 //   7. The rules and sections the Connect candidate cites exist.
@@ -34,13 +36,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const KIND = "openbindings.grpc@1";
 const LABELS = new Set(["incorporated", "pin", "convention", "configuration point", "exclusion", "limit"]);
-export const FILES = ["data", "input", "output", "exchange"];
+export const FILES = ["data", "input", "output", "exchange", "adaptation", "context"];
 const OUTCOMES = new Set(["success", "refused", "contextRequired", "unsuccessful", "exchangeFailure", "cancelled", null]);
 const CLASSES = new Set(["notValid", "unusable", "excluded", "cannotBeSent", "notSupported"]);
 const CODES = new Set(["openbindings.grpc.status", "openbindings.grpc.response"]);
 const STEPS = new Set(["input", "close", "breakOff", "abandon", "elapseMs", "server", "observe", "mayEnd"]);
 const MEMBERS = new Set(["id", "case", "rules", "binding", "obi", "context", "reflection", "host", "steps", "expected"]);
-const EXPECTED = new Set(["outcome", "code", "class", "orElse", "requires", "rpc", "reflection", "valuesJson"]);
+const EXPECTED = new Set(["outcome", "code", "class", "orElse", "requiresOneOf", "rpc", "reflection", "valuesJson"]);
 const RULE = /GRPC-[DP]-\d{2}/g;
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const isHex = (value) => typeof value === "string" && /^([0-9a-f]{2})*$/.test(value);
@@ -73,10 +75,37 @@ export function formDefect(source, binding) {
   if (!isObject(source) || !closed(source, ["location", "content"])) return "source data";
   if ("content" in source && typeof source.content !== "string" && !isObject(source.content)) return "content";
   const address = typeof source.location === "string"
-    && /^(?:grpcs?:\/\/)?(\[[0-9a-f:.]+\]|[0-9a-z.-]+):(\d{1,5})$/i.exec(source.location);
+    && /^(?:grpcs?:\/\/)?(\[[0-9a-f:.]+\]|[0-9a-z._-]+):(\d{1,5})$/i.exec(source.location);
   if (!address || +address[2] < 1 || +address[2] > 65535) return "location";
-  if (!isObject(binding) || !closed(binding, ["selector"])) return "binding data";
+  if (!isObject(binding) || !closed(binding, ["selector", "input", "output"])) return "binding data";
   if (typeof binding.selector !== "string" || !/^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*\/[A-Za-z_]\w*$/.test(binding.selector)) return "selector";
+  if ("output" in binding && typeof binding.output !== "string") return "output";
+  if ("input" in binding && typeof binding.input !== "string") {
+    if (!isObject(binding.input)) return "input";
+    const slots = Object.values(binding.input);
+    const constant = (slot) => isObject(slot) && Object.keys(slot).join() === "const";
+    if (!slots.every((slot) => typeof slot === "string" || constant(slot)) || slots.filter((slot) => slot === "*").length > 1) return "input";
+  }
+  return undefined;
+}
+
+// The member of a context that has not the form the document gives it, or undefined. Metadata names
+// and the credentials' own metadata are not judged.
+export function contextDefect(context = {}) {
+  const only = (value, names) => isObject(value) && Object.keys(value).every((name) => names.includes(name));
+  const address = (value) => typeof value === "string" && /^grpcs?:\/\/(\[[0-9a-f:.]+\]|[0-9a-z._-]+):\d{1,5}$/i.test(value);
+  const held = (value) => typeof value === "string" || (Array.isArray(value) && value.length > 0 && value.every((item) => typeof item === "string"));
+  const { server, transport, credentials, metadata, timeout } = context;
+  if (server !== undefined && !(only(server, ["baseUrl"]) && address(server.baseUrl))) return "server";
+  if (transport !== undefined) {
+    if (!only(transport, ["tls", "serverName", "clientCertificate"]) || Object.keys(transport).length === 0) return "transport";
+    if ("tls" in transport && typeof transport.tls !== "boolean") return "transport";
+    if ("serverName" in transport && typeof transport.serverName !== "string") return "transport";
+    if ("clientCertificate" in transport && transport.clientCertificate !== true) return "transport";
+  }
+  if (credentials !== undefined && !(isObject(credentials) && Object.keys(credentials).every(address))) return "credentials";
+  if (metadata !== undefined && !(isObject(metadata) && Object.values(metadata).every(held))) return "metadata";
+  if (timeout !== undefined && !(typeof timeout === "string" && /^\d+(\.\d{1,9})?s$/.test(timeout) && parseFloat(timeout) > 0)) return "timeout";
   return undefined;
 }
 
@@ -110,7 +139,10 @@ export function rowProblems(row, rules) {
   if (source.kind !== KIND) bad(`the source's kind is not ${KIND}`);
   const defect = formDefect(source.data, binding.data);
   if (defect && expected.class !== "notValid") bad(`its ${defect} is not valid, and the row expects something else`);
-  if (!defect && expected.class === "notValid" && !row.rules.some((id) => ["GRPC-D-08", "GRPC-D-09"].includes(id))) bad("it expects data that is not valid, and the data is valid in form");
+  if (!defect && expected.class === "notValid" && !row.rules.some((id) => ["GRPC-D-08", "GRPC-D-09"].includes(id))
+    && ![binding.data?.input, binding.data?.output].some((value) => typeof value === "string")) bad("it expects data that is not valid, and the data is valid in form");
+  const wrong = contextDefect(row.context);
+  if (wrong && expected.class !== "cannotBeSent") bad(`its context's ${wrong} cannot be sent, and the row expects something else`);
   return problems;
 }
 
@@ -196,7 +228,9 @@ function main(args) {
   const byFile = Object.fromEntries(FILES.map((name) => [name, JSON.parse(readFileSync(join(corpus, `${name}.json`), "utf8"))]));
   const rows = Object.values(byFile).flat();
 
-  rows.forEach((row, index) => { if (row.id !== `G-${String(index + 1).padStart(3, "0")}`) problems.push(`${row.id} is out of order`); });
+  // Rows are numbered as they were added, over all files, and keep their numbers.
+  for (const list of Object.values(byFile)) list.forEach((row, index) => { if (index && row.id <= list[index - 1].id) problems.push(`${row.id} is out of order`); });
+  rows.map((row) => row.id).sort().forEach((id, index) => { if (id !== `G-${String(index + 1).padStart(3, "0")}`) problems.push(`${id} is given twice or follows a gap`); });
   for (const row of rows) problems.push(...rowProblems(row, rules));
 
   const example = JSON.parse(/```json\n([\s\S]*?)```/.exec(markdown)[1]);

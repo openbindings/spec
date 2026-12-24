@@ -26,7 +26,7 @@ and [OpenAPI 3.2](openapi-3.2/openbindings.openapi-3.2.md) incorporate the pinne
 source, binding and invocation rules and state their differences under OAS 3.0.4 and
 3.2.1. [OpenAPI 2.0](openapi-2.0/openbindings.openapi-2.0.md) does the same under OAS 2.0.
 [gRPC](grpc/openbindings.grpc.md) is written for the same model, with one kind for proto2,
-proto3 and Editions, and defines no value adaptation.
+proto3 and Editions, and adapts values with member maps and JSONata.
 Other family candidates still contain pre-kind fields (`bindingSpec`, `location`,
 `selector`) and require revision. [PROJECT-POLICY.md](PROJECT-POLICY.md) states the
 project's completeness and revision requirements; these are not OpenBindings requirements

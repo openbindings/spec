@@ -5,7 +5,7 @@
 // Usage: node scripts/test-verify-grpc-kind.mjs
 
 import assert from "node:assert/strict";
-import { coverageProblems, formDefect, readRules, rowProblems, ruleTable } from "./verify-grpc-kind.mjs";
+import { contextDefect, coverageProblems, formDefect, readRules, rowProblems, ruleTable } from "./verify-grpc-kind.mjs";
 
 const text = (body, closing) => `## 3. One\n\n${body}\n\n## 13. Rules\n\n- §3 One: ${closing}.\n`;
 const sound = text("**GRPC-D-04 [convention]** A.\n\n**GRPC-P-03 [pin]** B (GRPC-D-04).", "GRPC-D-04 convention, GRPC-P-03 pin");
@@ -37,7 +37,29 @@ for (const [name, source, binding, defect] of [
   ["no binding data", { location }, undefined, "binding data"],
   ["a shape in binding data", { location }, { selector, streaming: true }, "binding data"],
   ["a path as selector", { location }, { selector: `/${selector}` }, "selector"],
+  ["a member map and an expression", { location }, { selector, input: { s: "id", n: { const: null }, m: "*" }, output: "n" }, undefined],
+  ["an expression for input", { location }, { selector, input: "id" }, undefined],
+  ["a slot that is a number", { location }, { selector, input: { s: 1 } }, "input"],
+  ["a constant slot with another member", { location }, { selector, input: { s: { const: 1, x: 1 } } }, "input"],
+  ["two rest slots", { location }, { selector, input: { s: "*", n: "*" } }, "input"],
+  ["null input", { location }, { selector, input: null }, "input"],
+  ["output as a map", { location }, { selector, output: { a: "b" } }, "output"],
 ]) assert.equal(formDefect(source, binding), defect, name);
+
+const full = { server: { baseUrl: location }, transport: { tls: true, serverName: "a", clientCertificate: true },
+  credentials: { [location]: { a: "b" } }, metadata: { a: "b", c: ["d", "e"] }, timeout: "1.5s" };
+for (const [name, context, defect] of [
+  ["no context", undefined, undefined],
+  ["every member", full, undefined],
+  ["a member without meaning", { ...full, security: 1 }, undefined],
+  ["an address without a scheme", { server: { baseUrl: "a:1" } }, "server"],
+  ["an empty transport", { transport: {} }, "transport"],
+  ["tls that is no boolean", { transport: { tls: "no" } }, "transport"],
+  ["a certificate in transport", { transport: { clientCertificate: "PEM" } }, "transport"],
+  ["credentials without a destination", { credentials: { authorization: {} } }, "credentials"],
+  ["an empty metadata array", { metadata: { a: [] } }, "metadata"],
+  ["a timeout of zero", { timeout: "0.0s" }, "timeout"],
+]) assert.equal(contextDefect(context), defect, name);
 
 const row = (change = () => {}) => {
   const value = {
@@ -68,6 +90,7 @@ for (const [name, change] of [
   ["success without a bound RPC", (r) => { r.expected.rpc = null; }],
   ["another kind", (r) => { r.obi.sources.api.kind = "example.grpc"; }],
   ["data that is not valid, and a success", (r) => { r.obi.sources.api.data.tls = true; }],
+  ["context that cannot be sent, and a success", (r) => { r.context = { timeout: "0s" }; }],
   ["valid data expected not to be", (r) => { r.expected = { ...refused, class: "notValid" }; }],
 ]) assert.equal(rowProblems(row(change), rules).length, 1, name);
 
