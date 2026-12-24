@@ -57,22 +57,40 @@ arrive. The specification specifies the document model only.
 The OpenAPI 3.1 kind states conformance (OA31-006) for implementations that act on bindings,
 and says what another reader can take from its rules. Five rules no longer require what a
 refusal tells an author, which is now advice. Conformance never depended on that wording.
-OA31-044 no longer requires the input member names to be available to the host before
-invocation, and no longer says that the host compares them with the operation's declared
-input members. That check stays, for the implementation as a whole. None of this changes a
-request, value, outcome or protection.
+OA31-044 no longer compares the input's members with the operation's declared input members, as
+described below. The rest of this paragraph changes no request, value, outcome or protection.
 The 3.0 and 3.2 texts drop rules they only restated and remarks about earlier drafts,
 and cite each OAS 3.2.1 section by number. OA30-008 and OA32-008 no longer require what a
 refusal for a YAML merge key tells the author. Both texts take the 3.1 changes above with
 the new pin. No request, value, outcome or protection changes.
+
+How a host signs in from a description's OAuth flows, and how it stores and renews the
+credential, is no longer part of the OpenAPI 3.1 kind. What an implementation tells its host
+about a response or a refusal is now advice. Neither enters a value or changes an outcome.
+
+The OpenAPI 3.1 kind does not follow a redirect to another origin whose query repeats a query
+API key. The redirect response is final. A response past an implementation's size bound is an
+exchange failure when the binding needs its content, and leaves other outcomes as they are.
+Content nested past a depth bound cannot be read.
+
+When more than one usable security alternative needs credentials, the OpenAPI 3.1 kind requires
+context `security` to name one. A credential held for one of them no longer chooses it, unless a
+parameter already supplies the key. Context is also required when the document that describes one
+of the logins cannot be obtained, and when anonymous access is allowed but a credential is held
+for a login that cannot be used as it stands, such as one of the two it needs. Anonymous access is
+used by itself only when nothing is held for any login. Context can be given in advance. For any
+method, a target that offers
+a patch document type beside another request media type now needs `media` in the binding.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
 Multipart parts send their declared transfer coding. URL-encoded members use their
 declared representation or a concrete `partMedia` choice. Malformed media keys leave
 usable siblings available, and `media` can supply the type for a sole malformed request
-key. Member maps must cover the operation's declared input members and refuse
-any supplied input they cannot place. Exploded form members keep their own names
+key. Under the OpenAPI 3.1 kind, a member map takes the input members it names and ignores the
+others, as a JSONata expression does. Without a rest slot, a member that no slot names neither
+stops the call nor is forwarded. An input that is not an object still cannot be sent through a
+map. Exploded form members keep their own names
 when a nested value needs an array form. OpenAPI 3.2 whole-query forms can select
 that form per member. A download with only malformed explicit success media keys
 accepts any media type even when its default response declares JSON. Where a description
@@ -92,6 +110,24 @@ supplied `Content-Encoding` header parameter is sent: `gzip` compresses the cont
 writes, `identity` leaves it as it is, and octets the binding supplies are sent unchanged. A
 parameter whose `content` key is `*/*` or `text/*` is read as `text/plain`.
 
+Under the OpenAPI 3.1 kind, a caller can name the files of a `multipart/form-data` body. The
+native request and the member map gain `filename`. A file without a name still goes as `blob`.
+A header, path or cookie value that OAS defines no form for goes as the text a string `input`
+builds. Each exclusion now states its reason. A binding with `responseRecords: true` gives one
+value for each JSON Lines, NDJSON or JSON text sequence record, or each server-sent event, of a
+2xx response, as it arrives. A malformed record ends the call and is never skipped. When the
+response is cut off, each record that ended still gives its value. Without the member, such a
+response is still one value at its end. An `output` that reads an event can call `$json(data)` to
+read the event's text as JSON. Text that is not JSON then ends the call, unless the expression
+handles it first, as it can for an end marker such as `[DONE]`. The text itself stays available. A multipart body whose description requires a part header
+that form data does not allow is now sent without that header.
+
+The OpenAPI 3.1 kind says that XML travels whole, as one string, and that it does not apply the
+XML Object. Without a `charset`, `application/xml` is carried as Base64.
+
+In the OpenAPI 3.1 kind, a `charset` on a JSON type in `responseMedia` no longer has to appear
+in the response, because JSON is read as UTF-8 whatever it says.
+
 In the OpenAPI 3.1 kind, JSONata means what jsonata-js 2.2.2 does, not what its documentation
 says where the two disagree. The kind keeps its rules for what an expression sees, results JSON
 cannot hold, exact numbers and the regular-expression dialect and bounds. A number cast to a
@@ -100,7 +136,9 @@ host: a UTC local time zone, ECMAScript's member order, approximated results, th
 version for letter case, and either of the release's Base64 paths. Where the release fails with
 an error that carries no JSONata error code, such as a JavaScript `TypeError` from its own code,
 or with the `$eval` error that wraps one, an evaluation may fail or give the result the release's
-documentation describes, and fails where it describes none. The OpenAPI 3.0
+documentation describes, and fails where it describes none. An evaluation does not change the
+value it is given, so `$$` gives an empty list as an empty list, where the release would put a
+`null` in it. The OpenAPI 3.0
 and 3.2 kinds take the change through their pin to the 3.1 text.
 
 ### Sources revision (2026-10-29)

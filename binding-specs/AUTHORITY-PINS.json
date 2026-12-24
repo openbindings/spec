@@ -621,6 +621,7 @@
     {
       "id": "whatwg-html-sse",
       "families": [
+        "openapi-3.1",
         "openapi-3.2"
       ],
       "name": "WHATWG HTML source snapshot (server-sent events processing model)",
@@ -632,6 +633,7 @@
       "bytes": 7892171,
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
@@ -641,6 +643,7 @@
     {
       "id": "whatwg-encoding",
       "families": [
+        "openapi-3.1",
         "openapi-3.2"
       ],
       "name": "WHATWG Encoding Standard source snapshot (UTF-8 decode)",
@@ -652,6 +655,7 @@
       "bytes": 145308,
       "retrievedAt": "2026-12-18T00:26:14Z",
       "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
@@ -1442,6 +1446,7 @@
     {
       "id": "rfc7464",
       "families": [
+        "openapi-3.1",
         "openapi-3.2"
       ],
       "name": "RFC 7464: JavaScript Object Notation (JSON) Text Sequences",
@@ -1454,6 +1459,7 @@
       "bytes": 16132,
       "retrievedAt": "2026-08-24T23:27:03Z",
       "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
@@ -1487,6 +1493,7 @@
     {
       "id": "ndjson-spec-1.0.0",
       "families": [
+        "openapi-3.1",
         "openapi-3.2"
       ],
       "name": "NDJSON: Newline Delimited JSON specification (README.md)",
@@ -1502,6 +1509,7 @@
         "https://github.com/ndjson/ndjson-spec"
       ],
       "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
@@ -1511,6 +1519,7 @@
     {
       "id": "jsonlines",
       "families": [
+        "openapi-3.1",
         "openapi-3.2"
       ],
       "name": "JSON Lines (jsonlines.org site source, index.md)",
@@ -1525,6 +1534,7 @@
         "https://jsonlines.org/"
       ],
       "citedBy": [
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
       ],
       "matchTokens": [
@@ -2545,7 +2555,10 @@
     },
     {
       "id": "rfc9112",
-      "family": "graphql",
+      "families": [
+        "graphql",
+        "openapi-3.1"
+      ],
       "name": "RFC 9112: HTTP/1.1",
       "kind": "url",
       "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
@@ -2556,7 +2569,8 @@
       "bytes": 109913,
       "retrievedAt": "2026-09-06T10:15:06Z",
       "citedBy": [
-        "binding-specs/graphql/openbindings.graphql.md"
+        "binding-specs/graphql/openbindings.graphql.md",
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
       ],
       "matchTokens": [
         "rfc9112",

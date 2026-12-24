@@ -57,6 +57,17 @@ A constraint still honors the operation's entire declared contract
 satisfies the operation's input and never silently serves a subset of its
 promised inputs. Individual calls may still fail.
 
+That is about whole input values, not about every member of one. A binding
+describes how an operation value corresponds to a protocol interaction, and that
+need not preserve every constituent part of the value. Given the input
+`{"id": "t-42", "note": "later"}`, the member map `{"path": {"taskId": "id"}}` and
+the expression `{"path": {"taskId": id}}` both use `id` and leave `note` out. The
+author still answers for realizing the whole declared operation. If `note` was
+meant to reach the service, leaving it out is a wrong realization. Using every
+member does not prove a right one, so this project's kinds do not ask an author
+for it. Where an upstream mapping refuses members it does not know, its own rule
+still applies.
+
 ## Consequential choices
 
 Choices belong to roles, and the same party can hold several roles. The
@@ -178,8 +189,9 @@ Binding context completes what the source and binding data leave open. It
 cannot contradict an applicable constraint the source establishes or replace a
 choice the binding data records. Each host obtains, stores and presents binding
 context in its own way, and the source and the kind's rules decide how a
-realization uses it. This principle guides project kinds only and asks nothing
-of third-party kinds or hosts.
+realization uses it. A binding that needs more context does not thereby need a
+person: context can be given in advance. This principle guides project kinds
+only and asks nothing of third-party kinds or hosts.
 
 The caller is relative to each invocation. When Alice calls a hosted payments
 service, she is its caller. When the service invokes a bank operation, the
