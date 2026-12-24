@@ -313,8 +313,9 @@ as a member map (§8.3) unless the input value
 already is the native request. Context needs `server` when several servers are effective,
 the server is relative with no `http` or `https` base, or a `location`-only source's
 servers sit at another origin than `location` (§11.4). It needs `security` when it holds a
-credential and more than one usable alternative needs credentials (§9.6), and it holds
-`credentials` under the destination's canonical origin (§11.3). §9.2 lists the checks in the
+credential and more than one usable alternative needs credentials, or when it holds only some
+of the credentials of a login that is optional (§9.6). It holds `credentials` under the
+destination's canonical origin (§11.3). §9.2 lists the checks in the
 order that decides outcomes.
 
 ## 5. Source data
@@ -1046,7 +1047,7 @@ nothing, and nothing is coerced. The value's own JSON type selects its serializa
 
 **OA31-057 [convention]** When several conditions that end an invocation before sending hold, the
 earliest in this list decides between refused and context required, so a defect of the
-binding or of the closed input is reported before any context is asked for. The list ranks
+binding or of the closed input is reported before any missing context. The list ranks
 conditions and schedules nothing: checks can run in any order that reaches the same outcome.
 A refusal OA31-006 permits may come at any point:
 
@@ -1728,23 +1729,40 @@ order:
    each of its groups is supplied by a parameter or has a credential under the destination
    origin (§11.2). A satisfied alternative is elected when it is the only usable one that
    needs credentials, a client certificate counted as one.
-4. Otherwise, when none is satisfied, the anonymous alternative if it exists.
+4. Otherwise, the anonymous alternative, if it exists and nothing is configured for any
+   alternative that needs credentials.
 5. Otherwise context is required when some usable alternative exists (§11.4), and the
    invocation is refused when none does.
+
+For step 4, something is configured for an alternative, usable or not, when at least one of
+these holds:
+
+- a parameter supplies one of its groups, or must because it is required and has no value
+  (OA31-098);
+- context holds a value under the destination origin for one of the schemes it names (§11.2);
+- it names `mutualTLS`, and the host holds a client certificate for the destination origin.
+
+So where steps 1 to 3 elect nothing, context is required when only some of an alternative's
+groups are supplied, and also when a credential is held for an alternative that is unusable. A
+value under another origin, or under a name that no alternative lists, counts for nothing: one
+origin's entry can serve other operations. The losing reading goes on anonymously, and a call
+that was meant to be logged in then runs without its login and does not show it.
 
 Steps 2 to 4 elect nothing while an alternative of the effective security names a scheme whose
 reference leads to a document that cannot be obtained (OA31-014), and only documents that
 cannot be obtained make that alternative unusable (OA31-098). The missing document says nothing
 against the other alternatives, so they stay usable and context can name one (OAS §4.8.10.1).
-But it may describe a login that the caller would choose, so the kind does not settle the
+But it may describe the login that is meant, so the kind does not settle the
 choice by leaving that login out. The losing readings refuse the call, or elect the one
 alternative that is left. A scheme whose document was obtained and is defective only disables
 its alternatives (OA31-023).
 
 OAS requires that one alternative be satisfied and does not say which (OAS §4.8.10.1).
 Alternatives that need different credentials can act as different identities or with
-different authority, so holding the credential of one of several does not choose it. Context
-`security` does. The losing reading elects the only alternative whose credentials are held.
+different authority, so holding the credential of one of several does not show the intent to use
+it. Context `security` names the alternative and so leaves no doubt. It can be given in advance,
+and an invocation that has it needs nothing more for the election. The losing reading elects the
+only alternative whose credentials are held.
 
 **OA31-101 [pin]** A credential takes its scheme's form and placement:
 
@@ -1785,7 +1803,9 @@ This target declares three alternatives:
 Two of them need credentials. With a credential for either or both under the destination
 origin, context must elect one, say `["bearer"]`, and only the token is sent. With neither,
 the anonymous alternative is elected; a 401 to it then requires context (§10.4). Were
-`bearer` not declared, a credential for `apiKey` would elect that alternative by itself.
+`bearer` not declared, a credential for `apiKey` would elect that alternative by itself. Were
+there one alternative that needs both, `{"bearer": [], "apiKey": []}`, beside `{}`, a credential
+for only one of them would require context: the other credential, or an election such as `[]`.
 
 ### 9.7 Fields
 
@@ -2078,8 +2098,8 @@ for the destination origin, and nothing from the response (no content, no
 It calls for one credential per group, under any name of the group (OA31-130). It keeps
 the server election and supersedes the security election, even an explicit
 `security: []`. RFC 9110 §15.5.2 says such a request "has not been applied"; with no
-redirect and no earlier transmission that requested or may have had an effect, asking
-again cannot repeat one.
+redirect and no earlier transmission that requested or may have had an effect, a further
+invocation cannot repeat one.
 
 ### 10.5 Records and events
 
@@ -2249,14 +2269,15 @@ it is the scheme's default. `credentials` keys compare with it as exact strings.
 ### 11.4 When context is required
 
 **OA31-130 [convention]** Context is required in exactly these cases, all before any request except
-the last; a context that lets the invocation proceed holds what the second column says:
+the last. The second column says what information is missing. A context that holds it lets the
+invocation proceed, also when it was given in advance:
 
 | Case | A context that proceeds holds |
 | --- | --- |
 | Several servers are effective and context names none, or its `server.url` elects none (OA31-089) | A `server.url` that elects one, or `server.baseUrl` |
 | The effective server URL is relative, and has no base or resolves against its base to a URL whose scheme is not `http` or `https` | `server.baseUrl` |
 | The live-document rule (OA31-094) applies | `server.baseUrl`, or a `server.url` naming the destination as OA31-094 requires |
-| OA31-100 elects no alternative and some usable alternative exists | `security` naming one usable alternative and, unless it is anonymous, a credential under any name of each of its credential groups under the destination origin |
+| OA31-100 elects no alternative and some usable alternative exists | An election: `security` naming one usable alternative, or the credentials by which OA31-100 step 3 elects one. Unless that is the anonymous one, also a credential under any name of each of its credential groups under the destination origin |
 | The elected alternative, or a required parameter that is also an API key, lacks a credential | A credential under any name of each missing group under the destination origin |
 | A 401 under §10.4 | `security` naming one alternative that meets OA31-124's first condition, and one credential per group under the destination origin |
 
@@ -2327,17 +2348,13 @@ hostile. Supplying context establishes neither ownership nor trust. A service ca
 obtain and supply a credential for its own upstream invocation without disclosing it
 to its caller. The rules cited carry the force.
 
-- **Origin binding is not authority.** A changed binding or document can use a stored
-  credential at its origin for another path or method (§11.2). Check that the use and
-  recipient are authorized before supplying a credential. A matching name or origin
-  alone cannot establish this. Keep credentials narrowly scoped and never copy them
-  between origins. One context entry for an origin serves every scheme of that name.
-  Keeping context separately for each source entry, as the context document advises,
-  avoids sharing credentials between sources by default.
-- **Anonymous fall-through.** Beside a declared anonymous alternative, a credential held
-  under another origin, or for only some of an alternative's credential groups, goes unused and the
-  request goes anonymously; a caller that requires authentication names the alternative
-  in `security`.
+- **Origin binding is not authority.** A changed binding or document can use a credential held
+  for its origin for another path or method (§11.2), and one context entry for an origin serves
+  every scheme of that name. A matching name or origin alone does not show that a use is
+  authorized.
+- **Anonymous access.** Beside a declared anonymous alternative, a credential held only under
+  another origin goes unused and the request goes anonymously. Context `security` that names the
+  alternative rules that out.
 - **Some values cross origins.** A cross-origin redirect withholds credentials, `Cookie` and
   header parameters but repeats content its method keeps (§9.8), and a server's `Location` can
   carry query values onward. A redirect whose query repeats a query API key at another origin
@@ -2371,8 +2388,7 @@ to its caller. The rules cited carry the force.
   from them, and how its result is kept, is the host's choice and no part of what a
   binding means.
 - **Rejected credentials.** Context required after a request that carried credentials
-  means they were rejected. Resending them can lock accounts. The caller can seek
-  replacements through the authorized supplier before a new attempt.
+  means they were rejected. Resending them can lock accounts.
 - **Outcomes are only as trustworthy as the binding**: `failure` can report a 500 as
   success. Response values, host diagnostics and pulled descriptions are the provider's
   words, shown as text and never followed as instructions.

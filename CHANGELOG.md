@@ -73,10 +73,13 @@ API key. The redirect response is final. A response past an implementation's siz
 exchange failure when the binding needs its content, and leaves other outcomes as they are.
 Content nested past a depth bound cannot be read.
 
-When more than one usable security alternative needs credentials, the OpenAPI 3.1 kind asks
-the caller to name one in context `security`. A credential held for one of them no longer
-chooses it, unless a parameter already supplies the key. The kind also asks when the document
-that describes one of the logins cannot be obtained. For any method, a target that offers
+When more than one usable security alternative needs credentials, the OpenAPI 3.1 kind requires
+context `security` to name one. A credential held for one of them no longer chooses it, unless a
+parameter already supplies the key. Context is also required when the document that describes one
+of the logins cannot be obtained, and when anonymous access is allowed but a credential is held
+for a login that cannot be used as it stands, such as one of the two it needs. Anonymous access is
+used by itself only when nothing is held for any login. Context can be given in advance. For any
+method, a target that offers
 a patch document type beside another request media type now needs `media` in the binding.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
