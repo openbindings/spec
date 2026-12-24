@@ -23,9 +23,9 @@ has its own kind.
 
 **OA20-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `433484e766a8` of this repository, the revision
+document here, as it stands at commit `aa66d6c72cd5` of this repository, the revision
 whose bytes have SHA-256
-`93dfb2589918e1327caea323c5ca02e106d241224f3694cfd5e692796c8255ed`. Its rules OA31-003
+`7de395607115596d52d7e0a79a8eb9d5182d81755de70a2d699eb6a954022bad`. Its rules OA31-003
 to OA31-143, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA20-001 and OA20-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -79,6 +79,7 @@ of this document that names the incorporated rule states what holds.
 | §4.8.16 and §4.8.17, Responses and Response Objects | §6.4.11 and §6.4.12, with `produces` (OA20-041) |
 | §4.6 and §4.8.23, references and the Reference Object | §6.4.17 and JSON Reference (OA20-011) |
 | §4.8.24, Schema Object | §6.4.18 |
+| §4.8.26, XML Object | §6.4.19 |
 | §4.8.27 to §4.8.29, Security Scheme and OAuth Flow Objects | §6.4.24, with §6.4.25, Scopes Object |
 | §4.8.30, Security Requirement Object | §6.4.26 |
 
@@ -977,12 +978,8 @@ OA31-132's rows for webhooks and callbacks and for `http` schemes do not arise u
   parameters or cookie API keys.
 - OA31-133's item on form property schemas does not arise. A form field carries octets only
   as a `type: file` parameter.
-- XML content is one string, sent and received whole, by the tables that serve every media
-  type (OA31-073, OA31-121). It is text under `text/xml` and under any XML type with a
-  `charset`, and Base64 under any other, `application/xml` without a `charset` included. No
-  JSON value is written as XML elements or read from them, so a Schema Object's `xml` field
-  and the XML Object (OAS §6.4.19) change nothing. A declared file is Base64 under every
-  type (OA20-042).
+- OA31-133's item on XML holds, Base64 for `application/xml` without a `charset` included. Its
+  XML Object is that of OAS §6.4.19. A declared file is Base64 under every XML type (OA20-042).
 - Text is one string whatever `type` the response's `schema` declares (OA31-121). A body
   `42` under `text/plain` is `"42"`, and `"output": "$number($)"` gives the number.
 - A request whose path another Paths key also matches goes as built (OA20-034).

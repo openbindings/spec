@@ -3501,7 +3501,8 @@
   "case": "An application/xml response without a charset is Base64",
   "rules": [
    "OA20-047",
-   "OA31-121"
+   "OA31-121",
+   "OA31-133"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3600,7 +3601,8 @@
   "case": "An application/xml response with a charset is the string itself",
   "rules": [
    "OA20-047",
-   "OA31-121"
+   "OA31-121",
+   "OA31-133"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3699,7 +3701,8 @@
   "case": "A text/xml response is the string itself, whatever the schema's xml fields say",
   "rules": [
    "OA20-047",
-   "OA31-121"
+   "OA31-121",
+   "OA31-133"
   ],
   "obi": {
    "openbindings": "0.2.0",

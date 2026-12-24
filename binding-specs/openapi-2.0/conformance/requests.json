@@ -22492,7 +22492,8 @@
   "case": "A text/xml body is the string itself",
   "rules": [
    "OA20-047",
-   "OA31-073"
+   "OA31-073",
+   "OA31-133"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22600,7 +22601,8 @@
   "case": "An application/xml body with a charset is the string itself",
   "rules": [
    "OA20-047",
-   "OA31-073"
+   "OA31-073",
+   "OA31-133"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -22708,7 +22710,8 @@
   "case": "An object is not written as XML, whatever the schema's xml fields say",
   "rules": [
    "OA20-047",
-   "OA31-073"
+   "OA31-073",
+   "OA31-133"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -25024,6 +25027,118 @@
       ]
      ],
      "bodyHex": "7b7d"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q20-254",
+  "case": "media with a charset sends XML text under a declared application/xml",
+  "rules": [
+   "OA20-027",
+   "OA20-047",
+   "OA31-033",
+   "OA31-073",
+   "OA31-133"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "parameters": [
+           {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+             "type": "string"
+            }
+           }
+          ],
+          "consumes": [
+           "application/xml"
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post",
+      "media": "application/xml; charset=utf-8"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"<a/>\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "application/xml; charset=utf-8"
+      ],
+      [
+       "Content-Length",
+       "4"
+      ]
+     ],
+     "bodyHex": "3c612f3e"
     }
    ]
   }
