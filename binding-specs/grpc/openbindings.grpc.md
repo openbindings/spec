@@ -201,8 +201,8 @@ other things concern only the methods whose closure needs them:
 - **A file of an edition this document does not cover** (GRPC-P-61). It is no fault, since a later
   compiler accepts it.
 - **An extension number that a message has twice**, by two extensions or by an extension and a field.
-  A method whose closure holds that message is unusable. Two custom options with one number concern no
-  method.
+  A method whose closure holds that message is unusable. Two custom options with one number concern a
+  method only if its own messages hold that options message.
 
 The files a server gives by reflection are judged as a set is. Where they would not be valid as
 `content`, every method of the service is unusable, needing the faulty part or not. A schema with no
@@ -324,7 +324,7 @@ files read for it, it has none, whether or not the method needs the part, when:
   package can be named by several files;
 - a field number is used twice in one message by its fields, or is one the encoding has no place for,
   such as 0;
-- files import one another in a circle, which no tool writes and no library loads;
+- files import one another in a circle, which the compiler refuses;
 - a name stands where its declaration does not fit, such as an enum as a method's input; or
 - a declaration does not say enough to be read: a field without a type, a `oneofIndex` its message
   does not have, a map entry that is not one key and one value as `map` fields have them, or a
