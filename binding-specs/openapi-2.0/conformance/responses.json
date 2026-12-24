@@ -3880,5 +3880,193 @@
    ]
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-042",
+  "case": "A JSON line that is an array is one value and keeps its shape",
+  "rules": [
+   "OA20-014",
+   "OA31-137",
+   "OA31-138",
+   "OA31-141"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/x-ndjson"
+          ],
+          "responses": {
+           "200": {
+            "description": "Object",
+            "schema": {
+             "type": "object"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseRecords": true
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-ndjson"
+     ]
+    ],
+    "bodyHex": "5b5d0a5b315d0a5b5b315d5d0a5b6e756c6c5d0a5b312c325d0a"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "[]",
+    "[1]",
+    "[[1]]",
+    "[null]",
+    "[1,2]"
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-043",
+  "case": "responseRecords gives one object for each event, with its data as text",
+  "rules": [
+   "OA20-014",
+   "OA31-137",
+   "OA31-139",
+   "OA31-140",
+   "OA31-141"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "text/event-stream"
+          ],
+          "responses": {
+           "200": {
+            "description": "Events",
+            "schema": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseRecords": true
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/event-stream"
+     ]
+    ],
+    "bodyHex": "646174613a207b2261223a317d0a0a6576656e743a20656e640a646174613a205b315d0a0a"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"data\":\"{\\\"a\\\":1}\"}",
+    "{\"data\":\"[1]\",\"event\":\"end\"}"
+   ]
+  },
+  "expectedRequestsSent": 1
  }
 ]

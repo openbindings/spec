@@ -13,7 +13,7 @@ the incorporated rules on OpenAPI 3.1 descriptions.
 | File | Holds |
 | --- | --- |
 | [`requests.json`](requests.json) | 247 request vectors: a complete OBI, input events, context and any resources, with the exact operation requests sent or the outcome when nothing is sent |
-| [`responses.json`](responses.json) | 41 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
+| [`responses.json`](responses.json) | 43 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | The counts, and how this corpus departs from the [OpenAPI 3.1 corpus format](../../openapi-3.1/conformance/format.json) it uses |
 
 Vectors are run and compared as the OpenAPI 3.1 corpus format describes at the revision
@@ -49,7 +49,7 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | OA20-011 | incorporated | Q20-011 to Q20-013, Q20-035, Q20-037, Q20-046, Q20-047, Q20-063 |
 | OA20-012 | pin | Q20-013 |
 | OA20-013 | pin | Q20-013 |
-| OA20-014 | convention | Q20-001, Q20-014 to Q20-017, Q20-175, Q20-178, S20-033 |
+| OA20-014 | convention | Q20-001, Q20-014 to Q20-017, Q20-175, Q20-178, S20-033, S20-042, S20-043 |
 | OA20-015 | pin | Q20-001, Q20-009, Q20-015 |
 | OA20-016 | pin | Q20-018 |
 | OA20-017 | pin | Q20-135, Q20-136, Q20-139, Q20-140, Q20-165, Q20-166, Q20-179, Q20-182 |
@@ -135,6 +135,8 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | OA31-125 | S20-025 |
 | OA31-130 | Q20-144, Q20-146, Q20-148, Q20-156, Q20-158, Q20-218, Q20-223, Q20-224, Q20-242, Q20-246, Q20-247 |
 | OA31-136 | Q20-195 to Q20-197 |
-| OA31-137 | S20-033, S20-034 |
-| OA31-138 | S20-033 |
-| OA31-141 | S20-033 |
+| OA31-137 | S20-033, S20-034, S20-042, S20-043 |
+| OA31-138 | S20-033, S20-042 |
+| OA31-139 | S20-043 |
+| OA31-140 | S20-043 |
+| OA31-141 | S20-033, S20-042, S20-043 |

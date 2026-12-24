@@ -23,7 +23,7 @@ has its own kind.
 
 **OA20-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `68c51439adb2` of this repository, the revision
+document here, as it stands at commit `a7bd0e0bd892` of this repository, the revision
 whose bytes have SHA-256
 `23d75e79e47d632531cf1986f1b568b24af047b2b3ca0098deb64d6cbde9b626`. Its rules OA31-003
 to OA31-142, with the definitions, tables and schemas they contain, are rules of this
