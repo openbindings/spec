@@ -33,6 +33,10 @@ the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporat
 `openbindings.openapi-3.1@1` reads `openbindings.openapi-3.0@1`, and a bare section number
 such as "§9.4" names a section of the 3.1 document.
 
+OAS 3.0.4, like OAS 3.1.2, does not model content as a sequence of items. So a response is read
+one record or event at a time only where the binding says so with `responseRecords: true`
+(OA31-137), never because of its media type. Each item is then the value itself (OA31-141).
+
 **OA30-004 [convention]** Every normative paragraph of this document carries a rule
 identifier `OA30-NNN` and one of the provenance labels of OA31-004, and §5 lists them with
 the OAS 3.0.4 sections they rest on. The overview (§3), §4.7 and examples add no

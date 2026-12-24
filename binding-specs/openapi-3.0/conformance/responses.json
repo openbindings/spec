@@ -1422,5 +1422,176 @@
     "\"<a/>\""
    ]
   }
+ },
+ {
+  "id": "S30-013",
+  "case": "With responseRecords, each NDJSON record is a value itself, an array included",
+  "rules": [
+   "OA30-003",
+   "OA31-137",
+   "OA31-138",
+   "OA31-141"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "A document"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "responseRecords": true
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expectedRequestsSent": 1,
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-ndjson"
+     ]
+    ],
+    "bodyHex": "7b2261223a317d0a5b325d0a"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"a\":1}",
+    "[2]"
+   ]
+  }
+ },
+ {
+  "id": "S30-014",
+  "case": "Without responseRecords, an NDJSON response is one value, its octets in Base64",
+  "rules": [
+   "OA30-003",
+   "OA31-121",
+   "OA31-137"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "A document"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expectedRequestsSent": 1,
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-ndjson"
+     ]
+    ],
+    "bodyHex": "7b2261223a317d0a5b325d0a"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"eyJhIjoxfQpbMl0K\""
+   ]
+  }
  }
 ]
