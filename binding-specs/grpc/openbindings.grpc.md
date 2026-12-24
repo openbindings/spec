@@ -638,11 +638,13 @@ value and no outcome. Keeping protocol facts out of operation values is what let
 over another protocol without its callers changing.
 
 **GRPC-P-52 [pin]** Only a `grpc-status` the implementation received for the bound RPC is the
-server's status, meaning what the effective target answered, a proxy there included. gRPC's libraries
-also make up statuses of their own, with the same codes, and an implementation tells them apart. The
-response is complete when the server has ended its side of the RPC's stream (RFC 9113 §8.1). A
-complete response decides the outcome, whatever follows on the stream or the connection, unless
-reading it needs a lookup that fails. These are exchange failures:
+server's status, meaning what the effective target answered, a proxy there included. It counts only in
+the header block that ends the stream, which is the trailers or a response of trailers only: gRPC's
+own grammar has it nowhere else, so one in response headers that do not end the stream is ignored.
+gRPC's libraries also make up statuses of their own, with the same codes, and an implementation tells
+them apart. The response is complete when the server has ended its side of the RPC's stream (RFC 9113
+§8.1). A complete response decides the outcome, whatever follows on the stream or the connection,
+unless reading it needs a lookup that fails. These are exchange failures:
 
 - a complete response without a `grpc-status`, whatever its HTTP status, or with one that is no number;
 - before the response is complete, a reset of the RPC's stream, whatever its error code, or the loss or
