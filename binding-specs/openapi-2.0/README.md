@@ -112,12 +112,6 @@ Unchanged from the earlier text: `application/json` as the type of an ordinary b
 no `consumes` applies, `https` where `schemes` declares it, `PATCH` media, `allowEmptyValue`, `readOnly` with discriminators, and
 `type: file` replies as Base64 whatever their `Content-Type`.
 
-## The 3.1 revision this text names
-
-OA20-003 names a draft revision of the 3.1 document that has not merged. Before this
-document lands or is published, OA20-003 must name the merged revision and its SHA-256, and
-any change the 3.1 text still takes must be read against the rules here.
-
 ## Open choices
 
 **Cases without a reason for leaving them out.** OA20-046 names three that wait for the 3.1
