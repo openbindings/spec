@@ -191,13 +191,16 @@ methods are considered. Failing one of the first three makes the source data not
 | Reflection | The server offers one of the two reflection services (GRPC-P-01) |
 
 Any other defect belongs to the smallest declaration holding it: a file whose edition is not covered,
-a type nothing declares, a name declared twice. It makes unusable only the methods whose closure needs
-that declaration. A missing import is a defect only through a name that is then declared nowhere in
-the source's schema. One that no name in the closure needs, such as `google/api/annotations.proto`,
-which only options use, refuses nothing: the method means the same without it, since custom options
-change neither messages nor values (GRPC-D-09). The losing reading refuses every method of the file, as
-Protobuf's libraries do unless told otherwise. A schema with no service is accepted, and every binding
-naming its source is unusable.
+a type nothing declares. It makes unusable only the methods whose closure needs that declaration. A
+missing import is a defect only through a name that is then declared nowhere in the source's schema. One
+that no name in the closure needs, such as `google/api/annotations.proto`, which only options use,
+refuses nothing: the method means the same without it, since custom options change neither messages nor
+values (GRPC-D-09). The losing reading refuses every method of the file, as Protobuf's libraries do unless
+told otherwise. A schema with no service is accepted, and every binding naming its source is unusable.
+
+A full name declared twice is more than a defect of one declaration, since each says what the name
+means. `content` holding one is not valid (GRPC-D-08, GRPC-D-09). Under reflection, one in the files that
+declare the service or in those they import makes every method of the service unusable.
 
 **GRPC-P-16 [incorporated]** Every method whose closure the descriptors define is accepted: messages
 and enums from proto2, proto3, Edition 2023 and Edition 2024 files, importing one another in any way
@@ -304,8 +307,11 @@ reading resolves other imports beside the source, but `location` is a server's a
 directory.
 
 **GRPC-D-09 [pin]** Object `content` is a `google.protobuf.FileDescriptorSet` in ProtoJSON (GRPC-P-03).
-It is valid when it reads as one under `descriptor.proto` and no two files have the same name. Two
-points are decided here:
+It is valid when it reads as one under `descriptor.proto`, no two files have the same name, and no full
+name is declared twice, in one file or in two, the bundled files read for it included. Only a package
+can be named by several files. The losing reading goes on without the one name, which neither the
+compiler nor protobuf's C++ or Go library offers. The compiler and Go's refuse the set. C++'s refuses the
+file added second, so there the order of the files decides. Two points are decided here:
 
 - A member whose name is in brackets is an extension of an options message, or of `features`. It is
   ignored, whatever its value, since custom options change neither messages nor values. Any other

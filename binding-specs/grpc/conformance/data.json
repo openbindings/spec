@@ -9743,5 +9743,425 @@
     "v1alpha": false
    }
   }
+ },
+ {
+  "id": "G-473",
+  "case": "Two files of a set declare one name, which the method does not need",
+  "rules": [
+   "GRPC-D-09",
+   "GRPC-P-15"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": {
+       "file": [
+        {
+         "name": "t/v1/s.proto",
+         "package": "t.v1",
+         "messageType": [
+          {
+           "name": "In",
+           "field": [
+            {
+             "name": "s",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "s"
+            }
+           ]
+          },
+          {
+           "name": "Out",
+           "field": [
+            {
+             "name": "s",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "s"
+            }
+           ]
+          }
+         ],
+         "service": [
+          {
+           "name": "S",
+           "method": [
+            {
+             "name": "U",
+             "inputType": ".t.v1.In",
+             "outputType": ".t.v1.Out"
+            }
+           ]
+          }
+         ],
+         "syntax": "proto3"
+        },
+        {
+         "name": "t/v1/x.proto",
+         "package": "t.v1",
+         "messageType": [
+          {
+           "name": "X",
+           "field": [
+            {
+             "name": "a",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "a"
+            }
+           ]
+          }
+         ],
+         "syntax": "proto3"
+        },
+        {
+         "name": "t/v1/y.proto",
+         "package": "t.v1",
+         "messageType": [
+          {
+           "name": "X",
+           "field": [
+            {
+             "name": "b",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "b"
+            }
+           ]
+          }
+         ],
+         "syntax": "proto3"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "expected": {
+   "outcome": "refused",
+   "class": "notValid",
+   "rpc": null,
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "G-474",
+  "case": "One file of a set declares a name twice, which the method does not need",
+  "rules": [
+   "GRPC-D-09",
+   "GRPC-P-15"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": {
+       "file": [
+        {
+         "name": "t/v1/s.proto",
+         "package": "t.v1",
+         "messageType": [
+          {
+           "name": "In",
+           "field": [
+            {
+             "name": "s",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "s"
+            }
+           ]
+          },
+          {
+           "name": "Out",
+           "field": [
+            {
+             "name": "s",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "s"
+            }
+           ]
+          },
+          {
+           "name": "X",
+           "field": [
+            {
+             "name": "a",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "a"
+            }
+           ]
+          },
+          {
+           "name": "X",
+           "field": [
+            {
+             "name": "b",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "b"
+            }
+           ]
+          }
+         ],
+         "service": [
+          {
+           "name": "S",
+           "method": [
+            {
+             "name": "U",
+             "inputType": ".t.v1.In",
+             "outputType": ".t.v1.Out"
+            }
+           ]
+          }
+         ],
+         "syntax": "proto3"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "expected": {
+   "outcome": "refused",
+   "class": "notValid",
+   "rpc": null,
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "G-475",
+  "case": "A set that declares Timestamp in a file of its own and imports the bundled one",
+  "rules": [
+   "GRPC-D-09",
+   "GRPC-D-11",
+   "GRPC-P-15"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": {
+       "file": [
+        {
+         "name": "t/v1/s.proto",
+         "package": "t.v1",
+         "dependency": [
+          "google/protobuf/timestamp.proto"
+         ],
+         "messageType": [
+          {
+           "name": "In",
+           "field": [
+            {
+             "name": "s",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "s"
+            }
+           ]
+          },
+          {
+           "name": "Out",
+           "field": [
+            {
+             "name": "at",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_MESSAGE",
+             "typeName": ".google.protobuf.Timestamp",
+             "jsonName": "at"
+            }
+           ]
+          }
+         ],
+         "service": [
+          {
+           "name": "S",
+           "method": [
+            {
+             "name": "U",
+             "inputType": ".t.v1.In",
+             "outputType": ".t.v1.Out"
+            }
+           ]
+          }
+         ],
+         "syntax": "proto3"
+        },
+        {
+         "name": "acme/timestamp.proto",
+         "package": "google.protobuf",
+         "messageType": [
+          {
+           "name": "Timestamp",
+           "field": [
+            {
+             "name": "seconds",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_INT64",
+             "jsonName": "seconds"
+            }
+           ]
+          }
+         ],
+         "syntax": "proto3"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "expected": {
+   "outcome": "refused",
+   "class": "notValid",
+   "rpc": null,
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "G-476",
+  "case": "Text that declares a name twice, which the method does not need",
+  "rules": [
+   "GRPC-D-08",
+   "GRPC-P-15"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; service S { rpc U(In) returns (Out); rpc W(In) returns (stream Out); rpc C(stream In) returns (Out); rpc B(stream In) returns (stream Out); } message In { string s = 1; int64 n = 2; } message Out { string s = 1; int64 n = 2; } message X { string a = 1; } message X { string b = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "expected": {
+   "outcome": "refused",
+   "class": "notValid",
+   "rpc": null,
+   "valuesJson": []
+  }
  }
 ]

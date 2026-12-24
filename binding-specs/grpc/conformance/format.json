@@ -1,6 +1,6 @@
 {
   "title": "OpenBindings gRPC kind candidate: conformance corpus, informative. The defining document governs where they differ.",
-  "files": {"data.json": 131, "input.json": 93, "output.json": 48, "exchange.json": 95, "adaptation.json": 74, "context.json": 31},
+  "files": {"data.json": 135, "input.json": 93, "output.json": 48, "exchange.json": 95, "adaptation.json": 74, "context.json": 31},
   "use": [
     "Each row is independent. Invoke the binding named by binding, or call.api where that is absent, in its complete obi. The candidate identifier selects the fixture's kind. All hosts, credentials and certificates are synthetic. Run against a scripted local server with every address mapped to it, and with no other network access.",
     "rules lists the rules a row exercises. README.md inverts the arrays into a table and lists the rules no row covers.",
