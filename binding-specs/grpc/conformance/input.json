@@ -5692,7 +5692,7 @@
   "id": "G-503",
   "case": "A leap second",
   "rules": [
-   "GRPC-P-03"
+   "GRPC-P-78"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -5836,8 +5836,8 @@
   "id": "G-506",
   "case": "A leap second inside an Any",
   "rules": [
-   "GRPC-P-03",
-   "GRPC-P-39"
+   "GRPC-P-39",
+   "GRPC-P-78"
   ],
   "obi": {
    "openbindings": "0.2.0",

@@ -71,8 +71,9 @@ governs.
 - **Opened**: the bound RPC is opened once any octet of its request headers may have been written to
   a connection.
 - **Source's schema**: the Protobuf declarations the source carries or its server gives (§3).
-- **Closure** of a method: its request and response message types, every message and enum type their
-  fields reach, and the extensions the source's schema declares for those messages.
+- **Closure** of a method: its request and response message types, the extensions the source's schema
+  declares for any message in the closure, and every message and enum type that a field or an extension
+  in it reaches.
 - **Refused**: the invocation completes unsuccessfully before the bound RPC is opened. That includes a
   connection that is never made, where the implementation knows it. A failure it cannot place is an
   exchange failure.
@@ -478,9 +479,8 @@ GRPC-P-41 and GRPC-P-47, which are about the RPC.
 gives for the method's request type, under the guide's default parser options. A field is named by its
 JSON name or its name in the schema. Every type takes the forms the guide's table accepts, so a
 `Duration` request is a string and an `int64` can be a number or a string. A member naming no field is
-refused, never dropped, and GRPC-P-63 says which field a shared name means. A leap second gives no
-`Timestamp`, since in `timestamp.proto` "All minutes are 60 seconds long". It is not sent as the second
-after it, as protobuf's C++ library does. A value that gives no message cannot be sent.
+refused, never dropped, and GRPC-P-63 says which field a shared name means. A value that gives no
+message cannot be sent.
 
 **GRPC-P-31 [convention]** ProtoJSON's rules apply to the request value, an OpenBindings value, not
 to a text that once spelled it. Values equal under OpenBindings §5 give the same message: `100`, `100.0`
@@ -548,6 +548,10 @@ message set's items are written the same way.
 the source's schema or of the bundled files. One without a `/` cannot be sent, as `any.proto` and the
 suite require, and neither can a type not found there, or an object that has members and no `@type`. No
 URL is ever fetched. An empty object is an `Any` with nothing in it.
+
+**GRPC-P-78 [pin]** A leap second, such as `1972-06-30T23:59:60Z`, gives no `Timestamp` and cannot be
+sent. RFC 3339 has the form, but in `timestamp.proto` "All minutes are 60 seconds long", so no
+`Timestamp` says it. The losing reading, that of protobuf's C++ library, sends the second after it.
 
 **GRPC-P-64 [pin]** A `FieldMask` path goes between `snake_case` and `lowerCamelCase` only when it
 comes back unchanged. An input path that holds an underscore cannot be sent, and a response path such
@@ -1056,7 +1060,7 @@ Each rule is the paragraph carrying its identifier. This list gives every rule i
   GRPC-P-30 incorporated.
 - §9.1 Input mapping: GRPC-P-03 incorporated, GRPC-P-31 convention, GRPC-P-32 pin, GRPC-P-33 pin,
   GRPC-P-34 incorporated, GRPC-P-35 pin, GRPC-P-63 pin, GRPC-P-36 pin, GRPC-P-37 pin, GRPC-P-38
-  pin, GRPC-P-39 pin, GRPC-P-64 pin, GRPC-P-40 pin, GRPC-P-41 convention.
+  pin, GRPC-P-39 pin, GRPC-P-78 pin, GRPC-P-64 pin, GRPC-P-40 pin, GRPC-P-41 convention.
 - §9.2 Decode: GRPC-P-05 incorporated, GRPC-P-43 pin, GRPC-P-44 pin, GRPC-P-45 limit, GRPC-P-46
   pin, GRPC-P-47 convention.
 - §9.3 Configuration points: GRPC-P-48 configuration point, GRPC-P-49 configuration point.
