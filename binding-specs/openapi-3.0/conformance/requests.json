@@ -9330,5 +9330,207 @@
     "valuesJson": []
    }
   }
+ },
+ {
+  "id": "Q30-090",
+  "case": "A member map uses one member as a query parameter and ignores the input's other members",
+  "rules": [
+   "OA31-044",
+   "OA31-043"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Tasks",
+        "version": "1.4.0"
+       },
+       "servers": [
+        {
+         "url": "https://api.example.com/v1"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "parameters": [
+           {
+            "name": "q",
+            "in": "query",
+            "schema": {
+             "type": "string"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "input": {
+       "query": {
+        "q": "text"
+       }
+      }
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"text\":\"a\",\"q\":\"b\",\"none\":null,\"list\":[]}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?q=a",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q30-091",
+  "case": "The JSONata expression for one member as a query parameter gives the same request with the same extra members",
+  "rules": [
+   "OA31-044",
+   "OA31-042"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Tasks",
+        "version": "1.4.0"
+       },
+       "servers": [
+        {
+         "url": "https://api.example.com/v1"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "parameters": [
+           {
+            "name": "q",
+            "in": "query",
+            "schema": {
+             "type": "string"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "input": "{\"query\": {\"q\": text}}"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"text\":\"a\",\"q\":\"b\",\"none\":null,\"list\":[]}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?q=a",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
  }
 ]

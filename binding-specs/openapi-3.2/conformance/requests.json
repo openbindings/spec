@@ -29052,5 +29052,640 @@
         }
       }
     }
+  },
+  {
+    "id": "Q32-289",
+    "case": "A member map uses one member as the whole query and ignores the input's other members",
+    "rules": [
+      "OA32-014",
+      "OA31-044",
+      "OA31-043"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "required": true,
+                        "content": {
+                          "application/json": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "input": {
+              "querystring": {
+                "filter": "f"
+              }
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"f\":{\"a\":1},\"note\":\"x\",\"filter\":2}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?%7B%22a%22%3A1%7D",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-290",
+    "case": "The JSONata expression for one member as the whole query gives the same request with the same extra members",
+    "rules": [
+      "OA32-014",
+      "OA31-044",
+      "OA31-042"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "required": true,
+                        "content": {
+                          "application/json": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "input": "{\"querystring\": {\"filter\": f}}"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"f\":{\"a\":1},\"note\":\"x\",\"filter\":2}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?%7B%22a%22%3A1%7D",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-291",
+    "case": "A member map uses one member as the unnamed parts and one as a part's headers and ignores the input's other members",
+    "rules": [
+      "OA32-042",
+      "OA32-043",
+      "OA31-044",
+      "OA31-043"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/mixed": {
+                          "itemEncoding": {
+                            "contentType": "application/json",
+                            "headers": {
+                              "X-Kind": {
+                                "schema": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "input": {
+              "body": "parts",
+              "partHeaders": {
+                "/0": "heads"
+              }
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"parts\":[1,2],\"heads\":{\"X-Kind\":\"a\"},\"done\":false,\"none\":null}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/mixed; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "141"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a582d4b696e643a20610d0a0d0a310d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a320d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-292",
+    "case": "The JSONata expression for one member as the unnamed parts and one as a part's headers gives the same request with the same extra members",
+    "rules": [
+      "OA32-042",
+      "OA32-043",
+      "OA31-044",
+      "OA31-042"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "multipart/mixed": {
+                          "itemEncoding": {
+                            "contentType": "application/json",
+                            "headers": {
+                              "X-Kind": {
+                                "schema": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "input": "{\"body\": parts, \"partHeaders\": {\"/0\": heads}}"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"parts\":[1,2],\"heads\":{\"X-Kind\":\"a\"},\"done\":false,\"none\":null}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "multipart/mixed; boundary=CorpusBoundary"
+            ],
+            [
+              "Content-Length",
+              "141"
+            ]
+          ],
+          "bodyHex": "2d2d436f72707573426f756e646172790d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a582d4b696e643a20610d0a0d0a310d0a2d2d436f72707573426f756e646172790d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a320d0a2d2d436f72707573426f756e646172792d2d0d0a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-293",
+    "case": "A member map uses one member as a form with a nested form and ignores the input's other members",
+    "rules": [
+      "OA32-030",
+      "OA31-044",
+      "OA31-043"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "encoding": {
+                            "o": {
+                              "contentType": "application/x-www-form-urlencoded"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "input": {
+              "body": "form"
+            }
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"form\":{\"o\":{\"a\":\"1\",\"b\":\"2\"}},\"list\":[],\"zero\":0}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/x-www-form-urlencoded"
+            ],
+            [
+              "Content-Length",
+              "15"
+            ]
+          ],
+          "bodyHex": "6f3d61253344312532366225334432"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-294",
+    "case": "The JSONata expression for one member as a form with a nested form gives the same request with the same extra members",
+    "rules": [
+      "OA32-030",
+      "OA31-044",
+      "OA31-042"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/x-www-form-urlencoded": {
+                          "encoding": {
+                            "o": {
+                              "contentType": "application/x-www-form-urlencoded"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post",
+            "input": "{\"body\": form}"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"form\":{\"o\":{\"a\":\"1\",\"b\":\"2\"}},\"list\":[],\"zero\":0}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "POST",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "Content-Type",
+              "application/x-www-form-urlencoded"
+            ],
+            [
+              "Content-Length",
+              "15"
+            ]
+          ],
+          "bodyHex": "6f3d61253344312532366225334432"
+        }
+      ]
+    }
   }
 ]

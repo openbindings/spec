@@ -138,6 +138,8 @@ The 3.0 and 3.2 texts say what an XML value is: its text under a `text/*` XML ty
 Under OpenAPI 3.2, a credential held for a deprecated login does not elect it, and the call no
 longer goes on anonymously beside it. Context names the login or the anonymous alternative
 (OA32-023).
+The 3.0 and 3.2 kinds take 3.1's rule for member maps: an input member that the map does not name
+is ignored (OA31-044).
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
