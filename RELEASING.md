@@ -68,6 +68,13 @@ A release snapshot captures the normative OpenBindings specification at the time
 
 2. Cut a release snapshot
 
+   - Before copying, remove the draft wording from the files listed below:
+     the Status and license sections of `openbindings.md`, the opening of
+     `IPR.md`, and the Status and versioning text of `conformance/README.md`.
+     Remove or replace their links to files the snapshot does not contain
+     (`SOURCE-MODEL-DRAFT.md`, and the `draft-checks/`, `binding-specs/`,
+     and `operation-graph/` directories under `conformance/`).
+     `scripts/release.sh` copies the files as they stand and changes neither.
    - Create a new directory: `versions/<next>/`
    - Copy the normative artifacts into it:
      - `openbindings.md` → `versions/<next>/openbindings.md`
@@ -88,6 +95,8 @@ A release snapshot captures the normative OpenBindings specification at the time
      `https://openbindings.com/schema/openbindings-<major.minor>.json` serves
      the latest release of the line (OBI-02).
    - Update `versions/README.md` to include the new version.
+   - Check the relative links inside `versions/<next>/` by hand. The link
+     check in CI skips `versions/`.
    - (Optional) Use the helper script: `scripts/release.sh <next>`
 
 3. Tag the release
@@ -124,20 +133,20 @@ specifications (OpenAPI, AsyncAPI, Smithy, TypeSpec, GraphQL, Protocol
 Buffers with gRPC, WSDL 2.0) on named criteria, and the release's CHANGELOG
 entry states the result.
 
-### Readiness of the 0.2.0 working draft (2026-12-02)
+### Readiness of the 0.2.0 working draft (2026-12-23)
 
-Assessed against `openbindings.md` as last changed in c1419c9. The No open
-defects and One vocabulary rows are updated for the text and corpus changes
-that followed the decision panel of the same day.
+Assessed against `openbindings.md` as last changed in 36615a5, and the
+OpenBindings corpus as last changed in 7f9d9b6 (650 cases). A later change to
+either reopens the rows it touches.
 
 | Row | State |
 |---|---|
-| Scope | Met. Every rule of §10 governs the document, and §1.1 leaves invocation, binding selection and supplying realizations for dependencies outside the text. |
-| Tested rules | Not met. Every rule of §10 has fixtures, but no deliberately wrong implementation is published or run in CI. |
-| Two implementations | Not met. This repository records no implementation's run of the current corpus. |
-| Implementable from the text | Not met. On 2026-12-02 a stock-take reviewer built a document validator from the text, and it agreed with all 383 validity fixtures and `validate-document` scenarios. That run does not meet the row: its author had read the corpus README and the fixture descriptions before writing it, so it was not built from the text alone, and it approximated OBI-10's meta-schema check. The row is met when a validator built by someone who has not read the corpus descriptions, checking OBI-10 against the 2020-12 meta-schemas with a standard JSON Schema validator, agrees with the corpus once every disagreement is resolved, or when the editors waive it with a reason recorded in the release's CHANGELOG entry. |
-| No open defects | Not met. The draft keeps ECMA-262 edition 11 property spellings and allows evaluator-selected Unicode character data (§5.5). The working draft supplies the OBI-10 meta-schemas as defaults for value evaluation, with contained resources taking precedence in the applicable schema environment. Reassess the text and evidence before release. OpenBindings §8.1 now counts only releases and prereleases as published texts for §10. By the panel's answer, which rule a non-conformant document reports stays unpinned for wrongly typed keyword entries and for references that are not strings; such documents already fail OBI-10 or OBI-02, so only the rule named differs, not the verdict. |
-| One vocabulary | Needs reassessment. The corpus README and some fixture and scenario descriptions said "contract" and "consuming component", which the text does not use; they now use the text's terms. A stock-take inventory of the reference SDK's public surface found its value verdicts named in the text's terms (`Satisfies`, `Fails`, `Undefined`); no full audit of the SDK's terms against the text has been made. The row stays in reassessment until a full audit checks the corpus and the reference SDK against the text's defined terms. The audit is made at the release revision, after the reference SDK's pending public-surface changes (openbindings/sdk#123) land, since they add and change public names. |
+| Scope | Met. Every rule of §10 governs the document, and §1.1 leaves invocation, binding selection and supplying realizations for dependencies outside the text. The definitions of invocation and binding context added in 36615a5 prescribe no behavior and define no document field. |
+| Tested rules | Not met; one gap is known. CI in openbindings/sdk runs deliberately wrong implementations on every change to its `main`, and each of the sixteen rules has at least one that a fixture catches. OBI-01 to OBI-14 are exercised on an earlier corpus of 513 cases whose inputs the current corpus keeps, and OBI-15 and OBI-16 on the current corpus. The gap is the meaning of `preference` and `deprecated` (§5.3): twelve cases for it run in that repository and are not in this corpus. The row is met when the corpus gains such cases, or when the editors waive them with a reason. |
+| Two implementations | Met at this revision. The Rust reference SDK passes all 650 cases in its own CI (openbindings/sdk at 31ed9fe, which applies this text and corpus at fb14d9f). A JavaScript implementation with a separate code base passes all 650, run by hand on 2026-12-23; its source is not published and no CI runs it. The SDK's TypeScript API uses the Rust engine and is not counted. Both runs are repeated at the release's revision. |
+| Implementable from the text | Awaits the editors' judgment. On 2026-12-15 a language model, given only `openbindings.md` and `openbindings.schema.json`, wrote a document validator that agreed with all 499 document assessments of the corpus at that time. It checked OBI-10 with a standard JSON Schema validator. Comparing reports found that it followed a malformed native reference further than the reference SDK did. §7.6 now settles that case, and the corrected validator passes all 500 current assessments. The repeat was not blind. The editors accept this evidence, or have another validator built from the final text. |
+| No open defects | Not met. Three errors are known: §8.1 and §10 use "carrier" without defining it, the last sentence of OBI-02 is ungrammatical ("the latest release of the line's"), and the table of contents omits §13.1 and §13.2. The row is met when these are corrected and a reading of the resulting text finds nothing further. Which rule a non-conformant document reports can still differ between implementations. That is not a defect: the corpus lists a minimum set of violated rules, and the verdict is the same. |
+| One vocabulary | Not met. No full audit has compared the corpus and the reference SDK's public names with the text's defined terms. The SDK change it waited for (openbindings/sdk#123) has landed. The audit is made after the corrections in the row above, since they add a defined term. |
 
 Peer ranking (2026-10-08, core text at 1ee84b2, three independent
 reviewers): 2nd of 8 in all three, behind GraphQL and ahead of Smithy 2.0
@@ -147,6 +156,13 @@ precision, and the conformance model; second on implementability; third on
 evolution; fourth on economy; sixth on readability. On 2026-10-07 (text at
 349e67b) it was also 2nd, fifth on economy and seventh on readability; on
 2026-10-06 (one reviewer, text at 581382f) it was 3rd.
+
+A later comparison (2026-12-17, text at 73a8f83 with the OpenAPI 3.1
+candidate) used nine language-model reviewers, each ranking OpenBindings
+against two peers with names removed: Smithy 2.0 and WSDL 2.0, OpenAPI 3.1
+and AsyncAPI 3.1, or Protocol Buffers with gRPC and TypeSpec. All nine
+ranked it first overall, and eight ranked it last on readability. GraphQL
+was not included, so this does not replace the ranking above.
 
 ## Errata
 
