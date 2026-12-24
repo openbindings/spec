@@ -28519,9 +28519,7 @@
               "filename": {
                 "file": "n"
               },
-              "body": {
-                "file": "f"
-              }
+              "body": "b"
             }
           }
         }
@@ -28529,7 +28527,7 @@
     },
     "inputEvents": [
       {
-        "valueJson": "{\"f\":\"AAE=\",\"n\":\"usage.csv\",\"note\":\"x\"}"
+        "valueJson": "{\"b\":{\"file\":\"AAE=\"},\"n\":\"usage.csv\",\"note\":\"x\"}"
       },
       {
         "close": true
