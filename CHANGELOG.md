@@ -78,8 +78,16 @@ context `security` to name one. A credential held for one of them no longer choo
 parameter already supplies the key. Context is also required when the document that describes one
 of the logins cannot be obtained, and when anonymous access is allowed but a credential is held
 for a login that cannot be used as it stands, such as one of the two it needs. Anonymous access is
-used by itself only when nothing is held for any login. Context can be given in advance. For any
-method, a target that offers
+used by itself only when nothing is held for any login. Context can be given in advance.
+
+A required parameter that is also an API key shows that a value is needed and never chooses a
+login. Without a value it takes only the credential of the alternative elected, also when another
+one is held for the same field. When no usable login that needs the key exists, or context elects
+one that does not, the request cannot be sent and the input must give the value. Otherwise context
+is required, and it offers only the logins that supply the parameter. A value in the input still
+wins.
+
+For any method, a target that offers
 a patch document type beside another request media type now needs `media` in the binding.
 Under OpenAPI 3.0, an operation whose `responses` is absent or empty can be called
 (OA30-009). Its request carries no `Accept`.
