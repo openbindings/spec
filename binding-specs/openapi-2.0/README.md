@@ -45,8 +45,9 @@ sits beside the document.
   `allowEmptyValue: true`. A `null` parameter value cannot be sent.
 - A response declared as `type: file` is Base64 text. An `output` of `$base64decode($)`
   turns an ASCII file into text, but not one with other characters (OA20-042).
-- XML goes and comes as one string: text under `text/xml` or with a `charset`, and Base64
-  under a bare `application/xml`. Nothing turns a JSON value into XML elements (OA20-047).
+- XML goes and comes as one string: text under `text/xml` or with a `charset` of
+  `utf-8` or `us-ascii`, and Base64 under a bare `application/xml`. Nothing turns a JSON
+  value into XML elements (OA20-047).
 - `failure` lists exact codes such as `"404"`, or is an expression. There are no ranges.
 - `responseRecords: true` reads a reply of JSON lines or events one value at a time. An
   event's `data` is text, which `$json(data)` in `output` reads as JSON. Text that is not
