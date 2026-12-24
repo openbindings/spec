@@ -6,8 +6,8 @@ document differ, the document governs, and the difference is a defect in one of 
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 527 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
-| [`responses.json`](responses.json) | 155 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
+| [`requests.json`](requests.json) | 539 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
+| [`responses.json`](responses.json) | 156 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
 A request vector whose `inputEvents` hold no close event gives no outcome, since the document
@@ -80,16 +80,16 @@ S094, S095 and S125, and it names Q072, Q135, Q487, Q488, S030 and S089 beside t
 | OA31-038 | pin | None |
 | OA31-039 | incorporated | None |
 | OA31-040 | convention | S011 to S019, S023, S026, S029, S034 to S037, S044 to S046, S055 to S060, S067, S071, S072, S076, S078, S086, S087, S089, S091, S093, S094, S097, S100, S101 |
-| OA31-041 | convention | Q001, Q042 to Q045, Q047, Q140, Q168, Q169, Q186, Q225, Q275, Q487, Q510, Q512, Q514, Q515, Q517 |
+| OA31-041 | convention | Q001, Q042 to Q045, Q047, Q140, Q168, Q169, Q186, Q225, Q275, Q487, Q510, Q512, Q514, Q515, Q517, Q528 to Q539 |
 | OA31-042 | convention | Q033, Q193 |
 | OA31-043 | convention | Q039 to Q041, Q142, Q193, Q236 to Q241, Q384, Q473, Q488 to Q490, Q509, Q511, Q513, Q516, S076 to S079, S090 to S092, S094, S095 |
 | OA31-044 | convention | Q040, Q041, Q236, Q237, Q384, Q473, Q481, Q509 to Q517 |
-| OA31-045 | convention | S001, S031 to S035, S037, S038, S064, S066, S068, S082 to S088, S097, S099, S110 to S112, S125, S137, S138, S152 |
+| OA31-045 | convention | S001, S031 to S035, S037, S038, S064, S066, S068, S082 to S088, S097, S099, S110 to S112, S125, S137, S138, S152, S156 |
 | OA31-046 | convention | Q336, S027 to S030, S036, S039 to S044, S047 to S053, S063, S065, S069, S070, S074, S076 to S081, S089 to S091, S094 to S096, S098, S104, S113, S114, S120, S122, S124, S141 |
-| OA31-047 | pin | Q225, Q327, Q329 |
-| OA31-048 | convention | Q042 to Q045, Q047, Q140, Q168, Q169, Q186, Q225, Q275, S031 to S035, S037, S038, S064, S066, S068, S082, S083 |
+| OA31-047 | pin | Q225, Q327, Q329, Q528 to Q539, S156 |
+| OA31-048 | convention | Q042 to Q045, Q047, Q140, Q168, Q169, Q186, Q225, Q275, Q528 to Q539, S031 to S035, S037, S038, S064, S066, S068, S082, S083, S156 |
 | OA31-049 | pin | Q169, S033, S035 |
-| OA31-050 | pin | Q044, Q045, Q186, Q275, Q327 to Q329 |
+| OA31-050 | pin | Q044, Q045, Q186, Q275, Q327 to Q329, Q534 |
 | OA31-051 | pin | None |
 | OA31-052 | convention | Q047, Q140, Q225, Q327, Q328, S034 to S037 |
 | OA31-053 | convention | Q001, Q022, Q023, Q026, Q033, Q034, Q193, Q238 |
@@ -112,7 +112,7 @@ S094, S095 and S125, and it names Q072, Q135, Q487, Q488, S030 and S089 beside t
 | OA31-070 | incorporated | Q022, Q487 |
 | OA31-071 | pin | Q024, Q149, Q157, Q213, Q487 |
 | OA31-072 | pin | Q027 to Q029, Q111, Q135, Q150, Q182, Q215, Q217, Q231, Q266, Q425, Q455, Q456, Q459 |
-| OA31-073 | pin | Q055, Q057, Q058, Q060, Q061, Q065 to Q067, Q071, Q168, Q178, Q193, Q233, Q238, Q275, Q284, Q301 to Q305, Q317, Q337, Q338, Q347, Q363 to Q366, Q451, Q470, Q474, Q476 |
+| OA31-073 | pin | Q055, Q057, Q058, Q060, Q061, Q065 to Q067, Q071, Q168, Q178, Q193, Q233, Q238, Q275, Q284, Q301 to Q305, Q317, Q337, Q338, Q347, Q363 to Q366, Q451, Q470, Q474, Q476, Q528 to Q539 |
 | OA31-074 | pin | Q058, Q059, Q062, Q079, Q233, Q288 to Q292, Q304 to Q306, Q317, Q318, Q323 to Q326, Q497 |
 | OA31-075 | pin | Q055 to Q057 |
 | OA31-076 | incorporated | Q073, Q158, Q179, Q242, Q257, Q295, Q296, Q392 |
