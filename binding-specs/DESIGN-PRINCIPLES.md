@@ -64,7 +64,9 @@ need not preserve every constituent part of the value. Given the input
 the expression `{"path": {"taskId": id}}` both use `id` and leave `note` out. The
 author still answers for realizing the whole declared operation. If `note` was
 meant to reach the service, leaving it out is a wrong realization. Using every
-member does not prove a right one, so no project kind requires it.
+member does not prove a right one, so this project's kinds do not ask an author
+for it. Where an upstream mapping refuses members it does not know, its own rule
+still applies.
 
 ## Consequential choices
 

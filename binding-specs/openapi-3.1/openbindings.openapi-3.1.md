@@ -878,8 +878,9 @@ One member can supply several slots. A `"*"` rest slot also takes every remainin
 member. Without one, a member that no slot names is no part of the native request, whatever its
 value. It makes neither the binding unusable nor the call one that cannot be sent, and it is
 never forwarded, even when it has the name of a declared parameter. A map takes members, so a supplied
-input that is not an object cannot be sent. That is no rule about using all of them. With no
-input value, only constant slots supply values.
+input that is not an object cannot be sent. That is no rule about using all of them. The losing
+reading takes such an input as one without members, as some expressions do, and sends a request
+that leaves the whole input out. With no input value, only constant slots supply values.
 
 A member map is a restricted transformation. As in a string `input`, the binding's author
 decides which parts of the input take part. The kind reads the binding data and the supplied
@@ -941,9 +942,9 @@ implementation reproduce a defect in the release's code, which is not a rule of 
 
 An evaluation does not change the value it is given. Where the release builds an object from an
 empty array, it first adds an item to that array, so that `$$` in `{"body": {"value": $$}}`
-would read an empty input as `[null]`. The result is instead the one the release gives when that
-array stays empty. The losing reading sends a caller's empty list as a list holding `null`, a
-defect in the release's code.
+would read an empty input as `[null]`. The object is still built, exactly as the release builds
+it, but the array it is built from stays empty for every later read. The losing reading sends a
+caller's empty list as a list holding `null`, a defect in the release's code.
 
 The release runs on a JavaScript host, and some results are the host's. The host
 implements ECMA-262 (§3) and its local time zone is UTC. An object reaches the release with
@@ -969,9 +970,11 @@ OBI, and no function beyond JSONata's built-in functions at the pinned release a
 | `output`, a string `failure` | The response view (§10.3): `$`, `$status`, `$headers` |
 | `output`, for an event object (OA31-140) | The response view, and the function `$json` (OA31-143) |
 
-`$$` is JSONata's name for the whole input value, and gives it unchanged wherever it stands. `$`
-is the current context. Inside an object that is itself inside another, JSONata reads an array
-of one as its item, and an empty array as nothing. To place a whole value, write `$$`.
+`$$` is JSONata's name for the whole input value. As the value of an object member, at any
+depth, it gives that value unchanged. Inside `[...]`, JSONata adds an array's items one by one.
+`$` is the current context. Inside an object that is itself inside another, JSONata reads an
+array of one as its item, and an empty array as nothing. To place a whole value in an object,
+write `$$`.
 
 **OA31-049 [pin]** A result holding a function or a number that is not finite is a failed evaluation; a result of
 several values is their array. In a result, an array item with no value is `null` and an
@@ -1754,11 +1757,16 @@ these holds:
 - context holds a value under the destination origin for one of the schemes it names (§11.2);
 - it names `mutualTLS`, and the host holds a client certificate for the destination origin.
 
-So where steps 1 to 3 elect nothing, context is required when only some of an alternative's
-groups are supplied, and also when a credential is held for an alternative that is unusable. A
-value under another origin, or under a name that no alternative lists, counts for nothing: one
-origin's entry can serve other operations. The losing reading goes on anonymously, and a call
-that was meant to be logged in then runs without its login and does not show it.
+So step 4 elects nothing when only some of an alternative's groups are supplied, nor when a
+credential is held for an alternative that is unusable. Step 5 then applies. A value under
+another origin, or under a name that no alternative lists, counts for nothing: one origin's
+entry can serve other operations. The losing reading goes on anonymously, and a call that was
+meant to be logged in then runs without its login and does not show it.
+
+A held client certificate elects nothing by itself, also where its alternative is the only one
+that needs credentials. The host holds the certificate for its own purposes and not in context
+(OA31-103), so holding it shows no intent to use it here. Only context `security` does
+(OA31-101).
 
 Steps 2 to 4 elect nothing while an alternative of the effective security names a scheme whose
 reference leads to a document that cannot be obtained (OA31-014), and only documents that
@@ -2268,9 +2276,10 @@ it:
 
 **OA31-127 [convention]** A member this kind reads that is not in the table's form, or holds a string
 with an unpaired surrogate, cannot be sent; nor can a credential under the destination
-origin's entry, for a scheme the effective security names, that is not in its scheme's
-form. A mistyped credential is refused rather than ignored, so an anonymous alternative
-never runs in its place.
+origin's entry, for a scheme the effective security names, that is not in its scheme's form. A
+value for a scheme to which OA31-101 gives no form, such as Digest, or for a name that resolves
+to no scheme, is not checked, but it counts in OA31-100 step 4. A mistyped credential is
+refused rather than ignored, so an anonymous alternative never runs in its place.
 
 ### 11.2 Where credentials go
 
@@ -2354,11 +2363,12 @@ gives a reason for it, before this document is published:
   XML Object (OAS §4.8.26): a schema's `xml` and `properties` turn no member into an element or
   an attribute, and no element into a member, and an object cannot be sent as XML. The media type
   decides what the string holds, sent or received (OA31-073, OA31-121). Under `text/xml`, or an
-  XML type with a `charset`, it is the XML text. Under any other XML type, plain
-  `application/xml` included, it is the document's octets in Base64. So `<a/>` received as
-  `application/xml` gives `PGEvPg==`, and received as `application/xml; charset=utf-8` gives
-  `<a/>`. A binding whose `media` is `application/xml; charset=utf-8` sends text under a declared
-  `application/xml` (OA31-033).
+  XML type with a `charset` of `utf-8` or `us-ascii`, it is the XML text. Under any other XML
+  type without a `charset`, plain `application/xml` included, it is the document's octets in
+  Base64. So `<a/>` received as `application/xml` gives `PGEvPg==`, and received as
+  `application/xml; charset=utf-8` gives `<a/>`. A binding whose
+  `media` is `application/xml; charset=utf-8` sends text under a declared `application/xml`
+  (OA31-033).
 - A form property schema admitting every type (OA31-079) makes its member
   `application/octet-stream`, as OAS §4.8.15.1.1's table gives, so a plain string that is not
   canonical Base64 cannot be sent.
@@ -2418,9 +2428,7 @@ to its caller. The rules cited carry the force.
   `evil.test/x` names the host `evil.test`. A host passing on context it does not trust applies
   destination policy in its transport, or refuses such values before sending (OA31-006).
 - **OAuth and OpenID Connect URLs** in a description are its claims; running a flow or
-  fetching discovery from them invites phishing and forgery. Whether to offer a sign-in
-  from them, and how its result is kept, is the host's choice and no part of what a
-  binding means.
+  fetching discovery from them invites phishing and forgery.
 - **Rejected credentials.** Context required after a request that carried credentials
   means they were rejected. Resending them can lock accounts.
 - **Outcomes are only as trustworthy as the binding**: `failure` can report a 500 as
