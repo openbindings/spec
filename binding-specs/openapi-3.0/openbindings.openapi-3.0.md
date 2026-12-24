@@ -23,15 +23,19 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 
 **OA30-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `cacfa7b1e40a` of this repository: the revision whose
+document here, as it stands at commit `c7988cd0a564` of this repository: the revision whose
 bytes have SHA-256
-`85cd161f9a70504e7a16aff7572a111a8490f232799ea48448ac43eea6a49435`. Its rules OA31-003
-to OA31-135, with the definitions, tables and schemas they contain, are rules of this
+`a8d082c6d4b46ae0c7400d78a9a0617aed9bc2307fe1fa91a40e551fac9dcb90`. Its rules OA31-003
+to OA31-143, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference; that rule governs where
 the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporated text,
 "this kind" and "this document" mean this kind and this document, the identifier
 `openbindings.openapi-3.1@1` reads `openbindings.openapi-3.0@1`, and a bare section number
 such as "§9.4" names a section of the 3.1 document.
+
+OAS 3.0.4, like OAS 3.1.2, does not model content as a sequence of items. So a response is read
+one record or event at a time only where the binding says so with `responseRecords: true`
+(OA31-137), never because of its media type. Each item is then the value itself (OA31-141).
 
 **OA30-004 [convention]** Every normative paragraph of this document carries a rule
 identifier `OA30-NNN` and one of the provenance labels of OA31-004, and §5 lists them with
@@ -141,11 +145,23 @@ followed by a patch number. In place of OA31-013, every document passing it is r
 OAS 3.0.4, since "the patch version SHOULD NOT be considered by tooling" (OAS §4.1), so a
 document declaring `3.0.0` to `3.0.3` is read under the 3.0.4 text.
 
-**OA30-009 [pin]** OAS 3.0.4 requires `paths` (§4.7.1.1) and an Operation Object's
+**OA30-009 [convention]** OAS 3.0.4 requires `paths` (§4.7.1.1) and an Operation Object's
 `responses` (§4.7.10.1), which OAS 3.1.2 leaves optional. A document without `paths` still
 passes the load gates (OA31-012) and has no targets (OA31-026). An Operation Object without
-`responses` lacks a required field, so its target is unusable (OA31-023); the losing
-reading sends its request with no `Accept`, as a 3.1 binding without `responseMedia` does.
+`responses` stays usable. This departs from OA31-023, under which a missing field makes its
+declaration unusable. This kind reads that field only for media keys (OA31-105), so the
+defect reaches nothing else in the call. The request carries no `Accept`, as for a 3.1
+operation without `responses`, and a binding that names `responseMedia` is unusable, since
+no key matches it. An empty `responses` object, which §4.7.16 does not permit either, is
+read as an absent one.
+
+This recovery is a project convention. Its evidence is practice under OAS 3.0:
+swagger-client 3.28.0 sends either request without `Accept`, oapi-codegen 2.4.0 generates a
+client for the operation, and openapi-typescript 7.4.0 generates its types. kin-openapi
+0.128.0 loads either description, and only its separate validation reports the defect. The
+convention covers these two alone. A `responses` that is malformed in another way stays
+under OA31-023. The losing reading refuses the operation for a field that says nothing
+about its request.
 
 **OA30-010 [incorporated]** In place of OA31-019, every reference, in a Schema Object or
 elsewhere, is a Reference Object or a Path Item `$ref`, resolved as JSON Reference resolves
@@ -163,8 +179,8 @@ percent-encoded, as OA31-070 states, on this ground. OAS 3.0.4 defines `simple` 
 that encoding does not suit a header (§4.7.12.2.2, Appendix D); the
 [OAS 3.1.2](https://spec.openapis.org/oas/v3.1.2.html) text states in its Appendix D.1
 that "percent-encoding was never intended to apply to headers". That later text is no
-evidence of how 3.0 descriptions were used, but clients built for them agree: swagger-js
-and the oapi-codegen runtime write a header value without percent-encoding. The losing
+evidence of how 3.0 descriptions were used, but clients built for them agree: swagger-client
+3.28.0 and the oapi-codegen runtime 1.1.1 write a header value without percent-encoding. The losing
 reading percent-encodes header values, which servers do not decode, so a date, an entity
 tag or a token holding `/`, `+` or `=` would arrive altered. Corpus vector Q30-012.
 
@@ -192,7 +208,7 @@ reading gives every member the style defaults, so that no `contentType` would ap
 **OA30-015 [incorporated]** In `multipart/form-data` content an Encoding Object's `style`,
 `explode` and `allowReserved` "SHALL be ignored" (OAS §4.7.15.1.2), in place of OA31-076's
 branch: every member takes the media branch (OA31-078), and no part is a style-branch part
-(OA31-077, OA31-082). OA31-082's `cannotBeSent` refusal for a supplied body that yields no
+(OA31-077, OA31-082). OA31-082's refusal of a supplied body that yields no
 part applies here, even when the request body is required.
 
 **OA30-016 [pin]** OAS §4.7.15.1.1 admits a `contentType` list or range. OA31-078
@@ -247,41 +263,23 @@ In `multipart/form-data`, a `type` that is an array is malformed. This includes 
 `type` array read as above in a property schema, an item schema, an `allOf` entry or a
 reference's target. The member then has no default under OA30-016, and its value does
 not choose one. A `type` array in a schema not read here, such as a nested `properties`
-entry, changes nothing. Unless the exception below applies, the defect is a malformed
-declaration under OA31-023: it makes the request body unusable when content is sent
-under that Media Type Object, whatever the member's `contentType`, and whether the
-supplied value holds the member, holds it as `null` or omits it. The refusal is
-`unusable` (OA31-135). The target stays a target, and a request that sends no content
-under that Media Type Object is unaffected.
+entry, changes nothing.
 
-There is one exception, and it is the only one. It applies when all of these hold:
-
-- The property schema is written in place in the `properties` of a Media Type Object
-  `schema` that is also written in place, neither being a Reference Object.
-- Neither the property schema nor that Media Type Object `schema` holds `allOf`,
-  `anyOf`, `oneOf` or `not`, and the property schema holds no `items`.
-- The property schema's `type` is a nonempty list of distinct JSON type names: `array`,
-  `boolean`, `integer`, `null`, `number`, `object` or `string`.
-- The property schema has no `format` other than a string, and no `format` `binary` or
-  `byte`.
-- The property schema has no `nullable` other than a boolean.
-- The member's own Encoding Object gives a `contentType` that OA31-078 reads as one
-  concrete media type, not a list or a range.
-- No transfer header has the effect of `format: byte` (OA30-019).
-
-That `contentType` is then the member's media type (OA31-078), and the `type` array
-makes nothing unusable. The value is written under it as any other member's would be
-(OA31-073, OA31-080, OA31-082), so a value of a JSON type the media type does not admit
-cannot be sent (`cannotBeSent`). The `contentType` determines the encoding only. It does
-not validate or repair the list, give the list OAS 3.1 meaning, or project the value onto
-it. Binding and invocation data gain no choice: OA31-078 still checks a `partMedia` entry
-for the member.
+The defect stays with that default. Where the member's own Encoding Object gives a
+`contentType`, OA31-078 settles the member's media type however the property schema is
+written: a sole concrete type, or the type that a `partMedia` entry selects from a list or
+range. The value is written under that type as any other member's would be (OA31-073,
+OA31-080, OA31-082). Without a `contentType`, a value supplied for the member cannot be sent,
+and `partMedia` has nothing to select from. A body that omits the member, or holds it as a
+`null` that OA31-080 omits, is sent with its other members. The `contentType` determines the
+encoding only. It does not validate or repair the list, give the list OAS 3.1 meaning, or
+project the value onto it.
 
 OAS 3.0.4 says a `type` "MUST be a string" and "Multiple types via an array are not
 supported" (§4.7.24.1). Absence leaves the type open; an array states an intent that
 the 3.0 text cannot carry, so this kind does not guess a part's media type from the
-value. A single concrete `contentType` the description supplies for the member names
-the part's media type without reading the list. The losing reading treats the array
+value. A `contentType` the description supplies for the member offers the part's media
+types without reading the list. The losing reading treats the array
 as absent and lets the value choose, so `"type": ["string", "null"]` would send an
 object as an `application/json` part that the description declares nowhere.
 
@@ -297,9 +295,8 @@ historical interoperability follows RFC 1738, whose §2.2 counts `~` unsafe.
 a `Content-Transfer-Encoding: base64` part header. In place of OA31-084, send the
 supplied Base64 text unchanged with that header once, despite RFC 7578 §4.7's
 recommendation against it. Read `format` from the property schema or, for an array
-value, its item schema, under OA30-017, whatever `type` it declares, though a
-member with a `type` array and `format` `byte` makes the request body unusable when
-content is sent (OA30-017). OA31-082 and OA31-083 govern the other part headers. A transfer header whose schema
+value, its item schema, under OA30-017, whatever `type` it declares, a `type` array
+included. OA31-082 and OA31-083 govern the other part headers. A transfer header whose schema
 requires `base64` has the same effect as `format: byte`, including for the
 default media type. A header schema that disallows the declared coding makes
 the part unusable.
@@ -350,6 +347,20 @@ other than 3.0 (OA30-002, OA30-008). Each line has its own kind.
 plain string that is not canonical Base64 cannot be sent, and a property schema without
 `type` follows the value instead (OA30-016).
 
+XML is carried whole, as one string that holds the finished document. The kind does not apply
+the XML Object (OAS §4.7.26). The media type alone decides what the string holds, for sending
+and for receiving (OA31-073, OA31-121):
+
+- under a `text/*` XML type such as `text/xml`, or an XML type with a `charset` of `utf-8` or
+  `us-ascii`, the XML text;
+- under any other XML type without a `charset`, plain `application/xml` included, the document's
+  octets in Base64.
+
+So `<a/>` received as `application/xml` gives `PGEvPg==`, and received as `application/xml;
+charset=utf-8` gives `<a/>`. No call is refused for it, and the declared structure is what is
+lost. An operation with ordinary data needs a binding or a caller that writes and reads the
+XML, and JSONata does not parse it.
+
 ### 4.7 Where the two texts agree (informative)
 
 The two texts read alike in these matters, so the incorporated rules apply unchanged:
@@ -390,13 +401,13 @@ OA30-007 on are the differences.
 | --- | --- | --- | --- |
 | OA30-001 | convention | | Replaces OA31-001 |
 | OA30-002 | convention | §4.1 | Replaces OA31-002 |
-| OA30-003 | convention | | Incorporates OA31-003 to OA31-135 |
+| OA30-003 | convention | | Incorporates OA31-003 to OA31-143 |
 | OA30-004 | convention | | Extends OA31-004 |
 | OA30-005 | convention | | Changes OA31-008 and OA31-009 |
 | OA30-006 | incorporated | As its table gives | Renumbers every OAS citation |
 | OA30-007 | convention | §4.7.1.1 | Changes OA31-010 |
 | OA30-008 | pin | §4.1 | Changes OA31-012; replaces OA31-013 |
-| OA30-009 | pin | §4.7.1.1, §4.7.10.1 | Applies OA31-023 and OA31-026 |
+| OA30-009 | convention | §4.7.1.1, §4.7.10.1, §4.7.16 | Changes OA31-023; applies OA31-026 and OA31-105 |
 | OA30-010 | incorporated | §4.6, §4.7.23, §4.7.24.1 | Replaces OA31-019; grounds OA31-020 |
 | OA30-011 | pin | §4.7.12.2.2, §4.7.12.3, Appendices C and D | Grounds OA31-070 |
 | OA30-012 | pin | Appendix D | Grounds OA31-072 |
@@ -404,7 +415,7 @@ OA30-007 on are the differences.
 | OA30-014 | pin | §4.7.15.1.2 | Grounds OA31-076 |
 | OA30-015 | incorporated | §4.7.15.1.2 | Changes OA31-076, OA31-077 and OA31-082 |
 | OA30-016 | pin | §4.7.15.1.1, §4.7.24.1 | Replaces OA31-078's default table |
-| OA30-017 | pin | §4.7.23.1, §4.7.24, §4.7.24.1, §4.7.24.2.1 | Replaces OA31-079; applies OA31-023 to a multipart `type` array, with one exception |
+| OA30-017 | pin | §4.7.23.1, §4.7.24, §4.7.24.1, §4.7.24.2.1 | Replaces OA31-079; keeps the defect of a multipart `type` array with its member (OA31-023) |
 | OA30-018 | pin | Appendix E.1, E.3, E.3.1 | Grounds OA31-081 |
 | OA30-019 | pin | §4.7.15.3 | Replaces OA31-084 |
 | OA30-020 | pin | §4.4.2, §4.7.15.2.2 | Replaces OA31-085 |
@@ -413,4 +424,4 @@ OA30-007 on are the differences.
 | OA30-023 | pin | §4.7.30.1 | Applies OA31-097 |
 | OA30-024 | incorporated | §4.7.27.1 | Changes OA31-098, OA31-101 and OA31-103 |
 | OA30-025 | exclusion | §4.1 | Changes OA31-132 |
-| OA30-026 | limit | §4.7.15.1.1 | Changes OA31-133 |
+| OA30-026 | limit | §4.7.15.1.1, §4.7.26 | Changes OA31-133. Applies OA31-073 and OA31-121. |

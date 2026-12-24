@@ -81,6 +81,67 @@ for a login that cannot be used as it stands, such as one of the two it needs. A
 used by itself only when nothing is held for any login. Context can be given in advance. For any
 method, a target that offers
 a patch document type beside another request media type now needs `media` in the binding.
+Under OpenAPI 3.0, an operation whose `responses` is absent or empty can be called
+(OA30-009). Its request carries no `Accept`.
+A `type` list in a 3.0 form schema no longer stops the whole body (OA30-017). It leaves its
+own member without a default media type, and a declared `contentType` still supplies one.
+Under OpenAPI 3.2, a QUERY or an additional method that offers several request media types,
+or only a range, needs the binding's `media`, as `patch` does (OA32-021).
+OpenAPI 3.2 permits only an object under `deepObject`, so a single value or an array there
+is no longer sent (OA32-031).
+When the description of one OpenAPI 3.2 login cannot be retrieved and context names no
+`security`, context is required, and it can name any login that can still be used (OA32-033).
+Under OpenAPI 3.2, an empty line in an NDJSON response is ignored (OA32-021). Before, it could
+not be read, so a server that sends one to keep the connection open ended the call.
+OA32-021 now says that it stops at a malformed text where RFC 7464 would let a parser go on.
+No value or outcome changes.
+Under OpenAPI 3.2, `failure` reads a non-2xx event stream as one array of its events
+(OA32-039).
+Under OpenAPI 3.2, a request body or `content` parameter in JSON Lines, NDJSON, a JSON text
+sequence or an event stream is sent from one array of its items (OA32-041). `itemSchema` no
+longer refuses a request, so a JSON key that declares it counts in the choice of a media type.
+A whole query (`in: querystring`) can use any media type but `multipart/*` (OA32-014). Text
+and JSONPath are sent as their own characters, all percent-encoded once.
+A multipart body with unnamed parts, such as `multipart/mixed`, is sent from an array, and so
+is `multipart/form-data` whose part order matters (OA32-042). `partMedia` can name positions
+there. A nested part can hold any multipart type, a URL-encoded member can hold a nested
+form, and a `partMedia` object makes the choices inside nested content (OA32-030).
+`querystringEncoded` says that the text of a whole query is already percent-encoded, and
+`querystringPartMedia` makes in a whole-query form the choices that `partMedia` makes in a body
+(OA32-014). A `partMedia` object can also hold the `arrayFormat` of a nested form (OA32-030).
+The 3.0 and 3.2 texts state as a limit that XML is carried whole, as text or Base64, without
+the structure an XML Object declares (OA30-026, OA32-027). The 3.2 text listed it as an
+exclusion. No request, value or outcome changes.
+The 3.2 text gives its evidence for a query or fragment in a Paths key (OA32-024) and says why
+tunnels, multipart content in parameters and reconnection are left out. The 3.0 text names the
+client versions behind OA30-011. No request, value or outcome changes.
+The 3.2 text lists four cases that it leaves out without a reason the policy allows, to be
+settled before publication (OA32-026).
+A binding or its caller can give the headers of unnamed multipart parts through `partHeaders`
+(OA32-043). Before, a part header that the description requires made the body unusable.
+Where context names a login that cannot be used, and another can, context is required again
+instead of the call being refused (OA32-033).
+When an OpenAPI 3.2 response is cut off after a bad record, the bad record decides the outcome
+(OA32-034).
+When the description of one OpenAPI 3.2 login cannot be retrieved, a login listed twice with
+different scopes can still be named, as in OpenAPI 3.1 (OA32-033).
+A record that a cut leaves unended cannot fail (OA32-034). A login whose document cannot be
+retrieved requires no choice when its alternative is unusable for another reason (OA32-033).
+A part header `Content-Type` that an OpenAPI 3.2 description declares is ignored, even when
+required (OA32-043). Form content in an ordinary query parameter joins the cases to settle before
+publication (OA32-026).
+Under OpenAPI 3.2, each record or event of a stream is a value itself, no longer an array of one
+(OA32-034, OA32-039). A record that is an array stays that array, and `"*"` in an `output` map
+places the members of an object record or event.
+The 3.0 and 3.2 texts say what an XML value is: its text under a `text/*` XML type or with a
+`charset`, and Base64 under any other XML type (OA30-026, OA32-027). No request, value or outcome changes.
+Under OpenAPI 3.2, a credential held for a deprecated login does not elect it, and the call no
+longer goes on anonymously beside it. Context names the login or the anonymous alternative
+(OA32-023).
+The 3.0 and 3.2 kinds take 3.1's rule for member maps: an input member that the map does not name
+is ignored (OA31-044).
+Under the 3.0 and 3.2 kinds too, `$$` gives an empty list unchanged and `output` can call
+`$json(data)` on an event. Under OpenAPI 3.2 it reads the event object of OA32-038.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.
