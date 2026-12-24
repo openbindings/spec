@@ -56,7 +56,8 @@ for (const [name, context, defect] of [
   ["an empty transport", { transport: {} }, "transport"],
   ["tls that is no boolean", { transport: { tls: "no" } }, "transport"],
   ["a certificate in transport", { transport: { clientCertificate: "PEM" } }, "transport"],
-  ["credentials without a destination", { credentials: { authorization: {} } }, "credentials"],
+  ["credentials under a key that is not read", { credentials: { authorization: 5 } }, undefined],
+  ["credentials that are a list", { credentials: [] }, "credentials"],
   ["an empty metadata array", { metadata: { a: [] } }, "metadata"],
   ["a timeout of zero", { timeout: "0.0s" }, "timeout"],
 ]) assert.equal(contextDefect(context), defect, name);

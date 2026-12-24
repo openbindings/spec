@@ -34,7 +34,7 @@ capitals.
 
 **GRPC-P-10 [convention]** Every normative paragraph carries a rule identifier and one of six
 provenance labels. `GRPC-D` rules say what source and binding data may hold and mean, `GRPC-P` rules
-what acting on a binding means. §13 lists them all:
+what acting on a binding means. §13 lists them all. A number given up is not used again:
 
 | Label | Meaning |
 | --- | --- |
@@ -190,13 +190,14 @@ methods are considered. Failing one of the first three makes the source data not
 | Set | Object `content` is a descriptor set as GRPC-D-09 says |
 | Reflection | The server offers one of the two reflection services (GRPC-P-01) |
 
-Any other defect belongs to the smallest declaration holding it: a file whose import is missing or whose
-edition is not covered, a type nothing declares, a name declared twice. It makes unusable only the
-methods whose closure needs that declaration. A file needs every import its `dependency` lists, also one
-that only its options seem to use, such as `google/api/annotations.proto`: Protobuf's own libraries
-build no file without them. The losing reading looks past an import that no type comes from. Edition
-2024 has `optionDependency` for exactly that case (GRPC-D-09). A schema with no service is accepted, and
-every binding naming its source is unusable.
+Any other defect belongs to the smallest declaration holding it: a file whose edition is not covered,
+a type nothing declares, a name declared twice. It makes unusable only the methods whose closure needs
+that declaration. A missing import is a defect only through a name that is then declared nowhere in
+the source's schema. One that no name in the closure needs, such as `google/api/annotations.proto`,
+which only options use, refuses nothing: the method means the same without it, since custom options
+change neither messages nor values (GRPC-D-09). The losing reading refuses every method of the file, as
+Protobuf's libraries do unless told otherwise. A schema with no service is accepted, and every binding
+naming its source is unusable.
 
 **GRPC-P-16 [incorporated]** Every method whose closure the descriptors define is accepted: messages
 and enums from proto2, proto3, Edition 2023 and Edition 2024 files, importing one another in any way
@@ -219,26 +220,32 @@ losing reading tries `v1alpha` after any failure, which turns a refused credenti
 connection into a second attempt with the same outcome or a misleading one.
 
 **GRPC-P-17 [pin]** Under reflection, the source's schema is what the server declares. The
-invocation obtains the files that declare the service the selector names, with every file they import,
-before the bound RPC is opened. Which of the protocol's requests it uses, and in which order, is its
-own. The server need not list the service, and may leave out a file it already sent on the same stream.
-When a message needs a declaration those files lack, the server is asked for that one too: the type an
-`Any` value names, an extension a request member names, or an extension a response field number within a
-declared extension range belongs to. A server that answers such a request with an
-`error_response` of code `NOT_FOUND`, which the protocol's description names, has none: the thing is not
-declared. Any other error settles nothing, and neither does a stream that breaks or ends without
-answering the request, whatever its status. They do not show that the thing is undeclared, nor that the server's
-answer is at fault. A request message whose lookup fails so cannot be sent. A response message whose
-lookup fails so ends the invocation as an exchange failure (GRPC-P-52): an RPC still open is cancelled,
-and values already given stand.
+invocation obtains the files that declare the service the selector names, with the files they import,
+before the bound RPC is opened. An import the server does not give when asked for it by name, for
+whatever reason, is missing (GRPC-P-15). Which of the protocol's requests it uses, and in which order,
+is its own. The server need not list the service, and may leave out a file it already sent on the same
+stream. When a message needs a declaration those files lack, the server is asked for that one too: the
+type an `Any` value names, an extension a request member names, or an extension a response field
+number within a declared extension range belongs to. A server that answers such a request with an
+`error_response` of code `NOT_FOUND`, which the protocol's description names, has none: the thing is
+not declared. Any other error settles nothing, and neither does a stream that breaks or ends without
+answering the request, whatever its status. They do not show that the thing is undeclared, nor that
+the server's answer is at fault: one server library ends the stream with `NOT_FOUND` for every request
+about an extension, declared or not. A request message whose lookup fails so cannot be sent. A
+response message whose lookup fails so ends the invocation as an exchange failure (GRPC-P-52): an RPC
+still open is cancelled, and values already given stand.
+
+With such a server, a response holding an undeclared number inside an extension range ends so, where
+another server's answer would let the field be left out (GRPC-P-43).
 
 The losing reading stops at the files the service imports. An `Any` value's type is almost never among
 them, so a method returning one would fail although the server can describe it.
 
 **GRPC-P-18 [convention]** Reflection RPCs of an invocation go to its effective target,
 under the same transport security, with the same metadata, credentials and client certificate and within the
-same `timeout` as its bound RPC, and with no other caller's. Whether a host keeps a reflected schema for later invocations is its
-policy. Keeping a schema never permits using one invocation's context for another.
+same `timeout` as its bound RPC, and with no other
+caller's. Whether a host keeps a reflected schema for later invocations is its policy. Keeping a schema
+never permits using one invocation's context for another.
 
 ## 4. `location`
 
@@ -296,16 +303,15 @@ satisfies that language's specification, taken with its imports. It can import o
 reading resolves other imports beside the source, but `location` is a server's address and names no
 directory.
 
-**GRPC-D-09 [pin]** Object `content` is a `google.protobuf.FileDescriptorSet` in ProtoJSON
-(GRPC-P-03). It is valid when it reads as one under `descriptor.proto` and no two files have the same
-name. Three points are decided here:
+**GRPC-D-09 [pin]** Object `content` is a `google.protobuf.FileDescriptorSet` in ProtoJSON (GRPC-P-03).
+It is valid when it reads as one under `descriptor.proto` and no two files have the same name. Two
+points are decided here:
 
 - A member whose name is in brackets is an extension of an options message, or of `features`. It is
   ignored, whatever its value, since custom options change neither messages nor values. Any other
   member that `descriptor.proto` does not declare is not valid, as in any ProtoJSON input.
 - An import of a bundled file (GRPC-D-11) the set does not carry is read from protobuf `v35.0`. A file
   the set does carry is used as carried.
-- An import listed in `optionDependency` that the set does not carry is no defect.
 
 **GRPC-D-11 [pin]** The bundled files are those the compiler's release archive at protobuf `v35.0`
 puts under `include/google/protobuf/`: `any.proto`, `api.proto`, `c_sharp_features.proto`,
@@ -465,24 +471,26 @@ cannot be sent without a value, and nor can `google.protobuf.Value`, of which `s
 and leaves the server to find it malformed. For a client-streaming or bidirectional method, no input
 value sends no message, and the value `{}` sends one empty message.
 
-**GRPC-P-34 [incorporated]** `null` is a value and not the absence of one. As a whole request value it is
-accepted only for a `google.protobuf.Value` request, where it is the JSON null. As a member's value it
-leaves the field unset, except that a `Value` or `NullValue` field takes it as its null. It is refused
-as an element of a list or the value of a map entry, except where those hold `Value` or `NullValue`.
+**GRPC-P-34 [incorporated]** `null` is a value and not the absence of one. As a whole request value
+it is accepted only for a `google.protobuf.Value` request, where it is the JSON null. As a member's
+value it leaves the field unset, a list or map included, except that a singular `Value` or `NullValue`
+field takes it as its null. It is refused as an element of a list or the value of a map entry, except
+where those hold `Value` or `NullValue`. For a repeated `Value` field the guide's rule for repeated
+fields holds, under which `null` and `[]` say the same. Protobuf's libraries differ there.
 
 **GRPC-P-35 [pin]** Members that set one thing twice are refused: a field under both its names, two
-fields of one oneof, or a map with
-two keys that denote one key, such as `"1"` and `"01"`. An integer map key is decimal digits with an optional
-sign, as protobuf's C++ and Go libraries read it, so `"1.0"` and `"1e2"` are no keys. A member
-that is `null` and leaves its field unset does not count. The guide says a parser should keep the last
-of two, but prefers rejection where order is not known, and the suite recommends it for one field given
-twice. An OpenBindings object has no member order, so there is no last one.
+fields of one oneof, or a map with two keys that denote one key, such as `"1"` and `"01"`. An integer
+map key is decimal digits, after a `-` or `+` for a signed type, and nothing else, so `"1.0"` and
+`"1e2"` are no keys. A member that is `null` and leaves its field unset does not count. The guide says
+a parser should keep the last of two, but prefers rejection where order is not known, and the suite
+recommends it for one field given twice. An OpenBindings object has no member order, so there is no
+last one.
 
-**GRPC-P-63 [pin]** Under `LEGACY_BEST_EFFORT` one name can fit two fields. A member then sets the field
-whose JSON name it is, before one whose schema name it is, since the JSON name is what §9.2 writes. A
-member that is the JSON name of two fields cannot be sent. The losing readings are those of
-protobuf's own libraries, which differ: some take the first such field declared, and C++ looks at names
-in another order.
+**GRPC-P-63 [pin]** One name can be the JSON name of one field and the schema name of another. A
+member then sets the first, since the JSON name is what §9.2 writes. Under `LEGACY_BEST_EFFORT` a name
+can also be the JSON name of two fields. A member of that name cannot be sent. The losing readings are
+those of protobuf's own libraries, which differ: some take the first such field declared, and C++
+looks at names in another order.
 
 **GRPC-P-36 [pin]** An enum value is one of its names, aliases included, or an integer. An integer
 the enum does not declare is accepted for an open enum, which can hold it, and refused for a closed
@@ -506,9 +514,10 @@ the source's schema or of the bundled files. One without a `/` cannot be sent, a
 suite require, and neither can a type not found there, or an object that has members and no `@type`. No
 URL is ever fetched. An empty object is an `Any` with nothing in it.
 
-**GRPC-P-64 [pin]** A `FieldMask` path goes between `snake_case` and `lowerCamelCase` only when it comes
-back unchanged. An input path that holds an underscore cannot be sent, and a response path such as
-`x_0`, `foo__bar` or `fooBar` cannot be read (GRPC-P-46). Both are what the suite recommends. The losing
+**GRPC-P-64 [pin]** A `FieldMask` path goes between `snake_case` and `lowerCamelCase` only when it
+comes back unchanged. An input path that holds an underscore cannot be sent, and a response path such
+as `x_0`, `foo__bar` or `fooBar` cannot be read (GRPC-P-46). Both are what the suite recommends. An
+empty path, as in `a,,b`, is refused both ways too: alone it would come back as no path. The losing
 reading prints `x_0` as `x0`, which names another field.
 
 **GRPC-P-40 [pin]** A `string` field, map key or name holding an unpaired surrogate has no UTF-8
@@ -524,18 +533,17 @@ exchange failure. Output values already given stand. It is never reported as the
 **GRPC-P-05 [incorporated]** Each response message is one output value: what ProtoJSON serialization
 gives for the method's response type under the guide's default options. Members have their JSON names,
 enums their names, except `NullValue`, which is `null`, 64-bit integers and bytes are strings, and a
-field without presence at its default value is left out. An extension is a member named `[full.name]`.
+field without presence at its default value is left out, so a message with no field set gives `{}` for
+an ordinary type. An extension is a member named `[full.name]`.
 
-**GRPC-P-42 [convention]** Messages and response values correspond one to one. No value holds two
-messages, none is split, reordered or withheld as a duplicate, and an empty message is a value: `{}` for
-an ordinary type.
-
-**GRPC-P-43 [pin]** A field the schema does not declare is left out of the value, at any depth, and
-the message is otherwise read. ProtoJSON "does not support unknown fields", and serializing to JSON is
-one of the ways the proto3 guide names for losing them. Fields the server added later are how Protobuf
-schemas are meant to grow. The losing reading fails the message, so that a caller learns that its
-schema is old. An implementation may tell its host that it left something out. That changes no value
-and no outcome. No rule here lets an implementation leave out anything the schema declares.
+**GRPC-P-43 [pin]** A field the schema does not declare is left out of the value, at any depth,
+and the message is otherwise read. ProtoJSON "does not support unknown fields", and serializing to
+JSON is one of the ways the proto3 guide names for losing them. Fields the server added later are how
+Protobuf schemas are meant to grow. A field that arrives with a wire type its declaration cannot have
+is left out in the same way, as protobuf's C++ and Go libraries read it. A repeated field can arrive
+packed or not, whichever its declaration says. The losing reading fails the message, so that a caller
+learns that its schema is old. An implementation may tell its host that it left something out. That
+changes no value and no outcome. Nothing else that the schema declares may be left out.
 
 **GRPC-P-44 [pin]** A number an open enum does not declare is given as a number. For a closed enum
 it is an unknown field, as the enum guide describes: the field is left unset, a list loses that element,
@@ -571,12 +579,13 @@ message is followed by another status, the invocation gives no value. The losing
 value and then the failure, which leaves a caller unable to tell whether the operation had its one
 result.
 
-Values are given in the order of their messages, and the outcome after the last of them. With a complete
-response (GRPC-P-52) every value is given, however late the caller takes it. An exchange failure can find
-values that arrived and that the caller has not taken. Those may be withheld, but the values given are
-then the first ones, without a gap. The losing reading requires all that were received. How far an
-implementation receives ahead of its caller is its own choice, so no caller could tell a value withheld
-from one never received.
+Values are given in the order of their messages, and the outcome after the last of them. A message has
+arrived once the implementation has received it whole, and its value then stands, whether or not the
+caller has taken it yet. When the RPC ends afterwards in any way but the caller's abandoning it, a
+timeout at the client included, the caller still gets that value and then the outcome. With a complete
+response (GRPC-P-52) that is every value. How far an implementation receives ahead of its caller is
+its own choice, so of a stream that failed one caller can get more values than another, but always the
+first ones, without a gap. The losing reading drops what the caller had not taken.
 
 ### 9.3. Configuration points
 
@@ -604,10 +613,6 @@ be sent. Nor can `clientCertificate` when the host holds none for that target. W
 `clientCertificate` none is presented, also when the host holds one: having a credential does not show
 that it is meant to be used.
 
-**GRPC-P-50 [convention]** Nothing else is a choice of context. Which method is called, how messages
-are encoded and read, and what counts as success follow from the source, the binding and the
-authorities.
-
 ### 9.4. Classification
 
 **GRPC-P-06 [incorporated]** The RPC's final status decides the outcome. `OK` is success, and every other
@@ -622,8 +627,8 @@ is not `OK`. A status that comes after values does not take them back.
 - **Unsuccessful with a kind identifier**: `openbindings.grpc.status` when the server ended the RPC with
   a status other than `OK`, `openbindings.grpc.response` when what it sent cannot become the values the
   method or binding promises (GRPC-P-28, GRPC-P-46, GRPC-P-70);
-- **Exchange failure**: the bound RPC may have been opened, and what the server answered is not known
-  (GRPC-P-52);
+- **Exchange failure**: the bound RPC may have been opened, and what the server answered is not
+  known, or cannot be read because looking up a declaration failed (GRPC-P-52);
 - **Cancelled**, when the caller abandoned the invocation.
 
 No outcome carries more than its output values. The status code, its message and details, and trailing
@@ -632,11 +637,12 @@ metadata reach no caller through the kind, and other response metadata only thro
 value and no outcome. Keeping protocol facts out of operation values is what lets one operation be bound
 over another protocol without its callers changing.
 
-**GRPC-P-52 [pin]** Only a `grpc-status` the implementation received for the bound RPC is the server's
-status, meaning what the effective target answered, a proxy there included. gRPC's libraries also make
-up statuses of their own, with the same codes, and an implementation tells them apart. The response is
-complete when the server has ended its side of the RPC's stream (RFC 9113 §8.1). A complete response
-decides the outcome, whatever follows on the stream or the connection. These are exchange failures:
+**GRPC-P-52 [pin]** Only a `grpc-status` the implementation received for the bound RPC is the
+server's status, meaning what the effective target answered, a proxy there included. gRPC's libraries
+also make up statuses of their own, with the same codes, and an implementation tells them apart. The
+response is complete when the server has ended its side of the RPC's stream (RFC 9113 §8.1). A
+complete response decides the outcome, whatever follows on the stream or the connection, unless
+reading it needs a lookup that fails. These are exchange failures:
 
 - a complete response without a `grpc-status`, whatever its HTTP status, or with one that is no number;
 - before the response is complete, a reset of the RPC's stream, whatever its error code, or the loss or
@@ -677,18 +683,17 @@ credential travels as metadata under the name its supplier gives, or as a client
 credential supplied without a metadata name is not placed. How a host asks for or obtains one is
 outside this kind.
 
-**GRPC-P-65 [convention]** `credentials` in context holds credentials that travel as metadata, for
-each destination they may go to. Its keys are destinations: `grpcs://host:port` for one reached with TLS
-and `grpc://host:port` for one reached without. Each value is an object of metadata as GRPC-P-54
-defines it. Only the entry for the effective target is read, scheme and host compared ignoring ASCII
-case and the rest exactly, and it is sent with `metadata`. A name that stands in both cannot be sent. An
-entry for another destination is neither read nor checked. So no source, binding or replaced target can
-direct a credential elsewhere.
+**GRPC-P-65 [convention]** `credentials` in context holds credentials that travel as metadata,
+for each destination they may go to. Its keys are destinations: `grpcs://host:port` for one reached
+with TLS and `grpc://host:port` for one reached without. Each value is an object of metadata as
+GRPC-P-54 defines it. Only the entry for the effective target is read, scheme and host compared
+ignoring ASCII case and the rest exactly, and it is sent with `metadata`. Two keys for that target
+cannot be sent, and neither can a name that stands both there and in `metadata`. An entry for another
+destination, or under a key of any other form, is neither read nor checked.
 
-**GRPC-P-66 [limit]** Nothing in gRPC's protocol says which metadata is secret: it reserves names,
-and marks none as a credential. This kind does not guess either. A value under `credentials` is secret
-because its supplier put it there. A credential put under `metadata`, such as an `authorization` entry, is
-sent like any other metadata, and nothing under this kind tells a host that it is one.
+gRPC reserves metadata names and marks none as a credential, and this kind does not guess. A value
+here is secret because its supplier put it here. One put under `metadata`, such as an `authorization`
+entry, is sent like any other, and nothing tells a host that it is a credential.
 
 **GRPC-P-54 [pin]** Context may supply `metadata`: an object of names, each with a string or a
 non-empty array of strings. They are sent with every RPC of the invocation, values of one name in order.
@@ -727,7 +732,7 @@ Others carry no meaning under it:
 | --- | --- | --- |
 | `server` | `{"baseUrl"}` | The address to call instead of `location` (GRPC-P-48) |
 | `transport` | `{"tls"?, "serverName"?, "clientCertificate"?}` | TLS (GRPC-P-49) |
-| `credentials` | An object keyed by destination, each value an object of metadata | Credentials, for the destination alone (GRPC-P-65) |
+| `credentials` | An object keyed by destination. What stands under a key GRPC-P-65 does not read is not checked | Credentials, for the destination alone (GRPC-P-65) |
 | `metadata` | An object keyed by metadata name, each value a string or an array of strings | Metadata for the effective target, whichever it is (GRPC-P-54) |
 | `timeout` | A string, as ProtoJSON writes a `Duration` | The time the invocation may take (GRPC-P-58) |
 
@@ -801,8 +806,10 @@ value. A slot is named as a member of a request value is, and holds one of these
 One member can supply several slots. A member that no slot takes is no part of the request value,
 whatever its value, and neither makes the binding unusable nor the call one that cannot be sent. A map
 takes members, so a supplied input that is not an object cannot be sent. With no input value, only
-constant slots supply values. A map evaluates nothing, no defaults, nesting or computation, so it is no
-second transform language beside JSONata. Anything more is the string form.
+constant slots supply values. A map evaluates nothing, no defaults, nesting or computation, so it is
+no second transform language beside JSONata. Anything more is the string form. gRPC has no one place
+for a body, so any slot can hold `"*"`, and an input member that is itself named `*` needs an
+expression.
 
 The binding's author decides which parts of the input take part, as in an expression, and answers for
 realizing the whole declared operation (OpenBindings §5.3). The losing reading refuses a call that
@@ -810,9 +817,9 @@ supplies a member without a slot. It would separate a map from the expression th
 refuse a larger value that the operation accepts.
 
 **GRPC-P-69 [convention]** A member map is static. When the request type is a message that ProtoJSON
-writes as an object of its fields, a slot that names no field or extension of it, a slot that fits two
-(GRPC-P-63), or two slots that name one, make the binding unusable. For any other type the object the
-map gives is read as §9.1 reads it.
+writes as an object of its fields, a slot that names no field or extension of it, a slot that is the
+JSON name of two (GRPC-P-63), or two slots that name one, make the binding unusable. For any other
+type the object the map gives is read as §9.1 reads it.
 
 **GRPC-P-70 [convention]** `output` takes one of two forms:
 
@@ -839,19 +846,22 @@ There is no member map for `output`: the expression `{'item': $$}` says what one
   Base64: gRPC forbids an error for the first and lets a receiver throw it away, and the second is
   treated alike. The whole name goes, since a joined value does not show which part was at fault.
 
-Trailing metadata is not there. It arrives with the final status, after a stream's values are given. The
-status is not there either, since only `OK` lets a single value be given and a stream's value does not
-wait for it.
+A field without presence that holds its default is absent from `$` (GRPC-P-05). An expression that
+needs its value says what absence means, as the example below does: `$number(quantity)` alone would
+give no value for a quantity of zero. Trailing metadata is not there. It arrives with the final
+status, after a stream's values are given. The status is not there either, since only `OK` lets a
+single value be given and a stream's value does not wait for it.
 
 This binding realizes an operation that takes `{"id": ..., "warehouse": ...}` and gives a number. It uses
 the example of §2.3:
 
 ```json
-{"selector": "stock.v1.Stock/Lookup", "input": {"sku": "id"}, "output": "$number(quantity)"}
+{"selector": "stock.v1.Stock/Lookup", "input": {"sku": "id"}, "output": "$exists(quantity) ? $number(quantity) : 0"}
 ```
 
 `{"id": "A", "warehouse": 7}` sends the message `0a0141`, and the response `0a01411005` gives `5`. The
-expression `"input": "{'sku': id}"` says the same as the map (vectors G-268 and G-269).
+response `0a0141`, whose quantity is zero, gives `0`. The expression `"input": "{'sku': id}"` says the
+same as the map (vectors G-268, G-269 and G-435).
 
 > **Open question 2.** Should binding data have a third member, `failure`, that makes values of chosen
 > unsuccessful statuses? Without one, an operation that answers "not found" with a value cannot be bound
@@ -860,37 +870,26 @@ expression `"input": "{'sku': id}"` says the same as the map (vectors G-268 and 
 
 ### 9.8. The JSONata evaluation boundary
 
-**GRPC-P-72 [pin]** JSONata means what jsonata-js does at the pinned release (§2.2): an
-expression gives the result that release's `evaluate` gives for the same expression, input
-value and bindings, and fails where that release raises an error. The rules of this section, and the
-paragraphs below on errors without a JSONata code and on empty arrays, are the only departures. The
-release's documentation and test suite describe the program. Where either disagrees with it, the program
-decides. The losing reading, the documentation first, would give an expression one result in a binding
-and another under jsonata-js.
+**GRPC-P-72 [pin]** Rules OA31-047 and OA31-049 to OA31-052 of the
+[OpenAPI 3.1 kind](../openapi-3.1/openbindings.openapi-3.1.md#85-the-jsonata-evaluation-boundary) are
+rules of this kind, as that document stands at commit `622afc971d72` of this repository, whose bytes have
+SHA-256 `d76922487b0a368d3929ab58c1effe41e0d57f56584eca860a1a4de25509cb04`. They say what an expression
+means at the pinned release (§2.2), what its result is, when a number stays exact, how a pattern is read
+and when an evaluation fails. One expression so means the same in both kinds. They are read with these
+differences, and no others:
 
-Where the release fails with an error that carries no JSONata error code, such as a JavaScript
-`TypeError` or `RangeError` raised by its own code, or with the `D3120` or `D3121` in which `$eval`
-wraps such an error, the evaluation conforms whether it fails or gives the result the release's
-documentation describes for that expression. Where the documentation describes none, it fails.
+| There | Here |
+| --- | --- |
+| "This kind", "this document", "(§3)" | This kind, this document, §2.2 |
+| OA31-048, what an expression sees | GRPC-P-73 |
+| `$json`, `failure`, `$headers` | Not in this kind |
+| A failed `output` ends with `openbindings.openapi.response` | It ends with `openbindings.grpc.response` (GRPC-P-70) |
+| A failed `input` refuses the invocation | It is an input value that cannot be sent (GRPC-P-41), so on an RPC already open it ends as that rule says |
+| OA31-006, on refusing in advance | GRPC-P-12 |
+| Members of an object are in the order of the JSON text | So are those of an input value. Protobuf gives the members of a response value, a map's above all, no order. Any order conforms, and an expression that depends on it can give any of the results |
 
-An evaluation does not change the value it is given. Where the release builds an object from an
-empty array, it first adds an item to that array, so that `$$` in `{'items': $$}` would read an empty
-input as `[null]`. The object is still built, exactly as the release builds it, but the array it is built
-from stays empty for every later read. The losing reading sends a caller's empty list as a list holding
-`null`, a defect in the release's code.
-
-The release runs on a JavaScript host, and some results are the host's. The host implements ECMA-262
-(§2.2) and its local time zone is UTC. Members of the input value reach the release in the order of the
-JSON text it was read from, and the host arranges them as ECMA-262's OrdinaryOwnPropertyKeys does: names
-that are array indices first, in ascending order. Protobuf gives the members of a response value, a map's
-above all, no order, so any order conforms, and an expression that depends on it can give any of the
-results. Where ECMA-262 leaves a result to the host, as it does for `$power`, for a number `$formatBase`
-writes in another base and for a date `$toMillis` reads outside ECMA-262's own date format, any result it
-permits conforms. Letter case follows the Unicode version the host implements. Where the release's
-Node.js and browser paths differ, as `$base64encode` and `$base64decode` do for a character above U+00FF
-or text that is not Base64, either path's outcome conforms. `$now`, `$millis` and every function that
-reads the clock or a random source, `$random` and `$shuffle` among them, may give a different result in
-each evaluation.
+A 64-bit integer of a response is a string (GRPC-P-05), so `$number` of it is a conversion, and gives the
+nearest binary64 value.
 
 **GRPC-P-73 [convention]** An expression sees one value and, in `output`, the binding `$metadata`, and
 nothing else: no other value of the stream, no context, no credential, no part of the schema or the OBI,
@@ -898,42 +897,6 @@ and no function beyond JSONata's built-in functions at the pinned release. `$$` 
 whole value it is given. As the value of an object member, at any depth, it gives that value unchanged,
 where `$`, inside an object that is itself inside another, reads an array of one as its item and an empty
 array as nothing.
-
-**GRPC-P-74 [pin]** A result holding a function or a number that is not finite is a failed
-evaluation. A result of several values is their array. In a result, an array item with no value is `null`
-and an object member with no value is absent, as `JSON.stringify` writes them.
-
-**GRPC-P-75 [pin]** A number keeps its exact JSON value when the evaluation places it in the result
-without arithmetic: by navigation or a variable, by constructing an array or object, by a
-condition, or through a function that copies values. Those functions are exactly
-`$append`, `$distinct`, `$filter`, `$lookup`, `$max`, `$merge`, `$min`, `$reverse`,
-`$shuffle`, `$sift`, `$single`, `$sort`, `$spread`, `$zip`, `$number` of a number, and
-`$each`, `$map` and `$reduce` for what their function returns. `$max` and `$min` compare binary64
-values and return the first item equal to the result. Every other number is computed: the result of an
-arithmetic or range operator, of any other function, such as `$sum`, `$round` or `$count`, or of a
-conversion from a string. A computed number is an IEEE 754 binary64 value written as the shortest
-significand that reads back as that value, the one closest to it when several qualify and the even one on
-a further tie (ECMA-262 Number::toString with its Note 2), then without an exponent, negative zero as `0`.
-Operators, comparisons included, act on binary64 values. A number cast to a string is written as the
-pinned release writes it. If the evaluation must carry an exact integer from its input or a binding as
-binary64, including for a string cast, and binary64 cannot represent that integer exactly, the evaluation
-fails (GRPC-P-77). A number written in the expression is the binary64 value the release reads from it.
-
-A 64-bit integer of a response is a string (GRPC-P-05), so `$number` of it is a conversion, and gives the
-nearest binary64 value.
-
-**GRPC-P-76 [pin]** The pinned release leaves the regular-expression dialect to its JavaScript host, so
-this document names one: a pattern is an ECMA-262 (11th edition) `RegExp` pattern with JSONata's `i` and
-`m` flags and without `u`, with the pattern syntax and semantics of that edition's Annex B (B.1.4), which
-this document requires of every host though the edition requires it only of web browsers. The losing
-readings are Unicode semantics, as OpenBindings §5.5 reads OBI patterns, and the main grammar alone.
-
-**GRPC-P-77 [convention]** An evaluation ends in the result this document states or fails. It never
-ends in a different result. An implementation fails an evaluation that exceeds a bound it keeps or whose
-stated result it cannot give. A failed `input` is an input value that cannot be sent (GRPC-P-41), and a
-failed `output` ends as GRPC-P-70 says. An implementation that knows before opening the bound RPC that it
-will fail an evaluation refuses then (GRPC-P-12). The bounds are the implementation's. The release's own
-limits, such as the largest range it builds (`D2014`), are its behavior and not such bounds.
 
 ### 9.9. Values and schemas
 
@@ -956,10 +919,8 @@ message can hold is refused here.
 
 | Admitted | Not covered |
 | --- | --- |
-| Response metadata | It reaches a value only through `output`. Trailing metadata reaches none |
 | Status messages and rich error details | They reach no caller through the kind, since no schema declares which can occur |
 | `content` as a descriptor set | Its binary form. ProtoJSON is the only JSON form it has |
-| Unknown response fields | GRPC-P-43 leaves them out |
 | Methods that depend on a service configuration, such as for load balancing | The configuration is not read as part of a binding's meaning |
 
 ## 11. Security considerations (informative)
@@ -972,7 +933,7 @@ force.
   before connecting (OpenBindings §9).
 - **Metadata over plaintext is readable.** An entry of `credentials` under a `grpc://` destination was put
   there for a connection without TLS. A host can refuse it all the same, as many gRPC libraries do.
-- **Hosts recognize only marked secrets** (GRPC-P-66). Whoever stores, shows or logs context knows that
+- **Hosts recognize only marked secrets** (GRPC-P-65). Whoever stores, shows or logs context knows that
   `credentials` holds secrets, and knows nothing about `metadata`. Suppliers put credentials in the first.
   `metadata` also follows a replaced target, and `credentials` does not.
 - **Reflection is a request of its own.** A source with only a `location` makes the invoker ask that server for
@@ -1013,16 +974,18 @@ is optional.
 | `notValid` | Source or binding data that is not valid, embedded `content` failing a gate included |
 | `unusable` | A method, or a declaration it needs, that is missing or defective, reflection that gives none, or a slot GRPC-P-69 names |
 | `excluded` | Something GRPC-P-61 names |
-| `cannotBeSent` | A condition of this invocation: its input values, a string `input` that fails as §9.8 states, or its context |
+| `cannotBeSent` | A condition of this invocation: its input values, a string `input` that fails as §9.8 states, or its context, a `timeout` that runs out before the bound RPC is opened included |
 | `notSupported` | A refusal GRPC-P-12 permits where no rule requires one, such as an evaluation past a bound |
 
-**Pull.** A pull that reads a source offers its methods as operations, and leaves out the reflection and
-health services unless asked. It writes the smallest complete descriptor set for a schema of several
-files, options included (GRPC-D-10). It can say that a `host:port` source needs `transport` or `server`
-in context, that a request has required fields, and that ProtoJSON names differ from the schema's. How
-it names operations and writes their schemas is its own. A member map that pull writes takes every
-member the operation it writes declares. A tool may point out a declared member that no slot takes,
-which is an observation about the binding and no failed call.
+**Pull.** A pull that reads a source offers its methods as operations, and leaves out the reflection
+and health services unless asked. It writes the smallest complete descriptor set for a schema of
+several files, options included (GRPC-D-10). It can say that a `host:port` source needs `transport` or
+`server` in context, that a request has required fields, and that ProtoJSON names differ from the
+schema's. How it names operations and writes their schemas is its own. Pull writes neither `input` nor
+`output` when the operation's values are the method's own, and says which response fields can be
+absent (GRPC-P-05). A member map that pull writes takes every member the operation it writes declares.
+A tool may point out a declared member that no slot takes, which is an observation about the binding
+and no failed call.
 
 **Source check.** In the kind descriptor's realization, `checkSource` applies the first three gates of
 GRPC-P-15 and asks no server.
@@ -1048,19 +1011,17 @@ Each rule is the paragraph carrying its identifier. This list gives every rule i
 - §9.1 Input mapping: GRPC-P-03 incorporated, GRPC-P-31 convention, GRPC-P-32 pin, GRPC-P-33 pin,
   GRPC-P-34 incorporated, GRPC-P-35 pin, GRPC-P-63 pin, GRPC-P-36 pin, GRPC-P-37 pin, GRPC-P-38
   pin, GRPC-P-39 pin, GRPC-P-64 pin, GRPC-P-40 pin, GRPC-P-41 convention.
-- §9.2 Decode: GRPC-P-05 incorporated, GRPC-P-42 convention, GRPC-P-43 pin, GRPC-P-44 pin,
-  GRPC-P-45 limit, GRPC-P-46 pin, GRPC-P-47 convention.
-- §9.3 Configuration points: GRPC-P-48 configuration point, GRPC-P-49 configuration point,
-  GRPC-P-50 convention.
+- §9.2 Decode: GRPC-P-05 incorporated, GRPC-P-43 pin, GRPC-P-44 pin, GRPC-P-45 limit, GRPC-P-46
+  pin, GRPC-P-47 convention.
+- §9.3 Configuration points: GRPC-P-48 configuration point, GRPC-P-49 configuration point.
 - §9.4 Classification: GRPC-P-06 incorporated, GRPC-P-51 convention, GRPC-P-52 pin, GRPC-P-53
   convention.
-- §9.5 Credentials: GRPC-P-07 convention, GRPC-P-65 convention, GRPC-P-66 limit, GRPC-P-54 pin,
-  GRPC-P-55 convention.
+- §9.5 Credentials: GRPC-P-07 convention, GRPC-P-65 convention, GRPC-P-54 pin, GRPC-P-55
+  convention.
 - §9.6 Binding context and attempts: GRPC-P-56 convention, GRPC-P-57 convention, GRPC-P-58 pin,
   GRPC-P-08 pin, GRPC-P-59 pin.
 - §9.7 Value adaptation: GRPC-P-67 convention, GRPC-P-68 convention, GRPC-P-69 convention,
   GRPC-P-70 convention, GRPC-P-71 pin.
-- §9.8 The JSONata evaluation boundary: GRPC-P-72 pin, GRPC-P-73 convention, GRPC-P-74 pin,
-  GRPC-P-75 pin, GRPC-P-76 pin, GRPC-P-77 convention.
+- §9.8 The JSONata evaluation boundary: GRPC-P-72 pin, GRPC-P-73 convention.
 - §9.9 Values and schemas: GRPC-P-60 convention.
 - §10 Exclusions and limits: GRPC-P-61 exclusion, GRPC-P-62 limit.

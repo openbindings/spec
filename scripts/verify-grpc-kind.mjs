@@ -18,7 +18,8 @@
 //      a JSONata expression is not judged.
 //   5. Every row's `text` encodes to its `hex` (only with --protoc PATH).
 //   6. The document's example is the first row's.
-//   7. The rules and sections the Connect candidate cites exist.
+//   7. The rules and sections the Connect candidate cites exist, and so do the rules
+//      incorporated from the OpenAPI 3.1 kind, in the bytes the document names.
 //
 // It does not judge whether what a row expects follows from the document.
 //
@@ -31,6 +32,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -90,7 +92,7 @@ export function formDefect(source, binding) {
 }
 
 // The member of a context that has not the form the document gives it, or undefined. Metadata names
-// and the credentials' own metadata are not judged.
+// and what stands under `credentials` are not judged.
 export function contextDefect(context = {}) {
   const only = (value, names) => isObject(value) && Object.keys(value).every((name) => names.includes(name));
   const address = (value) => typeof value === "string" && /^grpcs?:\/\/(\[[0-9a-f:.]+\]|[0-9a-z._-]+):\d{1,5}$/i.test(value);
@@ -103,7 +105,7 @@ export function contextDefect(context = {}) {
     if ("serverName" in transport && typeof transport.serverName !== "string") return "transport";
     if ("clientCertificate" in transport && transport.clientCertificate !== true) return "transport";
   }
-  if (credentials !== undefined && !(isObject(credentials) && Object.keys(credentials).every(address))) return "credentials";
+  if (credentials !== undefined && !isObject(credentials)) return "credentials";
   if (metadata !== undefined && !(isObject(metadata) && Object.values(metadata).every(held))) return "metadata";
   if (timeout !== undefined && !(typeof timeout === "string" && /^\d+(\.\d{1,9})?s$/.test(timeout) && parseFloat(timeout) > 0)) return "timeout";
   return undefined;
@@ -240,6 +242,11 @@ function main(args) {
   for (const id of new Set(connect.match(RULE))) if (!rules.has(id)) problems.push(`Connect cites ${id}, which is not defined`);
   const anchors = new Set([...markdown.matchAll(/^#{2,3} (.*)$/gm)].map((m) => m[1].toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-")));
   for (const [, anchor] of connect.matchAll(/openbindings\.grpc\.md#([\w-]+)/g)) if (!anchors.has(anchor)) problems.push(`Connect links to the missing section #${anchor}`);
+
+  // The rules incorporated from the OpenAPI 3.1 kind exist there, in the bytes named.
+  const openapi = readFileSync(join(ROOT, "binding-specs", "openapi-3.1", "openbindings.openapi-3.1.md"));
+  if (!markdown.includes(createHash("sha256").update(openapi).digest("hex"))) problems.push("the OpenAPI 3.1 kind is no longer the text GRPC-P-72 names");
+  for (const id of new Set(markdown.match(/OA31-\d{3}/g))) if (!openapi.includes(`**${id} [`)) problems.push(`the text cites ${id}, which the OpenAPI 3.1 kind does not define`);
 
   const readmePath = join(corpus, "README.md");
   let readme = readFileSync(readmePath, "utf8");

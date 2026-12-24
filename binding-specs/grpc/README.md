@@ -32,7 +32,9 @@ an example for every rule that an exchange can show. No independent implementati
 - When the operation's values already are the method's ProtoJSON values, leave `input` and `output` out.
   Otherwise map members: `"input": {"sku": "id"}`. Map every member the operation declares, unless
   leaving one out is meant: a member without a slot is ignored, and no caller is told. Use an
-  expression for nesting, computation or choices, and for `output`: `"output": "$number(quantity)"`.
+  expression for nesting, computation or choices, and for `output`: `"output": "$exists(quantity) ? $number(quantity) : 0"`.
+  A field at its default is left out of the response value, so an expression that needs it says what its
+  absence means. `$number(quantity)` alone gives no value for a quantity of zero.
 - On a stream, `input` and `output` apply to each value by itself. An `output` without a result gives no
   value for that message.
 - Say in the operation's description when it takes or gives several values. The binding does not say it,
@@ -62,5 +64,5 @@ an example for every rule that an exchange can show. No independent implementati
 
 | Question | State |
 | --- | --- |
-| Whether a source's `grpcs://` still requires TLS after context replaces the address | Open question 1. The text says yes, which can be loosened later and could not be tightened |
+| Whether a source's `grpcs://` still requires TLS after context replaces the address | Open question 1. The text says yes. Either answer is fixed once the identifier is published (PB-03) |
 | Whether binding data can turn chosen statuses into values (`failure`) | Open question 2. Without it, an operation that answers "not found" with a value cannot be bound to a method that answers with `NOT_FOUND` |

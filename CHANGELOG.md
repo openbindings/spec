@@ -69,6 +69,8 @@ arrive. The specification specifies the document model only.
 - Binding data can hold `input`, a member map or a JSONata expression, and `output`, an expression that
   also sees response metadata. Both apply to each message of a stream. Context has a JSON form:
   `server`, `transport`, `credentials`, `metadata` and `timeout`.
+- JSONata is evaluated by the rules of the OpenAPI 3.1 kind, which the document incorporates at a named
+  revision. A missing import that a method does not need, such as one only options use, refuses nothing.
 - A complete response stands when the connection closes or the stream is reset after it. A call is
   sent again only when nothing of a response came and the protocol shows it was not processed.
 - Files of Edition 2026 are outside this revision. Whether replacing an address can remove TLS, and

@@ -3415,7 +3415,6 @@
   "id": "G-267",
   "case": "A value the operation schema would refuse is judged by ProtoJSON alone",
   "rules": [
-   "GRPC-P-50",
    "GRPC-P-60"
   ],
   "obi": {
@@ -6072,7 +6071,7 @@
  },
  {
   "id": "G-433",
-  "case": "Values not taken when the timeout runs out: the first ones, or none, without a gap",
+  "case": "Values not taken when the timeout runs out: all that were received, which are the first ones",
   "rules": [
    "GRPC-P-47",
    "GRPC-P-52"
@@ -6165,7 +6164,7 @@
  },
  {
   "id": "G-434",
-  "case": "Values not taken when the connection is lost",
+  "case": "The same when the connection is lost",
   "rules": [
    "GRPC-P-47",
    "GRPC-P-52"

@@ -34,7 +34,7 @@
       "input": {
        "sku": "id"
       },
-      "output": "$number(quantity)"
+      "output": "$exists(quantity) ? $number(quantity) : 0"
      }
     }
    }
@@ -108,7 +108,7 @@
      "data": {
       "selector": "stock.v1.Stock/Lookup",
       "input": "{'sku': id}",
-      "output": "$number(quantity)"
+      "output": "$exists(quantity) ? $number(quantity) : 0"
      }
     }
    }
@@ -2321,7 +2321,7 @@
   "id": "G-305",
   "case": "A number copied keeps its value",
   "rules": [
-   "GRPC-P-75"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2392,8 +2392,7 @@
   "id": "G-306",
   "case": "Arithmetic on an integer binary64 cannot hold",
   "rules": [
-   "GRPC-P-75",
-   "GRPC-P-77"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2443,7 +2442,7 @@
   "case": "An expression that raises an error",
   "rules": [
    "GRPC-P-41",
-   "GRPC-P-77"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2492,7 +2491,7 @@
   "id": "G-308",
   "case": "A function in the result",
   "rules": [
-   "GRPC-P-74"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2541,7 +2540,7 @@
   "id": "G-309",
   "case": "A pattern read as Annex B reads it",
   "rules": [
-   "GRPC-P-76"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -2695,7 +2694,7 @@
   "case": "A failed expression is reported before missing context",
   "rules": [
    "GRPC-P-53",
-   "GRPC-P-77"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3165,7 +3164,7 @@
   "case": "Client-streaming: the first expression fails, nothing opened",
   "rules": [
    "GRPC-P-41",
-   "GRPC-P-77"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3212,7 +3211,7 @@
   "case": "Client-streaming: a later expression fails after the call opened",
   "rules": [
    "GRPC-P-41",
-   "GRPC-P-77"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3284,7 +3283,7 @@
   "case": "Bidirectional: the expression fails after a value came, which stands",
   "rules": [
    "GRPC-P-41",
-   "GRPC-P-77"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3367,7 +3366,7 @@
   "rules": [
    "GRPC-P-51",
    "GRPC-P-70",
-   "GRPC-P-77"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3438,7 +3437,7 @@
   "case": "Server-streaming: output fails, the call is cancelled and earlier values stand",
   "rules": [
    "GRPC-P-70",
-   "GRPC-P-77"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3517,7 +3516,7 @@
   "case": "Client-streaming: output fails",
   "rules": [
    "GRPC-P-70",
-   "GRPC-P-77"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3588,7 +3587,7 @@
   "case": "Bidirectional: output fails while input is open",
   "rules": [
    "GRPC-P-70",
-   "GRPC-P-77"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -3671,7 +3670,7 @@
   "id": "G-324",
   "case": "A message whose output has no result gives no value",
   "rules": [
-   "GRPC-P-42",
+   "GRPC-P-04",
    "GRPC-P-70"
   ],
   "obi": {
@@ -4038,8 +4037,7 @@
   "id": "G-329",
   "case": "Several results are a list, and one is itself",
   "rules": [
-   "GRPC-P-72",
-   "GRPC-P-74"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4116,7 +4114,7 @@
   "id": "G-330",
   "case": "A 64-bit integer is a string, and $number gives the nearest binary64 value",
   "rules": [
-   "GRPC-P-75"
+   "GRPC-P-72"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -4722,6 +4720,274 @@
    },
    "valuesJson": [
     "\"AP8=,AQ==\""
+   ]
+  }
+ },
+ {
+  "id": "G-435",
+  "case": "The example of section 9.7, with a quantity of zero",
+  "rules": [
+   "GRPC-P-05",
+   "GRPC-P-70",
+   "GRPC-P-71"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\";\npackage stock.v1;\nservice Stock {\n  rpc Lookup(Query) returns (Item);\n  rpc Watch(Query) returns (stream Item);\n}\nmessage Query { string sku = 1; }\nmessage Item { string sku = 1; int64 quantity = 2; }\n"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "stock.v1.Stock/Lookup",
+      "input": {
+       "sku": "id"
+      },
+      "output": "$exists(quantity) ? $number(quantity) : 0"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{\"id\": \"A\"}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": "0a0141"
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "rpc": {
+    "path": "/stock.v1.Stock/Lookup",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "0a0141",
+      "text": "sku: \"A\""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": [
+    "0"
+   ]
+  }
+ },
+ {
+  "id": "G-436",
+  "case": "An expression that forgets that a default is absent gives no value",
+  "rules": [
+   "GRPC-P-05",
+   "GRPC-P-70",
+   "GRPC-P-71"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\";\npackage stock.v1;\nservice Stock {\n  rpc Lookup(Query) returns (Item);\n  rpc Watch(Query) returns (stream Item);\n}\nmessage Query { string sku = 1; }\nmessage Item { string sku = 1; int64 quantity = 2; }\n"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "stock.v1.Stock/Lookup",
+      "input": {
+       "sku": "id"
+      },
+      "output": "$number(quantity)"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{\"id\": \"A\"}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": "0a0141"
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "rpc": {
+    "path": "/stock.v1.Stock/Lookup",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "0a0141",
+      "text": "sku: \"A\""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": []
+  }
+ },
+ {
+  "id": "G-445",
+  "case": "A slot that is one field's JSON name and another's schema name sets the first",
+  "rules": [
+   "GRPC-P-63",
+   "GRPC-P-69"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": {
+       "file": [
+        {
+         "name": "t.proto",
+         "package": "t.v1",
+         "messageType": [
+          {
+           "name": "In",
+           "field": [
+            {
+             "name": "foo",
+             "number": 1,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "bar"
+            },
+            {
+             "name": "bar",
+             "number": 2,
+             "label": "LABEL_OPTIONAL",
+             "type": "TYPE_STRING",
+             "jsonName": "baz"
+            }
+           ]
+          },
+          {
+           "name": "Out"
+          }
+         ],
+         "service": [
+          {
+           "name": "S",
+           "method": [
+            {
+             "name": "U",
+             "inputType": ".t.v1.In",
+             "outputType": ".t.v1.Out"
+            }
+           ]
+          }
+         ],
+         "syntax": "proto3"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U",
+      "input": {
+       "bar": "x"
+      }
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{\"x\":\"a\"}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": ""
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "rpc": {
+    "path": "/t.v1.S/U",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "0a0161",
+      "text": "foo: \"a\""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": [
+    "{}"
    ]
   }
  }
