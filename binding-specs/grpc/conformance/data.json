@@ -8829,5 +8829,90 @@
     "v1alpha": false
    }
   }
+ },
+ {
+  "id": "G-430",
+  "case": "A reflection stream that ends with status NOT_FOUND has not answered",
+  "rules": [
+   "GRPC-P-17",
+   "GRPC-P-52"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "reflection": {
+   "v1": {
+    "files": {
+     "t.proto": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/any.proto\"; service S { rpc U(A) returns (A); } message A { google.protobuf.Any a = 1; }",
+     "p.proto": "syntax = \"proto3\"; package p.v1; message P { string p = 1; }"
+    },
+    "errors": {
+     "p.v1.P": {
+      "status": 5
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": "0a210a1a747970652e676f6f676c65617069732e636f6d2f702e76312e5012030a0178"
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "exchangeFailure",
+   "rpc": {
+    "path": "/t.v1.S/U",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "",
+      "text": ""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": [],
+   "reflection": {
+    "v1": true,
+    "v1alpha": false
+   }
+  }
  }
 ]

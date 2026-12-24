@@ -224,9 +224,10 @@ before the bound RPC is opened. Which of the protocol's requests it uses, and in
 own. The server need not list the service, and may leave out a file it already sent on the same stream.
 When a message needs a declaration those files lack, the server is asked for that one too: the type an
 `Any` value names, an extension a request member names, or an extension a response field number within a
-declared extension range belongs to. A server that answers such a request with the error `NOT_FOUND`,
-the code the protocol's description names, has none: the thing is not declared. Any other error, and a
-stream that breaks, settle nothing. They do not show that the thing is undeclared, nor that the server's
+declared extension range belongs to. A server that answers such a request with an
+`error_response` of code `NOT_FOUND`, which the protocol's description names, has none: the thing is not
+declared. Any other error settles nothing, and neither does a stream that breaks or ends without
+answering the request, whatever its status. They do not show that the thing is undeclared, nor that the server's
 answer is at fault. A request message whose lookup fails so cannot be sent. A response message whose
 lookup fails so ends the invocation as an exchange failure (GRPC-P-52): an RPC still open is cancelled,
 and values already given stand.
@@ -828,8 +829,11 @@ There is no member map for `output`: the expression `{'item': $$}` says what one
 - `$`: the response value;
 - `$metadata`: an object of the custom metadata in the response's headers, keyed by name. Values of one
   name are joined with `,` in the order received, as gRPC lets any intermediary do, and each is without
-  spaces at its ends, which gRPC lets anyone remove. A value of a name ending `-bin` is written in Base64
-  with padding (RFC 4648 §4). Names GRPC-P-54 keeps from context are absent.
+  spaces at its ends, which gRPC lets anyone remove. A value of a name ending `-bin` is split at commas,
+  as gRPC requires, and each part written in Base64 with padding (RFC 4648 §4). Names GRPC-P-54 keeps
+  from context are absent. So is any name with a value that is not printable ASCII or, for `-bin`, not
+  Base64: gRPC forbids an error for the first and lets a receiver throw it away, and the second is
+  treated alike. The whole name goes, since a joined value does not show which part was at fault.
 
 Trailing metadata is not there. It arrives with the final status, after a stream's values are given. The
 status is not there either, since only `OK` lets a single value be given and a stream's value does not
