@@ -29771,5 +29771,1326 @@
         }
       ]
     }
+  },
+  {
+    "id": "Q32-296",
+    "case": "With a scheme unavailable, only a login that supplies the required parameter is offered, not anonymous access",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-098",
+      "OA31-100",
+      "OA31-130"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "X-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "auth.key": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      }
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
+            [
+              "auth.key"
+            ]
+          ],
+          "credentialOrigin": "https://api.example"
+        }
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-297",
+    "case": "With a scheme unavailable and no electable alternative that supplies the required parameter, the request cannot be sent",
+    "rules": [
+      "OA32-022",
+      "OA32-033",
+      "OA31-055",
+      "OA31-098",
+      "OA31-100"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "X-Key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "auth.key": [],
+                  "auth.json#/components/securitySchemes/key": []
+                },
+                {
+                  "q": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  },
+                  "q": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "k"
+                  }
+                }
+              },
+              "$self": "https://docs.example/spec.json"
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret"
+        }
+      }
+    },
+    "resourceReads": [
+      "https://docs.example/auth.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    },
+    "resources": {
+      "https://docs.example/auth.json": {
+        "status": 404,
+        "headers": [],
+        "bodyHex": ""
+      }
+    }
+  },
+  {
+    "id": "Q32-298",
+    "case": "A held credential elects no login that leaves a required parameter without a value, and the deprecated login that supplies it is offered",
+    "rules": [
+      "OA32-023",
+      "OA31-098",
+      "OA31-100",
+      "OA31-130"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "k",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "old": []
+                },
+                {
+                  "h": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "old": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "k",
+                    "deprecated": true
+                  },
+                  "h": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "h": "y"
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
+            [
+              "old"
+            ]
+          ],
+          "credentialSchemes": [
+            "old"
+          ],
+          "credentialOrigin": "https://api.example"
+        }
+      }
+    }
+  },
+  {
+    "id": "Q32-299",
+    "case": "A whole-query form member that is the key of an alternative context did not elect takes no credential",
+    "rules": [
+      "OA32-014",
+      "OA32-020",
+      "OA31-097",
+      "OA31-098",
+      "OA31-100"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "required": true,
+                        "content": {
+                          "application/x-www-form-urlencoded": {
+                            "schema": {
+                              "type": "object",
+                              "required": [
+                                "k"
+                              ],
+                              "properties": {
+                                "k": {
+                                  "type": "string"
+                                },
+                                "q": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "q": []
+                },
+                {
+                  "h": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "q": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "k"
+                  },
+                  "h": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"filter\":{\"q\":\"x\"}}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "security": [
+        "h"
+      ],
+      "credentials": {
+        "https://api.example": {
+          "q": "x",
+          "h": "y"
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?q=x",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-Key",
+              "y"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-300",
+    "case": "A required query parameter takes no key from an alternative that context did not elect",
+    "rules": [
+      "OA32-003",
+      "OA31-055",
+      "OA31-098",
+      "OA31-100"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "k",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "q": []
+                },
+                {
+                  "h": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "q": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "k"
+                  },
+                  "h": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "security": [
+        "h"
+      ],
+      "credentials": {
+        "https://api.example": {
+          "q": "x",
+          "h": "y"
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-301",
+    "case": "An explicit value fills the required parameter beside the credential of the elected login",
+    "rules": [
+      "OA32-003",
+      "OA31-097",
+      "OA31-098",
+      "OA31-100"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "k",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "q": []
+                },
+                {
+                  "h": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "q": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "k"
+                  },
+                  "h": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"query\":{\"k\":\"mine\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "security": [
+        "h"
+      ],
+      "credentials": {
+        "https://api.example": {
+          "q": "x",
+          "h": "y"
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?k=mine",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-Key",
+              "y"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-302",
+    "case": "Two schemes required together each send their field once, one of them as a required parameter",
+    "rules": [
+      "OA32-003",
+      "OA31-097",
+      "OA31-098",
+      "OA31-100"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "k",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "q": [],
+                  "h": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "q": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "k"
+                  },
+                  "h": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "q": "x",
+          "h": "y"
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items?k=x",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-Key",
+              "y"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-303",
+    "case": "A required Authorization header parameter is ignored under an explicit anonymous election",
+    "rules": [
+      "OA32-003",
+      "OA31-032",
+      "OA31-098",
+      "OA31-100"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "basic": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "basic": {
+                    "type": "http",
+                    "scheme": "basic"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "security": [],
+      "credentials": {
+        "https://api.example": {
+          "basic": {
+            "username": "u",
+            "password": "p"
+          }
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-304",
+    "case": "Of two deprecated logins, only the one that supplies the required parameter is offered",
+    "rules": [
+      "OA32-023",
+      "OA31-098",
+      "OA31-100",
+      "OA31-130"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "k",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "old1": []
+                },
+                {
+                  "old2": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "old1": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "k",
+                    "deprecated": true
+                  },
+                  "old2": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Old",
+                    "deprecated": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
+            [
+              "old1"
+            ]
+          ],
+          "credentialSchemes": [
+            "old1"
+          ],
+          "credentialOrigin": "https://api.example"
+        }
+      }
+    }
+  },
+  {
+    "id": "Q32-305",
+    "case": "A deprecated login that leaves the required parameter without a value is not offered, and the request cannot be sent",
+    "rules": [
+      "OA32-023",
+      "OA31-098",
+      "OA31-100",
+      "OA31-055"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "k",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "k": [],
+                  "digest": []
+                },
+                {
+                  "old2": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "k": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "k"
+                  },
+                  "digest": {
+                    "type": "http",
+                    "scheme": "digest"
+                  },
+                  "old2": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Old",
+                    "deprecated": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-306",
+    "case": "A credential held for a deprecated login that supplies the required parameter leaves that login as the only choice, not anonymous access",
+    "rules": [
+      "OA32-023",
+      "OA31-098",
+      "OA31-100",
+      "OA31-130"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "k",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "security": [
+                {
+                  "old1": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "old1": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "k",
+                    "deprecated": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "old1": "x"
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
+            [
+              "old1"
+            ]
+          ],
+          "credentialOrigin": "https://api.example"
+        }
+      }
+    }
   }
 ]
