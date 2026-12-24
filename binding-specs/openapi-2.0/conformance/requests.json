@@ -22486,5 +22486,318 @@
     }
    ]
   }
+ },
+ {
+  "id": "Q20-231",
+  "case": "A text/xml body is the string itself",
+  "rules": [
+   "OA20-047",
+   "OA31-073"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "parameters": [
+           {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+             "type": "string"
+            }
+           }
+          ],
+          "consumes": [
+           "text/xml"
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"<a/>\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "text/xml"
+      ],
+      [
+       "Content-Length",
+       "4"
+      ]
+     ],
+     "bodyHex": "3c612f3e"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q20-232",
+  "case": "An application/xml body with a charset is the string itself",
+  "rules": [
+   "OA20-047",
+   "OA31-073"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "parameters": [
+           {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+             "type": "string"
+            }
+           }
+          ],
+          "consumes": [
+           "application/xml; charset=utf-8"
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":\"<a/>\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "POST",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Content-Type",
+       "application/xml; charset=utf-8"
+      ],
+      [
+       "Content-Length",
+       "4"
+      ]
+     ],
+     "bodyHex": "3c612f3e"
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q20-233",
+  "case": "An object is not written as XML, whatever the schema's xml fields say",
+  "rules": [
+   "OA20-047",
+   "OA31-073"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "post": {
+          "parameters": [
+           {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+             "type": "object",
+             "xml": {
+              "name": "item"
+             },
+             "properties": {
+              "id": {
+               "type": "string",
+               "xml": {
+                "attribute": true
+               }
+              }
+             }
+            }
+           }
+          ],
+          "consumes": [
+           "application/xml"
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "post"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"body\":{\"id\":\"1\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
  }
 ]

@@ -3495,5 +3495,390 @@
    ]
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-038",
+  "case": "An application/xml response without a charset is Base64",
+  "rules": [
+   "OA20-047",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/xml"
+          ],
+          "responses": {
+           "200": {
+            "description": "Item",
+            "schema": {
+             "type": "object",
+             "xml": {
+              "name": "item"
+             },
+             "properties": {
+              "id": {
+               "type": "string",
+               "xml": {
+                "attribute": true
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "bodyHex": "3c612f3e"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"PGEvPg==\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-039",
+  "case": "An application/xml response with a charset is the string itself",
+  "rules": [
+   "OA20-047",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "application/xml"
+          ],
+          "responses": {
+           "200": {
+            "description": "Item",
+            "schema": {
+             "type": "object",
+             "xml": {
+              "name": "item"
+             },
+             "properties": {
+              "id": {
+               "type": "string",
+               "xml": {
+                "attribute": true
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml; charset=utf-8"
+     ]
+    ],
+    "bodyHex": "3c612f3e"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"<a/>\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-040",
+  "case": "A text/xml response is the string itself, whatever the schema's xml fields say",
+  "rules": [
+   "OA20-047",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "text/xml"
+          ],
+          "responses": {
+           "200": {
+            "description": "Item",
+            "schema": {
+             "type": "object",
+             "xml": {
+              "name": "item"
+             },
+             "properties": {
+              "id": {
+               "type": "string",
+               "xml": {
+                "attribute": true
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ]
+    ],
+    "bodyHex": "3c6974656d2069643d2231222f3e"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"<item id=\\\"1\\\"/>\""
+   ]
+  },
+  "expectedRequestsSent": 1
+ },
+ {
+  "id": "S20-041",
+  "case": "A declared file in text/xml is Base64",
+  "rules": [
+   "OA20-042",
+   "OA20-047"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "produces": [
+           "text/xml"
+          ],
+          "responses": {
+           "200": {
+            "description": "File",
+            "schema": {
+             "type": "file"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ]
+    ],
+    "bodyHex": "3c612f3e"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"PGEvPg==\""
+   ]
+  },
+  "expectedRequestsSent": 1
  }
 ]

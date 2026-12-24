@@ -977,8 +977,12 @@ OA31-132's rows for webhooks and callbacks and for `http` schemes do not arise u
   parameters or cookie API keys.
 - OA31-133's item on form property schemas does not arise. A form field carries octets only
   as a `type: file` parameter.
-- Media neither JSON nor text, XML included, are Base64 strings. The XML Object (OAS
-  §6.4.19) changes nothing.
+- XML content is one string, sent and received whole, by the tables that serve every media
+  type (OA31-073, OA31-121). It is text under `text/xml` and under any XML type with a
+  `charset`, and Base64 under any other, `application/xml` without a `charset` included. No
+  JSON value is written as XML elements or read from them, so a Schema Object's `xml` field
+  and the XML Object (OAS §6.4.19) change nothing. A declared file is Base64 under every
+  type (OA20-042).
 - Text is one string whatever `type` the response's `schema` declares (OA31-121). A body
   `42` under `text/plain` is `"42"`, and `"output": "$number($)"` gives the number.
 - A request whose path another Paths key also matches goes as built (OA20-034).
