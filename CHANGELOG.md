@@ -90,7 +90,7 @@ or only a range, needs the binding's `media`, as `patch` does (OA32-021).
 OpenAPI 3.2 permits only an object under `deepObject`, so a single value or an array there
 is no longer sent (OA32-031).
 When the description of one OpenAPI 3.2 login cannot be retrieved and context names no
-`security`, the caller is asked to choose among the logins that can still be used (OA32-033).
+`security`, context is required, and it can name any login that can still be used (OA32-033).
 Under OpenAPI 3.2, an empty line in an NDJSON response is ignored (OA32-021). Before, it could
 not be read, so a server that sends one to keep the connection open ended the call.
 OA32-021 now says that it stops at a malformed text where RFC 7464 would let a parser go on.
@@ -119,14 +119,14 @@ The 3.2 text lists four cases that it leaves out without a reason the policy all
 settled before publication (OA32-026).
 A binding or its caller can give the headers of unnamed multipart parts through `partHeaders`
 (OA32-043). Before, a part header that the description requires made the body unusable.
-Where context names a login that cannot be used, and another can, the caller is asked again
-instead of refused (OA32-033).
+Where context names a login that cannot be used, and another can, context is required again
+instead of the call being refused (OA32-033).
 When an OpenAPI 3.2 response is cut off after a bad record, the bad record decides the outcome
 (OA32-034).
 When the description of one OpenAPI 3.2 login cannot be retrieved, a login listed twice with
 different scopes can still be named, as in OpenAPI 3.1 (OA32-033).
 A record that a cut leaves unended cannot fail (OA32-034). A login whose document cannot be
-retrieved asks nothing when its alternative is unusable for another reason (OA32-033).
+retrieved requires no choice when its alternative is unusable for another reason (OA32-033).
 A part header `Content-Type` that an OpenAPI 3.2 description declares is ignored, even when
 required (OA32-043). Form content in an ordinary query parameter joins the cases to settle before
 publication (OA32-026).
@@ -135,6 +135,9 @@ Under OpenAPI 3.2, each record or event of a stream is a value itself, no longer
 places the members of an object record or event.
 The 3.0 and 3.2 texts say what an XML value is: its text under a `text/*` XML type or with a
 `charset`, and Base64 under any other XML type (OA30-026, OA32-027). No request, value or outcome changes.
+Under OpenAPI 3.2, a credential held for a deprecated login does not elect it, and the call no
+longer goes on anonymously beside it. Context names the login or the anonymous alternative
+(OA32-023).
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

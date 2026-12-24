@@ -585,7 +585,7 @@ dependencies of the target.
   parameter under OA31-098. An ordinary parameter value still supplies it.
   Where neither the elected schemes nor another source in OA31-055 can supply
   it, the request cannot be sent.
-- Ask for missing credentials only for the elected alternative (OA31-130).
+- Missing credentials are required only for the elected alternative (OA31-130).
   For a first-request 401, consider only that alternative under OA31-124 and
   OA31-125. An anonymous election therefore keeps the 401 as an ordinary response.
 
@@ -593,16 +593,17 @@ Otherwise OA31-097 and OA31-100 continue to apply as modified by OA32-023. That 
 every scheme resolved. It is also so when each alternative with a missing scheme is unusable
 anyway, since the missing resource could not add a choice.
 
-**OA32-023 [pin]** An otherwise usable alternative with a `deprecated: true` scheme
-can be elected through explicit context `security`. In steps 3 and 4 of OA31-100
-it is never satisfied and does not count among the usable alternatives that need
-credentials. If every usable alternative needs explicit election for this reason,
-OA31-130 requires context and includes those choices. For a first-request 401, an alternative with a deprecated scheme can trigger
-OA31-124 or appear in the OA31-125 challenge only if it was explicitly elected for
-that request. An anonymous first request with only deprecated credential alternatives
-therefore takes the ordinary 401 path.
-This gives effect to OAS §4.27.1's recommendation and lets a caller select an API's
-deprecated scheme.
+**OA32-023 [pin]** An otherwise usable alternative with a `deprecated: true` scheme can be
+elected through explicit context `security`. In step 3 of OA31-100 it is never satisfied and
+does not count among the usable alternatives that need credentials. In step 4 a credential held
+for it counts as configured, so the kind does not go on anonymously: context then names the
+deprecated login or the anonymous alternative. If every usable alternative needs explicit
+election for this reason, OA31-130 requires context and includes those choices. For a
+first-request 401, an alternative with a deprecated scheme can trigger OA31-124 or appear in
+the OA31-125 challenge only if it was explicitly elected for that request. An anonymous first
+request with only deprecated credential alternatives therefore takes the ordinary 401 path.
+This gives effect to OAS §4.27.1's recommendation and lets a caller select an API's deprecated
+scheme.
 
 **OA32-024 [convention]** OAS §4.8.2's path-template grammar has no query or fragment
 component. This kind tolerates both in a Paths key under OA31-027 and OA31-091. The evidence

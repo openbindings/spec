@@ -3754,10 +3754,11 @@
   },
   {
     "id": "Q32-038",
-    "case": "Implicit election skips a deprecated scheme",
+    "case": "A credential held for a deprecated scheme neither elects it nor lets the call go on anonymously",
     "rules": [
       "OA32-023",
-      "OA31-100"
+      "OA31-100",
+      "OA31-130"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -3831,27 +3832,21 @@
       }
     },
     "expected": {
-      "operationRequests": [
-        {
-          "method": "GET",
-          "targetUri": "https://api.example/items",
-          "headers": [
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
             [
-              "Host",
-              "api.example"
+              "auth.key"
             ],
-            [
-              "User-Agent",
-              "Corpus/1"
-            ],
-            [
-              "Accept-Encoding",
-              "identity"
-            ]
+            []
           ],
-          "bodyHex": ""
+          "credentialOrigin": "https://api.example"
         }
-      ]
+      }
     }
   },
   {
@@ -28832,6 +28827,229 @@
         "code": "ERR_REFUSED",
         "refusal": "notValid",
         "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-287",
+    "case": "A deprecated scheme does not count, so the one current login with a credential is elected",
+    "rules": [
+      "OA32-023",
+      "OA31-100"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.key": []
+                },
+                {
+                  "now": []
+                },
+                {}
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key",
+                    "deprecated": true
+                  },
+                  "now": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Now"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret",
+          "now": "current"
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-Now",
+              "current"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-288",
+    "case": "A credential held for a query key that a whole query leaves no room for is not passed over for anonymous access",
+    "rules": [
+      "OA32-014",
+      "OA31-098",
+      "OA31-100",
+      "OA31-130"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "parameters": [
+                      {
+                        "name": "filter",
+                        "in": "querystring",
+                        "required": true,
+                        "content": {
+                          "application/json": {}
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "components": {
+                "securitySchemes": {
+                  "k": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "k"
+                  }
+                }
+              },
+              "security": [
+                {
+                  "k": []
+                },
+                {}
+              ]
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"querystring\":{\"filter\":1}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "k": "secret"
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
+            []
+          ],
+          "credentialOrigin": "https://api.example"
+        }
       }
     }
   }
