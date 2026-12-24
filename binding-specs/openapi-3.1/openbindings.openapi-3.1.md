@@ -1038,9 +1038,10 @@ target without a Request Body Object, a `filename` slot where the request media 
 **OA31-055 [pin]** An absent member contributes nothing, and neither does a parameter with
 `schema` whose value is undefined (OA31-061). An absent or undefined required parameter (every
 path parameter, and any with `required: true`) cannot be sent unless a literal pair (OA31-091),
-a credential (OA31-098) or the request's own field (OA31-104) supplies it. Nor can an absent
-`body` whose Request Body Object has `required: true`, or a `body` for a target without one.
-`allowEmptyValue` changes nothing sent: a present empty string is sent as written.
+a credential of the elected alternative (OA31-098) or the request's own field (OA31-104)
+supplies it. Nor can an absent `body` whose Request Body Object has `required: true`, or a
+`body` for a target without one. `allowEmptyValue` changes nothing sent: a present empty string
+is sent as written.
 
 These conditions side by side:
 
@@ -1073,7 +1074,8 @@ A refusal OA31-006 permits may come at any point:
    (§6.3, §9.3, §9.4).
 4. A server is elected and the target URL built (§9.5).
 5. A security alternative is elected, its credential fields checked and its credentials
-   placed (§9.6). A parameter that takes a credential as its value joins the request here.
+   placed (§9.6). A parameter that takes a credential as its value joins the request here, and
+   a required one that no value or credential supplies is refused here.
 6. The fields of §9.7 are set and the request is sent; redirects follow §9.8.
 
 ### 9.3 Parameters
@@ -1680,13 +1682,12 @@ Requirement Object is an alternative: "only one of the entries in the list needs
 satisfied", all schemes of that entry must be, and `{}` is anonymous access (OAS
 §4.8.10.1, §4.8.30).
 
-**OA31-097 [pin]** All schemes of the elected alternative apply. Only their credentials
-are sent, with any a required parameter takes under OA31-098. Alternatives with the same set of scheme names are one
-election for sending, since scopes do not change credential placement. The
-scopes one credential needs for a group are the union of those that one Security Requirement
-Object lists for the group's `oauth2` and `openIdConnect` schemes, never the roles it lists
-for other schemes. An absent or empty effective security has one alternative, the anonymous
-one.
+**OA31-097 [pin]** All schemes of the elected alternative apply. Only their credentials are
+sent. Alternatives with the same set of scheme names are one election for sending, since scopes
+do not change credential placement. The scopes one credential needs for a group are the union
+of those that one Security Requirement Object lists for the group's `oauth2` and
+`openIdConnect` schemes, never the roles it lists for other schemes. An absent or empty
+effective security has one alternative, the anonymous one.
 
 **OA31-098 [pin]** OAS §4.8.30 requires every scheme in one alternative to be
 satisfied. Schemes in that alternative that place the same credential form in the
@@ -1703,13 +1704,20 @@ security is the same field, and the description lets either supply it:
   (OA31-091), or a literal pair of that name in the Paths key, supplies the key's group.
   It is sent as the parameter, whatever alternative is elected, and a credential held for
   the group is neither compared nor sent.
-- A parameter whose value is absent or undefined takes the credential as its value when
-  it is required or the elected alternative needs the key. The request is then the one
+- A parameter whose value is absent or undefined takes the credential of the elected
+  alternative as its value, when that alternative needs the key. The request is then the one
   the same value in the native request would make: its place, serialization and checks
   are the parameter's, not OA31-101's.
-- A required parameter takes the credential of the elected alternative or, when that
-  holds none for the field, of the effective security's other schemes with that field,
-  whose values cannot differ either.
+- It takes no other credential, also when it is required and context holds one for the same
+  field under a scheme that only another alternative names.
+
+An alternative *covers the parameters* when it needs the key of every such parameter that is
+required, is absent or undefined in the native request, and is not supplied by the Paths key.
+When there is no such parameter, every alternative covers them, the anonymous one included.
+Under an elected alternative that does not cover them, at least one such parameter stays
+without a value, and the request cannot be sent (OA31-055). That a parameter is required shows
+that a value is needed, and not which login is meant. The losing reading fills the parameter
+with any credential held for its field, and so sends a login that was not elected.
 
 Two values supply nothing for the group: one given to another parameter, even if it emits
 the key's name, and an exploded `form` object given to this parameter that has no defined
@@ -1733,27 +1741,33 @@ An alternative is unusable when:
   supplies no parameter (OA31-091).
 
 **OA31-100 [configuration point]** The alternative is elected at the destination origin in this
-order:
+order. Steps 2 to 4 elect only an alternative that covers the parameters (OA31-098):
 
 1. Context `security` elects the usable alternative whose scheme set it names, `[]` the
-   anonymous one; naming none, it elects nothing and step 5 applies.
+   anonymous one, also when that alternative does not cover the parameters;
+   naming none, it elects nothing and step 5 applies.
 2. Otherwise, of the usable alternatives that need credentials and no `mutualTLS`, the
-   first whose every group a parameter supplies, or must because it is required and has
-   no value (OA31-098). Electing it adds nothing to the request.
+   first whose every group a parameter supplies (OA31-098). Electing it adds nothing to the
+   request.
 3. Otherwise, an alternative that needs credentials and no `mutualTLS` is satisfied when
    each of its groups is supplied by a parameter or has a credential under the destination
    origin (§11.2). A satisfied alternative is elected when it is the only usable one that
    needs credentials, a client certificate counted as one.
 4. Otherwise, the anonymous alternative, if it exists and nothing is configured for any
    alternative that needs credentials.
-5. Otherwise context is required when some usable alternative exists (§11.4), and the
-   invocation is refused when none does.
+5. Otherwise context is required when some usable alternative covers the parameters (§11.4),
+   and the invocation is refused when none does.
+
+Passing over an alternative that does not cover the parameters elects no other: step 3 still
+counts every usable one. So a required API key parameter without a value never leads to an
+anonymous request, and context is required where a login can supply the value. When usable
+alternatives exist and none covers the parameters, no credential and no other election supplies
+what is missing, only the input can, and the request cannot be sent.
 
 For step 4, something is configured for an alternative, usable or not, when at least one of
 these holds:
 
-- a parameter supplies one of its groups, or must because it is required and has no value
-  (OA31-098);
+- a parameter supplies one of its groups (OA31-098);
 - context holds a value under the destination origin for one of the schemes it names (§11.2);
 - it names `mutualTLS`, and the host holds a client certificate for the destination origin.
 
@@ -1780,8 +1794,9 @@ its alternatives (OA31-023).
 OAS requires that one alternative be satisfied and does not say which (OAS §4.8.10.1).
 Alternatives that need different credentials can act as different identities or with
 different authority, so holding the credential of one of several does not show the intent to use
-it. Context `security` names the alternative and so leaves no doubt. It can be given in advance,
-and an invocation that has it needs nothing more for the election. The losing reading elects the
+it, and neither does a required parameter that it could fill. Context `security` names the
+alternative and so leaves no doubt. It can be given in advance, and an invocation that has it
+needs nothing more for the election. The losing reading elects the
 only alternative whose credentials are held.
 
 **OA31-101 [pin]** A credential takes its scheme's form and placement:
@@ -2103,8 +2118,8 @@ endpoint's 401 and a domain-level 403 are answers, except that a 401 requires co
 never reaches `failure`, when both of these hold:
 
 - the target's effective security has an alternative, usable at the destination origin,
-  that needs no `mutualTLS` and has a credential group that neither the native request
-  nor the Paths key supplies (OA31-098); and
+  that covers the parameters, needs no `mutualTLS` and has a credential group that neither
+  the native request nor the Paths key supplies (OA31-098); and
 - the 401 answers the invocation's first request, with no redirect followed, and either
   its method is safe (RFC 9110 §9.2.1: `GET`, `HEAD`, `OPTIONS`, `TRACE`), so whatever was
   resent requested no effect, or the implementation can establish that no earlier
@@ -2311,13 +2326,14 @@ invocation proceed, also when it was given in advance:
 | Several servers are effective and context names none, or its `server.url` elects none (OA31-089) | A `server.url` that elects one, or `server.baseUrl` |
 | The effective server URL is relative, and has no base or resolves against its base to a URL whose scheme is not `http` or `https` | `server.baseUrl` |
 | The live-document rule (OA31-094) applies | `server.baseUrl`, or a `server.url` naming the destination as OA31-094 requires |
-| OA31-100 elects no alternative and some usable alternative exists | An election: `security` naming one usable alternative, or the credentials by which OA31-100 step 3 elects one. Unless that is the anonymous one, also a credential under any name of each of its credential groups under the destination origin |
-| The elected alternative, or a required parameter that is also an API key, lacks a credential | A credential under any name of each missing group under the destination origin |
+| OA31-100 elects no alternative and some usable alternative covers the parameters (OA31-098) | An election: `security` naming one such alternative, or the credentials by which OA31-100 step 3 elects one. Unless that is the anonymous one, also a credential under any name of each of its credential groups under the destination origin |
+| The elected alternative covers the parameters and lacks a credential | A credential under any name of each missing group under the destination origin |
 | A 401 under §10.4 | `security` naming one alternative that meets OA31-124's first condition, and one credential per group under the destination origin |
 
 In every case a group that the native request or the Paths key supplies needs no
-credential, and a required parameter that is also an API key and has no value needs one
-(OA31-098).
+credential (OA31-098). Where the elected alternative does not cover the parameters, the request
+cannot be sent, also when a credential is missing too, since no credential would supply the
+parameter.
 
 **OA31-131 [convention]** A context that proceeds keeps the choices already made, such as
 `server`, except as §10.4 supersedes the security election.
@@ -2469,8 +2485,10 @@ can gather a write operation's body with `"*"`.
 
 Pull leaves a required `Accept-Encoding` or `Content-Length` out of the input and says the
 request supplies it. For a parameter that is also an API key (OA31-098), pull offers an input
-member that is not required and says that a held credential supplies it when the caller does
-not. Diagnostics treat its value as a credential whichever supplied it.
+member that is not required and says that the credential of the elected alternative supplies it
+when the caller does not. Where a required one can be left without a value by the election of
+another alternative, pull says that the caller then supplies it. Diagnostics treat its value as
+a credential whichever supplied it.
 
 Pull says when it reads a parameter's media range as `text/plain`, that a header parameter
 named `Cookie` goes first in the `Cookie` field, and which `Content-Encoding` values can be
@@ -2531,12 +2549,14 @@ For a multipart field sent as encoded text, pull names the part and its
 `Content-Transfer-Encoding` header.
 
 **Binding invocation.** In the binding invoker's realization, a refusal is `ERR_REFUSED`,
-asserting no observable effect of the operation, and context required is
-`CONTEXT_REQUIRED` with the context document's challenge, `{message, schema}`, whose schema
-describes what §11.4 says will proceed; its titles, branches and wording are the
-implementation's. The kind identifiers are the error's code, with no data, and host
-diagnostics and refusal classes (below) reach no error frame. A refusal may carry
-an implementation's diagnostic, which holds no credential and no retrieved content. An exchange
+asserting no observable effect of the operation, and context required is `CONTEXT_REQUIRED`
+with the context document's challenge, `{message, schema}`, whose schema describes what §11.4
+says will proceed; its titles, branches and wording are the implementation's. When context is
+required and a usable alternative is not offered because it does not cover the parameters
+(OA31-098), the message can name each such parameter and say that a value in the input makes
+the other alternatives available. The kind identifiers are the error's code, with no data, and
+host diagnostics and refusal classes (below) reach no error frame. A refusal may carry an
+implementation's diagnostic, which holds no credential and no retrieved content. An exchange
 failure is `ERR_EXECUTION_FAILED`, claiming nothing about effects, and cancellation is
 `ERR_CANCELLED`. Whether an output value is checked against the operation's `output` schema is
 outside this kind.
@@ -2552,6 +2572,7 @@ and no outcome depends on it. The project's tools aim to say what to change:
 | OA31-044, a member map | That the input is not an object |
 | OA31-059, a value an optional entry would carry | The `arrayFormat` line to add |
 | OA31-098, conflicting credentials | The schemes' names, never the values |
+| OA31-098, a required parameter that no elected alternative supplies | The parameter, the alternative elected if there is one, and that the input must supply the value |
 
 **Response diagnostics.** After a final response that gives no value, an implementation can
 give its host the final status, the `Retry-After` field value and the content, up to a bound
@@ -2569,7 +2590,7 @@ names first. Reporting one is optional.
 | Not valid | `notValid` | Source or binding data that is not valid, embedded source data failing a load gate included (OA31-012) |
 | Unusable | `unusable` | A source, the binding, the target or a declaration it depends on that is unusable, a retrieved source that is not obtained or fails a load gate included, or the lack of any usable security alternative (OA31-100) |
 | Excluded | `excluded` | A request needing what a row of OA31-132 names, whatever the rule applying the row calls it |
-| Cannot be sent | `cannotBeSent` | A condition of this invocation's request: a second input value (OA31-037), the native request, a supplied value, the context, or a string `input` whose evaluation fails as this document states |
+| Cannot be sent | `cannotBeSent` | A condition of this invocation's request: a second input value (OA31-037), the native request, a supplied value, the context, an elected alternative that does not cover the parameters or, when none is elected and some are usable, no usable one that does (OA31-098, OA31-100), or a string `input` whose evaluation fails as this document states |
 | Not supported | `notSupported` | A refusal OA31-006 permits where no rule requires one: an unsupported dialect needed for form inspection (OA31-079), the host's policy and bounds (OA31-112), or an evaluation the implementation fails under OA31-052 |
 
 **Source check.** In the kind descriptor's realization, `checkSource` returns a valid

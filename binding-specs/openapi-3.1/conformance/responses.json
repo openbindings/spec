@@ -15706,5 +15706,147 @@
     "\"<a/>\""
    ]
   }
+ },
+ {
+  "id": "S168",
+  "case": "A 401 offers no alternative that would leave a required parameter without a value",
+  "rules": [
+   "OA31-098",
+   "OA31-124",
+   "OA31-125",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "a": []
+           },
+           {
+            "b": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "k",
+            "in": "query",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "a": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         },
+         "b": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-B"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "security": [
+    "a"
+   ],
+   "credentials": {
+    "https://api.example": {
+     "a": "rejected-fixture",
+     "b": "b"
+    }
+   }
+  },
+  "responses": [
+   {
+    "status": 401,
+    "headers": [
+     [
+      "WWW-Authenticate",
+      "Basic realm=\"Untrusted fixture text\""
+     ],
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyHex": "7b"
+   }
+  ],
+  "expected": {
+   "outcome": "contextRequired",
+   "code": "CONTEXT_REQUIRED",
+   "valuesJson": [],
+   "requires": {
+    "credentialOrigin": "https://api.example",
+    "securityChoices": [
+     [
+      "a"
+     ]
+    ],
+    "credentialSchemes": [
+     "a"
+    ],
+    "responseDerivedData": false,
+    "credentialDerivedData": false
+   }
+  },
+  "expectedRequestsSent": 1
  }
 ]
