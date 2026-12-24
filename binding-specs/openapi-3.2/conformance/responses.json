@@ -1424,7 +1424,7 @@
   },
   {
     "id": "S32-015",
-    "case": "Opaque XML retains its octets without node type interpretation",
+    "case": "XML under application/xml without a charset is its octets in Base64",
     "rules": [
       "OA32-026",
       "OA32-027",
@@ -6815,6 +6815,160 @@
       "code": "openbindings.openapi.response",
       "valuesJson": [
         "{\"a\":1}"
+      ]
+    }
+  },
+  {
+    "id": "S32-079",
+    "case": "XML under application/xml with a charset is its text",
+    "rules": [
+      "OA32-027",
+      "OA31-118",
+      "OA31-121"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/xml; charset=utf-8"
+          ]
+        ],
+        "bodyHex": "3c612f3e"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "\"<a/>\""
+      ]
+    }
+  },
+  {
+    "id": "S32-080",
+    "case": "XML under text/xml without a charset is its text",
+    "rules": [
+      "OA32-027",
+      "OA31-118",
+      "OA31-121"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/xml"
+          ]
+        ],
+        "bodyHex": "3c612f3e"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "\"<a/>\""
       ]
     }
   }

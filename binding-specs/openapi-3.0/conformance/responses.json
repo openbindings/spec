@@ -1170,5 +1170,257 @@
    "valuesJson": []
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S30-010",
+  "case": "XML under application/xml without a charset is its octets in Base64",
+  "rules": [
+   "OA30-026",
+   "OA31-118",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "A document"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expectedRequestsSent": 1,
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "bodyHex": "3c612f3e"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"PGEvPg==\""
+   ]
+  }
+ },
+ {
+  "id": "S30-011",
+  "case": "XML under application/xml with a charset is its text",
+  "rules": [
+   "OA30-026",
+   "OA31-118",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "A document"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expectedRequestsSent": 1,
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml; charset=utf-8"
+     ]
+    ],
+    "bodyHex": "3c612f3e"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"<a/>\""
+   ]
+  }
+ },
+ {
+  "id": "S30-012",
+  "case": "XML under text/xml without a charset is its text",
+  "rules": [
+   "OA30-026",
+   "OA31-118",
+   "OA31-121"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.0@1",
+     "data": {
+      "document": {
+       "openapi": "3.0.3",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "A document"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expectedRequestsSent": 1,
+  "responses": [
+   {
+    "status": 200,
+    "headers": [
+     [
+      "Content-Type",
+      "text/xml"
+     ]
+    ],
+    "bodyHex": "3c612f3e"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "\"<a/>\""
+   ]
+  }
  }
 ]

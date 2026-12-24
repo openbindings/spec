@@ -133,6 +133,8 @@ publication (OA32-026).
 Under OpenAPI 3.2, each record or event of a stream is a value itself, no longer an array of one
 (OA32-034, OA32-039). A record that is an array stays that array, and `"*"` in an `output` map
 places the members of an object record or event.
+The 3.0 and 3.2 texts say what an XML value is: its text under `text/xml` or with a `charset`, and
+Base64 under any other XML type (OA30-026, OA32-027). No request, value or outcome changes.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

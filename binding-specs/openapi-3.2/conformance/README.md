@@ -23,7 +23,7 @@ text governs each vector.
 | File | Contents |
 | --- | --- |
 | [requests.json](requests.json) | 280 complete invocations with exact request expectations or no-send outcomes |
-| [responses.json](responses.json) | 78 complete invocations with scripted responses and expected outputs and outcomes |
+| [responses.json](responses.json) | 80 complete invocations with scripted responses and expected outputs and outcomes |
 | [format.json](format.json) | Counts, the incorporated vector format and its sequence extension |
 
 Run the vectors as the incorporated format describes. Q32-001, Q32-002 and S32-001
@@ -177,7 +177,7 @@ The other vectors keep their expectations.
 | OA32-024 | convention | Q32-042, Q32-043, Q32-092, Q32-137 |
 | OA32-025 | convention | Q32-044, Q32-045, Q32-091 |
 | OA32-026 | exclusion | Q32-041, Q32-049, Q32-062, Q32-075, Q32-076, Q32-077, Q32-106, Q32-110, Q32-116, Q32-117, Q32-120, Q32-122, Q32-123, Q32-124, Q32-125, Q32-205, Q32-221, Q32-243, Q32-246, Q32-250, Q32-253, Q32-280, S32-008, S32-009, S32-010, S32-011, S32-013, S32-015, S32-016, S32-018 |
-| OA32-027 | limit | Q32-025, Q32-029, Q32-092, Q32-110, S32-015 |
+| OA32-027 | limit | Q32-025, Q32-029, Q32-092, Q32-110, S32-015, S32-079, S32-080 |
 | OA32-028 | pin | Q32-046, Q32-087, Q32-116, S32-022 |
 | OA32-029 | incorporated | Q32-047, Q32-122, Q32-230 |
 | OA32-030 | pin | Q32-029, Q32-034, Q32-053, Q32-059, Q32-060, Q32-061, Q32-068, Q32-072, Q32-100, Q32-107, Q32-108, Q32-134, Q32-135, Q32-138, Q32-139, Q32-140, Q32-141, Q32-150, Q32-193, Q32-224, Q32-232, Q32-237, Q32-239, Q32-240, Q32-241, Q32-242, Q32-243, Q32-244, Q32-245, Q32-246, Q32-247, Q32-248, Q32-249, Q32-250, Q32-251, Q32-256, Q32-257, Q32-258, Q32-259, Q32-270 |
@@ -271,9 +271,9 @@ The other vectors keep their expectations.
 | OA31-114 | Q32-013, Q32-097 |
 | OA31-116 | Q32-002, Q32-129 |
 | OA31-117 | S32-001, S32-002, S32-003, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-011, S32-012, S32-025, S32-026, S32-027, S32-028, S32-031, S32-032, S32-033, S32-034, S32-038, S32-039, S32-057, S32-058, S32-061, S32-062, S32-065, S32-066, S32-067, S32-068, S32-069, S32-070, S32-071, S32-072, S32-073, S32-074, S32-075, S32-076 |
-| OA31-118 | S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024, S32-064 |
+| OA31-118 | S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024, S32-064, S32-079, S32-080 |
 | OA31-119 | S32-010, S32-028, S32-032, S32-055, S32-056 |
-| OA31-121 | S32-001, S32-002, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-013, S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024, S32-026, S32-028, S32-047 |
+| OA31-121 | S32-001, S32-002, S32-004, S32-005, S32-006, S32-007, S32-008, S32-009, S32-013, S32-015, S32-016, S32-018, S32-019, S32-022, S32-023, S32-024, S32-026, S32-028, S32-047, S32-079, S32-080 |
 | OA31-122 | S32-059, S32-060 |
 | OA31-123 | S32-012, S32-014, S32-031, S32-035, S32-036, S32-037, S32-038, S32-050, S32-051 |
 | OA31-124 | S32-020, S32-021, S32-029, S32-030 |

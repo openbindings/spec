@@ -670,14 +670,21 @@ Response `summary` is read by this kind. Fixed fields and entries in normative m
 patterns are still checked when used (OA31-023). OAS §5 describes extension fields.
 Source and binding data follow OA31-010 and OA31-024.
 
-XML is carried whole. The kind does not apply the XML Object (OAS §4.26), `nodeType`
-included. A value is the finished XML, as text under `text/xml` or a type with a `charset`,
-and otherwise as Base64 (OA31-073, OA31-121). No call is refused for it, and the declared
-structure is what is lost. An operation with ordinary data needs a binding or a
-caller that writes and reads the XML, and JSONata does not parse it. A response in a form
-type is carried whole in the same way, without its fields. A Discriminator, `defaultMapping`
-included, selects no schema, since the kind validates no value (OA31-056) and OA32-020 reads
-every alternative.
+XML is carried whole, as one string that holds the finished document. The kind does not apply
+the XML Object (OAS §4.26), `nodeType` included. The media type alone decides what the string
+holds, for sending and for receiving (OA31-073, OA31-121):
+
+- under `text/xml`, or an XML type with a `charset` parameter, the XML text;
+- under any other XML type, plain `application/xml` included, the document's octets in Base64.
+
+So `<a/>` received as `application/xml` gives `PGEvPg==`, and received as `application/xml;
+charset=utf-8` gives `<a/>`. No call is refused for it, and the declared structure is what is
+lost. An operation with ordinary data needs a binding or a caller that writes and reads the
+XML, and JSONata does not parse it.
+
+A response in a form type is carried whole in the same way, without its fields. A
+Discriminator, `defaultMapping` included, selects no schema, since the kind validates no value
+(OA31-056) and OA32-020 reads every alternative.
 
 **OA32-028 [pin]** In OA31-023 and OA31-105, a Response Object without
 `description` is usable if its declaration otherwise allows it (OAS §4.17.1).
