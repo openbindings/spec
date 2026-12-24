@@ -839,7 +839,8 @@ over another protocol without its callers changing.
 ### 8.1 The adaptation members
 
 `input`, `output` and `failure` adapt values between the operation and the native request
-(§9.1) and response view (§10.3).
+(§9.1) and response view (§10.3). A binding describes how an operation's value corresponds to a
+protocol interaction. That correspondence need not preserve every part of the value.
 
 ### 8.2 `input`
 
@@ -873,14 +874,21 @@ defaults, nesting or computation), so it is no second transform language beside 
 
 **OA31-044 [convention]** A member map takes the input members its string slots name.
 One member can supply several slots. A `"*"` rest slot also takes every remaining
-member. A supplied member the map cannot place, or a supplied non-object input, cannot
-be sent. With no input value, only constant slots supply values.
+member. Without one, a member that no slot names is no part of the native request, whatever its
+value. It makes neither the binding unusable nor the call one that cannot be sent, and it is
+never forwarded, even when it has the name of a declared parameter. A map takes members, so a supplied
+input that is not an object cannot be sent. That is no rule about using all of them. With no
+input value, only constant slots supply values.
 
-These checks read the binding data and the supplied value, never the operation's input
-schema. A declared member without a place refuses only the calls that supply it. The losing
-reading refuses every call through the binding, which is wider than the defect: a call
-without the member loses nothing. Whether a map places every declared member is for tools to
-report (§14).
+A member map is a restricted transformation. As in a string `input`, the binding's author
+decides which parts of the input take part. The kind reads the binding data and the supplied
+value here, never the operation's input schema, so it does not judge whether that schema admits
+an extra member. Checking the input against the schema is a separate matter (OpenBindings §5.5).
+The author still answers for realizing the whole declared operation (OpenBindings §5.3). Leaving
+out a member that matters can be a wrong realization, but using every member does not prove a
+right one. The losing reading refuses a call that supplies a member without a slot. It would
+separate a map from the expression that says the same, and refuse a larger value that the
+operation accepts.
 
 ### 8.4 `output` and `failure`
 
@@ -1024,7 +1032,7 @@ These conditions side by side:
 | --- | --- | --- |
 | An unknown parameter | A slot naming a parameter the target does not declare in that location | A member naming no effective parameter in its location |
 | A query parameter fixed by the Paths key | A slot for that parameter | A supplied member for that parameter |
-| An input a member map cannot place | Not checked: the operation's input schema is not read (OA31-044) | A supplied unplaced member or a non-object input |
+| An input that is not an object, under a member map | Not checked: the input arrives with the call | The whole input (OA31-044) |
 | Content for a target without a Request Body Object | A `body` slot | A `body` member |
 | A file name without a file part | A `filename` slot where the request media type is not `multipart/form-data` | A `filename` member OA31-136 does not admit |
 | Two equal header names | Two `header` slots | Two `header` members |
@@ -2394,13 +2402,10 @@ bindings: here, the targets of §6.2. An operation with callbacks is offered, it
 disclosed as not represented. For a target offered without an optional parameter under
 OA31-023, pull leaves that parameter out of the input. Its notice gives the parameter's
 name and location and cites OA31-023.
-A binding claims to take every value the operation's `input` admits (OpenBindings §5.3), so
-a member map should place every member the operation declares: the names in `properties` and
-`required` at the top level of its input schema, following local references and every `allOf`,
-`anyOf` and `oneOf` branch. In the project's command-line realization, `validate` reports a
-declared member without a place. Pull never writes such a binding, its `--check` fails even
-for a kept one, and `--keep` refuses it. A call that supplies the member is refused before
-sending (OA31-044), and a call without it is sent.
+A member map that pull writes takes every member the operation it writes declares. An author can
+keep a map that takes fewer (OA31-044). A tool may point out a declared member that no slot
+takes, since the omission can matter. That is an observation about the binding. It is no failed
+call and no condition of conformance.
 The rest of pull's projection is the implementation's. A puller writing natural inputs
 can gather a write operation's body with `"*"`.
 
@@ -2485,7 +2490,7 @@ and no outcome depends on it. The project's tools aim to say what to change:
 | OA31-012, a plain, untagged `<<` key | The key's line and path, and the advice to expand the merge |
 | OA31-033, content whose patch format is open | The declared keys, and that `media` must select one |
 | OA31-033, a `patch` binding's `media` that selects no key | `media` and the declared keys |
-| OA31-044, a member map | The unplaced member, or that the whole input is not an object |
+| OA31-044, a member map | That the input is not an object |
 | OA31-059, a value an optional entry would carry | The `arrayFormat` line to add |
 | OA31-098, conflicting credentials | The schemes' names, never the values |
 
