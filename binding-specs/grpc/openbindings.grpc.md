@@ -684,12 +684,15 @@ over another protocol without its callers changing.
 server's status, meaning what the effective target answered, a proxy there included. It counts only in
 the header block that ends the stream, which is the trailers or a response of trailers only: gRPC's
 own grammar has it nowhere else, so one in response headers that do not end the stream is ignored.
-gRPC's libraries also make up statuses of their own, with the same codes, and an implementation tells
-them apart. The response is complete once the implementation has received the end of the server's side
-of the RPC's stream (RFC 9113 §8.1). A complete response decides the outcome, whatever follows on the
-stream or the connection, unless reading it needs a lookup that fails. Its messages count before its
-status, in order: a stream message that cannot be read (GRPC-P-46), or whose `output` fails
-(GRPC-P-70), ends the invocation as those rules say, also when the status has arrived behind it.
+Where the `content-type` of the response does not begin with `application/grpc`, gRPC's documents
+leave open whether its `grpc-status` counts. An implementation goes by it, or ends the invocation as
+an exchange failure. gRPC's libraries also make up statuses of their own, with the same codes, and an
+implementation tells them apart. The response is complete once the implementation has received the end
+of the server's side of the RPC's stream (RFC 9113 §8.1). A complete response decides the outcome,
+whatever follows on the stream or the connection, unless reading it needs a lookup that fails. Its
+messages count before its status, in order: a stream message that cannot be read (GRPC-P-46), or
+whose `output` fails (GRPC-P-70), ends the invocation as those rules say, also when the status has
+arrived behind it.
 These are exchange failures:
 
 - a complete response without a `grpc-status`, whatever its HTTP status, or with one that is no number;
