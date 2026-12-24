@@ -478,8 +478,9 @@ GRPC-P-41 and GRPC-P-47, which are about the RPC.
 gives for the method's request type, under the guide's default parser options. A field is named by its
 JSON name or its name in the schema. Every type takes the forms the guide's table accepts, so a
 `Duration` request is a string and an `int64` can be a number or a string. A member naming no field is
-refused, never dropped, and GRPC-P-63 says which field a shared name means. A value that gives no
-message cannot be sent.
+refused, never dropped, and GRPC-P-63 says which field a shared name means. A leap second gives no
+`Timestamp`, since in `timestamp.proto` "All minutes are 60 seconds long". It is not sent as the second
+after it, as protobuf's C++ library does. A value that gives no message cannot be sent.
 
 **GRPC-P-31 [convention]** ProtoJSON's rules apply to the request value, an OpenBindings value, not
 to a text that once spelled it. Values equal under OpenBindings §5 give the same message: `100`, `100.0`

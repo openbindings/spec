@@ -6661,5 +6661,80 @@
     "{\"n\":\"1\"}"
    ]
   }
+ },
+ {
+  "id": "G-515",
+  "case": "HTTP 503 in headers that do not end the stream, then a grpc-status in the trailers",
+  "rules": [
+   "GRPC-P-52"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; service S { rpc U(In) returns (Out); rpc W(In) returns (stream Out); rpc C(stream In) returns (Out); rpc B(stream In) returns (stream Out); } message In { string s = 1; int64 n = 2; } message Out { string s = 1; int64 n = 2; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "http": 503,
+     "metadata": [
+      [
+       "x-a",
+       "b"
+      ]
+     ]
+    }
+   },
+   {
+    "server": {
+     "status": 7
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "unsuccessful",
+   "code": "openbindings.grpc.status",
+   "rpc": {
+    "path": "/t.v1.S/U",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "",
+      "text": ""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": []
+  }
  }
 ]

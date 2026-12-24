@@ -5,7 +5,7 @@ This folder is informative. It holds language-neutral rows for the candidate
 governs, and the difference is a defect in one of them.
 
 <!-- generated: files -->
-502 rows cover 77 of the document's 81 rules: 161 in [`data.json`](data.json), 93 in [`input.json`](input.json), 48 in [`output.json`](output.json), 95 in [`exchange.json`](exchange.json), 74 in [`adaptation.json`](adaptation.json), 31 in [`context.json`](context.json).
+515 rows cover 77 of the document's 81 rules: 163 in [`data.json`](data.json), 102 in [`input.json`](input.json), 49 in [`output.json`](output.json), 96 in [`exchange.json`](exchange.json), 74 in [`adaptation.json`](adaptation.json), 31 in [`context.json`](context.json).
 <!-- end -->
 
 [`format.json`](format.json) says how to run and compare them. The document's examples are G-001 and
@@ -29,13 +29,13 @@ is no evidence that one conforms.
 | GRPC-D-07 | §1 | convention | G-047, G-048, G-066 |
 | GRPC-P-09 | §2.1 | incorporated | None |
 | GRPC-P-10 | §2.1 | convention | None |
-| GRPC-P-11 | §2.1 | convention | G-101, G-219, G-220 |
+| GRPC-P-11 | §2.1 | convention | G-101, G-513, G-514, G-219, G-220 |
 | GRPC-P-12 | §2.1 | convention | G-060, G-126 |
 | GRPC-P-13 | §2.2 | convention | None |
 | GRPC-P-14 | §2.2 | convention | None |
 | GRPC-D-04 | §3 | convention | G-001, G-003 to G-009 |
 | GRPC-D-01 | §3 | convention | G-001, G-011 to G-014, G-053, G-070 |
-| GRPC-P-15 | §3 | convention | G-003, G-051, G-052, G-054, G-057, G-059 to G-061, G-065, G-075, G-381, G-382, G-437 to G-439, G-441 to G-444, G-473 to G-488, G-495, G-496, G-498 |
+| GRPC-P-15 | §3 | convention | G-003, G-051, G-052, G-054, G-057, G-059 to G-061, G-065, G-075, G-381, G-382, G-437 to G-439, G-441 to G-444, G-473 to G-488, G-495, G-496, G-498, G-513, G-514 |
 | GRPC-P-16 | §3 | incorporated | G-047, G-048, G-066 to G-068, G-160, G-166, G-169, G-170, G-399, G-400, G-188, G-209, G-210, G-212 |
 | GRPC-P-01 | §3 | pin | G-070 to G-075, G-462 |
 | GRPC-P-17 | §3 | pin | G-070, G-076 to G-078, G-083 to G-085, G-387 to G-391, G-430, G-441 to G-444, G-477, G-489, G-490, G-494, G-500 |
@@ -61,7 +61,7 @@ is no evidence that one conforms.
 | GRPC-P-28 | §8 | incorporated | G-233, G-234 |
 | GRPC-P-29 | §8 | incorporated | G-222, G-235, G-236, G-368, G-369 |
 | GRPC-P-30 | §8 | incorporated | G-247, G-248, G-378 |
-| GRPC-P-03 | §9.1 | incorporated | G-001, G-058, G-109 to G-114, G-117, G-124, G-127, G-130, G-137 to G-140, G-149, G-177 to G-179, G-393, G-395, G-277, G-282, G-290 |
+| GRPC-P-03 | §9.1 | incorporated | G-001, G-058, G-109 to G-114, G-117, G-124, G-127, G-130, G-137 to G-140, G-149, G-177 to G-179, G-393, G-395, G-503 to G-508, G-510, G-511, G-277, G-282, G-290 |
 | GRPC-P-31 | §9.1 | convention | G-121 to G-123, G-395, G-396 |
 | GRPC-P-32 | §9.1 | pin | G-121 to G-123, G-125 to G-129, G-131 to G-136, G-273 |
 | GRPC-P-33 | §9.1 | pin | G-109, G-110, G-118, G-119, G-147, G-148, G-150, G-165, G-223, G-300, G-315 |
@@ -71,11 +71,11 @@ is no evidence that one conforms.
 | GRPC-P-36 | §9.1 | pin | G-153 to G-159 |
 | GRPC-P-37 | §9.1 | pin | G-160 to G-167, G-173, G-195, G-205, G-452, G-289 |
 | GRPC-P-38 | §9.1 | pin | G-085, G-160, G-168, G-169, G-194, G-287 |
-| GRPC-P-39 | §9.1 | pin | G-083, G-084, G-387, G-171 to G-175, G-397, G-398, G-204, G-206, G-408, G-409 |
-| GRPC-P-64 | §9.1 | pin | G-402, G-403, G-456, G-463 to G-465, G-470, G-472, G-404 to G-407, G-457, G-466, G-471 |
+| GRPC-P-39 | §9.1 | pin | G-083, G-084, G-387, G-171 to G-175, G-397, G-398, G-506 to G-511, G-204, G-206, G-408, G-409, G-512 |
+| GRPC-P-64 | §9.1 | pin | G-402, G-403, G-456, G-463 to G-465, G-470, G-472, G-509, G-404 to G-407, G-457, G-466, G-471 |
 | GRPC-P-40 | §9.1 | pin | G-176 |
 | GRPC-P-41 | §9.1 | convention | G-225 to G-227, G-307, G-317 to G-319 |
-| GRPC-P-05 | §9.2 | incorporated | G-001, G-069, G-386, G-501, G-180 to G-183, G-192, G-194, G-203, G-204, G-211, G-212, G-435, G-436 |
+| GRPC-P-05 | §9.2 | incorporated | G-001, G-069, G-386, G-501, G-180 to G-183, G-192, G-194, G-203, G-204, G-211, G-212, G-512, G-435, G-436 |
 | GRPC-P-43 | §9.2 | pin | G-391, G-184, G-185, G-187, G-451 to G-453 |
 | GRPC-P-44 | §9.2 | pin | G-186 to G-190, G-196 |
 | GRPC-P-45 | §9.2 | limit | G-191, G-193 |
@@ -85,7 +85,7 @@ is no evidence that one conforms.
 | GRPC-P-49 | §9.3 | configuration point | G-088 to G-090, G-092, G-094 to G-098, G-339 to G-341 |
 | GRPC-P-06 | §9.4 | incorporated | G-001, G-229, G-231, G-232, G-237, G-367, G-410, G-432, G-458, G-327 |
 | GRPC-P-51 | §9.4 | convention | G-003, G-087, G-093, G-101, G-392, G-213, G-229, G-239, G-247, G-320, G-325 |
-| GRPC-P-52 | §9.4 | pin | G-073, G-101, G-388, G-389, G-430, G-462, G-227, G-237, G-238, G-240 to G-246, G-265, G-266, G-362 to G-373, G-377, G-431, G-433, G-434, G-458 to G-461, G-468, G-469 |
+| GRPC-P-52 | §9.4 | pin | G-073, G-101, G-388, G-389, G-430, G-462, G-227, G-237, G-238, G-240 to G-246, G-265, G-266, G-362 to G-373, G-377, G-431, G-433, G-434, G-458 to G-461, G-468, G-515, G-469 |
 | GRPC-P-53 | §9.4 | convention | G-073, G-081, G-082, G-084, G-107, G-108, G-311 |
 | GRPC-P-07 | §9.5 | convention | G-251, G-261 |
 | GRPC-P-65 | §9.5 | convention | G-342 to G-352, G-361, G-449, G-450 |
