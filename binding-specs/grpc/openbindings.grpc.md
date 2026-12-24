@@ -964,6 +964,8 @@ force.
 - **Hosts recognize only marked secrets** (GRPC-P-66). Whoever stores, shows or logs context knows that
   `credentials` holds secrets, and knows nothing about `metadata`. Suppliers put credentials in the first.
   `metadata` also follows a replaced target, and `credentials` does not.
+- **Reflection is a request of its own.** A source with only a `location` makes the invoker ask that server for
+  its schema before the call.
 - **Reflection sees the credential too** (GRPC-P-18), before the method is known to exist.
 - **Expressions can copy a response into a value**, `$metadata` included. Server metadata can hold a
   session or a token. What an `output` leaves in a value goes wherever the operation's output goes.
