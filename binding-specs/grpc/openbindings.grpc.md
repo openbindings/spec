@@ -563,12 +563,15 @@ since another status leaves it without a use (GRPC-P-06, GRPC-P-47):
 The losing reading of the third drops an unset `Value` in silence, as one library does.
 `struct.proto` calls it "an invalid state", and to drop it would hide a declared field.
 
-**GRPC-P-47 [convention]** For a server-streaming or bidirectional method, a value is given when its
-message arrives. It waits neither for the next message, nor for the final status, nor for input. For a
-unary or client-streaming method, the value is given only once the RPC has ended `OK`. When the
-message is followed by another status, the invocation gives no value. The losing
-reading gives the value and then the failure, which leaves a caller unable to tell whether the
-operation had its one result.
+**GRPC-P-47 [convention]** For a server-streaming or bidirectional method, a value is given when
+its message arrives. It waits neither for the next message, nor for the final status, nor for input. A
+message has arrived once the implementation has received it whole. From then on its value stands,
+whether or not the caller has taken it yet: when the RPC then ends in any way but the caller's
+abandoning it, a timeout at the client included, the caller still gets that value, and the outcome
+after it. How far an implementation receives ahead of its caller is its own choice. For a unary or
+client-streaming method, the value is given only once the RPC has ended `OK`. When the message is
+followed by another status, the invocation gives no value. The losing reading gives the value and then
+the failure, which leaves a caller unable to tell whether the operation had its one result.
 
 ### 9.3. Configuration points
 
