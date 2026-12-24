@@ -6248,11 +6248,10 @@
  },
  {
   "id": "Q30-061",
-  "case": "A multipart member with a contentType list and no choice is excluded",
+  "case": "A multipart member with a contentType list and no choice cannot be sent",
   "rules": [
    "OA30-003",
-   "OA31-078",
-   "OA31-132"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6336,7 +6335,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
-    "refusal": "excluded",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
@@ -9134,11 +9133,10 @@
  },
  {
   "id": "Q30-088",
-  "case": "The same list without a partMedia choice is excluded, as for any multipart member",
+  "case": "The same list without a partMedia choice cannot be sent, as for any multipart member",
   "rules": [
    "OA30-017",
-   "OA31-078",
-   "OA31-132"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -9228,7 +9226,7 @@
    "terminal": {
     "outcome": "refused",
     "code": "ERR_REFUSED",
-    "refusal": "excluded",
+    "refusal": "cannotBeSent",
     "valuesJson": []
    }
   }
