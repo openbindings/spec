@@ -102,7 +102,7 @@ A later edition changes nothing here. Moving to one publishes a new identifier.
 | --- | --- | --- |
 | [OpenBindings](../../openbindings.md) | 0.2.0 working draft; publication names the released text | The document model and values |
 | Protobuf descriptors | [`descriptor.proto`](https://github.com/protocolbuffers/protobuf/blob/e59364c38e10de3686a3305ff11fbfc59a10dbd8/src/google/protobuf/descriptor.proto) and the other bundled files (GRPC-D-11) at protobuf `v35.0`, commit `e59364c38e10de3686a3305ff11fbfc59a10dbd8` | What a schema holds, bundled imports, edition defaults |
-| Protobuf languages | The [proto2](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/reference/protobuf/proto2-spec.md), [proto3](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/reference/protobuf/proto3-spec.md), [Edition 2023](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/reference/protobuf/edition-2023-spec.md) and [Edition 2024](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/reference/protobuf/edition-2024-spec.md) specifications, with their guides and the [feature settings](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/editions/features.md), at documentation commit `c42a0a804ac01e48631dbce5dc738bb9a4bb8190` | Schema text, presence, enums |
+| Protobuf languages | The [proto2](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/reference/protobuf/proto2-spec.md), [proto3](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/reference/protobuf/proto3-spec.md), [Edition 2023](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/reference/protobuf/edition-2023-spec.md) and [Edition 2024](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/reference/protobuf/edition-2024-spec.md) specifications, with their guides and the [feature settings](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/editions/features.md), at documentation commit `c42a0a804ac01e48631dbce5dc738bb9a4bb8190` | Presence, enums, and schema text, whose validity the compiler of protobuf `v35.0` judges (GRPC-D-08) |
 | Protobuf encoding | [Encoding](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/programming-guides/encoding.md), same commit | Message bytes |
 | ProtoJSON | [ProtoJSON Format](https://github.com/protocolbuffers/protocolbuffers.github.io/blob/c42a0a804ac01e48631dbce5dc738bb9a4bb8190/content/programming-guides/json.md), same commit, and for the edge cases it leaves there the [Protobuf Conformance Test Suite](https://github.com/protocolbuffers/protobuf/tree/e59364c38e10de3686a3305ff11fbfc59a10dbd8/conformance) at protobuf `v35.0` | Values and messages |
 | gRPC | [gRPC over HTTP/2](https://github.com/grpc/grpc/blob/c876f4da50f7da2f331888b88b2a7243514139fe/doc/PROTOCOL-HTTP2.md), [status codes](https://github.com/grpc/grpc/blob/c876f4da50f7da2f331888b88b2a7243514139fe/doc/statuscodes.md) and [HTTP to gRPC status mapping](https://github.com/grpc/grpc/blob/c876f4da50f7da2f331888b88b2a7243514139fe/doc/http-grpc-status-mapping.md), and for the form of a timeout the [service configuration](https://github.com/grpc/grpc/blob/c876f4da50f7da2f331888b88b2a7243514139fe/doc/service_config.md), at gRPC `v1.83.0`, commit `c876f4da50f7da2f331888b88b2a7243514139fe` | The RPC, its metadata, deadline and status |
@@ -191,8 +191,8 @@ methods are considered. Failing one of the first three makes the source data not
 | Reflection | The server offers one of the two reflection services (GRPC-P-01) |
 
 An author can correct a text, so the compiler judges it (GRPC-D-08). A finished schema from a tool is
-what exists, so it is refused as a whole only where it has no single meaning (GRPC-D-09). Two other
-things concern only the methods whose closure needs them:
+what exists, so it is refused as a whole only where it has no single meaning (GRPC-D-09). Three
+other things concern only the methods whose closure needs them:
 
 - **A name nothing in the schema declares**, its import missing or not. Such a method is unusable.
   protobuf's C++ and Go libraries go on without the name when asked to. An import no name comes from
@@ -200,6 +200,9 @@ things concern only the methods whose closure needs them:
   change neither messages nor values (GRPC-D-09).
 - **A file of an edition this document does not cover** (GRPC-P-61). It is no fault, since a later
   compiler accepts it.
+- **An extension number that a message has twice**, by two extensions or by an extension and a field.
+  A method whose closure holds that message is unusable. Two custom options with one number concern no
+  method.
 
 The files a server gives by reflection are judged as a set is. Where they would not be valid as
 `content`, every method of the service is unusable, needing the faulty part or not. A schema with no
@@ -239,9 +242,10 @@ answers such a request with an `error_response` of code `NOT_FOUND`, which the p
 names, has none: the thing is not declared. Any other error settles nothing, and neither does a stream
 that breaks or ends without answering the request, whatever its status. They do not show that the
 thing is undeclared, nor that the server's answer is at fault: one server library ends the stream with
-`NOT_FOUND` for every request about an extension, declared or not. A request message whose lookup
-fails so cannot be sent. A response message whose lookup fails so ends the invocation as an exchange
-failure (GRPC-P-52): an RPC still open is cancelled, and values already given stand.
+`NOT_FOUND` for every request about an extension, declared or not. A file given for that which would
+not be valid as `content` is a lookup that fails so. A request message whose lookup fails so cannot be
+sent. A response message whose lookup fails so ends the invocation as an exchange failure (GRPC-P-52):
+an RPC still open is cancelled, and values already given stand.
 
 With such a server, a response holding an undeclared number inside an extension range ends so, where
 another server's answer would let the field be left out (GRPC-P-43).
@@ -306,10 +310,11 @@ context.
 
 **GRPC-D-08 [pin]** String `content` is the text of one `.proto` file, in the language its `edition`
 or `syntax` statement names, and proto2 when it has neither, as the compiler assumes. It is valid when
-the compiler, `protoc` at protobuf `v35.0`, accepts it. A fault refuses it whether or not the method
-needs the faulty part. It can import only the bundled files (GRPC-D-11). A schema with files of its
-own to import is carried as a descriptor set. The losing reading resolves other imports beside the
-source, but `location` is a server's address and names no directory.
+the compiler, `protoc` at protobuf `v35.0`, accepts it. Text of an edition this document does not
+cover is refused by GRPC-P-61 instead. A fault refuses it whether or not the method needs the
+faulty part. It can import only the bundled files (GRPC-D-11). A schema with files of its own to
+import is carried as a descriptor set. The losing reading resolves other imports beside the source,
+but `location` is a server's address and names no directory.
 
 **GRPC-D-09 [pin]** Object `content` is a `google.protobuf.FileDescriptorSet` in ProtoJSON (GRPC-P-03).
 It is valid when it reads as one under `descriptor.proto` and has a single meaning. With the bundled
@@ -317,10 +322,13 @@ files read for it, it has none, whether or not the method needs the part, when:
 
 - two files have the same name, or a full name is declared twice, in one file or in two. Only a
   package can be named by several files;
-- a field number is used twice in one message, by its fields or its extensions, or is one the encoding
-  has no place for, such as 0;
-- files import one another in a circle; or
-- a name stands where its declaration does not fit, such as an enum as a method's input.
+- a field number is used twice in one message by its fields, or is one the encoding has no place for,
+  such as 0;
+- files import one another in a circle, which no tool writes and no library loads;
+- a name stands where its declaration does not fit, such as an enum as a method's input; or
+- a declaration does not say enough to be read: a field without a type, a `oneofIndex` its message
+  does not have, a map entry that is not one key and one value as `map` fields have them, or a
+  `syntax` that `descriptor.proto` does not name.
 
 Nothing else makes a set not valid. The losing reading asks for what `protoc` accepts. But it refuses
 sets that tools write: protobufjs lists no imports, and `protoc` itself leaves out options that its
@@ -328,8 +336,11 @@ own checks of names and of `local` in Edition 2024 then miss. Those checks are f
 change no meaning. Three points are decided here:
 
 - A name that is declared is found, whether or not its file is imported. One with a leading dot is the
-  full name. Any other is looked for from the innermost scope outwards, as `descriptor.proto` says,
-  first among what the file declares and imports, then in the whole set.
+  full name. Any other is tried as a whole in each scope, from the innermost outwards, first among
+  what the file declares and imports, then in the whole set. The first message or enum it names
+  counts. The losing reading, C++'s, stops at the innermost scope that has the name's first part, so
+  in package `acme.google.v1` it does not find `google.protobuf.Timestamp`. Where it finds a type, it
+  is the same one.
 - A member whose name is in brackets is an extension of an options message, or of `features`. It is
   ignored, whatever its value, since custom options change neither messages nor values. Any other
   member that `descriptor.proto` does not declare is not valid, as in any ProtoJSON input.
@@ -558,8 +569,9 @@ exchange failure. Output values already given stand. It is never reported as the
 **GRPC-P-05 [incorporated]** Each response message is one output value: what ProtoJSON serialization
 gives for the method's response type under the guide's default options. Members have their JSON names,
 enums their names, except `NullValue`, which is `null`, 64-bit integers and bytes are strings, and a
-field without presence at its default value is left out, so a message with no field set gives `{}` for
-an ordinary type. An extension is a member named `[full.name]`.
+field without presence at its default value is left out, which for an enum is number 0, whichever
+value comes first. So a message with no field set gives `{}` for an ordinary type. An extension is a
+member named `[full.name]`.
 
 **GRPC-P-43 [pin]** A field the schema does not declare is left out of the value, at any depth,
 and the message is otherwise read. ProtoJSON "does not support unknown fields", and serializing to

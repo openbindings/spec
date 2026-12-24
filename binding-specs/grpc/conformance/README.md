@@ -5,7 +5,7 @@ This folder is informative. It holds language-neutral rows for the candidate
 governs, and the difference is a defect in one of them.
 
 <!-- generated: files -->
-494 rows cover 77 of the document's 81 rules: 153 in [`data.json`](data.json), 93 in [`input.json`](input.json), 48 in [`output.json`](output.json), 95 in [`exchange.json`](exchange.json), 74 in [`adaptation.json`](adaptation.json), 31 in [`context.json`](context.json).
+501 rows cover 77 of the document's 81 rules: 160 in [`data.json`](data.json), 93 in [`input.json`](input.json), 48 in [`output.json`](output.json), 95 in [`exchange.json`](exchange.json), 74 in [`adaptation.json`](adaptation.json), 31 in [`context.json`](context.json).
 <!-- end -->
 
 [`format.json`](format.json) says how to run and compare them. The document's examples are G-001 and
@@ -35,18 +35,18 @@ is no evidence that one conforms.
 | GRPC-P-14 | §2.2 | convention | None |
 | GRPC-D-04 | §3 | convention | G-001, G-003 to G-009 |
 | GRPC-D-01 | §3 | convention | G-001, G-011 to G-014, G-053, G-070 |
-| GRPC-P-15 | §3 | convention | G-003, G-051, G-052, G-054, G-057, G-059 to G-061, G-065, G-075, G-381, G-382, G-437 to G-439, G-441 to G-444, G-473 to G-488 |
+| GRPC-P-15 | §3 | convention | G-003, G-051, G-052, G-054, G-057, G-059 to G-061, G-065, G-075, G-381, G-382, G-437 to G-439, G-441 to G-444, G-473 to G-488, G-495, G-496, G-498 |
 | GRPC-P-16 | §3 | incorporated | G-047, G-048, G-066 to G-068, G-160, G-166, G-169, G-170, G-399, G-400, G-188, G-209, G-210, G-212 |
 | GRPC-P-01 | §3 | pin | G-070 to G-075, G-462 |
-| GRPC-P-17 | §3 | pin | G-070, G-076 to G-078, G-083 to G-085, G-387 to G-391, G-430, G-441 to G-444, G-477, G-489, G-490, G-494 |
+| GRPC-P-17 | §3 | pin | G-070, G-076 to G-078, G-083 to G-085, G-387 to G-391, G-430, G-441 to G-444, G-477, G-489, G-490, G-494, G-500 |
 | GRPC-P-18 | §3 | convention | G-079, G-080, G-361 |
 | GRPC-D-02 | §4 | convention | G-001, G-009, G-010, G-015 to G-030, G-385 |
 | GRPC-P-02 | §4 | convention | G-001, G-079, G-081, G-087 to G-089, G-091 to G-093, G-333, G-334 |
 | GRPC-P-19 | §4 | incorporated | G-099, G-100 |
 | GRPC-P-20 | §4 | pin | G-099 |
 | GRPC-P-21 | §4 | convention | G-098 |
-| GRPC-D-08 | §5 | pin | G-014, G-046 to G-051, G-383, G-440, G-476, G-479, G-486 |
-| GRPC-D-09 | §5 | pin | G-053 to G-058, G-062, G-063, G-066, G-382, G-384, G-437, G-473 to G-475, G-477, G-478, G-480 to G-485, G-487 to G-494 |
+| GRPC-D-08 | §5 | pin | G-014, G-046 to G-051, G-383, G-440, G-476, G-479, G-486, G-499 |
+| GRPC-D-09 | §5 | pin | G-053 to G-058, G-062, G-063, G-066, G-382, G-384, G-437, G-473 to G-475, G-477, G-478, G-480 to G-485, G-487 to G-494, G-496 to G-498, G-500, G-501 |
 | GRPC-D-11 | §5 | pin | G-383, G-384, G-475 |
 | GRPC-D-10 | §5 | incorporated | G-067, G-069, G-386, G-189 |
 | GRPC-P-22 | §6 | convention | G-086, G-103 |
@@ -75,7 +75,7 @@ is no evidence that one conforms.
 | GRPC-P-64 | §9.1 | pin | G-402, G-403, G-456, G-463 to G-465, G-470, G-472, G-404 to G-407, G-457, G-466, G-471 |
 | GRPC-P-40 | §9.1 | pin | G-176 |
 | GRPC-P-41 | §9.1 | convention | G-225 to G-227, G-307, G-317 to G-319 |
-| GRPC-P-05 | §9.2 | incorporated | G-001, G-069, G-386, G-180 to G-183, G-192, G-194, G-203, G-204, G-211, G-212, G-435, G-436 |
+| GRPC-P-05 | §9.2 | incorporated | G-001, G-069, G-386, G-501, G-180 to G-183, G-192, G-194, G-203, G-204, G-211, G-212, G-435, G-436 |
 | GRPC-P-43 | §9.2 | pin | G-391, G-184, G-185, G-187, G-451 to G-453 |
 | GRPC-P-44 | §9.2 | pin | G-186 to G-190, G-196 |
 | GRPC-P-45 | §9.2 | limit | G-191, G-193 |
@@ -104,6 +104,6 @@ is no evidence that one conforms.
 | GRPC-P-72 | §9.8 | pin | G-269, G-303, G-305 to G-309, G-311, G-317 to G-323, G-329, G-330 |
 | GRPC-P-73 | §9.8 | convention | G-271, G-302 to G-304, G-310 |
 | GRPC-P-60 | §9.9 | convention | G-112, G-267 |
-| GRPC-P-61 | §10 | exclusion | G-022, G-023, G-064, G-065, G-380, G-381 |
+| GRPC-P-61 | §10 | exclusion | G-022, G-023, G-064, G-065, G-380, G-381, G-499 |
 | GRPC-P-62 | §10 | limit | G-014, G-184, G-239, G-246, G-249, G-262, G-332 |
 <!-- end -->
