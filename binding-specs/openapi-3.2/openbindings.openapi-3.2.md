@@ -25,11 +25,13 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 document here, as it stands at commit `c7988cd0a564` of this
 repository, the revision whose bytes have SHA-256
 `a8d082c6d4b46ae0c7400d78a9a0617aed9bc2307fe1fa91a40e551fac9dcb90`. Its rules OA31-003
-to OA31-136, with the definitions, tables and schemas they contain, are rules of this
+to OA31-136 and OA31-143, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA31-137 to OA31-142 are not rules of this kind and
 `responseRecords` is not a member of its binding data, since OA32-034 to OA32-040 give a value
-per record or event. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
+per record or event. In OA31-048 and OA31-143, the event object of OA31-140 is the one of
+OA32-038, and OA32-034 says in place of OA31-141 how a failed evaluation ends the invocation.
+OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
 "this kind" and "this document" mean this kind and this document, the identifier
 `openbindings.openapi-3.1@1` reads `openbindings.openapi-3.2@1`, and a bare section number
 such as "§9.4" names a section of the 3.1 document.
@@ -1002,7 +1004,7 @@ four:
 
 | Member | Present when the block has | Value |
 | --- | --- | --- |
-| `data` | Always, as the block has one or more `data` fields | A string, the values joined with LF in order, with no trailing LF. It stays a string when it is JSON text. |
+| `data` | Always, as the block has one or more `data` fields | A string, the values joined with LF in order, with no trailing LF. It stays a string when it is JSON text, which an `output` can read with `$json(data)` (OA31-143). |
 | `event` | An `event` field | A string, the last such value, the empty string included |
 | `id` | A valid `id` field | A string, the last valid value, the empty string included |
 | `retry` | A valid `retry` field | An integer, the exact base-ten value of the last valid digits, leading zeros allowed |
@@ -1078,7 +1080,7 @@ once a response has arrived, and which the caller can make.
 | What an item is | Events parsed under HTML, with `itemSchema` describing each. Fields keep HTML's value types, `retry` an integer and untyped fields strings | No item model. Dispatch creates DOM events | One event object per dispatch with `data`. One view per object, its `$` the object itself (OA32-038, OA32-039) |
 | Decoding | Defers to HTML | UTF-8 decode, one leading BOM removed, invalid sequences replaced, no other encoding | Adopted. Displaces OA31-121's text row for this media |
 | Lines, comments, fields, one optional space | Defers to HTML | Stated | Adopted (OA32-037) |
-| `data` | A string, with `contentMediaType` or `contentSchema` available to describe JSON | Lines joined with LF, final LF removed | Adopted. Never parsed as JSON |
+| `data` | A string, with `contentMediaType` or `contentSchema` available to describe JSON | Lines joined with LF, final LF removed | Adopted. Read as JSON only where `output` calls `$json` (OA31-143) |
 | `event` | A string | Last value. Empty or absent dispatches `message` | Present only as supplied, `""` included, never `message` |
 | `id` | A string | Persists across events. A value with NUL is ignored | Only the supplying block's value. Invalid values ignored |
 | `retry` | An integer | ASCII digits set the reconnection time | The block's exact integer. Empty is invalid. No timer |
@@ -1101,7 +1103,7 @@ a convention of OpenBindings or of the kind.
 | --- | --- | --- | --- |
 | OA32-001 | convention | | Replaces OA31-001 |
 | OA32-002 | convention | §2.1 | Replaces OA31-002 |
-| OA32-003 | convention | | Incorporates OA31-003 to OA31-136 |
+| OA32-003 | convention | | Incorporates OA31-003 to OA31-136 and OA31-143 |
 | OA32-004 | convention | | Extends OA31-004 |
 | OA32-005 | convention | §4, §4.9.1, §4.15.3, §4.24.1, §4.24.7, Appendix E.4 | Changes OA31-008 and OA31-009 |
 | OA32-006 | convention | As its table gives | Redirects incorporated OAS citations |
@@ -1166,11 +1168,11 @@ only the complete sequence. Whether it writes such a schema, and how, is its own
 `application/json`, pull says that each received response's media decides whether
 it gives one value or one per record. It infers no operation cardinality from either.
 
-For a 2xx declaring `text/event-stream`, the same holds with the event object of
-OA32-038 as the item. An `itemSchema` there describes the event object, which is the
-emitted value when there is no `output`. Pull discloses that `data` arrives as a string even where the
-declaration gives it a `contentMediaType` or `contentSchema`, and that `id` and `retry`
-drive no reconnection (OA32-040).
+For a 2xx declaring `text/event-stream`, the same holds with the event object of OA32-038 as
+the item. An `itemSchema` there describes the event object, which is the emitted value when
+there is no `output`. Pull discloses that `data` arrives as a string even where the declaration
+gives it a `contentMediaType` or `contentSchema`, names `$json(data)` for events whose text is
+JSON (OA31-143), and discloses that `id` and `retry` drive no reconnection (OA32-040).
 
 For XML content, and for a response in a form type, pull describes a string and says that the
 declared structure is not applied (OA32-027).

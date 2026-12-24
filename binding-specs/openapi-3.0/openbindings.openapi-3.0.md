@@ -26,7 +26,7 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 document here, as it stands at commit `c7988cd0a564` of this repository: the revision whose
 bytes have SHA-256
 `a8d082c6d4b46ae0c7400d78a9a0617aed9bc2307fe1fa91a40e551fac9dcb90`. Its rules OA31-003
-to OA31-142, with the definitions, tables and schemas they contain, are rules of this
+to OA31-143, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference; that rule governs where
 the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporated text,
 "this kind" and "this document" mean this kind and this document, the identifier
@@ -401,7 +401,7 @@ OA30-007 on are the differences.
 | --- | --- | --- | --- |
 | OA30-001 | convention | | Replaces OA31-001 |
 | OA30-002 | convention | §4.1 | Replaces OA31-002 |
-| OA30-003 | convention | | Incorporates OA31-003 to OA31-142 |
+| OA30-003 | convention | | Incorporates OA31-003 to OA31-143 |
 | OA30-004 | convention | | Extends OA31-004 |
 | OA30-005 | convention | | Changes OA31-008 and OA31-009 |
 | OA30-006 | incorporated | As its table gives | Renumbers every OAS citation |

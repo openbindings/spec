@@ -140,6 +140,8 @@ longer goes on anonymously beside it. Context names the login or the anonymous a
 (OA32-023).
 The 3.0 and 3.2 kinds take 3.1's rule for member maps: an input member that the map does not name
 is ignored (OA31-044).
+Under the 3.0 and 3.2 kinds too, `$$` gives an empty list unchanged and `output` can call
+`$json(data)` on an event. Under OpenAPI 3.2 it reads the event object of OA32-038.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

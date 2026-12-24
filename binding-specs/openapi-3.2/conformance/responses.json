@@ -7076,5 +7076,446 @@
       "code": "openbindings.openapi.status",
       "valuesJson": []
     }
+  },
+  {
+    "id": "S32-082",
+    "case": "$$ keeps the shape of every record inside a nested object",
+    "rules": [
+      "OA32-034",
+      "OA31-047",
+      "OA31-048"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "Items",
+                        "content": {
+                          "application/jsonl": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "output": "{\"r\": {\"v\": $$}}"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/jsonl"
+          ]
+        ],
+        "bodyHex": "5b5d0a5b315d0a5b6e756c6c5d0a5b5b315d5d0a6e756c6c0a"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "{\"r\":{\"v\":[]}}",
+        "{\"r\":{\"v\":[1]}}",
+        "{\"r\":{\"v\":[null]}}",
+        "{\"r\":{\"v\":[[1]]}}",
+        "{\"r\":{\"v\":null}}"
+      ]
+    }
+  },
+  {
+    "id": "S32-083",
+    "case": "$json reads event text, keeps null and arrays, and [DONE] gives no value",
+    "rules": [
+      "OA32-034",
+      "OA32-038",
+      "OA32-039",
+      "OA31-143"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "Items",
+                        "content": {
+                          "text/event-stream": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "output": "data = '[DONE]' ? () : $json(data)"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream"
+          ]
+        ],
+        "bodyHex": "646174613a207b2261223a317d0a0a646174613a206e756c6c0a0a646174613a205b5d0a0a646174613a205b315d0a0a646174613a205b444f4e455d0a0a"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "{\"a\":1}",
+        "null",
+        "[]",
+        "[1]"
+      ]
+    }
+  },
+  {
+    "id": "S32-084",
+    "case": "Event text that is not JSON ends the invocation, and the earlier value stands",
+    "rules": [
+      "OA32-034",
+      "OA32-039",
+      "OA31-143"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "Items",
+                        "content": {
+                          "text/event-stream": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "output": "data = '[DONE]' ? () : $json(data)"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream"
+          ]
+        ],
+        "bodyHex": "646174613a207b2261223a317d0a0a646174613a207b62726f6b656e0a0a646174613a207b2261223a327d0a0a"
+      }
+    ],
+    "expected": {
+      "outcome": "unsuccessful",
+      "code": "openbindings.openapi.response",
+      "valuesJson": [
+        "{\"a\":1}"
+      ]
+    }
+  },
+  {
+    "id": "S32-085",
+    "case": "The event text stays available beside its JSON value, with every digit",
+    "rules": [
+      "OA32-038",
+      "OA31-050",
+      "OA31-143"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "Items",
+                        "content": {
+                          "text/event-stream": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "output": "{\"text\": data, \"value\": $json(data)}"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "text/event-stream"
+          ]
+        ],
+        "bodyHex": "646174613a207b226964223a393030373139393235343734303939337d0a0a"
+      }
+    ],
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "{\"text\":\"{\\\"id\\\":9007199254740993}\",\"value\":{\"id\":9007199254740993}}"
+      ]
+    }
+  },
+  {
+    "id": "S32-086",
+    "case": "$json is not supplied for a record that is not an event",
+    "rules": [
+      "OA32-034",
+      "OA31-048",
+      "OA31-143"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {
+                    "responses": {
+                      "200": {
+                        "description": "Items",
+                        "content": {
+                          "application/jsonl": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get",
+            "output": "$json(t)"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/jsonl"
+          ]
+        ],
+        "bodyHex": "7b2274223a2231227d0a"
+      }
+    ],
+    "expected": {
+      "outcome": "unsuccessful",
+      "code": "openbindings.openapi.response",
+      "valuesJson": []
+    }
   }
 ]
