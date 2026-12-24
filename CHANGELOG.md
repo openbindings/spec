@@ -122,6 +122,9 @@ read the event's text as JSON. Text that is not JSON then ends the call, unless 
 handles it first, as it can for an end marker such as `[DONE]`. The text itself stays available. A multipart body whose description requires a part header
 that form data does not allow is now sent without that header.
 
+The OpenAPI 3.1 kind says that XML travels whole, as one string, and that it does not apply the
+XML Object. Without a `charset`, `application/xml` is carried as Base64.
+
 In the OpenAPI 3.1 kind, a `charset` on a JSON type in `responseMedia` no longer has to appear
 in the response, because JSON is read as UTF-8 whatever it says.
 

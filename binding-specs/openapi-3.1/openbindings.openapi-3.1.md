@@ -2348,8 +2348,17 @@ gives a reason for it, before this document is published:
 - A 2xx selects the success path, as HTTP defines the class (RFC 9110 §15.3), but reading its
   content or `output` can still fail. An error an API reports in a 2xx body is a value, which
   `output` can shape.
-- Media neither JSON nor text and without `charset`, XML included, are Base64 strings. They
+- Media neither JSON nor text and without `charset` are Base64 strings. They
   keep every octet, and a string `output` can decode them.
+- XML travels whole, as one string that holds the finished document. The kind does not apply the
+  XML Object (OAS §4.8.26): a schema's `xml` and `properties` turn no member into an element or
+  an attribute, and no element into a member, and an object cannot be sent as XML. The media type
+  decides what the string holds, sent or received (OA31-073, OA31-121). Under `text/xml`, or an
+  XML type with a `charset`, it is the XML text. Under any other XML type, plain
+  `application/xml` included, it is the document's octets in Base64. So `<a/>` received as
+  `application/xml` gives `PGEvPg==`, and received as `application/xml; charset=utf-8` gives
+  `<a/>`. A binding whose `media` is `application/xml; charset=utf-8` sends text under a declared
+  `application/xml` (OA31-033).
 - A form property schema admitting every type (OA31-079) makes its member
   `application/octet-stream`, as OAS §4.8.15.1.1's table gives, so a plain string that is not
   canonical Base64 cannot be sent.
