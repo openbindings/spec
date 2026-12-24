@@ -16,14 +16,14 @@ text governs each vector.
 | Q262 | Send `note=a%0D%0Ab%0D%0Ac%0D%0Ad`. | Preserve the input line breaks as `note=a%0Ab%0D%0Ac%0Dd`. See OA32-018 and Q32-029. |
 | Q300 | Refuse the form, whose schema for the omitted `n` admits no type. | Send one part, `m` with the content `x`. Only the schemas of supplied members count (OA32-020). |
 | Q392 | The form sends indexed names for `items`. | A named array member applies its encoding to each item. The 3.1 entry makes the 3.2 binding unusable. Without it, omitting the member permits the call and supplying it refuses the request (Q32-138 to Q32-140). |
-| S010 | A complete `text/event-stream` 200 response succeeds with its whole body as one string. | The response yields one singleton event object per dispatched event, `[{"data":"one"}]` then `[{"data":"two"}]` (OA32-037 to OA32-039). See S32-008. |
+| S010 | A complete `text/event-stream` 200 response succeeds with its whole body as one string. | The response yields one event object per dispatched event, `{"data":"one"}` then `{"data":"two"}` (OA32-037 to OA32-039). See S32-008. |
 | S075 | A complete `multipart/mixed` 200 response succeeds with its body as one Base64 string. | The response is unreadable and completes unsuccessfully with `openbindings.openapi.response` (OA32-021, OA32-026). See S32-009. |
-| S105 | Without `responseMedia`, a complete NDJSON 200 yields the body as Base64. | The response yields one singleton array per record, in order, under OA32-034 (S32-026). |
+| S105 | Without `responseMedia`, a complete NDJSON 200 yields the body as Base64. | The response yields one value per record, in order, under OA32-034 (S32-026). |
 
 | File | Contents |
 | --- | --- |
 | [requests.json](requests.json) | 280 complete invocations with exact request expectations or no-send outcomes |
-| [responses.json](responses.json) | 76 complete invocations with scripted responses and expected outputs and outcomes |
+| [responses.json](responses.json) | 78 complete invocations with scripted responses and expected outputs and outcomes |
 | [format.json](format.json) | Counts, the incorporated vector format and its sequence extension |
 
 Run the vectors as the incorporated format describes. Q32-001, Q32-002 and S32-001
@@ -39,9 +39,9 @@ Multipart content compares as the same parts in order, whatever the boundary at 
 
 OA32-034 changes how a 2xx JSON Lines, NDJSON or JSON text sequence response
 is read. Each logical record is mapped on its own and yields at most one value.
-Unmapped, that value is the singleton array holding the record. No value gathers
+Unmapped, that value is the record itself. No value gathers
 the records of a 2xx sequence. A sequence with zero records yields no value. An
-`output` member map or string applies to each singleton separately, with the
+`output` member map or string applies to each record separately, with the
 response's `$status` and `$headers`. The end of the content adds no evaluation.
 It can end a last JSON Lines or JSON text sequence record, which is then mapped
 like any other. `application/json` content, including an array,
@@ -66,10 +66,10 @@ for a 2xx sequence. No vector asserts that reading. These vectors changed:
 
 | Vector | Earlier candidate expectation, withdrawn | Current expectation |
 | --- | --- | --- |
-| S32-004 | `[1,2]` | `[1]`, then `[2]` |
-| S32-026 | `[{"a":1},{"a":2}]` | `[{"a":1}]`, then `[{"a":2}]` |
+| S32-004 | `[1,2]` | `1`, then `2` |
+| S32-026 | `[{"a":1},{"a":2}]` | `{"a":1}`, then `{"a":2}` |
 | S32-028 | `[]` | No value |
-| S32-005, S32-006, S32-007 | One array of all records | One singleton array per record. Each has one record, so the value is the same. It is not evidence for the earlier reading. |
+| S32-005, S32-006, S32-007 | One array of all records | The value of the one record |
 
 S32-012 and S32-013 keep their expectations and now cite OA32-034 for its limits.
 These vectors were added:
@@ -78,23 +78,25 @@ These vectors were added:
 | --- | --- |
 | S32-031 | `$sum(n)` gives `2` then `5`, not one `7` |
 | S32-032 | An empty sequence under `$count($)` gives no value, not `0` |
-| S32-033 | A malformed tail keeps `[{"a":1}]`, then fails |
+| S32-033 | A malformed tail keeps `{"a":1}`, then fails |
 | S32-034 | An evaluation failing on the second record keeps `2`, then fails |
-| S32-035 | `$` returns each singleton unchanged, including `[[2]]` and `[null]` |
-| S32-036 | A member map with a `header` entry applies to each singleton |
-| S32-037 | A string sees each singleton with `$status` and `$headers`. `$count($)` is 1 for each record. |
+| S32-035 | `$` returns each record unchanged, including `[2]` and `null` |
+| S32-036 | A member map with a `header` entry applies to each record |
+| S32-037 | A string sees each record with `$status` and `$headers`. `$count($)` is 1 for each object. |
 | S32-038, S32-039 | String and array `failure` on a non-2xx sequence see one array of all records |
-| S32-061 | A transfer cut off in the third record keeps `[1]` and `[2]`, then is an exchange failure |
+| S32-061 | A transfer cut off in the third record keeps `1` and `2`, then is an exchange failure |
 | S32-062 | A malformed record leaves a non-2xx sequence unread, with no earlier record shown |
 | S32-063 | One request with a string `input`, then a value per record |
 | S32-064 | `minItems` and `itemSchema` change neither the values nor how a record is read |
 | S32-065, S32-066 | Empty NDJSON lines give no value and end nothing. A response of empty lines alone has no records |
 | S32-067, S32-069 | An NDJSON line of one space, and a blank JSON Lines line, are malformed records |
 | S32-068 | Empty lines are no items of the array that `failure` sees |
-| S32-070 | A malformed JSON text sequence text keeps `[1]`, then fails, and the text after it gives no value |
+| S32-070 | A malformed JSON text sequence text keeps `1`, then fails, and the text after it gives no value |
 | S32-073, S32-074 | A malformed record, or a failing `output`, before a cut-off decides the outcome |
 | S32-075 | A malformed record that has not ended at the cut-off is an exchange failure |
 | S32-076 | A `responseMedia` mismatch decides the outcome ahead of a cut-off |
+| S32-077 | A record that is an array, empty or nested, is its own value |
+| S32-078 | `"*"` gives an object record's members, and fails at a record that is an array |
 
 [format.json](format.json) records the corpus extension. A non-success outcome
 with non-empty `valuesJson` means those values were produced, in order, before
@@ -104,8 +106,7 @@ that terminal. Every 3.1 failure vector has no values.
 
 OA32-037 to OA32-040 read `text/event-stream` content. In a final 2xx, each
 dispatch whose block holds `data` gives one event object, and the record rules
-above apply to it. Unmapped, the value is the singleton array holding the
-object. The object has only the fields its own block supplied: `data` joined
+above apply to it. Unmapped, the value is the object. The object has only the fields its own block supplied: `data` joined
 with LF and never parsed as JSON, `event` and `id` as strings, and `retry` as an
 exact integer. A block not dispatched when complete content ends gives nothing.
 A non-2xx event stream gives `failure` one array of all its event objects, and the kind
@@ -116,8 +117,8 @@ scripted responses are kept.
 
 | Vector | Former expectation, withdrawn | Current expectation |
 | --- | --- | --- |
-| S32-008 | Unsuccessful, `openbindings.openapi.response`, no value | `[{"data":"one"}]`, then `[{"data":"two"}]`, success |
-| S32-011 | Exchange failure, no value | `[{"data":"one"}]`, then exchange failure. The event was dispatched before truncation. One request is sent. |
+| S32-008 | Unsuccessful, `openbindings.openapi.response`, no value | `{"data":"one"}`, then `{"data":"two"}`, success |
+| S32-011 | Exchange failure, no value | `{"data":"one"}`, then exchange failure. The event was dispatched before truncation. One request is sent. |
 | S32-057 | `{"code":422,"read":false}`, success | `{"code":422,"read":true}`, success |
 | S32-058 | Unsuccessful, `openbindings.openapi.response`, no value | `[{"data":"a"}]`, success |
 
@@ -137,7 +138,7 @@ These vectors were added:
 | S32-048 | An undispatched final block is discarded at the end of complete content, with no reconnection |
 | S32-049 | A final CR CR at the end of complete content dispatches |
 | S32-050 | A string `output` per event, with `$status` and `$headers`. A declared `contentMediaType` leaves `data` a string |
-| S32-051, S32-052 | A member map per event, and `"*"` failing at the first event |
+| S32-051, S32-052 | A member map per event, and `"*"` giving each event's members |
 | S32-053 | An `output` evaluation failing on a later event keeps the earlier value |
 | S32-054, S32-055 | No event objects, from comments and data-less blocks or from zero octets, give no value |
 | S32-056 | A 204 labeled `text/event-stream` keeps one view, so `{"body":"b"}` gives `{}` |
@@ -183,7 +184,7 @@ The other vectors keep their expectations.
 | OA32-031 | pin | Q32-050, Q32-051, Q32-052, Q32-053, Q32-054, Q32-084, Q32-085, Q32-086, Q32-107, Q32-108, Q32-150, Q32-191, Q32-192, Q32-193 |
 | OA32-032 | incorporated | Q32-055, Q32-056, Q32-057, Q32-058, S32-019, S32-024 |
 | OA32-033 | convention | Q32-037, Q32-163, Q32-164, Q32-165, Q32-166, Q32-167, Q32-168, Q32-169, Q32-170, Q32-171, Q32-172, Q32-173, Q32-174, Q32-179, Q32-181, Q32-182, Q32-183, Q32-194, Q32-195, Q32-275, S32-029, S32-030 |
-| OA32-034 | convention | S32-004, S32-005, S32-006, S32-007, S32-012, S32-013, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039, S32-050, S32-051, S32-052, S32-053, S32-056, S32-061, S32-062, S32-063, S32-064, S32-065, S32-066, S32-067, S32-068, S32-069, S32-070, S32-073, S32-074, S32-075, S32-076 |
+| OA32-034 | convention | S32-004, S32-005, S32-006, S32-007, S32-012, S32-013, S32-026, S32-028, S32-031, S32-032, S32-033, S32-034, S32-035, S32-036, S32-037, S32-038, S32-039, S32-050, S32-051, S32-052, S32-053, S32-056, S32-061, S32-062, S32-063, S32-064, S32-065, S32-066, S32-067, S32-068, S32-069, S32-070, S32-073, S32-074, S32-075, S32-076, S32-077, S32-078 |
 | OA32-035 | convention | S32-063 |
 | OA32-036 | convention | S32-064 |
 | OA32-037 | incorporated | Q32-201, Q32-202, Q32-209, S32-008, S32-011, S32-040, S32-041, S32-042, S32-043, S32-044, S32-045, S32-046, S32-047, S32-048, S32-049, S32-057, S32-058, S32-071, S32-072 |
@@ -220,7 +221,7 @@ The other vectors keep their expectations.
 | OA31-040 | S32-003, S32-025 |
 | OA31-041 | S32-063 |
 | OA31-043 | Q32-001, Q32-002, Q32-268, S32-001 |
-| OA31-045 | S32-017, S32-028, S32-031, S32-032, S32-034, S32-035, S32-036, S32-037, S32-050, S32-051, S32-052, S32-053, S32-054, S32-055, S32-056 |
+| OA31-045 | S32-017, S32-028, S32-031, S32-032, S32-034, S32-035, S32-036, S32-037, S32-050, S32-051, S32-052, S32-053, S32-054, S32-055, S32-056, S32-078 |
 | OA31-046 | Q32-116, S32-002, S32-003, S32-012, S32-020, S32-023, S32-038, S32-039, S32-057, S32-058, S32-062, S32-068, S32-071, S32-072 |
 | OA31-047 | S32-014, S32-017, S32-031, S32-034, S32-035, S32-037, S32-050 |
 | OA31-048 | S32-014, S32-037 |

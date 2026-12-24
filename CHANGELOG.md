@@ -130,6 +130,9 @@ retrieved asks nothing when its alternative is unusable for another reason (OA32
 A part header `Content-Type` that an OpenAPI 3.2 description declares is ignored, even when
 required (OA32-043). Form content in an ordinary query parameter joins the cases to settle before
 publication (OA32-026).
+Under OpenAPI 3.2, each record or event of a stream is a value itself, no longer an array of one
+(OA32-034, OA32-039). A record that is an array stays that array, and `"*"` in an `output` map
+places the members of an object record or event.
 
 Bindings can send one credential for schemes sharing its form and field, preserve
 queries in Paths keys, and select an array form for nested query or form data.

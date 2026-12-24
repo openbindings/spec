@@ -96,8 +96,8 @@ array of its items. The source's `location`
 still says where a document was obtained. A `$self` can give that document a different
 identity and reference base. Except for a final 2xx in a JSON sequence format or an
 event stream, the invocation still yields at most one value, after the complete final
-response, as in the 3.1 document's §7. For such a 2xx, `output` sees one singleton array
-per record or dispatched event, never the whole sequence, in order, each as framing ends
+response, as in the 3.1 document's §7. For such a 2xx, `output` sees each record
+or dispatched event itself, never the whole sequence, in order, each as framing ends
 its record or the stream dispatches its event, and gives at most one value for each. An
 event is an object of the fields its own block supplied, its `data` a string (§4.9).
 Values already emitted stand if the response later fails (§4.8). A non-2xx that
@@ -801,8 +801,11 @@ exposes allowed received field lines without interpreting Link and omits Set-Coo
 
 **OA32-034 [convention]** For a final 2xx whose content OA32-021 frames as a JSON
 sequence, `output` applies to one response view per record, in record order. The view's
-`$` is a singleton array holding that record's JSON value, and its `$status` and
-`$headers` are those of the final response, the same for every record (OA31-123).
+`$` is that record's JSON value as it is, an array only when the record is one. Its `$status`
+and `$headers` are those of the final response, the same for every record (OA31-123).
+The losing reading puts each record in an array of one, because OAS §4.14.3.1 models the
+content as one array. That array holds the content's items. How many values a response gives
+says nothing about the shape of one of them.
 Records are never merged into one view or value, and never split, reordered or
 deduplicated. Zero records give no view. Every other final 2xx, apart from
 event-stream content under OA32-039, gives exactly one view under OA31-123, its `$`
@@ -815,8 +818,8 @@ Each view gives at most one output value under OA31-045.
 - Without `output`, a view whose `$` is defined gives that value, and a view whose `$`
   is undefined gives no value.
 - A member map gives one object per view. Its `body` member holds the view's `$`, and is
-  omitted when `$` is undefined. Under `"*"` a singleton array is not an object, so the
-  first record completes with `openbindings.openapi.response`.
+  omitted when `$` is undefined. `"*"` places the members of a record that is an object, and
+  a record of any other type completes with `openbindings.openapi.response` (OA31-045).
 - An `output` expression gives one output value for each view whose result is defined,
   whatever JSON value that is, `null`, `false` and `[]` included. An undefined result
   gives no value for that view alone, and later records still apply.
@@ -830,8 +833,8 @@ status other than 204 is 200.
 | --- | --- | --- | --- | --- |
 | No content under OA31-119, such as a 204, whatever its `Content-Type` | One, undefined | No value | `{}` | `204` |
 | A JSON sequence of zero records, such as `application/jsonl` with zero decoded octets | None | No value | No value | No value |
-| A JSON sequence whose one record is `null` | One, `[null]` | `[null]` | `{"b":[null]}` | `200` |
-| A JSON sequence of the records `1` and `2` | Two, `[1]` then `[2]` | `[1]`, `[2]` | `{"b":[1]}`, `{"b":[2]}` | `200`, `200` |
+| A JSON sequence whose one record is `null` | One, `null` | `null` | `{"b":null}` | `200` |
+| A JSON sequence of the records `1` and `[2]` | Two, `1` then `[2]` | `1`, `[2]` | `{"b":1}`, `{"b":[2]}` | `200`, `200` |
 | `application/json` content `null`, `[]` or `[1,2]` | One, that value | That value | `{"b":null}`, `{"b":[]}` or `{"b":[1,2]}` | `200` |
 
 Timing. A record's view is available once OA32-021 ends the record. As the transport
@@ -919,11 +922,10 @@ the caller consumed it. Cancellation follows OA31-037.
 Object, `schema` constrains the complete content as one array of all its items, and
 `itemSchema` constrains each item (OAS §§4.14.1, 4.14.3.1 and 4.14.3.1.1). The
 operation's output contract constrains each value OA32-034 emits for a final 2xx.
-Unmapped, that value is a singleton array, so neither OAS schema as written is the
-per-value contract. Applied to each value, `schema` would impose sequence-wide
-constraints, so that `minItems: 2` would reject every value, and `itemSchema` describes
-the array's item rather than the array. With `output` configured, the per-value contract
-is that of the mapping's results. For a non-2xx that `failure` reads, `$` is the complete
+Unmapped, that value is the item itself, which `itemSchema` describes. `schema` as written is
+not the per-value contract. Applied to each value, it would impose sequence-wide
+constraints, so that `type: array` would reject every item that is no array. With
+`output` configured, the per-value contract is that of the mapping's results. For a non-2xx that `failure` reads, `$` is the complete
 content as one array, which `schema` describes as written.
 
 Constraints that `schema` places on a 2xx sequence as a whole, such as `minItems`,
@@ -1014,10 +1016,10 @@ held.
 
 **OA32-039 [convention]** For a final 2xx with `text/event-stream` content, OA32-034
 applies with each event object of OA32-038 in place of a record, in dispatch order. Each
-event object gives one view whose `$` is a singleton array holding it, with the final
+event object gives one view whose `$` is that object, with the final
 response's `$status` and `$headers`. `output` applies once to each view and gives at most
-one value. Without `output` the value is the singleton array. A member map's `body` holds
-it, and `"*"` completes with `openbindings.openapi.response` at the first event. Zero
+one value. Without `output` the value is the event object. A member map's `body` holds
+it, and `"*"` places its members. Zero
 event objects, including zero decoded octets and content of comments and blocks without
 `data`, give no view, and `output` is not evaluated. A response without content under
 OA31-119 is not a stream and keeps OA32-034's one view with `$` undefined. An event's
@@ -1056,7 +1058,7 @@ once a response has arrived, and which the caller can make.
 
 | Matter | OAS 3.2.0 and 3.2.1 | HTML and Encoding Standards | This kind |
 | --- | --- | --- | --- |
-| What an item is | Events parsed under HTML, with `itemSchema` describing each. Fields keep HTML's value types, `retry` an integer and untyped fields strings | No item model. Dispatch creates DOM events | One event object per dispatch with `data`. One singleton-array view per object (OA32-038, OA32-039) |
+| What an item is | Events parsed under HTML, with `itemSchema` describing each. Fields keep HTML's value types, `retry` an integer and untyped fields strings | No item model. Dispatch creates DOM events | One event object per dispatch with `data`. One view per object, its `$` the object itself (OA32-038, OA32-039) |
 | Decoding | Defers to HTML | UTF-8 decode, one leading BOM removed, invalid sequences replaced, no other encoding | Adopted. Displaces OA31-121's text row for this media |
 | Lines, comments, fields, one optional space | Defers to HTML | Stated | Adopted (OA32-037) |
 | `data` | A string, with `contentMediaType` or `contentSchema` available to describe JSON | Lines joined with LF, final LF removed | Adopted. Never parsed as JSON |
@@ -1148,8 +1150,8 @@ only the complete sequence. Whether it writes such a schema, and how, is its own
 it gives one value or one per record. It infers no operation cardinality from either.
 
 For a 2xx declaring `text/event-stream`, the same holds with the event object of
-OA32-038 as the item. An `itemSchema` there describes the event object, not the emitted
-singleton array. Pull discloses that `data` arrives as a string even where the
+OA32-038 as the item. An `itemSchema` there describes the event object, which is the
+emitted value when there is no `output`. Pull discloses that `data` arrives as a string even where the
 declaration gives it a `contentMediaType` or `contentSchema`, and that `id` and `retry`
 drive no reconnection (OA32-040).
 
