@@ -23,9 +23,9 @@ has its own kind.
 
 **OA20-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `c7988cd0a564` of this repository, the revision
+document here, as it stands at commit `622afc971d72` of this repository, the revision
 whose bytes have SHA-256
-`a8d082c6d4b46ae0c7400d78a9a0617aed9bc2307fe1fa91a40e551fac9dcb90`. Its rules OA31-003
+`d76922487b0a368d3929ab58c1effe41e0d57f56584eca860a1a4de25509cb04`. Its rules OA31-003
 to OA31-143, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA20-001 and OA20-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -854,9 +854,13 @@ field `basic` and `oauth2` credentials take. OA31-098's rules for a parameter sh
 field with an API key apply to it for every group of the effective security that places
 `Authorization`, with the parameter's value as the whole field value. A value the native
 request gives it supplies those groups and is sent as the parameter, and a credential held
-for them is neither compared nor sent. A required one with no value takes the field value
-OA31-101 writes for the credential the elected alternative holds. The losing reading
-ignores the parameter, as OAS 3.x directs, and sends a credential the caller replaced.
+for them is neither compared nor sent. A parameter with no value takes the field value
+OA31-101 writes for the credential the elected alternative holds. It takes no credential held
+for another alternative, whose use of the same field elects nothing. An alternative covers a
+required parameter with no value (OA31-098) when one of its groups places `Authorization`.
+For it and for an API key parameter, only an absent one has no value, since `null` is a value
+that cannot be sent (OA20-023). The losing reading ignores the parameter, as OAS 3.x directs,
+and sends a credential the caller replaced.
 
 **OA20-039 [pin]** OAS §6.4.24 gives each `oauth2` scheme one `flow`, `implicit`,
 `password`, `application` or `accessCode`. A credential supplied for a scheme of any flow

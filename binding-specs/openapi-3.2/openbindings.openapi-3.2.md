@@ -22,9 +22,9 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `c7988cd0a564` of this
+document here, as it stands at commit `622afc971d72` of this
 repository, the revision whose bytes have SHA-256
-`a8d082c6d4b46ae0c7400d78a9a0617aed9bc2307fe1fa91a40e551fac9dcb90`. Its rules OA31-003
+`d76922487b0a368d3929ab58c1effe41e0d57f56584eca860a1a4de25509cb04`. Its rules OA31-003
 to OA31-136 and OA31-143, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA31-137 to OA31-142 are not rules of this kind and
@@ -578,15 +578,13 @@ dependencies of the target.
   keys are one alternative, whatever their scopes or roles (OA31-097).
 - A `security` in context elects the alternative whose complete set of keys it names, when
   that one can be elected. An empty set selects only a declared `{}`.
-- When context elects no alternative this way and at least one can be elected, context is
-  required, and OA31-130's choices are exactly the alternatives that can. When none can,
-  refuse before sending.
+- When context elects no alternative this way and some alternative that can be elected covers
+  the parameters (OA31-098), context is required, and OA31-130's choices are exactly the
+  alternatives that do both. When some can be elected and none of them covers the parameters,
+  the request cannot be sent. When none can be elected, refuse before sending.
 - Apply the usual checks to the elected alternative. Never substitute another.
   Check the form of credentials for resolved schemes under OA31-127 even if
-  unelected. Only the elected alternative's credentials can supply a required
-  parameter under OA31-098. An ordinary parameter value still supplies it.
-  Where neither the elected schemes nor another source in OA31-055 can supply
-  it, the request cannot be sent.
+  unelected. A required parameter takes its value as OA31-055 and OA31-098 say.
 - Missing credentials are required only for the elected alternative (OA31-130).
   For a first-request 401, consider only that alternative under OA31-124 and
   OA31-125. An anonymous election therefore keeps the 401 as an ordinary response.
@@ -598,10 +596,9 @@ anyway, since the missing resource could not add a choice.
 **OA32-023 [pin]** An otherwise usable alternative with a `deprecated: true` scheme can be
 elected through explicit context `security`. In step 3 of OA31-100 it is never satisfied and
 does not count among the usable alternatives that need credentials. In step 4 a credential held
-for it counts as configured, so the kind does not go on anonymously: context then names the
-deprecated login or the anonymous alternative. If every usable alternative needs explicit
-election for this reason, OA31-130 requires context and includes those choices. For a
-first-request 401, an alternative with a deprecated scheme can trigger OA31-124 or appear in
+for it counts as configured, so the kind does not go on anonymously, and step 5 applies. If
+every usable alternative needs explicit election for this reason, step 5 applies too. The
+choices are then those OA31-130 gives, deprecated ones included. For a first-request 401, an alternative with a deprecated scheme can trigger OA31-124 or appear in
 the OA31-125 challenge only if it was explicitly elected for that request. An anonymous first
 request with only deprecated credential alternatives therefore takes the ordinary 401 path.
 This gives effect to OAS §4.27.1's recommendation and lets a caller select an API's deprecated
@@ -1133,7 +1130,7 @@ a convention of OpenBindings or of the kind.
 | OA32-030 | pin | §4.12.1, §4.12.4, §4.14.5.1, §4.15.1.1, §4.15.2, §4.15.3 and Appendix E.4 | Changes OA31-024, OA31-059 and OA31-076 to OA31-080. Applies OA31-061, OA31-081, OA32-018 and OA32-042. |
 | OA32-031 | pin | §§4.12.2.2, 4.12.3, 4.12.6, 4.14.5.1 and 4.15.1.2 | Changes OA31-058, OA31-059, OA31-061, OA31-070, OA31-076 and OA31-077. Applies OA31-023. |
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
-| OA32-033 | convention | §4.30 and §6.3 | Changes OA31-023, OA31-097, OA31-098, OA31-100, OA31-124, OA31-125 and OA31-130. Applies OA31-055, OA31-127 and OA31-128. |
+| OA32-033 | convention | §4.30 and §6.3 | Changes OA31-023, OA31-097, OA31-100, OA31-124, OA31-125 and OA31-130. Applies OA31-055, OA31-098, OA31-127 and OA31-128. |
 | OA32-034 | convention | §4.14.3.1 and §4.14.3.1.1 | Changes OA31-006, OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx responses. Applies OA31-038, OA31-039, OA31-046, OA31-052, OA31-112, OA31-118 to OA31-122 and OA31-133. |
 | OA32-035 | convention | | Applies OA31-037, OA31-041 to OA31-044, OA31-112 and OA32-041 |
 | OA32-036 | convention | §§4.14.1, 4.14.3.1 and 4.14.3.1.1 | Applies OA31-118 |
