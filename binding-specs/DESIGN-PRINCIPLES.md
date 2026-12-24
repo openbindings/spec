@@ -189,8 +189,9 @@ Binding context completes what the source and binding data leave open. It
 cannot contradict an applicable constraint the source establishes or replace a
 choice the binding data records. Each host obtains, stores and presents binding
 context in its own way, and the source and the kind's rules decide how a
-realization uses it. This principle guides project kinds only and asks nothing
-of third-party kinds or hosts.
+realization uses it. A binding that needs more context does not thereby need a
+person: context can be given in advance. This principle guides project kinds
+only and asks nothing of third-party kinds or hosts.
 
 The caller is relative to each invocation. When Alice calls a hosted payments
 service, she is its caller. When the service invokes a bank operation, the

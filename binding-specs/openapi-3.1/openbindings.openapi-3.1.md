@@ -2362,11 +2362,11 @@ gives a reason for it, before this document is published:
 - XML travels whole, as one string that holds the finished document. The kind does not apply the
   XML Object (OAS §4.8.26): a schema's `xml` and `properties` turn no member into an element or
   an attribute, and no element into a member, and an object cannot be sent as XML. The media type
-  decides what the string holds, sent or received (OA31-073, OA31-121). Under `text/xml`, or an
-  XML type with a `charset` of `utf-8` or `us-ascii`, it is the XML text. Under any other XML
-  type without a `charset`, plain `application/xml` included, it is the document's octets in
-  Base64. So `<a/>` received as `application/xml` gives `PGEvPg==`, and received as
-  `application/xml; charset=utf-8` gives `<a/>`. A binding whose
+  decides what the string holds, sent or received (OA31-073, OA31-121). Under a `text/*` XML type
+  such as `text/xml`, or an XML type with a `charset` of `utf-8` or `us-ascii`, it is the XML
+  text. Under any other XML type without a `charset`, plain `application/xml` included, it is the
+  document's octets in Base64. So `<a/>` received as `application/xml` gives `PGEvPg==`, and
+  received as `application/xml; charset=utf-8` gives `<a/>`. A binding whose
   `media` is `application/xml; charset=utf-8` sends text under a declared `application/xml`
   (OA31-033).
 - A form property schema admitting every type (OA31-079) makes its member
