@@ -82,10 +82,10 @@ used by itself only when nothing is held for any login. Context can be given in 
 
 A required parameter that is also an API key shows that a value is needed and never chooses a
 login. Without a value it takes only the credential of the alternative elected, also when another
-one is held for the same field. When no usable login that needs the key exists, or context elects
-one that does not, the request cannot be sent and the input must give the value. Otherwise context
-is required, and it offers only the logins that supply the parameter. A value in the input still
-wins.
+one is held for the same field. When a login is elected that does not need the key, or no usable
+login needs it, the request cannot be sent and the input must give the value. When no login is
+elected and one could supply the value, context is required, and it offers only the logins that
+do. A value in the input still wins.
 
 For any method, a target that offers
 a patch document type beside another request media type now needs `media` in the binding.
@@ -98,7 +98,8 @@ or only a range, needs the binding's `media`, as `patch` does (OA32-021).
 OpenAPI 3.2 permits only an object under `deepObject`, so a single value or an array there
 is no longer sent (OA32-031).
 When the description of one OpenAPI 3.2 login cannot be retrieved and context names no
-`security`, context is required, and it can name any login that can still be used (OA32-033).
+`security`, context is required, and it can name any login that can still be used and that
+supplies every required parameter without a value (OA32-033).
 Under OpenAPI 3.2, an empty line in an NDJSON response is ignored (OA32-021). Before, it could
 not be read, so a server that sends one to keep the connection open ended the call.
 OA32-021 now says that it stops at a malformed text where RFC 7464 would let a parser go on.
@@ -163,8 +164,8 @@ map. Exploded form members keep their own names
 when a nested value needs an array form. OpenAPI 3.2 whole-query forms can select
 that form per member. A download with only malformed explicit success media keys
 accepts any media type even when its default response declares JSON. Where a description
-declares an API key and a parameter for the same field, the caller's input or a held
-credential can supply it, and a required one is always sent.
+declares an API key and a parameter for the same field, the caller's input or the credential of
+the elected login can supply it.
 
 A null item or member is left out of a value under the styles OpenAPI takes from RFC 6570. A
 login key is sent beside an input value that expands to its name. The request's own field

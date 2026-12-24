@@ -58210,5 +58210,951 @@
     }
    ]
   }
+ },
+ {
+  "id": "Q562",
+  "case": "A credential held for the only login that supplies the required parameter does not choose it by elimination",
+  "rules": [
+   "OA31-098",
+   "OA31-100",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "a": []
+           },
+           {
+            "b": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "k",
+            "in": "query",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "a": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         },
+         "b": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-B"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example": {
+     "a": "x"
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "contextRequired",
+    "code": "CONTEXT_REQUIRED",
+    "valuesJson": [],
+    "requires": {
+     "credentialOrigin": "https://api.example",
+     "securityChoices": [
+      [
+       "a"
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "Q563",
+  "case": "A null value for a required parameter counts as missing, so only the login is offered and not anonymous access",
+  "rules": [
+   "OA31-061",
+   "OA31-098",
+   "OA31-100",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "a": []
+           },
+           {}
+          ],
+          "parameters": [
+           {
+            "name": "k",
+            "in": "query",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "a": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"query\":{\"k\":null}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "contextRequired",
+    "code": "CONTEXT_REQUIRED",
+    "valuesJson": [],
+    "requires": {
+     "credentialOrigin": "https://api.example",
+     "securityChoices": [
+      [
+       "a"
+      ]
+     ],
+     "credentialSchemes": [
+      "a"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "Q564",
+  "case": "A required parameter under content takes no key from an alternative that context did not elect",
+  "rules": [
+   "OA31-063",
+   "OA31-055",
+   "OA31-098",
+   "OA31-100"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "a": []
+           },
+           {
+            "b": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "k",
+            "in": "query",
+            "required": true,
+            "content": {
+             "application/json": {}
+            }
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "a": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         },
+         "b": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-B"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "security": [
+    "b"
+   ],
+   "credentials": {
+    "https://api.example": {
+     "a": "x",
+     "b": "b"
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q565",
+  "case": "A required parameter under content takes the elected key as its value, written in its own media type",
+  "rules": [
+   "OA31-063",
+   "OA31-097",
+   "OA31-098",
+   "OA31-100"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "a": []
+           },
+           {
+            "b": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "k",
+            "in": "query",
+            "required": true,
+            "content": {
+             "application/json": {}
+            }
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "a": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         },
+         "b": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-B"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "security": [
+    "a"
+   ],
+   "credentials": {
+    "https://api.example": {
+     "a": "x",
+     "b": "b"
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?k=%22x%22",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q566",
+  "case": "A required cookie parameter takes no key from an alternative that context did not elect",
+  "rules": [
+   "OA31-055",
+   "OA31-098",
+   "OA31-100"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "c": []
+           },
+           {
+            "b": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "sid",
+            "in": "cookie",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "c": {
+          "type": "apiKey",
+          "in": "cookie",
+          "name": "sid"
+         },
+         "b": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-B"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "security": [
+    "b"
+   ],
+   "credentials": {
+    "https://api.example": {
+     "c": "x",
+     "b": "b"
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "cannotBeSent",
+    "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q567",
+  "case": "A login that needs a client certificate and supplies the required parameter is offered and not elected, although both are held",
+  "rules": [
+   "OA31-098",
+   "OA31-100",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "cert": [],
+            "a": []
+           },
+           {
+            "b": []
+           },
+           {}
+          ],
+          "parameters": [
+           {
+            "name": "k",
+            "in": "query",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "cert": {
+          "type": "mutualTLS"
+         },
+         "a": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         },
+         "b": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-B"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example": {
+     "a": "x"
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "contextRequired",
+    "code": "CONTEXT_REQUIRED",
+    "valuesJson": [],
+    "requires": {
+     "credentialOrigin": "https://api.example",
+     "securityChoices": [
+      [
+       "cert",
+       "a"
+      ]
+     ]
+    }
+   }
+  },
+  "host": {
+   "clientCertificateOrigins": [
+    "https://api.example"
+   ]
+  }
+ },
+ {
+  "id": "Q568",
+  "case": "A literal pair of the Paths key supplies the required parameter under an explicit anonymous election",
+  "rules": [
+   "OA31-091",
+   "OA31-098",
+   "OA31-100"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items?k=fixed": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "a": []
+           },
+           {}
+          ],
+          "parameters": [
+           {
+            "name": "k",
+            "in": "query",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "a": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items?k=fixed",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "security": [],
+   "credentials": {
+    "https://api.example": {
+     "a": "x"
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items?k=fixed",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q569",
+  "case": "When no alternative is usable, a required parameter without a value does not change the class of the refusal",
+  "rules": [
+   "OA31-098",
+   "OA31-100"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          },
+          "security": [
+           {
+            "a": [],
+            "digest": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "k",
+            "in": "query",
+            "required": true,
+            "schema": {
+             "type": "string"
+            }
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "securitySchemes": {
+         "a": {
+          "type": "apiKey",
+          "in": "query",
+          "name": "k"
+         },
+         "digest": {
+          "type": "http",
+          "scheme": "digest"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example": {
+     "a": "x"
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "refused",
+    "code": "ERR_REFUSED",
+    "refusal": "unusable",
+    "valuesJson": []
+   }
+  }
  }
 ]

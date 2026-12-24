@@ -1712,11 +1712,12 @@ security is the same field, and the description lets either supply it:
   field under a scheme that only another alternative names.
 
 An alternative *covers the parameters* when it needs the key of every such parameter that is
-required and has no value from the native request or the Paths key. Under an elected
-alternative that does not, such a parameter stays without a value, and the request cannot be
-sent (OA31-055). That a parameter is required shows that a value is needed, and not which
-login is meant. The losing reading fills the parameter with any credential held for its field,
-and so sends a login that was not elected.
+required, is absent or undefined in the native request, and is not supplied by the Paths key.
+When there is no such parameter, every alternative covers them, the anonymous one included.
+Under an elected alternative that does not cover them, at least one such parameter stays
+without a value, and the request cannot be sent (OA31-055). That a parameter is required shows
+that a value is needed, and not which login is meant. The losing reading fills the parameter
+with any credential held for its field, and so sends a login that was not elected.
 
 Two values supply nothing for the group: one given to another parameter, even if it emits
 the key's name, and an exploded `form` object given to this parameter that has no defined
@@ -1740,10 +1741,10 @@ An alternative is unusable when:
   supplies no parameter (OA31-091).
 
 **OA31-100 [configuration point]** The alternative is elected at the destination origin in this
-order:
+order. Steps 2 to 4 elect only an alternative that covers the parameters (OA31-098):
 
 1. Context `security` elects the usable alternative whose scheme set it names, `[]` the
-   anonymous one, also when that alternative does not cover the parameters (OA31-098);
+   anonymous one, also when that alternative does not cover the parameters;
    naming none, it elects nothing and step 5 applies.
 2. Otherwise, of the usable alternatives that need credentials and no `mutualTLS`, the
    first whose every group a parameter supplies (OA31-098). Electing it adds nothing to the
@@ -1757,11 +1758,11 @@ order:
 5. Otherwise context is required when some usable alternative covers the parameters (§11.4),
    and the invocation is refused when none does.
 
-Steps 2 to 4 elect only an alternative that covers the parameters, and passing over one that
-does not elects no other: step 3 still counts every usable alternative. So a required API key
-parameter without a value never leads to an anonymous request, and context is required where a
-login can supply the value. When usable alternatives exist and none covers the parameters, no
-context supplies what is missing, only the input can, and the request cannot be sent.
+Passing over an alternative that does not cover the parameters elects no other: step 3 still
+counts every usable one. So a required API key parameter without a value never leads to an
+anonymous request, and context is required where a login can supply the value. When usable
+alternatives exist and none covers the parameters, no credential and no other election supplies
+what is missing, only the input can, and the request cannot be sent.
 
 For step 4, something is configured for an alternative, usable or not, when at least one of
 these holds:
@@ -2548,12 +2549,14 @@ For a multipart field sent as encoded text, pull names the part and its
 `Content-Transfer-Encoding` header.
 
 **Binding invocation.** In the binding invoker's realization, a refusal is `ERR_REFUSED`,
-asserting no observable effect of the operation, and context required is
-`CONTEXT_REQUIRED` with the context document's challenge, `{message, schema}`, whose schema
-describes what §11.4 says will proceed; its titles, branches and wording are the
-implementation's. The kind identifiers are the error's code, with no data, and host
-diagnostics and refusal classes (below) reach no error frame. A refusal may carry
-an implementation's diagnostic, which holds no credential and no retrieved content. An exchange
+asserting no observable effect of the operation, and context required is `CONTEXT_REQUIRED`
+with the context document's challenge, `{message, schema}`, whose schema describes what §11.4
+says will proceed; its titles, branches and wording are the implementation's. When context is
+required and a usable alternative is not offered because it does not cover the parameters
+(OA31-098), the message can name each such parameter and say that a value in the input makes
+the other alternatives available. The kind identifiers are the error's code, with no data, and
+host diagnostics and refusal classes (below) reach no error frame. A refusal may carry an
+implementation's diagnostic, which holds no credential and no retrieved content. An exchange
 failure is `ERR_EXECUTION_FAILED`, claiming nothing about effects, and cancellation is
 `ERR_CANCELLED`. Whether an output value is checked against the operation's `output` schema is
 outside this kind.
@@ -2587,7 +2590,7 @@ names first. Reporting one is optional.
 | Not valid | `notValid` | Source or binding data that is not valid, embedded source data failing a load gate included (OA31-012) |
 | Unusable | `unusable` | A source, the binding, the target or a declaration it depends on that is unusable, a retrieved source that is not obtained or fails a load gate included, or the lack of any usable security alternative (OA31-100) |
 | Excluded | `excluded` | A request needing what a row of OA31-132 names, whatever the rule applying the row calls it |
-| Cannot be sent | `cannotBeSent` | A condition of this invocation's request: a second input value (OA31-037), the native request, a supplied value, the context, a required parameter without a value that the elected alternative, or every usable one when none is elected, does not supply (OA31-098, OA31-100), or a string `input` whose evaluation fails as this document states |
+| Cannot be sent | `cannotBeSent` | A condition of this invocation's request: a second input value (OA31-037), the native request, a supplied value, the context, an elected alternative that does not cover the parameters or, when none is elected and some are usable, no usable one that does (OA31-098, OA31-100), or a string `input` whose evaluation fails as this document states |
 | Not supported | `notSupported` | A refusal OA31-006 permits where no rule requires one: an unsupported dialect needed for form inspection (OA31-079), the host's policy and bounds (OA31-112), or an evaluation the implementation fails under OA31-052 |
 
 **Source check.** In the kind descriptor's realization, `checkSource` returns a valid
