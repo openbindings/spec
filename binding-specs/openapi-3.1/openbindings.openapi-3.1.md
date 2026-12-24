@@ -960,13 +960,14 @@ for a character above U+00FF or text that is not Base64, either path's outcome c
 
 **OA31-048 [convention]** An expression sees one input value and, for the response expressions, two
 bindings, and nothing else: no context, no credential, no part of the description or the
-OBI, and no function beyond JSONata's built-in functions at the pinned release. A member
-map likewise reads only the input value or the response view:
+OBI, and no function beyond JSONata's built-in functions at the pinned release and `$json`
+(OA31-143). A member map likewise reads only the input value or the response view:
 
 | Expression | Sees |
 | --- | --- |
 | A string `input` | `$`: the operation's input value, or undefined when there is none |
 | `output`, a string `failure` | The response view (§10.3): `$`, `$status`, `$headers` |
+| `output`, for an event object (OA31-140) | The response view, and the function `$json` (OA31-143) |
 
 `$$` is JSONata's name for the whole input value, and gives it unchanged wherever it stands. `$`
 is the current context. Inside an object that is itself inside another, JSONata reads an array
@@ -981,18 +982,18 @@ without arithmetic: by navigation or a variable, by constructing an array or obj
 condition, or through a function that copies values. Those functions are exactly
 `$append`, `$distinct`, `$filter`, `$lookup`, `$max`, `$merge`, `$min`, `$reverse`,
 `$shuffle`, `$sift`, `$single`, `$sort`, `$spread`, `$zip`, `$number` of a number, and
-`$each`, `$map` and `$reduce` for what their function returns; `$max` and `$min` compare
-binary64 values and return the first item equal to the result. Every other number is
-computed: the result of an arithmetic or range operator, of any other function, such as
-`$sum`, `$round` or `$count`, or of a conversion from a string. A computed number is an
-IEEE 754 binary64 value written as the shortest significand that reads back as that
-value, the one closest to it when several qualify and the even one on a further tie
-(ECMA-262 Number::toString with its Note 2), then without an exponent, negative zero as
-`0`. Operators, comparisons included, act on binary64 values. A number cast to a string is
-written as the pinned release writes it. If the evaluation must carry an exact integer from
-the input value or a binding as binary64, including for a string cast, and binary64 cannot
-represent that integer exactly, the evaluation fails (OA31-052). A number written in the
-expression is the binary64 value the release reads from it.
+`$each`, `$map` and `$reduce` for what their function returns, and `$json` (OA31-143); `$max`
+and `$min` compare binary64 values and return the first item equal to the result. Every other
+number is computed: the result of an arithmetic or range operator, of any other function, such
+as `$sum`, `$round` or `$count`, or of a conversion from a string. A computed number is an IEEE
+754 binary64 value written as the shortest significand that reads back as that value, the one
+closest to it when several qualify and the even one on a further tie (ECMA-262 Number::toString
+with its Note 2), then without an exponent, negative zero as `0`. Operators, comparisons
+included, act on binary64 values. A number cast to a string is written as the pinned release
+writes it. If the evaluation must carry an exact integer from the input value or a binding as
+binary64, including for a string cast, and binary64 cannot represent that integer exactly, the
+evaluation fails (OA31-052). A number written in the expression is the binary64 value the
+release reads from it.
 
 **OA31-051 [pin]** The pinned release leaves the regular-expression dialect to its JavaScript
 host, so this document names one: a pattern is an ECMA-262 (11th edition) `RegExp` pattern with
@@ -2181,6 +2182,18 @@ A dispatch without `data` gives nothing. The losing readings add what a browser'
 keeps between events: the type `message` for an event that names none, and the last `id` for an
 event that has none. An implementation that cannot hold an exact `retry` cannot read that event.
 
+**OA31-143 [convention]** An `output` expression that reads an event object can call
+`$json(text)`, which gives the JSON value that `text` reads as under OA31-122. It is a function
+of the signature `<s-:x>`, supplied to JSONata as its `registerFunction` does. Text that is not
+JSON fails the evaluation, and so ends the invocation (OA31-141). An argument with no value
+gives no value, as with `$number`. JSON `null` is the value `null`. The value it gives behaves
+as part of the input value does: its numbers are exact (OA31-050), and its arrays and the order
+of its members are those it was read with (OA31-047). `data` stays a string, and nothing in the
+description makes the kind read it as JSON or keeps an author from asking. The losing readings
+are to read `data` as JSON where a `contentMediaType` declares it, which JSON Schema forbids by
+default and OAS does not ask for, and to give no value for text that is not JSON, which would
+hide a damaged event.
+
 **OA31-141 [convention]** Under OA31-137, `output` applies to one response view per item, in
 order (§8.4). The view's `$` is the item, and its `$status` and `$headers` are the response's.
 Each view gives at most one output value: an `output` with an undefined result gives none for
@@ -2220,14 +2233,15 @@ text in an event's `data`, and ends with the event `[DONE]`:
   "method": "post",
   "responseMedia": "text/event-stream",
   "responseRecords": true,
-  "output": "data != '[DONE]' ? $eval(data)"
+  "output": "data != '[DONE]' ? $json(data)"
 }
 ```
 
 The events `data: {"text": "Hel"}`, `data: {"text": "lo"}` and `data: [DONE]` give the two
-values `{"text": "Hel"}` and `{"text": "lo"}`, each when its event arrives (S125). `$eval` would
-also run an expression the server sends, which sees only this view and is bounded like any other
-(OA31-052).
+values `{"text": "Hel"}` and `{"text": "lo"}`, each when its event arrives (S125). An event
+whose `data` is neither `[DONE]` nor JSON ends the invocation with
+`openbindings.openapi.response`. `$json` reads text and never runs it. JSONata's own `$eval`
+would run an expression the server sends.
 
 ## 11. Context
 
@@ -2494,6 +2508,7 @@ name (OA31-136). Otherwise it says that the file goes as `blob` or without a nam
 When a 2xx response declares one of the types of OA31-137, pull says that the content is one
 value without `responseRecords`, and offers the member. It cannot tell whether the declared
 schema describes an item or the whole content, so the author settles the operation's `output`.
+For an event stream, it also names `$json(data)`, for events whose text is JSON (OA31-143).
 
 For a multipart field sent as encoded text, pull names the part and its
 `Content-Transfer-Encoding` header.
@@ -2579,7 +2594,7 @@ with its label. OA31-099, OA31-134 and OA31-135 are retired identifiers and name
 - §10.2 Reading content: OA31-119 to 122 pin.
 - §10.3 The response view: OA31-123 pin.
 - §10.4 A 401: OA31-124 to 125 pin.
-- §10.5 Records and events: OA31-137 configuration point; OA31-138 pin; OA31-139 incorporated; OA31-140 pin; OA31-141 convention; OA31-142 limit.
+- §10.5 Records and events: OA31-137 configuration point; OA31-138 pin; OA31-139 incorporated; OA31-140 pin; OA31-143 convention; OA31-141 convention; OA31-142 limit.
 - §11.1 Members: OA31-126 to 127 convention.
 - §11.2 Where credentials go: OA31-128 convention.
 - §11.3 Canonical origins: OA31-129 pin.

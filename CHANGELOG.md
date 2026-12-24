@@ -117,7 +117,9 @@ builds. Each exclusion now states its reason. A binding with `responseRecords: t
 value for each JSON Lines, NDJSON or JSON text sequence record, or each server-sent event, of a
 2xx response, as it arrives. A malformed record ends the call and is never skipped. When the
 response is cut off, each record that ended still gives its value. Without the member, such a
-response is still one value at its end. A multipart body whose description requires a part header
+response is still one value at its end. An `output` that reads an event can call `$json(data)` to
+read the event's text as JSON. Text that is not JSON then ends the call, unless the expression
+handles it first, as it can for an end marker such as `[DONE]`. The text itself stays available. A multipart body whose description requires a part header
 that form data does not allow is now sent without that header.
 
 In the OpenAPI 3.1 kind, a `charset` on a JSON type in `responseMedia` no longer has to appear
