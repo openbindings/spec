@@ -23,10 +23,10 @@ OpenAPI 2.0 and 3.1 included, are outside it (OA30-025).
 
 **OA30-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `cacfa7b1e40a` of this repository: the revision whose
+document here, as it stands at commit `c7988cd0a564` of this repository: the revision whose
 bytes have SHA-256
-`85cd161f9a70504e7a16aff7572a111a8490f232799ea48448ac43eea6a49435`. Its rules OA31-003
-to OA31-135, with the definitions, tables and schemas they contain, are rules of this
+`a8d082c6d4b46ae0c7400d78a9a0617aed9bc2307fe1fa91a40e551fac9dcb90`. Its rules OA31-003
+to OA31-142, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference; that rule governs where
 the two meet. OA30-001 and OA30-002 replace OA31-001 and OA31-002. In incorporated text,
 "this kind" and "this document" mean this kind and this document, the identifier
@@ -204,7 +204,7 @@ reading gives every member the style defaults, so that no `contentType` would ap
 **OA30-015 [incorporated]** In `multipart/form-data` content an Encoding Object's `style`,
 `explode` and `allowReserved` "SHALL be ignored" (OAS §4.7.15.1.2), in place of OA31-076's
 branch: every member takes the media branch (OA31-078), and no part is a style-branch part
-(OA31-077, OA31-082). OA31-082's `cannotBeSent` refusal for a supplied body that yields no
+(OA31-077, OA31-082). OA31-082's refusal of a supplied body that yields no
 part applies here, even when the request body is required.
 
 **OA30-016 [pin]** OAS §4.7.15.1.1 admits a `contentType` list or range. OA31-078
@@ -395,7 +395,7 @@ OA30-007 on are the differences.
 | --- | --- | --- | --- |
 | OA30-001 | convention | | Replaces OA31-001 |
 | OA30-002 | convention | §4.1 | Replaces OA31-002 |
-| OA30-003 | convention | | Incorporates OA31-003 to OA31-135 |
+| OA30-003 | convention | | Incorporates OA31-003 to OA31-142 |
 | OA30-004 | convention | | Extends OA31-004 |
 | OA30-005 | convention | | Changes OA31-008 and OA31-009 |
 | OA30-006 | incorporated | As its table gives | Renumbers every OAS citation |

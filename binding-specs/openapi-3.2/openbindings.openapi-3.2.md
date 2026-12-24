@@ -22,12 +22,14 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `cacfa7b1e40a` of this
+document here, as it stands at commit `c7988cd0a564` of this
 repository, the revision whose bytes have SHA-256
-`85cd161f9a70504e7a16aff7572a111a8490f232799ea48448ac43eea6a49435`. Its rules OA31-003
-to OA31-135, with the definitions, tables and schemas they contain, are rules of this
+`a8d082c6d4b46ae0c7400d78a9a0617aed9bc2307fe1fa91a40e551fac9dcb90`. Its rules OA31-003
+to OA31-136, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
-the two meet. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
+the two meet. OA31-137 to OA31-142 are not rules of this kind and
+`responseRecords` is not a member of its binding data, since OA32-034 to OA32-040 give a value
+per record or event. OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
 "this kind" and "this document" mean this kind and this document, the identifier
 `openbindings.openapi-3.1@1` reads `openbindings.openapi-3.2@1`, and a bare section number
 such as "§9.4" names a section of the 3.1 document.
@@ -374,8 +376,9 @@ OAS §4.15.1.1's row for an absent `type`.
 
 **OA32-021 [pin]** In OA31-033's automatic media election, discard excluded
 representations only when proposing a concrete type from the remaining usable keys.
-For a `patch` target discard nothing. OA31-033's step 3 considers excluded keys and
-keys with unusable values too, so such a key beside one usable key leaves the choice to
+For a `patch` target, or where a declared key is a patch document type (§6.3 of the 3.1
+document), discard nothing. OA31-033 then considers excluded keys and keys with unusable
+values too, so such a key beside one usable key leaves the choice to
 `media`, and the kind never infers the patch format from what it can send.
 A `query` target, and one named by `additionalMethod`, elect as a `patch` target does, by
 OA31-033's step 3 and with OA31-023's exception for `patch` request media. RFC 10008 §2
@@ -512,7 +515,9 @@ none of their items. `partMedia` names positions where the Media Type Object has
 `prefixEncoding` or `itemEncoding`, and members otherwise.
 
 The chosen media type gains a `boundary` as OA31-036 and OA31-082 give one to a form, and it
-occurs in none of the parts it separates. OA31-116 compares every `multipart/*`
+occurs in none of the parts it separates. OA31-136 names files in a
+`multipart/form-data` body. Where that body is an array, a key of `filename` is the item's
+index in decimal digits. A part without a name takes no file name. OA31-116 compares every `multipart/*`
 `Content-Type`, a nested part's included, without its `boundary`, and multipart content at
 each level as the same parts in order. A parameter cannot carry such content, since it has no
 field to name the boundary.
@@ -559,8 +564,8 @@ send credentials. Acquisition follows §5.3 of the 3.1 document. Credentials rem
 bound to the request's destination origin (OA31-128).
 
 **OA32-033 [convention]** If a scheme in the effective security declaration needs
-a base it lacks or its reference is ambiguous, refuse before sending (`unusable`
-under OA31-135). If the only obstacle to resolving schemes is the unavailability
+a base it lacks or its reference is ambiguous, refuse before
+sending. If the only obstacle to resolving schemes is the unavailability
 of one or more external resources, and only such resources make some alternative unusable
 (OA31-098), apply the following rules instead of automatic
 election. These rules do not excuse malformed declarations or waive other
@@ -573,7 +578,7 @@ dependencies of the target.
   that one can be elected. An empty set selects only a declared `{}`.
 - When context elects no alternative this way and at least one can be elected, context is
   required, and OA31-130's choices are exactly the alternatives that can. When none can,
-  refuse before sending (`unusable` under OA31-135).
+  refuse before sending.
 - Apply the usual checks to the elected alternative. Never substitute another.
   Check the form of credentials for resolved schemes under OA31-127 even if
   unelected. Only the elected alternative's credentials can supply a required
@@ -589,8 +594,9 @@ every scheme resolved. It is also so when each alternative with a missing scheme
 anyway, since the missing resource could not add a choice.
 
 **OA32-023 [pin]** An otherwise usable alternative with a `deprecated: true` scheme
-can be elected through explicit context `security`. Skip it in step 3 of OA31-100, the
-automatic election that adds credentials to the request. If every usable alternative needs explicit election for this reason,
+can be elected through explicit context `security`. In steps 3 and 4 of OA31-100
+it is never satisfied and does not count among the usable alternatives that need
+credentials. If every usable alternative needs explicit election for this reason,
 OA31-130 requires context and includes those choices. For a first-request 401, an alternative with a deprecated scheme can trigger
 OA31-124 or appear in the OA31-125 challenge only if it was explicitly elected for
 that request. An anonymous first request with only deprecated credential alternatives
@@ -623,9 +629,9 @@ with `server.baseUrl` before sending.
 ### 4.6 Exclusions and limits
 
 **OA32-026 [exclusion]** Replace the first row of OA31-132's table with the same
-line restriction for 3.2. Drop its row for multipart requests other than form-data
-(OA32-042) and replace its row for one value per streamed event with the first row below.
-Keep the other rows, including the part-name limit. OA31-082 to OA31-085 and OA31-133 govern part
+line restriction for 3.2 and keep its other rows. Of the cases it lists without a reason,
+drop multipart requests other than form-data (OA32-042) and keep the rest. Add the rows and
+cases below. OA31-082 to OA31-085 and OA31-133 govern part
 headers and filenames. OAS §4.15.1.1 allows media lists and ranges. OA31-078 governs
 `partMedia` for named multipart and URL-encoded members, OA32-014 the choices in a whole
 query, OA32-042 those for positions and OA32-030 those for nested content. Check the named Encoding entry
@@ -644,7 +650,6 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | Sending modeled `application/linkset` outside a request body or header parameter | OA32-032, OA31-063 | Placement-specific encodings of the RFC 9264 representation |
 | Optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
 | An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
-| Credential acquisition through `oauth2MetadataUrl` or the device authorization flow. An already supplied token can still be sent. | OA31-101, OA31-103 and OA31-128 | A separate flow and caller consent contract |
 
 Four more cases stay excluded until they are settled, though PB-02 allows no reason to leave
 them out. OAS settles how to carry them out, or binding data could state it. This list is
@@ -870,11 +875,12 @@ may have been emitted, each of these completes the invocation, and the record it
 gives no value.
 
 - A record that cannot be read under OA32-021, including content OA31-120 cannot
-  decode and a number OA31-122 cannot hold, completes with
+  decode, a number OA31-122 cannot hold and a record past a depth bound, completes with
   `openbindings.openapi.response`.
 - An `output` evaluation that fails (OA31-052) completes with
   `openbindings.openapi.response`.
-- A transport failure or truncation completes as an exchange failure (OA31-117), and a
+- A transport failure, truncation or a size bound that stops the content completes as an
+  exchange failure (OA31-117), and a
   record not yet ended under OA32-021 gives no value.
 
 Every value emitted before the failure stands, and a failure never removes or alters
@@ -895,8 +901,8 @@ never ends keeps the invocation open, and its emitted values stand (OA31-133).
 No implicit replay. OA31-038 and OA31-039 permit a repeat only of a request to which no
 response was received. A sequence response, its late failure or its cancellation is
 never the occasion to resend the request, send another, resume, or emit a value again.
-The kind does not deduplicate or paginate (OA31-133). Host bounds (OA31-112) and host
-diagnostics (OA31-134) remain separate policies, and neither enters a value.
+The kind does not deduplicate or paginate (OA31-133). Host bounds (OA31-112) remain a
+separate policy and enter no value, and nothing a host is told does (OA31-040).
 
 **OA32-035 [convention]** A configured `input` applies once per logical input value,
 never per response record or output value. A sequence response, or the values it has
@@ -1036,8 +1042,8 @@ with the event object as the item.
 
 Every decoded line parses, so an event stream has no malformed record. Its late failures
 are a content coding that does not decode (OA31-120), a `retry` the implementation
-cannot hold (OA32-038), a failed `output` evaluation (OA31-052), and a transport failure
-or truncation, under which a block not yet dispatched gives no value.
+cannot hold (OA32-038), a failed `output` evaluation (OA31-052), and a transport failure,
+truncation or a size bound that stops the content, under which a block not yet dispatched gives no value.
 
 For a non-2xx that `failure` reads, the content's one value is the array of all its event
 objects in dispatch order, `[]` when there are none, as OA32-021 reads a JSON sequence.
@@ -1091,7 +1097,7 @@ a convention of OpenBindings or of the kind.
 | --- | --- | --- | --- |
 | OA32-001 | convention | | Replaces OA31-001 |
 | OA32-002 | convention | §2.1 | Replaces OA31-002 |
-| OA32-003 | convention | | Incorporates OA31-003 to OA31-135 |
+| OA32-003 | convention | | Incorporates OA31-003 to OA31-136 |
 | OA32-004 | convention | | Extends OA31-004 |
 | OA32-005 | convention | §4, §4.9.1, §4.15.3, §4.24.1, §4.24.7, Appendix E.4 | Changes OA31-008 and OA31-009 |
 | OA32-006 | convention | As its table gives | Redirects incorporated OAS citations |
@@ -1114,15 +1120,15 @@ a convention of OpenBindings or of the kind.
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
 | OA32-024 | convention | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
 | OA32-025 | convention | §4.6 | Changes OA31-090 and OA31-130. Applies OA31-023 and OA31-088. |
-| OA32-026 | exclusion | §§4.9.1, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2, 4.24.4 and 4.27 to 4.29 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039 to OA32-042, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
+| OA32-026 | exclusion | §§4.9.1, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2 and 4.24.4 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039 to OA32-042, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
 | OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §4.25, §4.26, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024, OA31-027, OA31-056, OA31-073, OA31-121 and OA32-020. |
 | OA32-028 | pin | §4.17.1 | Changes OA31-023 and OA31-105. Applies OA31-118 and OA31-121. |
 | OA32-029 | incorporated | §4.14.5.1 and §4.15.4 | Applies OA31-023, OA31-073 and OA31-078 without a required schema |
 | OA32-030 | pin | §4.12.1, §4.12.4, §4.14.5.1, §4.15.1.1, §4.15.2, §4.15.3 and Appendix E.4 | Changes OA31-024, OA31-059 and OA31-076 to OA31-080. Applies OA31-061, OA31-081, OA32-018 and OA32-042. |
 | OA32-031 | pin | §§4.12.2.2, 4.12.3, 4.12.6, 4.14.5.1 and 4.15.1.2 | Changes OA31-058, OA31-059, OA31-061, OA31-070, OA31-076 and OA31-077. Applies OA31-023. |
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
-| OA32-033 | convention | §4.30 and §6.3 | Changes OA31-023, OA31-097, OA31-098, OA31-100, OA31-124, OA31-125 and OA31-130. Applies OA31-055, OA31-127, OA31-128 and OA31-135. |
-| OA32-034 | convention | §4.14.3.1 and §4.14.3.1.1 | Changes OA31-006, OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx responses. Applies OA31-038, OA31-039, OA31-046, OA31-052, OA31-112, OA31-118 to OA31-122, OA31-133 and OA31-134. |
+| OA32-033 | convention | §4.30 and §6.3 | Changes OA31-023, OA31-097, OA31-098, OA31-100, OA31-124, OA31-125 and OA31-130. Applies OA31-055, OA31-127 and OA31-128. |
+| OA32-034 | convention | §4.14.3.1 and §4.14.3.1.1 | Changes OA31-006, OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx responses. Applies OA31-038, OA31-039, OA31-046, OA31-052, OA31-112, OA31-118 to OA31-122 and OA31-133. |
 | OA32-035 | convention | | Applies OA31-037, OA31-041 to OA31-044, OA31-112 and OA32-041 |
 | OA32-036 | convention | §§4.14.1, 4.14.3.1 and 4.14.3.1.1 | Applies OA31-118 |
 | OA32-037 | incorporated | §4.14.4, with the HTML and Encoding Standards | Changes OA31-121 for this media. Applies OA31-118 to OA31-120. |
@@ -1130,7 +1136,7 @@ a convention of OpenBindings or of the kind.
 | OA32-039 | convention | §§4.14.3.1 and 4.14.3.1.1 | Changes OA31-006, OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx event streams, as OA32-034, and OA31-121 for a non-2xx. Applies OA32-034 to OA32-036, OA31-046, OA31-052, OA31-119 and OA31-120. |
 | OA32-040 | limit | | Extends OA31-133. Applies OA31-037 to OA31-039 and OA32-034. |
 | OA32-041 | pin | §§4.14.1, 4.14.3.1, 4.14.4 and 4.14.6.2 | Changes OA31-063 and OA31-073. Applies OA31-037, OA31-056, OA31-074, OA32-018, OA32-019, OA32-037 and OA32-038. |
-| OA32-042 | pin | §§4.14.1, 4.14.5.2, 4.14.5.3, 4.15.1.1 and 4.15.1.2 | Changes OA31-024, OA31-063, OA31-073, OA31-074, OA31-078, OA31-082 and OA31-116. Applies OA31-036, OA31-083, OA31-084, OA32-020 and OA32-030. |
+| OA32-042 | pin | §§4.14.1, 4.14.5.2, 4.14.5.3, 4.15.1.1 and 4.15.1.2 | Changes OA31-024, OA31-063, OA31-073, OA31-074, OA31-078, OA31-082, OA31-116 and OA31-136. Applies OA31-036, OA31-083, OA31-084, OA32-020 and OA32-030. |
 | OA32-043 | convention | §4.15.1.1, §4.15.4.7 | Changes OA31-024, OA31-053, OA31-054 and OA31-083. Applies OA31-055, OA31-061, OA31-070, OA31-071, OA31-084 and OA32-042. |
 
 ## 14. Realization through the project's interfaces (informative)

@@ -5816,8 +5816,7 @@
   "case": "A 2XX response covers every success, so media declared only under default cannot supply responseMedia",
   "rules": [
    "OA30-003",
-   "OA31-105",
-   "OA31-135"
+   "OA31-105"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6155,8 +6154,7 @@
   "case": "A multipart choice outside the declared list makes the binding unusable",
   "rules": [
    "OA30-003",
-   "OA31-078",
-   "OA31-135"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6254,8 +6252,7 @@
   "rules": [
    "OA30-003",
    "OA31-078",
-   "OA31-132",
-   "OA31-135"
+   "OA31-132"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6349,8 +6346,7 @@
   "case": "A choice for an omitted member with a single concrete type makes the binding unusable when content is sent",
   "rules": [
    "OA30-003",
-   "OA31-078",
-   "OA31-135"
+   "OA31-078"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -6561,8 +6557,7 @@
   "case": "A wildcard partMedia value is invalid binding data even without a request body",
   "rules": [
    "OA30-003",
-   "OA31-024",
-   "OA31-135"
+   "OA31-024"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7277,8 +7272,7 @@
   "rules": [
    "OA30-003",
    "OA31-035",
-   "OA31-105",
-   "OA31-135"
+   "OA31-105"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7356,8 +7350,7 @@
    "OA30-003",
    "OA30-015",
    "OA31-055",
-   "OA31-082",
-   "OA31-135"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7448,8 +7441,7 @@
    "OA30-003",
    "OA30-015",
    "OA31-080",
-   "OA31-082",
-   "OA31-135"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7541,8 +7533,7 @@
    "OA30-003",
    "OA30-015",
    "OA31-080",
-   "OA31-082",
-   "OA31-135"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -7636,8 +7627,7 @@
    "OA30-003",
    "OA30-015",
    "OA31-055",
-   "OA31-082",
-   "OA31-135"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",

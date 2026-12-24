@@ -37,11 +37,12 @@ Use 3.0 schema declarations. A type list is not a 3.0 type declaration.
 
 ## Migration: `PATCH` request media
 
-The candidate incorporates the 3.1 document at commit `cacfa7b1e40a` (OA30-003). That
-revision carries OA31-033's rule for `patch` request media and OA31-131's rule for sign-in
-from a description's OAuth flows. OA31-033 treats a `patch` target's request media type as
+The candidate incorporates the 3.1 document at commit `c7988cd0a564` (OA30-003). That
+revision carries OA31-033's rule for `patch` request media. OA31-033 treats a `patch` target's request media type as
 its patch format, and OAS 3.0.4 changes nothing here. Migrate `patch` bindings as the
-[3.1 migration note](../openapi-3.1/README.md#migration-patch-request-media) describes.
+[3.1 migration note](../openapi-3.1/README.md#migration-patch-request-media) describes. A
+target of another method also needs `media` when it offers a patch document type, such as
+`application/json-patch+json`, beside another key.
 A request that omits an optional body needs no `media` and sends no `Content-Type`. Pull
 keeps a recorded `media` as written on refresh and reports a change (the 3.1 document's
 §14).

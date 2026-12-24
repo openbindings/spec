@@ -36,9 +36,8 @@ Apply OA32-021 to determine the eligible keys before applying this convention.
 
 ## Migration: `PATCH`, `QUERY` and additional methods
 
-The candidate incorporates the 3.1 document at commit `cacfa7b1e40a` (OA32-003). That
-revision carries OA31-033's rule for `patch` request media and OA31-131's rule for sign-in
-from a description's OAuth flows. OA31-033 treats a `patch` target's request media type as
+The candidate incorporates the 3.1 document at commit `c7988cd0a564` (OA32-003). That
+revision carries OA31-033's rule for `patch` request media. OA31-033 treats a `patch` target's request media type as
 its patch format, as the [3.1 migration note](../openapi-3.1/README.md#migration-patch-request-media)
 describes. A request that omits an optional body needs no `media` and sends no
 `Content-Type`.
@@ -49,7 +48,8 @@ same rule. A QUERY that offers `application/json` beside another type, or only `
 
 OA32-021 adds two differences for all of these targets. Excluded keys and keys with unusable
 values, such as `text/plain; charset=iso-8859-1`, still count, so one usable key beside such a key
-needs `media`. For the `application/json` and `text/json` test, Media Type Object
+needs `media`. The same holds for any method when one key is a patch document type. For the
+`application/json` and `text/json` test, Media Type Object
 references are followed, and the keys stay automatic only when every reference resolves,
 all resolved objects lie in one document and their `itemSchema` values agree as their
 `schema` values must.

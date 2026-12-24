@@ -6971,5 +6971,110 @@
         "\"<a/>\""
       ]
     }
+  },
+  {
+    "id": "S32-081",
+    "case": "A QUERY redirected to another origin with its query API key repeated is not followed, so its content is not resent",
+    "rules": [
+      "OA32-012",
+      "OA31-113",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "query": {
+                    "requestBody": {
+                      "content": {
+                        "application/json": {}
+                      }
+                    }
+                  }
+                }
+              },
+              "components": {
+                "securitySchemes": {
+                  "q": {
+                    "type": "apiKey",
+                    "in": "query",
+                    "name": "k"
+                  }
+                }
+              },
+              "security": [
+                {
+                  "q": []
+                }
+              ]
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "query"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":{\"q\":\"x\"}}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "q": "sample-q"
+        }
+      }
+    },
+    "responses": [
+      {
+        "status": 307,
+        "headers": [
+          [
+            "Location",
+            "https://other.example/next?k=sample-q"
+          ]
+        ],
+        "bodyHex": ""
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "unsuccessful",
+      "code": "openbindings.openapi.status",
+      "valuesJson": []
+    }
   }
 ]

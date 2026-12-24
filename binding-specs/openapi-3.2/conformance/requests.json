@@ -3062,8 +3062,7 @@
     "rules": [
       "OA32-021",
       "OA32-041",
-      "OA31-033",
-      "OA31-135"
+      "OA31-033"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -3678,8 +3677,7 @@
       "OA32-033",
       "OA32-009",
       "OA31-020",
-      "OA31-100",
-      "OA31-135"
+      "OA31-100"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -4068,7 +4066,6 @@
     "id": "Q32-041",
     "case": "Device flow and metadata do not run when context supplies a token",
     "rules": [
-      "OA32-026",
       "OA31-101",
       "OA31-103"
     ],
@@ -8388,8 +8385,7 @@
     "id": "Q32-086",
     "case": "A primitive under deepObject cannot be sent",
     "rules": [
-      "OA32-031",
-      "OA31-135"
+      "OA32-031"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -11664,8 +11660,7 @@
     "rules": [
       "OA32-019",
       "OA32-020",
-      "OA31-084",
-      "OA31-135"
+      "OA31-084"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -12246,8 +12241,7 @@
     "case": "A multipart choice outside the declared list makes the binding unusable",
     "rules": [
       "OA32-026",
-      "OA31-078",
-      "OA31-135"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -12345,8 +12339,7 @@
     "rules": [
       "OA32-019",
       "OA32-026",
-      "OA31-078",
-      "OA31-135"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -12557,8 +12550,7 @@
     "case": "A wildcard partMedia value is invalid binding data even without a request body",
     "rules": [
       "OA32-003",
-      "OA31-024",
-      "OA31-135"
+      "OA31-024"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -13153,8 +13145,7 @@
     "rules": [
       "OA32-003",
       "OA31-035",
-      "OA31-105",
-      "OA31-135"
+      "OA31-105"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -13231,8 +13222,7 @@
   "rules": [
    "OA32-003",
    "OA31-055",
-   "OA31-082",
-   "OA31-135"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13324,8 +13314,7 @@
    "OA32-019",
    "OA32-030",
    "OA31-080",
-   "OA31-082",
-   "OA31-135"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13419,8 +13408,7 @@
    "OA32-003",
    "OA32-019",
    "OA32-030",
-   "OA31-082",
-   "OA31-135"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -13513,8 +13501,7 @@
   "rules": [
    "OA32-003",
    "OA31-055",
-   "OA31-082",
-   "OA31-135"
+   "OA31-082"
   ],
   "obi": {
    "openbindings": "0.2.0",
@@ -18510,11 +18497,11 @@
   },
   {
     "id": "Q32-180",
-    "case": "An implicit election still works with all scheme resources available",
+    "case": "With every scheme resource available, a credential held for one of two alternatives does not choose it",
     "rules": [
       "OA32-022",
       "OA31-100",
-      "OA31-097"
+      "OA31-130"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -18594,31 +18581,24 @@
       "https://docs.example/auth.json"
     ],
     "expected": {
-      "operationRequests": [
-        {
-          "method": "GET",
-          "targetUri": "https://api.example/items",
-          "headers": [
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "contextRequired",
+        "code": "CONTEXT_REQUIRED",
+        "valuesJson": [],
+        "requires": {
+          "securityChoices": [
             [
-              "Host",
-              "api.example"
+              "auth.json#/components/securitySchemes/key"
             ],
             [
-              "User-Agent",
-              "Corpus/1"
+              "auth.key"
             ],
-            [
-              "Accept-Encoding",
-              "identity"
-            ],
-            [
-              "X-Key",
-              "secret"
-            ]
+            []
           ],
-          "bodyHex": ""
+          "credentialOrigin": "https://api.example"
         }
-      ]
+      }
     },
     "resources": {
       "https://docs.example/auth.json": {
@@ -19005,8 +18985,7 @@
     "case": "A PATCH with JSON beside a sequence key needs binding media",
     "rules": [
       "OA32-021",
-      "OA31-033",
-      "OA31-135"
+      "OA31-033"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -19297,8 +19276,7 @@
     "case": "A QUERY offering JSON and SQL needs binding media",
     "rules": [
       "OA32-021",
-      "OA31-033",
-      "OA31-135"
+      "OA31-033"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -19473,8 +19451,7 @@
     "case": "A QUERY under */* needs binding media",
     "rules": [
       "OA32-021",
-      "OA31-033",
-      "OA31-135"
+      "OA31-033"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -19550,8 +19527,7 @@
     "rules": [
       "OA32-013",
       "OA32-021",
-      "OA31-033",
-      "OA31-135"
+      "OA31-033"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -19628,8 +19604,7 @@
     "case": "A top-level array under deepObject cannot be sent and takes no arrayFormat entry",
     "rules": [
       "OA32-031",
-      "OA31-059",
-      "OA31-135"
+      "OA31-059"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -19816,8 +19791,7 @@
     "rules": [
       "OA32-030",
       "OA32-031",
-      "OA31-076",
-      "OA31-135"
+      "OA31-076"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -20037,8 +20011,7 @@
     "case": "With no alternative that can be elected, there is nothing to choose and the invocation is refused",
     "rules": [
       "OA32-033",
-      "OA31-098",
-      "OA31-135"
+      "OA31-098"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -20433,8 +20406,7 @@
     "case": "One record that is not in an array cannot be sent as JSON Lines",
     "rules": [
       "OA32-041",
-      "OA31-073",
-      "OA31-135"
+      "OA31-073"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -20609,8 +20581,7 @@
       "OA32-041",
       "OA31-073",
       "OA32-037",
-      "OA32-038",
-      "OA31-135"
+      "OA32-038"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -20686,8 +20657,7 @@
     "rules": [
       "OA32-041",
       "OA31-073",
-      "OA32-037",
-      "OA31-135"
+      "OA32-037"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -20860,8 +20830,7 @@
       "OA32-041",
       "OA31-073",
       "OA31-063",
-      "OA31-071",
-      "OA31-135"
+      "OA31-071"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -20942,8 +20911,7 @@
       "OA32-021",
       "OA32-026",
       "OA31-033",
-      "OA31-074",
-      "OA31-135"
+      "OA31-074"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -21119,8 +21087,7 @@
     "rules": [
       "OA32-041",
       "OA31-073",
-      "OA31-074",
-      "OA31-135"
+      "OA31-074"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -21297,8 +21264,7 @@
     "rules": [
       "OA32-041",
       "OA31-073",
-      "OA32-037",
-      "OA31-135"
+      "OA32-037"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -21762,8 +21728,7 @@
       "OA32-014",
       "OA31-063",
       "OA31-064",
-      "OA31-073",
-      "OA31-135"
+      "OA31-073"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -21937,8 +21902,7 @@
     "rules": [
       "OA32-014",
       "OA31-023",
-      "OA31-063",
-      "OA31-135"
+      "OA31-063"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -22206,8 +22170,7 @@
     "rules": [
       "OA32-014",
       "OA31-098",
-      "OA31-100",
-      "OA31-135"
+      "OA31-100"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -22529,8 +22492,7 @@
     "rules": [
       "OA32-042",
       "OA31-073",
-      "OA31-078",
-      "OA31-135"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -23067,8 +23029,7 @@
     "case": "A null at a text position cannot be sent",
     "rules": [
       "OA32-042",
-      "OA31-073",
-      "OA31-135"
+      "OA31-073"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -23147,8 +23108,7 @@
     "case": "An empty array has no part and cannot be sent as multipart",
     "rules": [
       "OA32-042",
-      "OA31-073",
-      "OA31-135"
+      "OA31-073"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -23223,8 +23183,7 @@
     "case": "An object cannot be sent as unnamed parts",
     "rules": [
       "OA32-042",
-      "OA31-073",
-      "OA31-135"
+      "OA31-073"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -23396,8 +23355,7 @@
     "id": "Q32-231",
     "case": "An item of positional form data with two members cannot be sent",
     "rules": [
-      "OA32-042",
-      "OA31-135"
+      "OA32-042"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -23582,8 +23540,7 @@
     "rules": [
       "OA32-042",
       "OA31-073",
-      "OA31-078",
-      "OA31-135"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -23869,8 +23826,7 @@
     "case": "A part without a value for a header its description requires cannot be sent",
     "rules": [
       "OA32-042",
-      "OA32-043",
-      "OA31-135"
+      "OA32-043"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -24061,8 +24017,7 @@
     "case": "In form data given as an array, a null without a JSON type cannot be sent, and its part is not left out",
     "rules": [
       "OA32-042",
-      "OA31-078",
-      "OA31-135"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -24243,8 +24198,7 @@
     "rules": [
       "OA32-042",
       "OA32-030",
-      "OA31-077",
-      "OA31-135"
+      "OA31-077"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -24661,8 +24615,7 @@
       "OA32-030",
       "OA32-042",
       "OA31-024",
-      "OA31-078",
-      "OA31-135"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -24752,8 +24705,7 @@
       "OA32-030",
       "OA32-042",
       "OA31-024",
-      "OA31-078",
-      "OA31-135"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -24947,8 +24899,7 @@
       "OA32-030",
       "OA32-042",
       "OA31-024",
-      "OA31-078",
-      "OA31-135"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -25631,8 +25582,7 @@
     "case": "A querystringPartMedia entry that names no member with a list or range makes the binding unusable",
     "rules": [
       "OA32-014",
-      "OA31-078",
-      "OA31-135"
+      "OA31-078"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -25720,8 +25670,7 @@
     "id": "Q32-255",
     "case": "querystringPartMedia without a whole-query form makes the binding unusable",
     "rules": [
-      "OA32-014",
-      "OA31-135"
+      "OA32-014"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -26188,8 +26137,7 @@
     "case": "A missing array form for a nested form makes the binding unusable",
     "rules": [
       "OA32-030",
-      "OA31-059",
-      "OA31-135"
+      "OA31-059"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -26577,8 +26525,7 @@
     "id": "Q32-263",
     "case": "An already encoded whole query that holds a space cannot be sent",
     "rules": [
-      "OA32-014",
-      "OA31-135"
+      "OA32-014"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -26657,8 +26604,7 @@
     "id": "Q32-264",
     "case": "An already encoded whole query with a percent sign that starts no escape cannot be sent",
     "rules": [
-      "OA32-014",
-      "OA31-135"
+      "OA32-014"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -26737,8 +26683,7 @@
     "id": "Q32-265",
     "case": "querystringEncoded makes the binding unusable for a type the kind writes itself",
     "rules": [
-      "OA32-014",
-      "OA31-135"
+      "OA32-014"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -26818,8 +26763,7 @@
     "case": "querystringEncoded has no value but true",
     "rules": [
       "OA32-014",
-      "OA31-024",
-      "OA31-135"
+      "OA31-024"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -27362,8 +27306,7 @@
     "id": "Q32-271",
     "case": "A part header that the entry does not declare cannot be sent",
     "rules": [
-      "OA32-043",
-      "OA31-135"
+      "OA32-043"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -27448,8 +27391,7 @@
     "id": "Q32-272",
     "case": "A part header for a position without a part cannot be sent",
     "rules": [
-      "OA32-043",
-      "OA31-135"
+      "OA32-043"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -27535,8 +27477,7 @@
     "case": "A form part takes no header value",
     "rules": [
       "OA32-043",
-      "OA31-083",
-      "OA31-135"
+      "OA31-083"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -27624,8 +27565,7 @@
     "case": "A partHeaders slot without multipart request content makes the binding unusable",
     "rules": [
       "OA32-043",
-      "OA31-054",
-      "OA31-135"
+      "OA31-054"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -28054,8 +27994,7 @@
     "rules": [
       "OA32-043",
       "OA31-033",
-      "OA31-054",
-      "OA31-135"
+      "OA31-054"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -28255,8 +28194,7 @@
     "rules": [
       "OA32-043",
       "OA32-026",
-      "OA31-084",
-      "OA31-135"
+      "OA31-084"
     ],
     "obi": {
       "openbindings": "0.2.0",
@@ -28337,6 +28275,196 @@
         "outcome": "refused",
         "code": "ERR_REFUSED",
         "refusal": "excluded",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-281",
+    "case": "A deprecated scheme does not count beside the one current scheme, which its credential elects",
+    "rules": [
+      "OA32-023",
+      "OA31-100"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "auth.key": []
+                },
+                {
+                  "new.key": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "auth.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key",
+                    "deprecated": true
+                  },
+                  "new.key": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-New"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "credentials": {
+        "https://api.example": {
+          "auth.key": "secret",
+          "new.key": "current"
+        }
+      }
+    },
+    "expected": {
+      "operationRequests": [
+        {
+          "method": "GET",
+          "targetUri": "https://api.example/items",
+          "headers": [
+            [
+              "Host",
+              "api.example"
+            ],
+            [
+              "User-Agent",
+              "Corpus/1"
+            ],
+            [
+              "Accept-Encoding",
+              "identity"
+            ],
+            [
+              "X-New",
+              "current"
+            ]
+          ],
+          "bodyHex": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q32-282",
+    "case": "A POST with JSON Patch beside an excluded sequence key needs binding media",
+    "rules": [
+      "OA32-021",
+      "OA31-033"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "post": {
+                    "requestBody": {
+                      "content": {
+                        "application/json-patch+json": {},
+                        "application/jsonl": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "post"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "valueJson": "{\"body\":[{\"op\":\"remove\",\"path\":\"/a\"}]}"
+      },
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "cannotBeSent",
         "valuesJson": []
       }
     }
