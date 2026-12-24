@@ -5569,5 +5569,123 @@
    "rpc": null,
    "valuesJson": []
   }
+ },
+ {
+  "id": "G-470",
+  "case": "The FieldMask path *",
+  "rules": [
+   "GRPC-P-64"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/field_mask.proto\"; service S { rpc U(In) returns (Out); } message In { google.protobuf.FieldMask m = 1; } message Out { google.protobuf.FieldMask m = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{\"m\":\"*\"}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": ""
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "rpc": {
+    "path": "/t.v1.S/U",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "0a030a012a",
+      "text": "m { paths: \"*\" }"
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": [
+    "{}"
+   ]
+  }
+ },
+ {
+  "id": "G-472",
+  "case": "A FieldMask path with * beside a name",
+  "rules": [
+   "GRPC-P-64"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/field_mask.proto\"; service S { rpc U(In) returns (Out); } message In { google.protobuf.FieldMask m = 1; } message Out { google.protobuf.FieldMask m = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{\"m\":\"a.*\"}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "expected": {
+   "outcome": "refused",
+   "class": "cannotBeSent",
+   "rpc": null,
+   "valuesJson": []
+  }
  }
 ]

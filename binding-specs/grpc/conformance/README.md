@@ -5,7 +5,7 @@ This folder is informative. It holds language-neutral rows for the candidate
 governs, and the difference is a defect in one of them.
 
 <!-- generated: files -->
-469 rows cover 77 of the document's 81 rules: 131 in [`data.json`](data.json), 91 in [`input.json`](input.json), 47 in [`output.json`](output.json), 95 in [`exchange.json`](exchange.json), 74 in [`adaptation.json`](adaptation.json), 31 in [`context.json`](context.json).
+472 rows cover 77 of the document's 81 rules: 131 in [`data.json`](data.json), 93 in [`input.json`](input.json), 48 in [`output.json`](output.json), 95 in [`exchange.json`](exchange.json), 74 in [`adaptation.json`](adaptation.json), 31 in [`context.json`](context.json).
 <!-- end -->
 
 [`format.json`](format.json) says how to run and compare them. The document's examples are G-001 and
@@ -72,7 +72,7 @@ is no evidence that one conforms.
 | GRPC-P-37 | §9.1 | pin | G-160 to G-167, G-173, G-195, G-205, G-452, G-289 |
 | GRPC-P-38 | §9.1 | pin | G-085, G-160, G-168, G-169, G-194, G-287 |
 | GRPC-P-39 | §9.1 | pin | G-083, G-084, G-387, G-171 to G-175, G-397, G-398, G-204, G-206, G-408, G-409 |
-| GRPC-P-64 | §9.1 | pin | G-402, G-403, G-456, G-463 to G-465, G-404 to G-407, G-457, G-466 |
+| GRPC-P-64 | §9.1 | pin | G-402, G-403, G-456, G-463 to G-465, G-470, G-472, G-404 to G-407, G-457, G-466, G-471 |
 | GRPC-P-40 | §9.1 | pin | G-176 |
 | GRPC-P-41 | §9.1 | convention | G-225 to G-227, G-307, G-317 to G-319 |
 | GRPC-P-05 | §9.2 | incorporated | G-001, G-069, G-386, G-180 to G-183, G-192, G-194, G-203, G-204, G-211, G-212, G-435, G-436 |

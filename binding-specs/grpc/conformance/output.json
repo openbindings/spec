@@ -3456,5 +3456,75 @@
    },
    "valuesJson": []
   }
+ },
+ {
+  "id": "G-471",
+  "case": "The FieldMask path * in a response",
+  "rules": [
+   "GRPC-P-64"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.grpc@1",
+     "data": {
+      "location": "grpcs://api.example.com:443",
+      "content": "syntax = \"proto3\"; package t.v1; import \"google/protobuf/field_mask.proto\"; service S { rpc U(In) returns (Out); } message In { google.protobuf.FieldMask m = 1; } message Out { google.protobuf.FieldMask m = 1; }"
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "selector": "t.v1.S/U"
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "input": "{}"
+   },
+   {
+    "close": true
+   },
+   {
+    "server": {
+     "message": "0a030a012a"
+    }
+   },
+   {
+    "server": {
+     "status": 0
+    }
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "rpc": {
+    "path": "/t.v1.S/U",
+    "scheme": "https",
+    "authority": "api.example.com:443",
+    "messages": [
+     {
+      "hex": "",
+      "text": ""
+     }
+    ],
+    "halfClose": true
+   },
+   "valuesJson": [
+    "{\"m\":\"*\"}"
+   ]
+  }
  }
 ]

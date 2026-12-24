@@ -517,9 +517,10 @@ URL is ever fetched. An empty object is an `Any` with nothing in it.
 **GRPC-P-64 [pin]** A `FieldMask` path goes between `snake_case` and `lowerCamelCase` only when it
 comes back unchanged. An input path that holds an underscore cannot be sent, and a response path such
 as `x_0`, `foo__bar` or `fooBar` cannot be read (GRPC-P-46). Both are what the suite recommends. A
-path is names of ASCII letters, digits and underscores, joined by dots. Any other, an empty one as in
-`a,,b` included, is refused both ways. The losing reading prints `x_0` as `x0`, which names another
-field.
+path is names of ASCII letters, digits and underscores, joined by dots, or `*` alone, which goes both
+ways as it is. Any other, an empty one as in `a,,b` included, is refused both ways. The losing reading
+of the first prints `x_0` as `x0`, which names another field. The losing reading of `*` refuses it, as
+some libraries do, though `field_mask.proto` has update methods support it as "full replace".
 
 **GRPC-P-40 [pin]** A `string` field, map key or name holding an unpaired surrogate has no UTF-8
 form and cannot be sent. No replacement character is put in its place.
