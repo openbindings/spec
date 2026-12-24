@@ -13686,7 +13686,7 @@
  },
  {
   "id": "Q20-141",
-  "case": "https is used without asking when both schemes are declared, http listed first",
+  "case": "https is used without context when both schemes are declared, http listed first",
   "rules": [
    "OA20-033",
    "OA20-049"
@@ -15871,7 +15871,7 @@
  },
  {
   "id": "Q20-164",
-  "case": "The same field takes the saved credential when input leaves it out",
+  "case": "The same field takes the held credential when input leaves it out",
   "rules": [
    "OA20-003",
    "OA31-098"
@@ -23650,6 +23650,718 @@
     "code": "ERR_REFUSED",
     "refusal": "cannotBeSent",
     "valuesJson": []
+   }
+  }
+ },
+ {
+  "id": "Q20-242",
+  "case": "One of the two credentials of an optional login requires context",
+  "rules": [
+   "OA20-036",
+   "OA20-037",
+   "OA31-100",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "securityDefinitions": {
+        "key": {
+         "type": "apiKey",
+         "in": "header",
+         "name": "X-Key"
+        },
+        "basic": {
+         "type": "basic"
+        },
+        "pw": {
+         "type": "oauth2",
+         "flow": "password",
+         "tokenUrl": "https://auth.example/token",
+         "scopes": {}
+        },
+        "ck": {
+         "type": "apiKey",
+         "in": "cookie",
+         "name": "sid"
+        }
+       },
+       "security": [
+        {},
+        {
+         "key": [],
+         "basic": []
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example": {
+     "key": "k-1"
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "contextRequired",
+    "code": "CONTEXT_REQUIRED",
+    "valuesJson": [],
+    "requires": {
+     "credentialOrigin": "https://api.example",
+     "securityChoices": [
+      [],
+      [
+       "key",
+       "basic"
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "Q20-243",
+  "case": "Both credentials of the only login elect it",
+  "rules": [
+   "OA20-036",
+   "OA20-037",
+   "OA31-100",
+   "OA31-101"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "securityDefinitions": {
+        "key": {
+         "type": "apiKey",
+         "in": "header",
+         "name": "X-Key"
+        },
+        "basic": {
+         "type": "basic"
+        },
+        "pw": {
+         "type": "oauth2",
+         "flow": "password",
+         "tokenUrl": "https://auth.example/token",
+         "scopes": {}
+        },
+        "ck": {
+         "type": "apiKey",
+         "in": "cookie",
+         "name": "sid"
+        }
+       },
+       "security": [
+        {},
+        {
+         "key": [],
+         "basic": []
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example": {
+     "key": "k-1",
+     "basic": {
+      "username": "u",
+      "password": "p"
+     }
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ],
+      [
+       "Authorization",
+       "Basic dTpw"
+      ],
+      [
+       "X-Key",
+       "k-1"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q20-244",
+  "case": "Without any credential for an optional login the request goes anonymously",
+  "rules": [
+   "OA20-036",
+   "OA31-100"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "securityDefinitions": {
+        "key": {
+         "type": "apiKey",
+         "in": "header",
+         "name": "X-Key"
+        },
+        "basic": {
+         "type": "basic"
+        },
+        "pw": {
+         "type": "oauth2",
+         "flow": "password",
+         "tokenUrl": "https://auth.example/token",
+         "scopes": {}
+        },
+        "ck": {
+         "type": "apiKey",
+         "in": "cookie",
+         "name": "sid"
+        }
+       },
+       "security": [
+        {},
+        {
+         "key": [],
+         "basic": []
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q20-245",
+  "case": "Context given in advance elects anonymous access beside a login configured in part",
+  "rules": [
+   "OA20-036",
+   "OA31-100"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "securityDefinitions": {
+        "key": {
+         "type": "apiKey",
+         "in": "header",
+         "name": "X-Key"
+        },
+        "basic": {
+         "type": "basic"
+        },
+        "pw": {
+         "type": "oauth2",
+         "flow": "password",
+         "tokenUrl": "https://auth.example/token",
+         "scopes": {}
+        },
+        "ck": {
+         "type": "apiKey",
+         "in": "cookie",
+         "name": "sid"
+        }
+       },
+       "security": [
+        {},
+        {
+         "key": [],
+         "basic": []
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example": {
+     "key": "k-1"
+    }
+   },
+   "security": []
+  },
+  "expected": {
+   "operationRequests": [
+    {
+     "method": "GET",
+     "targetUri": "https://api.example/items",
+     "headers": [
+      [
+       "Host",
+       "api.example"
+      ],
+      [
+       "User-Agent",
+       "Corpus/1"
+      ],
+      [
+       "Accept-Encoding",
+       "identity"
+      ]
+     ],
+     "bodyHex": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "Q20-246",
+  "case": "A value held for a cookie API key, whose alternative is unusable, does not fall back to anonymous",
+  "rules": [
+   "OA20-037",
+   "OA31-098",
+   "OA31-100",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "securityDefinitions": {
+        "key": {
+         "type": "apiKey",
+         "in": "header",
+         "name": "X-Key"
+        },
+        "basic": {
+         "type": "basic"
+        },
+        "pw": {
+         "type": "oauth2",
+         "flow": "password",
+         "tokenUrl": "https://auth.example/token",
+         "scopes": {}
+        },
+        "ck": {
+         "type": "apiKey",
+         "in": "cookie",
+         "name": "sid"
+        }
+       },
+       "security": [
+        {},
+        {
+         "ck": []
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "close": true
+   }
+  ],
+  "context": {
+   "credentials": {
+    "https://api.example": {
+     "ck": "x"
+    }
+   }
+  },
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "contextRequired",
+    "code": "CONTEXT_REQUIRED",
+    "valuesJson": [],
+    "requires": {
+     "credentialOrigin": "https://api.example",
+     "securityChoices": [
+      []
+     ]
+    }
+   }
+  }
+ },
+ {
+  "id": "Q20-247",
+  "case": "An Authorization parameter that supplies one part of an optional login configures it in part",
+  "rules": [
+   "OA20-038",
+   "OA31-100",
+   "OA31-130"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-2.0@1",
+     "data": {
+      "document": {
+       "swagger": "2.0",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "host": "api.example",
+       "schemes": [
+        "https"
+       ],
+       "securityDefinitions": {
+        "key": {
+         "type": "apiKey",
+         "in": "header",
+         "name": "X-Key"
+        },
+        "basic": {
+         "type": "basic"
+        },
+        "pw": {
+         "type": "oauth2",
+         "flow": "password",
+         "tokenUrl": "https://auth.example/token",
+         "scopes": {}
+        },
+        "ck": {
+         "type": "apiKey",
+         "in": "cookie",
+         "name": "sid"
+        }
+       },
+       "security": [
+        {},
+        {
+         "key": [],
+         "basic": []
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "parameters": [
+           {
+            "name": "Authorization",
+            "in": "header",
+            "type": "string"
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Fixture response"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get"
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"header\":{\"Authorization\":\"Custom x\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "expected": {
+   "operationRequests": [],
+   "terminal": {
+    "outcome": "contextRequired",
+    "code": "CONTEXT_REQUIRED",
+    "valuesJson": [],
+    "requires": {
+     "credentialOrigin": "https://api.example",
+     "securityChoices": [
+      [],
+      [
+       "key",
+       "basic"
+      ]
+     ]
+    }
    }
   }
  }

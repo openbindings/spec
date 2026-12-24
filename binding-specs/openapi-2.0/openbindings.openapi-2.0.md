@@ -23,9 +23,9 @@ has its own kind.
 
 **OA20-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `9e92b55e3088` of this repository, the revision
+document here, as it stands at commit `68c51439adb2` of this repository, the revision
 whose bytes have SHA-256
-`3111a2d3ceb990334a58e494a35bcca35e64e59e9953ac26713db9e1ac21304b`. Its rules OA31-003
+`23d75e79e47d632531cf1986f1b568b24af047b2b3ca0098deb64d6cbde9b626`. Its rules OA31-003
 to OA31-142, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA20-001 and OA20-002 replace OA31-001 and OA31-002. In incorporated text,
@@ -800,14 +800,14 @@ paths before templated ones, and OA31-133's limit for such paths reaches every k
 **OA20-049 [convention]** When context names no server, the effective server whose scheme is
 `https` is elected, and where there is none, the one whose scheme is `http`. This takes the
 place of OA31-130's first case when context names no server. A context `server.url` still
-names either, and one that names no effective server still needs another choice. Where
+names either, and one that names no effective server still requires context. Where
 several servers are effective and none is `http` or `https`, as `["ws", "wss"]` gives, the
 request is excluded (OA20-046), as with one such server.
 
 OAS 2.0 does not say which declared scheme to use (§6.4.1.1, §6.4.7.1). The servers of one
 operation have the same host and base path (OA20-033) and differ only in how the request
 travels. `https` is the safer form of the same host, since it encrypts the request and
-checks who answers. So the choice has a safe answer, and no author or caller is asked for
+checks who answers. So the choice has a safe answer, and the kind requires no context for
 it. The order of `schemes` plays no part. To use `http` where both are declared, context
 names that server in `server.url` (Q20-142). Practice differs. The client runtime
 go-openapi/runtime 0.28.0 prefers `https`, while swagger-js 3.28.0 and Swagger Codegen
@@ -815,8 +815,8 @@ go-openapi/runtime 0.28.0 prefers `https`, while swagger-js 3.28.0 and Swagger C
 
 The election does not relax the rules on where a request may go. A server that OA20-035
 allows only when context names it still needs context, and `http` is never used in its
-place. The losing readings ask at every such call, or take the scheme listed first, which
-can send a request unencrypted to a host that offers `https`.
+place. The losing readings require context at every such call, or take the scheme listed
+first, which can send a request unencrypted to a host that offers `https`.
 
 **OA20-035 [pin]** A scheme or host OA20-033 takes from the retrieval URI comes from a
 retrieval base in OA31-094's sense. With `location` alone, a server so formed is the
@@ -934,7 +934,7 @@ its own: a final response, an exchange failure and a refusal are never answered 
 again (OA31-133). A followed redirect is a new
 request of the same invocation (OA31-114), not a resend. An invocation that ends in context
 required, or completes unsuccessfully, is not resumed. Whether to invoke again is the
-caller's choice, and an invocation supplying the context an earlier one asked for is formed
+caller's choice, and an invocation supplying the context an earlier one required is formed
 afresh from its own input value (OA31-125, OA31-131).
 
 ### 4.10 Pull

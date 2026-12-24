@@ -48,8 +48,10 @@ sits beside the document.
 - `failure` lists exact codes such as `"404"`, or is an expression. There are no ranges.
 - `responseRecords: true` reads a reply of JSON lines or events one value at a time.
 - `https` is used when `schemes` lists it. Context can name the `http` server instead.
-- Context elects a login when several are usable, also when it holds the credential of
-  only one.
+- A credential does not choose between several usable logins, also when only one of them has
+  one. Context `security` does, and it can be given in advance. The only login beside anonymous
+  access is used when all its credentials are there. With only some of them, context is
+  required.
 
 ## Why it differs from 3.x
 
@@ -113,7 +115,5 @@ any change the 3.1 text still takes must be read against the rules here.
 
 ## Open choices
 
-1. **Several usable logins.** Context elects one (OA31-100). The project has not settled
-   when a held login may be used without asking, for any OpenAPI kind.
-2. **Cases without a reason for leaving them out.** OA20-046 names three that wait for the
-   3.1 document.
+**Cases without a reason for leaving them out.** OA20-046 names three that wait for the 3.1
+document.
