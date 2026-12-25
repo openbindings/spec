@@ -7,6 +7,15 @@ operations of the same document. This page is informative and adds no requiremen
 It replaces the earlier candidate of the same name, whose graphs had nodes with expressions and
 schemas. In this one, every node is an ordinary operation and every edge carries values.
 
+Two documents, with two purposes:
+
+| Document | What it is |
+| --- | --- |
+| [openbindings.operation-graph.md](openbindings.operation-graph.md) | The kind: what a graph means, what may differ, and what nobody can rely on. It can be carried out without any interface of this project |
+| [execution-pattern.md](execution-pattern.md) | A proposal, informative: one voluntary way to carry out graphs through the project's invocation interfaces |
+
+How much runs at once, what is held in memory, limits, credentials and consent are the host's.
+
 ## Publication completeness
 
 | [PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness) item | Where the candidate answers it |
@@ -24,7 +33,8 @@ and limits are §13, security considerations §15.
 
 ## Open before publication
 
-One question is not decided: when a node is called more than once.
+One question is not decided: when a node is called more than once. Two more places are being
+examined: missing facts about a binding, and how a stop reaches a graph within.
 [§14](openbindings.operation-graph.md#14-open-question) has the answer that the text works with
 for now, and the rules that depend on it. In the rules, a sentence that rests on it ends with
 *(open 1)*. The candidate is not ready to publish before it is decided.
@@ -36,3 +46,20 @@ execute, and informative. The second folder is newer, and
 eight of its cases take the place of those with the same name in the first. In both, `open: [1]` says
 that an expected result rests on the undecided question. This repository has no runner for them. Its
 check `scripts/verify-operation-graph-cases.mjs` only compares their graphs with the schema in the text.
+
+### What a case tests
+
+A case tests the kind, unless it is named here. Another order of calls, another size of a queue or
+another form of a report is no reason to fail one. A runner that refuses a run before its first call,
+and says so, has not failed it either (OG-006). It has not shown that it can carry it out.
+
+| Runs | What they test |
+| --- | --- |
+| In [places.json](cases-2/places.json): `one-place-and-two-branches` with one place, `one-place-and-a-longer-branch`, `one-place-and-two-that-read-the-caller` with the whole input there, `two-places-and-a-graph-that-has-stopped`, `one-place-and-three-levels`. In [repaired.json](cases-2/repaired.json) and [stop.json](cases/stop.json): the row of calls in `one-call-after-another`, `one-place-and-two-graphs-in-a-row`, `one-place-and-a-value-around-the-approver` with the whole input there | That a host with so few calls does not refuse. This is [the pattern's way of counting](execution-pattern.md#5-few-calls-at-the-same-time). How a run ends once it has begun is the kind's |
+| `openAtMost` in any case | That the host keeps to its own number |
+| `too-many-levels` in [nesting.json](cases/nesting.json) | How the host counts levels. That it refuses before the first call is the kind's |
+
+No case tests the frames of the pattern. These cases test the kind, and need a runner that carries
+out the graph within itself, because the interfaces cannot say what they ask for:
+`cancel-reaches-a-graph-within`, `within-ends-well-after-a-stop`, `within-that-began-nothing` and
+`check-fails-while-payEach-pays`.
