@@ -125,7 +125,7 @@
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/usage/openbindings.usage-7.7.md"
+        "binding-specs/usage-7.7/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
         "rfc8259",
@@ -358,7 +358,7 @@
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/usage/openbindings.usage-7.7.md"
+        "binding-specs/usage-7.7/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
         "json-schema-validation",
@@ -388,7 +388,7 @@
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md",
-        "binding-specs/usage/openbindings.usage-7.7.md"
+        "binding-specs/usage-7.7/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
         "json-schema-core",
@@ -1911,7 +1911,7 @@
       },
       "retrievedAt": "2026-12-23T00:00:00Z",
       "citedBy": [
-        "binding-specs/usage/openbindings.usage-7.7.md"
+        "binding-specs/usage-7.7/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
         "2e743664aec23f6a2032d266a1d4fcc861e9b818"
@@ -1934,7 +1934,7 @@
       "bytes": 34241,
       "retrievedAt": "2026-12-24T00:00:00Z",
       "citedBy": [
-        "binding-specs/usage/openbindings.usage-7.7.md"
+        "binding-specs/usage-7.7/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
         "kdl-org/kdl/blob/2.0.0/SPEC.md"
@@ -2413,7 +2413,7 @@
       "retrievedAt": "2026-11-22T20:58:46Z",
       "citedBy": [
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/usage/openbindings.usage-7.7.md"
+        "binding-specs/usage-7.7/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
         "6c7e95fdbf4405a1e741852a7cd8cd985b4305bb"

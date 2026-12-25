@@ -214,7 +214,7 @@ function extractSpecificationVersion(md) {
   return matches.map((match) => match[1]);
 }
 
-// Rows like `| USAGE-D-03 | **Deferred...` in the subcorpus README mark
+// Rows like `| GRPC-D-03 | **Deferred...` in the subcorpus README mark
 // formally deferred rules.
 function extractDeferredRules(readme) {
   const out = new Set();

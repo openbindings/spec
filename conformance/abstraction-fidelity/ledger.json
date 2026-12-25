@@ -146,7 +146,7 @@
       "normativeImpact": "none",
       "status": "resolved",
       "evidence": [
-        "../../binding-specs/usage/openbindings.usage-7.7.md"
+        "../../binding-specs/usage-7.7/openbindings.usage-7.7.md"
       ],
       "notes": "The candidate keeps process evidence below the abstract boundary; ordinary unsuccessful completion carries no exit, signal, stdout, stderr, or decoder evidence as data. A binding can shape a status or an output into an application value. No published binding revision exists."
     },
