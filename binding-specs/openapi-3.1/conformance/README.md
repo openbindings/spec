@@ -36,6 +36,10 @@ S094, S095 and S125, and it names Q072, Q135, Q487, Q488, S030 and S089 beside t
 | OA31-051 | No pattern yet separates the two readings without depending on one engine's syntax extensions |
 | OA31-110 | Server identity verification is transport behaviour the fixtures assume |
 
+What OA31-037 says about sending and an early response has no vector either. `format.json`
+has a successful send observed before the next scripted response, so no script can place a
+response while request content is still being sent.
+
 ## Rule to vectors
 
 | Rule | Label | Vectors |
