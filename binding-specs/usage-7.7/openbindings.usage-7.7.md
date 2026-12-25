@@ -518,7 +518,8 @@ of such a file need not have chosen it. There are four:
 
 - the label of US77-040;
 - `-- <from> <to>` or `-- [from] [to]`, which is several names with `double_dash="required"`;
-- `<file...>` or `[file...]` in an `arg`, which is `<file>...` or `[file]...`;
+- `<file...>` or `[file...]` in an `arg`, with no dots after the brackets, which is `<file>...` or
+  `[file]...`;
 - `<+tool>` or `[+tool]` beside `sigil="+"`, which is `<tool>` or `[tool]` with that `sigil`.
 
 The losing reading takes every form that Usage's library reads. For `file` without brackets the
@@ -711,9 +712,10 @@ own parsers follow that. The losing reading refuses the text.
 is not misread. Such an argument turns option reading off once it has a value (`argv.md`, The `--`
 separator), so `run npx --help` needs no `--`. Two texts are the exception, because both of Usage's
 parsers do something else there than the pages say. The text `--` is by the page a value, and they
-drop it. A text that contains the `delimiter` of a later argument that is not `automatic` stays
-whole under `dont_delimit_trailing_values` by the page (`reference/cmd.md`), and they split it. With
-`--` before the first argument, the pages and both parsers keep either one whole.
+drop it. A text for a later argument that is not `automatic`, and that contains that argument's
+`delimiter`, stays whole under `dont_delimit_trailing_values` by the page (`reference/cmd.md`), and
+they split it. With `--` before the first argument, the pages and both parsers keep either one
+whole.
 
 **US77-063 [pin]** `--` is written at most once, and in every other case it is not sent. By
 Usage's grammar a `--` that protects nothing changes no value. Some tools treat it as more than a
