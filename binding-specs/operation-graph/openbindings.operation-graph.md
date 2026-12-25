@@ -66,7 +66,7 @@ Rules from OG-051 on were added later. They stand where they belong, not at the 
 
 ## 3. Authorities
 
-**OG-007 [convention]** This kind relies on the [OpenBindings specification 0.2.0](https://github.com/openbindings/spec/blob/deec00c7dc979fab0eb4c91822dd60ea37df2978/openbindings.md) for documents, operations, bindings, dependencies, native references and kinds. No upstream standard describes these graphs, so everything else here is this document's own. A supplier's own kind governs its call: how values reach it, when it acts and how it ends. This document changes none of that.
+**OG-007 [convention]** This kind relies on the [OpenBindings specification 0.2.0](../../openbindings.md) for documents, operations, bindings, dependencies, native references and kinds. No upstream standard describes these graphs, so everything else here is this document's own. A supplier's own kind governs its call: how values reach it, when it acts and how it ends. This document changes none of that.
 
 ## 4. Overview (informative)
 
@@ -527,7 +527,7 @@ Question 1 has two more parts: the runs of `each` begin before the feed has ende
 
 ## 16. Realization through the project's interfaces (informative)
 
-A runner can offer a graph through the voluntary [Operation Invoker and Binding Invoker](https://github.com/openbindings/interfaces/tree/8e2cb6a533e7d13c1d6564218f1d3636cf72af20) interfaces, and can call its nodes through them. The endings of §9 then look like this:
+A runner can offer a graph through the voluntary Operation Invoker and Binding Invoker interfaces, and can call its nodes through them. The endings of §9 then look like this:
 
 | Ending | Last frame in this realization |
 | --- | --- |

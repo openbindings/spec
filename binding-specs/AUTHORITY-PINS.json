@@ -354,6 +354,7 @@
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/usage-7.7/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
@@ -383,6 +384,7 @@
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md",
+        "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/usage-7.7/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
