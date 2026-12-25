@@ -433,7 +433,7 @@ If several arise at about the same time, any one of them can be the first. Befor
 
 **OG-055 [limit]** If the runner itself is ended from outside, there is no ending and no report. Then anything may have been done. No host repeats the run by itself.
 
-**OG-040 [limit]** A run that ended is over. A new run starts from the beginning and makes all its calls again, also those that had completed. So if anything was done, or may have been done, no runner and no host starts one by itself. The kind has no way to go on from the middle, and it undoes nothing.
+**OG-040 [limit]** A run that ended is over. A new run starts from the beginning and makes all its calls again, also those that had completed. So if anything was done, or may have been done, no runner and no host repeats it by itself. The kind has no way to go on from the middle, and it undoes nothing.
 
 ## 10. Context and consent
 
@@ -445,7 +445,7 @@ If several arise at about the same time, any one of them can be the first. Befor
 {"nodes": {"pay": {"token": "t-1"}}}
 ```
 
-**OG-043 [convention]** A run that ends in *context required* tells its caller two things. The first is the node whose call needs the context. If it is in a graph within, the nodes that lead to it are named too, from the outside in. The second is what the call said about the missing context, unchanged. OG-042 says in which form a caller can give it.
+**OG-043 [convention]** A run that ends in *context required* tells its caller two things. The first is the node whose call needs the context. If it is in a graph within, the nodes that lead to it are named too, from the outside in. The second is what the call said about the missing context, unchanged. A description that is too long can be shortened, and then says so. OG-042 says in which form a caller can give it.
 
 **OG-044 [convention]** If a host needs a consent before it makes a call, for example before it starts a program or calls a service for the first time, only whom the host asks can give it, or a policy that the host accepts for them. The graph, a node, an earlier call and the runner cannot. A runner that is asked for consent on the way hands the question on, and does not answer it. If the answer is no, the call does not begin, and the run stops (cause `host`, with that node). A consent for a graph covers the calls within it only if they were named when it was asked for.
 
