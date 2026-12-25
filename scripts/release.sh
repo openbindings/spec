@@ -25,7 +25,7 @@ writes to a folder of your choice and leaves the repository alone.
 
 What it does NOT snapshot:
   - binding-specs/ — binding specifications revise on their own cadence,
-    identified per family by integer revision (e.g. openbindings.usage@1),
+    identified per family by integer revision (e.g. openbindings.grpc@1),
     independent of the OpenBindings specification's semver. Their immutable publication bundles
     already live under binding-specs/releases/ and are verified separately.
   - conformance/binding-specs/, conformance/operation-graph/ — binding-specification

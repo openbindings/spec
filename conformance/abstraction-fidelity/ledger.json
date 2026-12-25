@@ -50,8 +50,7 @@
       "status": "resolved",
       "evidence": [
         "../../binding-specs/graphql/openbindings.graphql.md",
-        "../../binding-specs/mcp/openbindings.mcp.md",
-        "../../binding-specs/usage/openbindings.usage.md"
+        "../../binding-specs/mcp/openbindings.mcp.md"
       ],
       "notes": "Every family remains an unreleased first @1 candidate. OpenAPI, gRPC, Connect, AsyncAPI, Usage, MCP, and GraphQL use native facts internally without requiring protocol-shaped ordinary outputs. No earlier binding-specification meanings or compatibility revisions exist."
     },
@@ -92,10 +91,9 @@
         "../invocation-fidelity/connect.json",
         "../invocation-fidelity/graphql.json",
         "../invocation-fidelity/mcp.json",
-        "../invocation-fidelity/usage.json",
         "../invocation-fidelity/asyncapi.json"
       ],
-      "notes": "The AsyncAPI, gRPC, Connect, GraphQL, MCP and Usage candidate families run portable source-to-synthesis-to-operation-invocation fidelity scenarios in both reference SDKs. The eighth candidate family, Operation Graph, is invocation-only and is covered by its portable identity-law and execution corpus. The abstract assertions cover application values, partial outputs, and completion without native facts; controlled peers and native differential/integration suites retain the lower-layer oracle separately. Remaining family work is measured artifact coverage, not a known abstraction-boundary gap."
+      "notes": "The AsyncAPI, gRPC, Connect, GraphQL and MCP candidate families run portable source-to-synthesis-to-operation-invocation fidelity scenarios in both reference SDKs. The eighth candidate family, Operation Graph, is invocation-only and is covered by its portable identity-law and execution corpus. The abstract assertions cover application values, partial outputs, and completion without native facts; controlled peers and native differential/integration suites retain the lower-layer oracle separately. Remaining family work is measured artifact coverage, not a known abstraction-boundary gap."
     },
     {
       "id": "AF-BINDING-002",
@@ -148,9 +146,9 @@
       "normativeImpact": "none",
       "status": "resolved",
       "evidence": [
-        "../../binding-specs/usage/openbindings.usage.md"
+        "../../binding-specs/usage/openbindings.usage-7.7.md"
       ],
-      "notes": "The first @1 candidate keeps process evidence below the abstract boundary; ordinary unsuccessful completion carries no exit, signal, stdout, stderr, or decoder evidence as data. No published binding revision exists."
+      "notes": "The candidate keeps process evidence below the abstract boundary; ordinary unsuccessful completion carries no exit, signal, stdout, stderr, or decoder evidence as data. A binding can shape a status or an output into an application value. No published binding revision exists."
     },
     {
       "id": "AF-SDK-002",

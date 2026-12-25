@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Verifies the binding-specification conformance subcorpus
-// (conformance/binding-specs/) against the six standalone brownfield
-// synthesis-family specifications. The OpenAPI family has no legacy evidence
-// here. Operation Graph has its own composition
+// (conformance/binding-specs/) against the five standalone brownfield
+// synthesis-family specifications. The OpenAPI and Usage families have no legacy
+// evidence here. Operation Graph has its own composition
 // corpus and is invocation-only because its operation contracts live in the
 // containing OBI.
 //
@@ -14,7 +14,7 @@
 //      directory, and its `bindingSpec` is that family's exact identifier.
 //   3. Each fixture's `section` names a section heading that exists in the
 //      family specification.
-//   4. Every family D-rule defined in the six brownfield specs' Conformance sections is
+//   4. Every family D-rule defined in the five brownfield specs' Conformance sections is
 //      either covered by a fixture or listed as **Deferred** in the
 //      subcorpus README; no rule has two fixture files.
 //   5. Every negative test (`valid: false`) carries `violates`, and every
@@ -74,11 +74,6 @@ const SPEC_MD = join(SPEC_ROOT, "openbindings.md");
 
 // Family directory → { exact identifier, rule prefix, spec path }.
 const FAMILIES = {
-  usage: {
-    bindingSpec: "openbindings.usage@1",
-    prefix: "USAGE",
-    spec: join(SPEC_ROOT, "binding-specs", "usage", "openbindings.usage.md"),
-  },
   mcp: {
     bindingSpec: "openbindings.mcp@1",
     prefix: "MCP",
@@ -223,7 +218,7 @@ function extractSpecificationVersion(md) {
 // formally deferred rules.
 function extractDeferredRules(readme) {
   const out = new Set();
-  const re = /\|\s*((?:USAGE|MCP|GRPC|CONN|ASYNC|GQL)-D-\d+)\s*\|\s*\*\*Deferred/g;
+  const re = /\|\s*((?:MCP|GRPC|CONN|ASYNC|GQL)-D-\d+)\s*\|\s*\*\*Deferred/g;
   let m;
   while ((m = re.exec(readme)) !== null) out.add(m[1]);
   return out;
@@ -383,11 +378,10 @@ for (const ruleId of deferred) {
   }
 }
 
-// Portable P-rule scenario files for all six standalone brownfield synthesis specifications. These files preserve permitted
+// Portable P-rule scenario files for all five standalone brownfield synthesis specifications. These files preserve permitted
 // alternatives explicitly; the verifier checks shape, identity, citations,
 // and distinct rule-id coverage, while family adapters execute them against SDKs.
 const processorTargets = [
-  "usage",
   "asyncapi",
   "mcp",
   "grpc",
@@ -489,7 +483,6 @@ const fidelityTargets = [
   "connect",
   "graphql",
   "mcp",
-  "usage",
 ];
 let fidelityScenarios = 0;
 for (const dir of fidelityTargets) {
@@ -846,8 +839,8 @@ rmSync(tmp, { recursive: true, force: true });
     },
     {
       what: "portable synthesis scenarios",
-      pattern: /The (\d+) scenarios exercise all six standalone brownfield synthesis specifications/,
-      shape: "The <N> scenarios exercise all six standalone brownfield synthesis specifications",
+      pattern: /The (\d+) scenarios exercise all five standalone brownfield synthesis specifications/,
+      shape: "The <N> scenarios exercise all five standalone brownfield synthesis specifications",
       actual: counts.synthesis.scenarios,
     },
   ];
@@ -866,7 +859,7 @@ rmSync(tmp, { recursive: true, force: true });
   }
 }
 
-console.log(`Family D-rules defined across six brownfield synthesis specs: ${definedDRules.size}`);
+console.log(`Family D-rules defined across five brownfield synthesis specs: ${definedDRules.size}`);
 console.log(`Fixture files: ${files}`);
 console.log(`Rules covered by fixtures: ${fixtureRules.size}`);
 console.log(`Rules deferred per README: ${deferred.size}`);

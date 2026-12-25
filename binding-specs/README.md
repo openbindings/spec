@@ -7,8 +7,8 @@ maintains. They place no obligation on third-party kinds or implementations.
 **Sources revision in progress.** The current draft restores `sources`: each
 source carries `kind` and optional `data`, each binding names its source and
 carries optional `data`, and both are read under the source's kind. The OpenAPI
-2.0, 3.0, 3.1 and 3.2 candidates are written for that model, and the other
-candidates predate kinds. Each of those requires an explicit data-contract
+2.0, 3.0, 3.1 and 3.2 candidates and the Usage 7.7 candidate are written for that
+model, and the other candidates predate kinds. Each of those requires an explicit data-contract
 migration before claiming the current model.
 Their publication records and earlier evidence are unchanged; see
 [the draft status](../SOURCE-MODEL-DRAFT.md).
@@ -25,6 +25,8 @@ adaptation defined by the kind. [OpenAPI 3.0](openapi-3.0/openbindings.openapi-3
 and [OpenAPI 3.2](openapi-3.2/openbindings.openapi-3.2.md) incorporate the pinned 3.1
 source, binding and invocation rules and state their differences under OAS 3.0.4 and
 3.2.1. [OpenAPI 2.0](openapi-2.0/openbindings.openapi-2.0.md) does the same under OAS 2.0.
+[Usage 7.7](usage/openbindings.usage-7.7.md) is written for the current draft too, and
+incorporates the pinned 3.1 candidate's JSONata rules.
 Other family candidates still contain pre-kind fields (`bindingSpec`, `location`,
 `selector`) and require revision. [PROJECT-POLICY.md](PROJECT-POLICY.md) states the
 project's completeness and revision requirements; these are not OpenBindings requirements
@@ -299,7 +301,7 @@ replaces a library that hides required facts or imposes conflicting policy.
 | Specification   | Document                                                                           | Status                                                                                             | Identifier(s)                    | Target (summary)                                                                                                                                                   |
 | --------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | operation-graph | [openbindings.operation-graph.md](operation-graph/openbindings.operation-graph.md) | **unreleased @1 candidate** | `openbindings.operation-graph@1` | JSON Pointer to a graph definition |
-| usage           | [openbindings.usage.md](usage/openbindings.usage.md)                               | **unreleased @1 candidate** | `openbindings.usage@1`           | space-separated command path (absent selector = root) |
+| usage-7.7       | [openbindings.usage-7.7.md](usage/openbindings.usage-7.7.md)                       | **unreleased @1 candidate** | `openbindings.usage-7.7@1`       | command names separated by spaces (absent = the top-level command) |
 | openapi-2.0     | [openbindings.openapi-2.0.md](openapi-2.0/openbindings.openapi-2.0.md)             | **unreleased @1 candidate** | `openbindings.openapi-2.0@1`     | Paths key and fixed HTTP method |
 | openapi-3.0     | [openbindings.openapi-3.0.md](openapi-3.0/openbindings.openapi-3.0.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.0@1`     | Paths key and fixed HTTP method |
 | openapi-3.1     | [openbindings.openapi-3.1.md](openapi-3.1/openbindings.openapi-3.1.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.1@1`     | Paths key and fixed HTTP method |
@@ -407,7 +409,7 @@ cause buys no fidelity and costs real coverage.
 Ratified by Matt, 2026-08-18. **Where two of this project's binding
 specifications face the same structural question, they answer it the same
 way, in the same place, in the same words** — so that the `openbindings.openapi-<line>` siblings,
-`openbindings.asyncapi`, `openbindings.usage`, `openbindings.graphql` and the
+`openbindings.asyncapi`, `openbindings.usage-7.7`, `openbindings.graphql` and the
 rest read as siblings rather than as unrelated documents that happen to share
 a namespace. A reader who has learned one should be able to predict where a
 second states its refusals, its coverage accounting, its configuration points,
@@ -443,7 +445,7 @@ per-family section.
 
 Ratified by Matt, 2026-08-18, after an adversarial assessment of a broader
 candidate (the derivation-only form failed against the load gates, against
-`openbindings.usage@1`'s source-scope exclusions, and against three published
+the then `openbindings.usage@1` candidate's source-scope exclusions, and against three published
 refusals; the record is the corpus lab's candidate-doctrine assessment of the
 same date). Whole-source refusal is not one thing. Every one of this
 project's binding specifications answers it in the same three parts, in this
@@ -492,8 +494,9 @@ cannot confine the consequence — because resolving it would determine the
 artifact's own inventory, or import an execution or filesystem authority the
 revision does not define — it refuses the source and says so as an explicit
 coverage limit with its reason. This is an exclusion, not a defect, and it is
-not derivable from part 2. `openbindings.usage@1`'s refusal of `include`,
-`mount`, and the configuration-file and external-parse lanes is the pattern.
+not derivable from part 2. The Usage 7.7 candidate's refusal of `include` and
+`multicall` ([US77-010](usage/openbindings.usage-7.7.md#52-checks-on-the-whole-file))
+is the pattern.
 A revision does not reach for this to avoid designing a confinement boundary;
 where a defect has a defensible owning unit, it confines.
 
@@ -620,8 +623,7 @@ OpenAPI.
 
 The adversarial review resolved the former lower-confidence questions below. These are recorded so a later implementation does not reopen them privately; changing one requires another specification-level compatibility review against the incorporated artifact.
 
-- **Usage field identity and multiplicity:** first-long-else-first-short remains the canonical JSON field identity. Identity collisions, combined repeatable-plus-variadic declarations, and order-dependent `overrides` inputs refuse; count, repeatable, and variadic forms otherwise keep distinct argv shapes.
-- **Usage optional `--`:** both artifact-permitted spellings remain an unordered permitted set through the `delimiter` point. The processor corpus accepts both and gives neither preference.
+- **Usage:** the 7.7 candidate replaces the earlier `openbindings.usage@1` candidate, and its own rules answer what that candidate resolved here: names of flags and arguments ([§8.2](usage/openbindings.usage-7.7.md#82-names-of-flags-and-arguments)), what a value sends ([§8.3](usage/openbindings.usage-7.7.md#83-what-a-value-sends)) and the separator `--` ([§9.3](usage/openbindings.usage-7.7.md#93-the-separator)).
 - **AsyncAPI:** the first-revision candidate is being realigned around AsyncAPI's own protocol-binding system. The outer OpenBindings specification delegates concrete protocol semantics to the selected AsyncAPI binding and runtime driver rather than maintaining an HTTP/WebSocket allowlist here.
 - **Operation Graph startup:** every held `operation` invocation opens at graph start. This preserves the identity law and output-before-input causality; the eager timing consequence is explicit and covered by OG-EX-39..46.
 - **GraphQL:** The operation is a named operation definition in a carried executable document, validated and typed against a carried or live-introspected schema; the caller's input is the variables map and the successful output is the whole `data` map of one execution result. A GraphQL result under §8's classification that carries `data` and `errors` emits `data` and then completes unsuccessfully with the errors as application-authored failure data. Subscriptions are bound on the graphql-ws and graphql-sse transports against an endpoint carried in the source's data, with a configuration point for the disposition of an errored event; the earlier root-field candidate is retired (program record: `audit/graphql-family-2026-09-06`).
@@ -776,7 +778,7 @@ A binding specification answers three recurring **interaction questions** per op
 2. **Decode** — how do the returned bytes become the output value?
 3. **Classify** — which completion outcomes (HTTP statuses, exit codes) are success?
 
-Complete artifacts answer all three natively (OpenAPI: parameter locations, response content types, status codes). Incomplete ones leave gaps — a [jdx usage](https://usage.jdx.dev) CLI descriptor declares flags and args but cannot declare stdout decoding, exit-code meaning, or a field's stdin routing. **The binding specification exposes the gap as a named configuration point, never by authoring missing coverage into the artifact and never by making the OBI absorb format conventions.** An effective consumer choice completes that point when one is required. The OBI stays abstract; the artifact stays pristine.
+Complete artifacts answer all three natively (OpenAPI: parameter locations, response content types, status codes). Incomplete ones leave gaps — a [jdx usage](https://usage.jdx.dev) CLI descriptor declares flags, args and how an output is framed, but cannot declare which exit codes carry an answer, or a field's stdin routing. **The binding specification exposes the gap as a named configuration point, never by authoring missing coverage into the artifact and never by making the OBI absorb format conventions.** An effective consumer choice completes that point when one is required. The OBI stays abstract; the artifact stays pristine.
 
 Within the completeness floor this maps as follows: a PB-02 item — most often item 7, boundary correspondence — may be satisfied by a fixed rule or by a **named configuration point**: a normatively defined set of admissible choices and the exact semantic effect of each. A point may have a content-independent fallback, or it may be **required** where any fallback would misstate source intent; in the latter case the binding denotes no actionable interaction until an effective choice is supplied. An undefined choice does not prevent the specification from existing or an implementation from completing it locally, but it means the specification has not satisfied PB-02 for that boundary. A required choice or an explicitly unsupported aspect is a portable definition, not a gap.
 
@@ -805,7 +807,7 @@ Where the artifact does not answer and the deference order reaches its final ste
 | openapi-2.0 (HTTP) | Parameter locations in the artifact | The received representation determines JSON, text or Base64 under the incorporated OA31-121. A Response Object declaring `type: file` is read as octets under [OA20-042](openapi-2.0/openbindings.openapi-2.0.md#48-responses). | 2xx success. The binding can map exact non-2xx codes, with no ranges. |
 | openapi-3.0/-3.1/-3.2 (HTTP) | Parameter locations in the artifact | The received representation determines JSON, text or Base64 under [OA31-118 and OA31-121](openapi-3.1/openbindings.openapi-3.1.md#102-reading-content). For 3.2, [OA32-021](openapi-3.2/openbindings.openapi-3.2.md#44-media-and-forms) admits final response content in JSON Lines, NDJSON and JSON text sequences. For a final 2xx, [OA32-034](openapi-3.2/openbindings.openapi-3.2.md#48-sequence-values-mappings-and-lifetimes) maps each record on its own and gives at most one output value per record. When `failure` reads a non-2xx JSON sequence or event stream, it sees all records or events as one array. For a final 2xx with `text/event-stream` content, [OA32-038 and OA32-039](openapi-3.2/openbindings.openapi-3.2.md#49-event-streams) give at most one output value per dispatched event. [OA32-042](openapi-3.2/openbindings.openapi-3.2.md#44-media-and-forms) writes a multipart request body with unnamed parts from one array, and [OA32-026](openapi-3.2/openbindings.openapi-3.2.md#46-exclusions-and-limits) leaves `multipart/mixed` responses unread. [OA32-041](openapi-3.2/openbindings.openapi-3.2.md#44-media-and-forms) writes a request body in the JSON sequence formats or as an event stream from one array. Reconnection and resumption remain excluded. | The final status selects success or failure after the exchange and context rules. The binding can map eligible non-2xx statuses. |
 | asyncapi             | artifact: channel/message (payload wholesale — no field routing)                  | delegated to the artifact's schema, format, binding, driver, and codec authorities (ASYNC-P-05); Schema Objects enter OBI positions only under dialect translation; envelope unwrapping is never built in | driver-decided from the incorporated AsyncAPI and protocol-binding authorities per interaction cell (ASYNC-P-06); message content never reclassifies |
-| usage (CLI)          | assumption: argv (consumer hooks route fields to stdin / `-`-operand / temp file) | assumption: stdout as text, trailing newlines stripped (command-substitution semantics)                                                                                                                                                   | assumption: exit 0                                                                                                     |
+| usage-7.7 (CLI)      | artifact: flags and arguments by name; the binding routes a value to standard input ([US77-066](usage/openbindings.usage-7.7.md#95-standard-input)) | artifact: the `framing` of the output that is read; the binding's `stdoutFraming` where the command declares none; otherwise text, exactly as written ([US77-025, US77-026 and US77-070](usage/openbindings.usage-7.7.md#63-the-output-that-is-read)) | exit 0, and the statuses the binding's `failure` admits ([US77-081](usage/openbindings.usage-7.7.md#103-the-exit-status-decides)) |
 | mcp                  | artifact: tool `arguments` object whole                                           | artifact: tool `outputSchema`; successful value is `structuredContent` alone; progress is not solicited                                                                                                                                   | protocol: `isError` / JSON-RPC / transport failure                                                                    |
 | grpc / connect       | artifact: protobuf                                                                | artifact: protobuf                                                                                                                                                                                                                        | protocol: status codes / END_STREAM                                                                                    |
 
@@ -826,7 +828,7 @@ The operation value domain is JSON (OpenBindings [§5](../openbindings.md#5-docu
 1. **Follow the representation rule the kind incorporates.** OpenAPI's `contentEncoding` annotations, gRPC/Connect's ProtoJSON `bytes`, and MCP's resource `blob` are examples. Each kind specifies where those rules apply.
 2. **Base64 is the project's recommended boundary encoding** for otherwise unmapped octets a kind admits. The 2.0, 3.0, 3.1 and 3.2 candidates apply [OA31-073 for sending](openapi-3.1/openbindings.openapi-3.1.md#94-content) and [OA31-121 for reading](openapi-3.1/openbindings.openapi-3.1.md#102-reading-content), with their stated limits. OpenAPI 2.0 also carries `type: file` octets under [OA20-029](openapi-2.0/openbindings.openapi-2.0.md#45-request-media-and-content) and [OA20-042](openapi-2.0/openbindings.openapi-2.0.md#48-responses). A family specification defines its own carriage rules.
 
-A family candidate declares gaps in its bytes carriage. The current OpenAPI candidates state their respective request media and response decoding limits. The AsyncAPI candidate records its non-string, non-JSON payload boundary, and the Usage candidate keeps a text-only stdout default. A later published revision can close a gap.
+A family candidate declares gaps in its bytes carriage. The current OpenAPI candidates state their respective request media and response decoding limits. The AsyncAPI candidate records its non-string, non-JSON payload boundary, and the Usage candidate reads no output that is not UTF-8 ([US77-093](usage/openbindings.usage-7.7.md#123-limits)). A later published revision can close a gap.
 
 ## Authentication and credentials
 
@@ -854,7 +856,7 @@ Apply the [deference order](#the-deference-order) to every answer in the templat
 1. **Status and identifier** — the exact identifier this document defines, its defining authority, and the revision discipline (PB-01, PB-03). The document may carry its own edition label; that label is not the identifier.
 2. **Scope and authorities** — the exact OpenBindings version incorporated, when OpenBindings is a normative dependency; every upstream specification incorporated by reference (the OpenAPI specification, the protobuf language, the MCP revision); and the boundary between those authorities and this specification's overlay. A single explicit versioned authority citation can serve as both declaration and reference; a separate repeated reference list is optional. At publication, the incorporated version matches the bundled OpenBindings text and `openbindingsRelease` record. Where no external artifact authority exists, state the artifact and interaction semantics this specification defines itself. A candidate MAY also incorporate a **sibling candidate** by its proposed exact identifier, scoped to named sections and rule identifiers (`openbindings.connect@1`'s schema layer, cited from the `openbindings.grpc@1` candidate, is the pattern). Both candidates must be reviewed together before either is published. After publication, the "citations denote revisions" discipline above governs.
 3. **Accepted source representations** (PB-02 item 1) — whether each source mode accepts an artifact; the exact upstream edition envelope and every representation accepted where one exists; deterministic discrimination when it accepts several; and the encoding for any non-JSON artifact. An artifactless mode states that fact explicitly. Every accepted edition receives conformance coverage for its edition-specific branches.
-4. **Addresses in source data** (item 2) — the accepted address syntax, what it addresses, and its acquisition meaning. The member name is kind-owned, not a `location` field defined by OpenBindings. **Acquisition-failure semantics follow the address scheme:** where the address is a URI, whether a dereference succeeded is the scheme's own affair (an HTTP status, a `file://` open error, a TLS failure), and a specification need say nothing — the terseness is deference, not an omission. A specification that mints an address form with no incorporating scheme (an executable address, say) owes the success condition itself, because none is inherited (`openbindings.usage@1`'s `exec:` requires exit 0, its stdout otherwise not an artifact, is the pattern).
+4. **Addresses in source data** (item 2) — the accepted address syntax, what it addresses, and its acquisition meaning. The member name is kind-owned, not a `location` field defined by OpenBindings. **Acquisition-failure semantics follow the address scheme:** where the address is a URI, whether a dereference succeeded is the scheme's own affair (an HTTP status, a `file://` open error, a TLS failure), and a specification need say nothing — the terseness is deference, not an omission. A specification that mints an address form with no incorporating scheme (an executable address, say) owes the success condition itself, because none is inherited (an executable address that requires exit 0, its stdout otherwise not an artifact, is the pattern).
 5. **Source `data`** (item 3) — the accepted JSON values and their meaning, including any mode in which source `data` is forbidden.
 6. **Composition** (item 4) — the role of co-present embedded and referenced material, including primacy and whether an address supplies a reference base. OpenBindings defines no content-first rule. Service-addressed families additionally define their pin's **staleness** posture (dispatch proceeds against the pin; the live server's own error is a failure outcome) — a drift question artifact-located families do not have.
 7. **Target in binding data** (item 5) — syntax, interpretation into an artifact or live surface, and invalid or absent data. OpenBindings defines no `selector` member.
@@ -886,7 +888,7 @@ tooling. The corpus verifier enforces this mechanically: a paragraph in a
 family specification using coupling vocabulary without a scoping marker fails
 `verify-binding-specs`.
 
-A specification whose address forms, artifact forms, or **execution model** create exposure beyond the OpenBindings specification's threat surface — an executable address form, an artifact that names local resources, a composition engine with amplification or recursion surface — adds a **security consideration** with a normative floor where the exposure is of the specification's own making; `openbindings.usage@1`'s default-deny exec-address rule and `openbindings.operation-graph@1`'s security-considerations section are the patterns.
+A specification whose address forms, artifact forms, or **execution model** create exposure beyond the OpenBindings specification's threat surface — an executable address form, an artifact that names local resources, a composition engine with amplification or recursion surface — adds a **security consideration** with a normative floor where the exposure is of the specification's own making; `openbindings.operation-graph@1`'s security-considerations section is the pattern.
 
 Where a specification labels the provenance of each normative paragraph, this project's publications use one shared scheme: **`incorporated`** for a rule the cited source states, the citation naming that source; and **`pin`**, **`convention`**, **`configuration point`**, **`exclusion`**, and **`limit`** for the specification's own decisions, each naming what kind of decision it makes. The scheme is house style rather than a conformance requirement, and it is what makes the label audit possible: every `incorporated` rule is enumerable and checkable against its cited text, and a `convention` makes the checkable claim that no authority speaks.
 

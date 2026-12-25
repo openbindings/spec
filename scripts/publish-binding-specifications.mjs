@@ -49,8 +49,8 @@ const FAMILIES = {
     document: "binding-specs/operation-graph/openbindings.operation-graph.md",
   },
   usage: {
-    identifier: "openbindings.usage",
-    document: "binding-specs/usage/openbindings.usage.md",
+    identifier: "openbindings.usage-7.7",
+    document: "binding-specs/usage/openbindings.usage-7.7.md",
   },
   "openapi-2.0": {
     identifier: "openbindings.openapi-2.0",

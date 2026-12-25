@@ -9,13 +9,13 @@
   "properties": {
     "rule": {
       "type": "string",
-      "pattern": "^(USAGE|MCP|GRPC|CONN|ASYNC|GQL)-D-[0-9]+$",
-      "description": "The family source-rule identifier this fixture covers, as defined in the family binding specification's Conformance section (e.g., USAGE-D-02)."
+      "pattern": "^(MCP|GRPC|CONN|ASYNC|GQL)-D-[0-9]+$",
+      "description": "The family source-rule identifier this fixture covers, as defined in the family binding specification's Conformance section (e.g., GRPC-D-02)."
     },
     "bindingSpec": {
       "type": "string",
       "pattern": "^openbindings\\.[a-z][a-z0-9.-]*@[0-9]+$",
-      "description": "The exact binding specification identifier whose rule this fixture covers (e.g., openbindings.usage@1). Exact and opaque under project PB-01; this fixture metadata is not an OBI source field; the verifier cross-checks it against the fixture's family directory."
+      "description": "The exact binding specification identifier whose rule this fixture covers (e.g., openbindings.grpc@1). Exact and opaque under project PB-01; this fixture metadata is not an OBI source field; the verifier cross-checks it against the fixture's family directory."
     },
     "section": {
       "type": "string",
@@ -62,7 +62,7 @@
             "description": "When valid is false, the set of rules the document is intended to test as violated — family D-rules and only genuine overlaps with current OpenBindings rules; the former location/OBI-D-05 overlap no longer applies. Minimum-set semantics, exactly as the OpenBindings corpus defines them: a tool that reports violated rules at all must report at least these; supersets are never a defect.",
             "items": {
               "type": "string",
-              "pattern": "^((USAGE|MCP|GRPC|CONN|ASYNC|GQL)-D-[0-9]+|OBI-[0-9]{2})$"
+              "pattern": "^((MCP|GRPC|CONN|ASYNC|GQL)-D-[0-9]+|OBI-[0-9]{2})$"
             }
           }
         }

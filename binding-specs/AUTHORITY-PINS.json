@@ -10,8 +10,7 @@
       "https://json-schema.org/draft/2020-12/schema",
       "https://github.com/asyncapi/spec",
       "https://github.com/asyncapi/bindings",
-      "https://github.com/apache/avro",
-      "https://github.com/jdx/usage"
+      "https://github.com/apache/avro"
     ],
     "prefixes": [
       "https://openbindings.com",
@@ -43,7 +42,6 @@
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
         "binding-specs/asyncapi/openbindings.asyncapi.md",
-        "binding-specs/usage/openbindings.usage.md",
         "binding-specs/mcp/openbindings.mcp.md",
         "binding-specs/grpc/openbindings.grpc.md",
         "binding-specs/connect/openbindings.connect.md",
@@ -71,7 +69,6 @@
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
         "binding-specs/asyncapi/openbindings.asyncapi.md",
-        "binding-specs/usage/openbindings.usage.md",
         "binding-specs/mcp/openbindings.mcp.md",
         "binding-specs/grpc/openbindings.grpc.md",
         "binding-specs/connect/openbindings.connect.md",
@@ -127,7 +124,8 @@
         "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/usage/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
         "rfc8259",
@@ -359,7 +357,8 @@
         "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/usage/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
         "json-schema-validation",
@@ -388,7 +387,8 @@
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md"
+        "binding-specs/openapi-3.2/openbindings.openapi-3.2.md",
+        "binding-specs/usage/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
         "json-schema-core",
@@ -1895,26 +1895,49 @@
       ]
     },
     {
-      "id": "usage-v3.5.6",
-      "family": "usage",
-      "name": "jdx usage specification release (jdx/usage)",
-      "edition": "v3.5.6",
+      "id": "usage-v7.7.0",
+      "family": "usage-7.7",
+      "name": "Usage specification 7.7.0 (jdx/usage): the pages under docs/spec and the test corpus",
+      "edition": "7.7.0",
       "kind": "git-tree",
       "repo": "jdx/usage",
-      "tag": "v3.5.6",
-      "commit": "84719de261e2cbd2db83d149bb7511c29f95206a",
-      "path": "",
+      "tag": "v7.7.0",
+      "commit": "2e743664aec23f6a2032d266a1d4fcc861e9b818",
+      "path": "docs/spec and corpus",
       "probe": {
-        "path": "README.md",
-        "sha256": "37efac800c1f5dd15f5694060fc47f89e174ee68e9d9e5a68acbf4e4b36acfe9",
-        "bytes": 789
+        "path": "docs/spec/argv.md",
+        "sha256": "fe50870e8def937f439b0ca4e285638b92b518fdfc8885048a66e2d59258ddd5",
+        "bytes": 30287
       },
-      "retrievedAt": "2026-08-20T17:06:56Z",
+      "retrievedAt": "2026-12-23T00:00:00Z",
       "citedBy": [
-        "binding-specs/usage/openbindings.usage.md"
+        "binding-specs/usage/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
-        "84719de261e2cbd2db83d149bb7511c29f95206a"
+        "2e743664aec23f6a2032d266a1d4fcc861e9b818"
+      ]
+    },
+    {
+      "id": "kdl-2.0.0",
+      "family": "usage-7.7",
+      "name": "KDL Document Language 2.0.0 (kdl-org/kdl)",
+      "edition": "2.0.0",
+      "kind": "git-file",
+      "repo": "kdl-org/kdl",
+      "tag": "2.0.0",
+      "commit": "6ceecd85d6dd111ae8eb62bfeaca737662d073c8",
+      "path": "SPEC.md",
+      "citedUrls": [
+        "https://github.com/kdl-org/kdl/blob/2.0.0/SPEC.md"
+      ],
+      "sha256": "cd24e43942431fbfeae04d0e357b47e39d59a775ba5404735efbe2d742cd185e",
+      "bytes": 34241,
+      "retrievedAt": "2026-12-24T00:00:00Z",
+      "citedBy": [
+        "binding-specs/usage/openbindings.usage-7.7.md"
+      ],
+      "matchTokens": [
+        "kdl-org/kdl/blob/2.0.0/SPEC.md"
       ]
     },
     {
@@ -2389,13 +2412,15 @@
       },
       "retrievedAt": "2026-11-22T20:58:46Z",
       "citedBy": [
-        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md"
+        "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/usage/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
         "6c7e95fdbf4405a1e741852a7cd8cd985b4305bb"
       ],
       "families": [
-        "openapi-3.1"
+        "openapi-3.1",
+        "usage-7.7"
       ]
     },
     {

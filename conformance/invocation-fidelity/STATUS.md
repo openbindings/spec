@@ -88,11 +88,10 @@ proposal is a separate, advance design decision.
 | Connect | Scripted unary and streaming Connect peers. | Joined in both SDKs. | Passes for values and partial failure while END_STREAM evidence remains below the bridge. | Artifact-coverage loop only; no known abstraction-boundary debt. |
 | GraphQL | HTTP peers for aliases, transport failure, and partial data plus errors. | The first `openbindings.graphql@1` candidate is joined in both SDKs. | Passes for query/mutation; native envelopes remain below the bridge. | Subscriptions remain an explicit first-candidate lifecycle exclusion. |
 | MCP | Scripted Streamable HTTP/JSON-RPC peers. | The first `openbindings.mcp@1` candidate is joined in both SDKs. | Passes for structured application result and all unsuccessful-completion classes. | Targets without an application output contract remain explicit first-candidate exclusions. |
-| Usage | Controlled process runtimes plus native process integration suites. | Joined in both SDKs. | Passes for output values, exit/signal failure, and decode failure. | Artifact-coverage loop only; process evidence remains below the bridge. |
 | Operation Graph | Portable identity-law and execution corpus against nested operation invocations. | Not applicable: the graph composes operations already declared by its containing OBI and carries no standalone operation contract to synthesize. | Passes through direct-versus-wrapped identity cases in both SDKs. | Deliberately invocation-only; advertising standalone synthesis would require invented schemas. |
 
-There are 22 fidelity scenarios across six active binding-specification
-slices, one for each brownfield synthesis family except OpenAPI, all joined by both
+There are 18 fidelity scenarios across five active binding-specification
+slices, one for each brownfield synthesis family except OpenAPI and Usage, all joined by both
 reference SDKs. The separate Operation Graph
 identity-law corpus covers the eighth candidate family. The joined slice
 closes the abstraction-boundary proof for its currently declared coverage. It
