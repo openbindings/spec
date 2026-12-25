@@ -503,21 +503,23 @@ other spelling names it. An ellipsis after a spelling is not part of it, and mak
 repeatable as `var` does: `--include... <pattern>` is the flag `include` (`reference/flag.md`). In a
 flag and in an argument, `…` means the same as `...`. Usage's library also reads and writes a label
 before the spellings, as in `"myid: --weird <w>"`. The pages do not mention it, and the name is
-`weird`.
+`weird`. A flag with no spelling but its `negate`, as in `flag "credit:" negate="--no-credit"`, goes
+by its label, `credit`, and a value for it is excluded (US77-090).
 
 **US77-041 [pin]** An argument's name is the text between its brackets, without a leading `--`:
 `file` for `<file>...`, `path` for `[-- path]`. An argument with several names, as in `<from> <to>`,
 or with `value_names`, goes by the first, as `reference/arg.md` says of `value_names`: "The first
 name replaces the argument's own label".
 
-A flag or argument written in a form that no Usage page has, such as `--inspect=<PORT>`,
-`<file...>`, or `file` without brackets, refuses what an unknown word in that place does (US77-011).
-The exception is a form that Usage's own library writes when it turns a description back into a
-file, since the author of such a file need not have chosen it. There are three:
+A flag or argument written in a form that no Usage page has, such as `--inspect=<PORT>` or `file`
+without brackets, refuses what an unknown word in that place does (US77-011). The exception is a
+form that Usage's own library or one of its converters writes when it makes a file, since the author
+of such a file need not have chosen it. There are four:
 
 - the label of US77-040;
 - `-- <from> <to>` or `-- [from] [to]`, which is several names with `double_dash="required"`;
-- `[+tool]` beside `sigil="+"`, which is `[tool]` with that `sigil`.
+- `<file...>` or `[file...]` in an `arg`, which is `<file>...` or `[file]...`;
+- `<+tool>` or `[+tool]` beside `sigil="+"`, which is `<tool>` or `[tool]` with that `sigil`.
 
 The losing reading takes every form that Usage's library reads. For `file` without brackets the
 library says that the argument is required, and no page says so.
@@ -705,11 +707,13 @@ argument. These would be misread:
 subcommand names". The same page says that after `--` "every token" is a value, and both of Usage's
 own parsers follow that. The losing reading refuses the text.
 
-**US77-062 [pin]** A text that comes after a value of a `double_dash="automatic"` argument is
-not misread, unless it is `--` itself. Such an argument turns option reading off once it has a value
-(`argv.md`, The `--` separator), so `run npx --help` needs no `--`. The text `--` is the exception:
-by the page it is then a value, but both of Usage's parsers drop it. With `--` before the first
-argument, the page and both parsers keep it.
+**US77-062 [pin]** A text that comes after a value of a `double_dash="automatic"` argument
+is not misread. Such an argument turns option reading off once it has a value (`argv.md`, The `--`
+separator), so `run npx --help` needs no `--`. Two texts are the exception, because both of Usage's
+parsers do something else there than the pages say. The text `--` is by the page a value, and they
+drop it. A text that contains the `delimiter` of a later argument that is not `automatic` stays
+whole under `dont_delimit_trailing_values` by the page (`reference/cmd.md`), and they split it. With
+`--` before the first argument, the pages and both parsers keep either one whole.
 
 **US77-063 [pin]** `--` is written at most once, and in every other case it is not sent. By
 Usage's grammar a `--` that protects nothing changes no value. Some tools treat it as more than a
@@ -945,6 +949,7 @@ project's policy gives a reason for it, before this document is published:
 | A repeatable flag without a value | The flag has a value |
 | `value_optional`, `default_missing` | The flag has a value |
 | A flag that takes several words at once, as in `<a> <b>` or `<a>...` | The flag has a value |
+| A flag with no spelling but its `negate` | The flag has a value |
 | `sigil` | The argument has a value |
 | `double_dash="preserve"` | The argument has a value |
 | `jsonl` as `stdinFraming` | It is in the binding |
