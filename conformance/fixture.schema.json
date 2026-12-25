@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openbindings.com/conformance/fixture.schema.json",
   "title": "OpenBindings Conformance Fixture",
-  "description": "JSON Schema describing the format of a conformance fixture file. A file cites either one rule of openbindings.md section 10 (rule, with section \"10\") or a section whose text answers its tests (section, with no rule). Each test gives a text and whether it conforms or the assessment possible given specified native resources.",
+  "description": "JSON Schema describing the format of a conformance fixture file. A file cites either one rule of openbindings.md section 10 (rule, with section \"10\") or a section whose text answers its tests (section, with no rule). Each test gives a text and whether it conforms or the assessment possible with the external representations it supplies.",
   "type": "object",
   "required": [
     "section",
@@ -28,14 +28,7 @@
     },
     "notes": {
       "type": "string",
-      "description": "Optional file-level rationale text about the file's coverage in this corpus, e.g. why some test cases are intentionally out of format. Informational; not consumed by harnesses."
-    },
-    "coverage": {
-      "type": "string",
-      "enum": [
-        "positive-only"
-      ],
-      "description": "If present, marks this fixture as providing partial coverage of its rule. 'positive-only' means the fixture has no discriminating negative cases (typically because negative cases cannot be expressed in the document-level fixture format without per-format harness logic). A fixture marked this way is counted separately in the manifest and does not contribute to a 'complete coverage' claim. Absence means complete coverage."
+      "description": "Optional file-level rationale text about the file's coverage in this corpus, e.g. why some test cases are intentionally out of format. Informational; no runner reads it."
     },
     "tests": {
       "type": "array",
@@ -88,7 +81,7 @@
             "description": "When valid is false or assessment is invalid, rules the text does not violate although it violates another: the rule holds, holds vacuously, or does not apply to the text. The mirror of violates, and disjoint from it."
           },
           "nativeResources": {
-            "description": "Exact native evidence for this assessment. Use [] for local-only cases.",
+            "description": "The external representations for this assessment, or what is known of them. Use [] for local-only cases.",
             "type": "array",
             "items": {
               "type": "object",

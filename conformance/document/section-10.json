@@ -1,6 +1,6 @@
 {
   "section": "10",
-  "description": "Document assessment with fixed native evidence. A known violation decides the outcome even when other evidence is missing.",
+  "description": "Document assessment with fixed external representations. A known violation decides the outcome even when other evidence is missing.",
   "tests": [
     {
       "description": "The standalone source supplies kind. These same consumer bytes open the next three cases.",
@@ -1029,7 +1029,7 @@
       "assessment": "valid"
     },
     {
-      "description": "A schema position retains JSON Schema siblings. No native evidence or instance evaluation is needed.",
+      "description": "A schema position retains JSON Schema siblings. No external representation or value evaluation is needed.",
       "document": {
         "openbindings": "0.2.0",
         "operations": {

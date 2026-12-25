@@ -33,9 +33,9 @@ const carriage = (given) => {
 
 // What the reader is told: the input alone, without expectations or descriptions.
 function request({ id, action, given }) {
-  const { name, operation, side, dependency, binding, values, resources = [], nativeResources = [] } = given;
+  const { name, operation, side, dependency, binding, bindings, values, resources = [], nativeResources = [] } = given;
   const native = nativeResources.map(({ uri, unavailable, absent, ...rest }) => (unavailable || absent ? { uri, unavailable, absent } : { uri, documentBase64: carriage(rest) }));
-  return JSON.stringify({ id, action, given: { documentBase64: carriage(given), nativeResources: native, name, operation, side, dependency, binding, values, resources } });
+  return JSON.stringify({ id, action, given: { documentBase64: carriage(given), nativeResources: native, name, operation, side, dependency, binding, bindings, values, resources } });
 }
 
 function loadCases() {
@@ -80,6 +80,9 @@ function passes(testCase, answer) {
   const { action, expected } = testCase;
   if (action === "validate-document") return documentPasses(testCase, answer);
   if (action === "check-dependency-kind") return answer.status === expected.outcome;
+  if (action === "compare-bindings") {
+    return answer.status === expected.outcome && answer.bindingKey === expected.bindingKey && same(answer.deprecatedKeys, [...expected.deprecatedKeys].sort());
+  }
   if (action === "validate-operation-values") return same(answer.results, expected.results.map(result));
   if (action === "identify-operation") {
     return answer.status === expected.outcome && answer.operationKey === expected.operationKey && same(answer.bindingKeys ?? [], [...(expected.bindingKeys ?? [])].sort());

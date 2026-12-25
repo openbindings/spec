@@ -1,0 +1,423 @@
+{
+  "format": "openbindings.document-scenarios@4",
+  "section": "5.3",
+  "description": "What a document's author signals about two bindings: which of them the author prefers, and away from which the author recommends migration (section 5.3).",
+  "scenarios": [
+    {
+      "id": "PREFERENCE-01",
+      "description": "The higher value expresses the stronger preference (section 5.3).",
+      "action": "compare-bindings",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "createTask": {}
+          },
+          "sources": {
+            "s": {
+              "kind": "example.test@1"
+            }
+          },
+          "bindings": {
+            "deprecated": {
+              "operation": "createTask",
+              "source": "s",
+              "deprecated": true
+            },
+            "nullData": {
+              "operation": "createTask",
+              "source": "s",
+              "data": null
+            },
+            "noData": {
+              "operation": "createTask",
+              "source": "s"
+            },
+            "zeroPreference": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": 0
+            },
+            "negativePreference": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": -5
+            },
+            "preferred": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": 10
+            }
+          }
+        },
+        "bindings": [
+          "preferred",
+          "zeroPreference"
+        ]
+      },
+      "expected": {
+        "outcome": "stronger",
+        "bindingKey": "preferred",
+        "deprecatedKeys": []
+      }
+    },
+    {
+      "id": "PREFERENCE-02",
+      "description": "Zero is a declared value and higher than a negative one (section 5.3).",
+      "action": "compare-bindings",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "createTask": {}
+          },
+          "sources": {
+            "s": {
+              "kind": "example.test@1"
+            }
+          },
+          "bindings": {
+            "deprecated": {
+              "operation": "createTask",
+              "source": "s",
+              "deprecated": true
+            },
+            "nullData": {
+              "operation": "createTask",
+              "source": "s",
+              "data": null
+            },
+            "noData": {
+              "operation": "createTask",
+              "source": "s"
+            },
+            "zeroPreference": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": 0
+            },
+            "negativePreference": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": -5
+            },
+            "preferred": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": 10
+            }
+          }
+        },
+        "bindings": [
+          "negativePreference",
+          "zeroPreference"
+        ]
+      },
+      "expected": {
+        "outcome": "stronger",
+        "bindingKey": "zeroPreference",
+        "deprecatedKeys": []
+      }
+    },
+    {
+      "id": "PREFERENCE-03",
+      "description": "Omission states no preference, so nothing orders a binding without the field against one with a negative value (section 5.3).",
+      "action": "compare-bindings",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "createTask": {}
+          },
+          "sources": {
+            "s": {
+              "kind": "example.test@1"
+            }
+          },
+          "bindings": {
+            "deprecated": {
+              "operation": "createTask",
+              "source": "s",
+              "deprecated": true
+            },
+            "nullData": {
+              "operation": "createTask",
+              "source": "s",
+              "data": null
+            },
+            "noData": {
+              "operation": "createTask",
+              "source": "s"
+            },
+            "zeroPreference": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": 0
+            },
+            "negativePreference": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": -5
+            },
+            "preferred": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": 10
+            }
+          }
+        },
+        "bindings": [
+          "noData",
+          "negativePreference"
+        ]
+      },
+      "expected": {
+        "outcome": "no-order",
+        "deprecatedKeys": []
+      }
+    },
+    {
+      "id": "PREFERENCE-04",
+      "description": "A deprecated binding that declares no preference is not ordered against one that declares zero. Deprecation and preference are independent (section 5.3).",
+      "action": "compare-bindings",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "createTask": {}
+          },
+          "sources": {
+            "s": {
+              "kind": "example.test@1"
+            }
+          },
+          "bindings": {
+            "deprecated": {
+              "operation": "createTask",
+              "source": "s",
+              "deprecated": true
+            },
+            "nullData": {
+              "operation": "createTask",
+              "source": "s",
+              "data": null
+            },
+            "noData": {
+              "operation": "createTask",
+              "source": "s"
+            },
+            "zeroPreference": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": 0
+            },
+            "negativePreference": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": -5
+            },
+            "preferred": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": 10
+            }
+          }
+        },
+        "bindings": [
+          "zeroPreference",
+          "deprecated"
+        ]
+      },
+      "expected": {
+        "outcome": "no-order",
+        "deprecatedKeys": [
+          "deprecated"
+        ]
+      }
+    },
+    {
+      "id": "PREFERENCE-05",
+      "description": "Two bindings that declare no preference have no order, although one of them is deprecated (section 5.3).",
+      "action": "compare-bindings",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0",
+          "operations": {
+            "createTask": {}
+          },
+          "sources": {
+            "s": {
+              "kind": "example.test@1"
+            }
+          },
+          "bindings": {
+            "deprecated": {
+              "operation": "createTask",
+              "source": "s",
+              "deprecated": true
+            },
+            "nullData": {
+              "operation": "createTask",
+              "source": "s",
+              "data": null
+            },
+            "noData": {
+              "operation": "createTask",
+              "source": "s"
+            },
+            "zeroPreference": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": 0
+            },
+            "negativePreference": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": -5
+            },
+            "preferred": {
+              "operation": "createTask",
+              "source": "s",
+              "preference": 10
+            }
+          }
+        },
+        "bindings": [
+          "deprecated",
+          "nullData"
+        ]
+      },
+      "expected": {
+        "outcome": "no-order",
+        "deprecatedKeys": [
+          "deprecated"
+        ]
+      }
+    },
+    {
+      "id": "PREFERENCE-06",
+      "description": "A deprecated binding can hold the stronger preference, here at the greatest and least values the field allows. Only deprecated: true recommends migration (section 5.3).",
+      "action": "compare-bindings",
+      "given": {
+        "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{\"a\":{},\"b\":{}},\"sources\":{\"s\":{\"kind\":\"example.test@1\"}},\"bindings\":{\"upper\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":9007199254740991,\"deprecated\":true},\"lower\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":-9007199254740991,\"deprecated\":false},\"decimal\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":1.0},\"exp\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":1e0,\"deprecated\":true},\"other\":{\"operation\":\"b\",\"source\":\"s\",\"preference\":2}}}",
+        "bindings": [
+          "upper",
+          "lower"
+        ]
+      },
+      "expected": {
+        "outcome": "stronger",
+        "bindingKey": "upper",
+        "deprecatedKeys": [
+          "upper"
+        ]
+      }
+    },
+    {
+      "id": "PREFERENCE-07",
+      "description": "1.0 and 1e0 are the same integer, and equal values express no order (section 5.3; section 5, Strings and numbers).",
+      "action": "compare-bindings",
+      "given": {
+        "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{\"a\":{},\"b\":{}},\"sources\":{\"s\":{\"kind\":\"example.test@1\"}},\"bindings\":{\"upper\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":9007199254740991,\"deprecated\":true},\"lower\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":-9007199254740991,\"deprecated\":false},\"decimal\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":1.0},\"exp\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":1e0,\"deprecated\":true},\"other\":{\"operation\":\"b\",\"source\":\"s\",\"preference\":2}}}",
+        "bindings": [
+          "decimal",
+          "exp"
+        ]
+      },
+      "expected": {
+        "outcome": "no-order",
+        "deprecatedKeys": [
+          "exp"
+        ]
+      }
+    },
+    {
+      "id": "PREFERENCE-08",
+      "description": "Preference is a signal among bindings of the same operation, so bindings of two operations have no order (section 5.3).",
+      "action": "compare-bindings",
+      "given": {
+        "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{\"a\":{},\"b\":{}},\"sources\":{\"s\":{\"kind\":\"example.test@1\"}},\"bindings\":{\"upper\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":9007199254740991,\"deprecated\":true},\"lower\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":-9007199254740991,\"deprecated\":false},\"decimal\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":1.0},\"exp\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":1e0,\"deprecated\":true},\"other\":{\"operation\":\"b\",\"source\":\"s\",\"preference\":2}}}",
+        "bindings": [
+          "exp",
+          "other"
+        ]
+      },
+      "expected": {
+        "outcome": "no-order",
+        "deprecatedKeys": [
+          "exp"
+        ]
+      }
+    },
+    {
+      "id": "PREFERENCE-09",
+      "description": "-0 and 0 are the same number, and equal values express no order, also under different sources and under a prototype-like key (section 5.3; section 5, Strings and numbers).",
+      "action": "compare-bindings",
+      "given": {
+        "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{\"op\":{}},\"sources\":{\"s\":{\"kind\":\"a\"},\"t\":{\"kind\":\"b\"}},\"bindings\":{\"__proto__\":{\"operation\":\"op\",\"source\":\"s\",\"preference\":-0,\"deprecated\":false},\"constructor\":{\"operation\":\"op\",\"source\":\"t\",\"preference\":0},\"Z\":{\"operation\":\"op\",\"source\":\"s\",\"preference\":9007199254740990},\"z\":{\"operation\":\"op\",\"source\":\"t\",\"preference\":9007199254740991,\"x-deprecated\":true},\"unset\":{\"operation\":\"op\",\"source\":\"s\",\"x-preference\":1},\"neg\":{\"operation\":\"op\",\"source\":\"t\",\"preference\":-1,\"deprecated\":true}}}",
+        "bindings": [
+          "__proto__",
+          "constructor"
+        ]
+      },
+      "expected": {
+        "outcome": "no-order",
+        "deprecatedKeys": []
+      }
+    },
+    {
+      "id": "PREFERENCE-10",
+      "description": "Neighboring values at the top of the range differ, and an x-deprecated extension recommends nothing (section 5.3; section 12).",
+      "action": "compare-bindings",
+      "given": {
+        "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{\"op\":{}},\"sources\":{\"s\":{\"kind\":\"a\"},\"t\":{\"kind\":\"b\"}},\"bindings\":{\"__proto__\":{\"operation\":\"op\",\"source\":\"s\",\"preference\":-0,\"deprecated\":false},\"constructor\":{\"operation\":\"op\",\"source\":\"t\",\"preference\":0},\"Z\":{\"operation\":\"op\",\"source\":\"s\",\"preference\":9007199254740990},\"z\":{\"operation\":\"op\",\"source\":\"t\",\"preference\":9007199254740991,\"x-deprecated\":true},\"unset\":{\"operation\":\"op\",\"source\":\"s\",\"x-preference\":1},\"neg\":{\"operation\":\"op\",\"source\":\"t\",\"preference\":-1,\"deprecated\":true}}}",
+        "bindings": [
+          "Z",
+          "z"
+        ]
+      },
+      "expected": {
+        "outcome": "stronger",
+        "bindingKey": "z",
+        "deprecatedKeys": []
+      }
+    },
+    {
+      "id": "PREFERENCE-11",
+      "description": "An x-preference extension states no preference (section 5.3; section 12).",
+      "action": "compare-bindings",
+      "given": {
+        "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{\"op\":{}},\"sources\":{\"s\":{\"kind\":\"a\"},\"t\":{\"kind\":\"b\"}},\"bindings\":{\"__proto__\":{\"operation\":\"op\",\"source\":\"s\",\"preference\":-0,\"deprecated\":false},\"constructor\":{\"operation\":\"op\",\"source\":\"t\",\"preference\":0},\"Z\":{\"operation\":\"op\",\"source\":\"s\",\"preference\":9007199254740990},\"z\":{\"operation\":\"op\",\"source\":\"t\",\"preference\":9007199254740991,\"x-deprecated\":true},\"unset\":{\"operation\":\"op\",\"source\":\"s\",\"x-preference\":1},\"neg\":{\"operation\":\"op\",\"source\":\"t\",\"preference\":-1,\"deprecated\":true}}}",
+        "bindings": [
+          "unset",
+          "neg"
+        ]
+      },
+      "expected": {
+        "outcome": "no-order",
+        "deprecatedKeys": [
+          "neg"
+        ]
+      }
+    },
+    {
+      "id": "PREFERENCE-12",
+      "description": "A negative value is lower than -0, also between bindings whose sources have different kinds (section 5.3).",
+      "action": "compare-bindings",
+      "given": {
+        "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{\"op\":{}},\"sources\":{\"s\":{\"kind\":\"a\"},\"t\":{\"kind\":\"b\"}},\"bindings\":{\"__proto__\":{\"operation\":\"op\",\"source\":\"s\",\"preference\":-0,\"deprecated\":false},\"constructor\":{\"operation\":\"op\",\"source\":\"t\",\"preference\":0},\"Z\":{\"operation\":\"op\",\"source\":\"s\",\"preference\":9007199254740990},\"z\":{\"operation\":\"op\",\"source\":\"t\",\"preference\":9007199254740991,\"x-deprecated\":true},\"unset\":{\"operation\":\"op\",\"source\":\"s\",\"x-preference\":1},\"neg\":{\"operation\":\"op\",\"source\":\"t\",\"preference\":-1,\"deprecated\":true}}}",
+        "bindings": [
+          "neg",
+          "__proto__"
+        ]
+      },
+      "expected": {
+        "outcome": "stronger",
+        "bindingKey": "__proto__",
+        "deprecatedKeys": [
+          "neg"
+        ]
+      }
+    }
+  ]
+}

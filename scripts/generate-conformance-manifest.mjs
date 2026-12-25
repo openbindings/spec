@@ -5,7 +5,7 @@
 //
 // The manifest records, per file, its counts and the rule or section it
 // cites; per action, how many cases use it; and totals, including how many
-// rules of openbindings.md section 10 have a complete fixture file.
+// rules of openbindings.md section 10 have a fixture file.
 //
 // Usage: node scripts/generate-conformance-manifest.mjs
 
@@ -62,7 +62,6 @@ export function buildManifest(root) {
         nativeAssessments: tests.filter(t => "nativeResources" in t).length,
         undetermined: tests.filter(t => t.assessment === "undetermined").length,
       } : {}),
-      ...(fixture.coverage ? { coverage: fixture.coverage } : {}),
     };
   });
 
@@ -85,7 +84,6 @@ export function buildManifest(root) {
     };
   });
 
-  const isComplete = (f) => !f.coverage;
   const spec = readSpec(root);
   return {
     specVersion: spec.version,
@@ -103,8 +101,7 @@ export function buildManifest(root) {
       undetermined: files.reduce((n, f) => n + (f.undetermined ?? 0), 0),
       nativeAssessments: files.reduce((n, f) => n + (f.nativeAssessments ?? 0), 0),
       nativeScenarios: scenarioFiles.reduce((n, f) => n + (f.nativeScenarios ?? 0), 0),
-      rulesCoveredDocument: files.filter((f) => RULE.test(f.rule ?? "") && isComplete(f)).length,
-      rulesPartialDocument: files.filter((f) => RULE.test(f.rule ?? "") && !isComplete(f)).length,
+      rulesCoveredDocument: files.filter((f) => RULE.test(f.rule ?? "")).length,
       sectionsCited: [...new Set([...files, ...scenarioFiles].filter((f) => !f.rule).map((f) => f.section))].sort((a, b) => a.localeCompare(b, "en", { numeric: true })),
     },
     actions: Object.fromEntries(Object.entries(actions).sort(byKey)),
@@ -119,6 +116,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const outPath = join(SPEC_ROOT, "conformance", "manifest.json");
   writeFileSync(outPath, JSON.stringify(manifest, null, 2) + "\n");
   console.log(`Wrote ${outPath}`);
-  console.log(`  ${files.length} fixture files, ${manifest.totals.tests} tests (${manifest.totals.positives} positive, ${manifest.totals.negatives} negative, ${manifest.totals.undetermined} undetermined); rules with complete fixtures: ${manifest.totals.rulesCoveredDocument}`);
+  console.log(`  ${files.length} fixture files, ${manifest.totals.tests} tests (${manifest.totals.positives} positive, ${manifest.totals.negatives} negative, ${manifest.totals.undetermined} undetermined); rules with fixtures: ${manifest.totals.rulesCoveredDocument}`);
   console.log(`  ${scenarioFiles.length} scenario files, ${manifest.totals.scenarios} scenarios; sections cited: ${manifest.totals.sectionsCited.join(", ")}`);
 }

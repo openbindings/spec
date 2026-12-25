@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openbindings.com/conformance/scenario.schema.json",
   "title": "OpenBindings document scenarios, format @4",
-  "description": "Portable scenarios for what an OpenBindings document means. Each file is grouped by the section of openbindings.md that answers its cases; each case names an action, the given input, and what the document means for it. Outcomes are corpus terms, never SDK API or report shapes: an adapter translates its implementation's native surface to them. The features a case depends on are declared by the software under test as supported or unsupported.",
+  "description": "Portable scenarios for what an OpenBindings document means. Each file is grouped by the section of openbindings.md that answers its cases; each case names an action, the given input, and what the document means for it. Outcomes are corpus terms, never SDK API or report shapes: an adapter translates between the software under test and them. The features a case depends on are declared by the software under test as supported or unsupported.",
   "type": "object",
   "required": [
     "format",
@@ -34,6 +34,9 @@
           },
           {
             "$ref": "#/$defs/validateValues"
+          },
+          {
+            "$ref": "#/$defs/compareBindings"
           },
           {
             "$ref": "#/$defs/checkDependencyKind"
@@ -327,6 +330,103 @@
         }
       }
     },
+    "compareBindings": {
+      "description": "Which of two bindings the author prefers, and away from which the author recommends migration (section 5.3).",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/common"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "compare-bindings"
+        },
+        "given": {
+          "description": "document, or documentText where the spelling of a number matters, and the keys of the two bindings.",
+          "type": "object",
+          "required": [
+            "bindings"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "document"
+              ]
+            },
+            {
+              "required": [
+                "documentText"
+              ]
+            }
+          ],
+          "properties": {
+            "document": {
+              "$ref": "#/$defs/obiDocument"
+            },
+            "documentText": {
+              "type": "string"
+            },
+            "bindings": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "expected": {
+          "type": "object",
+          "required": [
+            "outcome",
+            "deprecatedKeys"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "outcome": {
+              "description": "stronger: the author states a stronger preference for the binding under bindingKey. no-order: the document orders neither before the other.",
+              "enum": [
+                "stronger",
+                "no-order"
+              ]
+            },
+            "bindingKey": {
+              "type": "string"
+            },
+            "deprecatedKeys": {
+              "description": "Those of the two bindings, in any order, away from which the author recommends migration.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "stronger"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "bindingKey"
+            ]
+          },
+          "else": {
+            "properties": {
+              "bindingKey": false
+            }
+          }
+        }
+      }
+    },
     "checkDependencyKind": {
       "description": "Whether a binding meets a dependency's kinds constraint (sections 5.4 and 6).",
       "type": "object",
@@ -532,7 +632,7 @@
       }
     },
     "nativeResources": {
-      "description": "Supplied native object representations, separate from external schemas. Semantic scenarios require all native evidence.",
+      "description": "The external representations that the document's native references reach, separate from external schemas. A scenario supplies every one it needs.",
       "type": "array",
       "minItems": 1,
       "items": {
