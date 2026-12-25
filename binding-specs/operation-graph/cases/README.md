@@ -16,7 +16,7 @@
 | [stop.json](stop.json) | Calls that are at work when a run stops, a replaced supplier, a circle that no document shows, slow readers, a host that makes one call after another |
 | [data.json](data.json) | Binding data that is or is not a graph. Put each `data` into the `document` in place of the text there. A graph that is not valid is refused with the cause `graph` |
 
-`open` lists the numbers of the undecided questions (section 14 of the text) that the expected result depends on.
+`open: [1]` says that the expected result depends on the undecided question (section 14 of the text).
 
 ## What a case holds
 
@@ -50,7 +50,7 @@ An answer:
 | `giveSame` | In place of `give`: `true` gives the value back that it was handed |
 | `asksFor` | In place of `give`: the script asks the same host for this binding, as a new request with the same values. If that request ends in success, so does the call, without a value. Otherwise the call fails |
 | `end` | How the call ends after that: `refused`, `contextRequired`, `failed`, or `never` (it stays open until it is cancelled). Absent: success, for `"each"` after the last value |
-| `reason`, `description`, `identifier`, `data` | What a refusal, a request for context or a failure carries. A refusal can have a `reason`, `data`, both or neither. Where they stand in the report, see OG-036 |
+| `reason`, `description`, `identifier`, `data` | What a refusal, a request for context or a failure carries. A refusal can have a `reason`, `data`, both or neither. Where they stand in the report, see [below](#how-these-cases-write-a-report) |
 | `saysNoEffect` | `true`: with this end, the supplier says that nothing was carried out |
 
 A script says nothing about effects when it is cancelled.
@@ -79,7 +79,7 @@ A script says nothing about effects when it is cancelled.
 | `outputs` | The caller's values, in order, or `{"anyOrder": [...]}`. `{"numbersTo": n}`: the numbers from 1 to n. `{"beginningOfNumbersTo": n}`: any number of them from the start |
 | `calls` | For each script, one entry for each of its calls: the values it was handed. Also `{"anyOrder": [...]}`, or `{"begin": [...]}` if more values can follow. The calls of one script can come in any order. **A script that is not named was not called** |
 | `effects` | The counted effects. A script that is not named had none |
-| `report` | The report (OG-036), complete except for `message`, which is never compared. Absent: not compared |
+| `report` | What the report says (OG-036), in the [notation below](#how-these-cases-write-a-report). A runner can use another form. Whoever plays the case translates it: they may rename and rearrange, and add nothing that the runner did not say. A report that says it is not complete is compared only in what it holds. Absent: not compared |
 | `nodeMayBeNamed` | The report can also have a `node` |
 | `maybeCalls` | These scripts can have been called or not. Do not compare their calls |
 | `callsAtMost`, `effectsAtMost` | The largest numbers allowed. `calls` and `effects` are then absent |
@@ -89,6 +89,25 @@ A script says nothing about effects when it is cancelled.
 | `gotContext` | For each script, the context that each of its calls got, `null` for none |
 
 Compare JSON values, not text. One case holds a number that does not fit into a double.
+
+### How these cases write a report
+
+This is a notation, and no rule for runners. A report is an object with these members:
+
+| Member | Present | Value |
+| --- | --- | --- |
+| `cause` | Always | A word from OG-037 |
+| `node` | For `supplier`, `loop`, `several`, `call`. For `notTaken` and `host`, if a node is concerned | The name of a node of this graph |
+| `outcome` | For `call` | `"refused"` or `"contextRequired"` as in OG-035. `"failed"`: every other end |
+| `identifier` | For `call`, if the call ended with one | That string, unchanged |
+| `data` | For `call` with the outcome `refused` or `failed`, if the call ended with data or with a reason | That JSON value, unchanged. If it has both, the data |
+| `reason` | If the call has both | The reason, unchanged |
+| `needs` | For `call` with the outcome `contextRequired` | An object. `nodes` is a list: the node's name and, if its call was itself a graph, the names within, from the outside in. `description` is what the call said, unchanged |
+| `finishedRuns` | If the graph has `each` and a run had begun | How many runs ended in success |
+| `within` | If a graph within was open when this run stopped or was cancelled, and gave a report | An array of `{"node": ..., "report": ...}`, one for each such call, in any order. The report in `data` is not repeated |
+| `calls` | If a call began | An object. Its member names are the nodes that were called. Each value is an object with the words of OG-035 and how often each applies, without those that are 0. With `each`, it counts all runs |
+
+If the call was itself a graph, its own report is in `data`. If that graph ended in *context required*, it has no report, and `needs` names the inner node. What was wrong in a graph within, found before the first call, is written as if the inner graph had been called and had refused. `calls` is then absent, since none was made.
 
 ## What these cases do not show
 
