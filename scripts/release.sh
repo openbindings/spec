@@ -12,15 +12,16 @@ Example:
   scripts/release.sh 0.1.1
 
 What it does:
-  - Copies the working spec (openbindings.md) into versions/<version>/openbindings.md
-  - Copies the working JSON Schema (openbindings.schema.json) into versions/<version>/openbindings.schema.json
-  - Copies EDITORS.md into versions/<version>/editors.md
-  - Copies LICENSE and IPR.md into the snapshot
-  - Copies the OpenBindings conformance corpus into versions/<version>/conformance/
-    (validity fixtures, portable scenarios, both meta-schemas, manifest,
-    README, and runner)
+  - Writes versions/<version>/ from the commit that is checked out, with
+    scripts/snapshot.mjs. Commit the release wording first: it stops while
+    a file of the snapshot has uncommitted changes.
+  - Refuses a text that still carries draft wording or links to files the
+    snapshot does not hold, and names each line.
   - Appends the version to versions/README.md (if not already present)
     and updates its "The latest release is ..." line
+
+To see a snapshot without cutting one, run scripts/snapshot.mjs instead: it
+writes to a folder of your choice and leaves the repository alone.
 
 What it does NOT snapshot:
   - binding-specs/ — binding specifications revise on their own cadence,
@@ -35,7 +36,8 @@ What it does NOT snapshot:
 What it does NOT do:
   - It does not commit, tag, or push anything.
   - It does not regenerate conformance/manifest.json or run verify-corpus.mjs.
-    Run those manually before invoking this script.
+    Run both before invoking this script, and the generator once more after
+    it, since the working manifest lists the released versions.
   - It does not publish a binding-specification revision. Use
     scripts/publish-binding-specifications.mjs for that independent lifecycle.
 EOF
@@ -53,58 +55,8 @@ if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   exit 2
 fi
 
-working_spec="$repo_root/openbindings.md"
-working_editors="$repo_root/EDITORS.md"
-working_license="$repo_root/LICENSE"
-working_ipr="$repo_root/IPR.md"
-working_schema="$repo_root/openbindings.schema.json"
-working_conformance="$repo_root/conformance"
-
-if [[ ! -f "$working_spec" ]]; then
-  echo "error: missing working spec at $working_spec" >&2
-  exit 2
-fi
-if [[ ! -f "$working_schema" ]]; then
-  echo "error: missing working schema at $working_schema" >&2
-  exit 2
-fi
-if [[ ! -f "$working_editors" ]]; then
-  echo "error: missing working editors at $working_editors" >&2
-  exit 2
-fi
-if [[ ! -f "$working_license" || ! -f "$working_ipr" ]]; then
-  echo "error: missing LICENSE or IPR.md release material" >&2
-  exit 2
-fi
-if [[ ! -d "$working_conformance" ]]; then
-  echo "error: missing working conformance directory at $working_conformance" >&2
-  exit 2
-fi
-
 dest_dir="$repo_root/versions/$version"
-dest_spec="$dest_dir/openbindings.md"
-dest_editors="$dest_dir/editors.md"
-dest_schema="$dest_dir/openbindings.schema.json"
-dest_conformance="$dest_dir/conformance"
-
-if [[ -e "$dest_dir" ]]; then
-  echo "error: destination already exists: $dest_dir" >&2
-  exit 2
-fi
-
-mkdir -p "$dest_dir"
-cp "$working_spec" "$dest_spec"
-cp "$working_schema" "$dest_schema"
-cp "$working_editors" "$dest_editors"
-cp "$working_license" "$dest_dir/LICENSE"
-cp "$working_ipr" "$dest_dir/IPR.md"
-mkdir -p "$dest_conformance"
-cp "$working_conformance/README.md" "$dest_conformance/README.md"
-cp "$working_conformance/manifest.json" "$dest_conformance/manifest.json"
-cp "$working_conformance/fixture.schema.json" "$dest_conformance/fixture.schema.json"
-cp "$working_conformance/scenario.schema.json" "$dest_conformance/scenario.schema.json"
-cp -R "$working_conformance/document" "$dest_conformance/document"
-cp -R "$working_conformance/scenarios" "$dest_conformance/scenarios"
+node "$repo_root/scripts/snapshot.mjs" "$version" --revision HEAD --out "$dest_dir" --release --committed
 
 versions_readme="$repo_root/versions/README.md"
 if [[ -f "$versions_readme" ]]; then
@@ -125,13 +77,7 @@ if [[ -f "$versions_readme" ]]; then
 fi
 
 cat <<EOF
-Created snapshot:
-  - $dest_spec
-  - $dest_schema
-  - $dest_editors
-  - $dest_dir/LICENSE
-  - $dest_dir/IPR.md
-  - $dest_conformance/
+Created versions/$version/
 
 Next steps:
   - Review the diff, including the versions/README.md prose: the

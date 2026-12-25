@@ -68,27 +68,31 @@ A release snapshot captures the normative OpenBindings specification at the time
 
 2. Cut a release snapshot
 
-   - Create a new directory: `versions/<next>/`
-   - Copy the normative artifacts into it:
-     - `openbindings.md` → `versions/<next>/openbindings.md`
-     - `openbindings.schema.json` → `versions/<next>/openbindings.schema.json`
-     - `EDITORS.md` → `versions/<next>/editors.md`
-     - `LICENSE` → `versions/<next>/LICENSE`
-     - `IPR.md` → `versions/<next>/IPR.md`
-     - OpenBindings conformance artifacts → `versions/<next>/conformance/`:
-       - `conformance/README.md`
-       - `conformance/manifest.json`
-       - `conformance/fixture.schema.json`
-       - `conformance/scenario.schema.json`
-       - `conformance/document/`
-       - `conformance/scenarios/`
+   - Give the text its release wording, and commit it: the Status and license
+     sections of `openbindings.md`, `IPR.md`, and `conformance/README.md`.
+     Replace links to files the snapshot does not hold, such as
+     `SOURCE-MODEL-DRAFT.md`. Regenerate the manifest, which records whether
+     the text is a draft.
    - Set the `$id` of `openbindings.schema.json` to
-     `https://openbindings.com/schema/openbindings-<next>.json` before copying;
+     `https://openbindings.com/schema/openbindings-<next>.json`;
      each release's schema carries its own `$id`, and
      `https://openbindings.com/schema/openbindings-<major.minor>.json` serves
      the latest release of the line (OBI-02).
-   - Update `versions/README.md` to include the new version.
-   - (Optional) Use the helper script: `scripts/release.sh <next>`
+   - Run `scripts/release.sh <next>`. It writes `versions/<next>/` from the
+     commit that is checked out: the files listed under
+     [What gets snapshotted](#what-gets-snapshotted), byte for byte, with
+     `EDITORS.md` as `editors.md`. It stops while one of these files has
+     uncommitted changes, refuses a text that still has draft wording or a link
+     that leaves the snapshot, and adds the version to `versions/README.md`.
+     The refusal is a guard. Read the text as well. A "draft" that a release may
+     contain, such as the name of a JSON Schema draft, is listed in
+     `scripts/snapshot.mjs`.
+   - Regenerate the working copy's manifest, which lists the released versions.
+
+   To look at a snapshot without cutting one, run
+   `node scripts/snapshot.mjs <next> --revision <commit> --out <folder>`. It
+   changes nothing in the repository. Two runs for one commit give the same
+   bytes, and the last line names their SHA-256.
 
 3. Tag the release
    - Retitle the CHANGELOG's `## <next> (working draft)` section to
