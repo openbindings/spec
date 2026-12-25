@@ -8,7 +8,7 @@ the document governs, and the difference is a defect in one of them.
 | --- | --- |
 | [`source.json`](source.json) | 50 cases. The source data, the checks on the whole file, and words the edition does not have |
 | [`binding.json`](binding.json) | 60 cases. The binding data, the command, what is left out of it, context, and the order of refusals |
-| [`values.json`](values.json) | 85 cases. The native input, the three forms of `input`, names, and what each value sends |
+| [`values.json`](values.json) | 86 cases. The native input, the three forms of `input`, names, and what each value sends |
 | [`words.json`](words.json) | 69 cases. The words: their order, how a value is written, `--`, and where each value lands |
 | [`streams.json`](streams.json) | 59 cases. Standard input, reading `text` and `json`, and which output is read |
 | [`outcomes.json`](outcomes.json) | 23 cases. Exit statuses, `output`, `failure` and the outcomes |
@@ -92,7 +92,7 @@ members of a case (US77-071).
 | US77-038 | convention | map-no-place, map-extra-member, extra-members-map |
 | US77-039 | convention | map-unknown-flag, map-unknown-argument |
 | US77-040 | pin | name-short, name-short-refused, name-library-prefix, name-ellipsis, name-ellipsis-sign, switch-negate-only |
-| US77-041 | pin | name-several, name-dashes, name-ellipsis-sign, form-equals, form-dots-inside, form-dots-inside-optional, form-dots-twice, form-brackets-inside, form-several-with-space, form-no-brackets, form-sigil-inside, form-sigil-inside-required, separator-several-names |
+| US77-041 | pin | name-several, name-dashes, name-ellipsis-sign, form-equals, form-dots-inside, form-dots-inside-optional, form-dots-twice, form-brackets-inside, name-dashes-no-space, form-several-with-space, form-no-brackets, form-sigil-inside, form-sigil-inside-required, separator-several-names |
 | US77-042 | convention | name-case |
 | US77-043 | incorporated | flagset-own, flagset-unknown, flagset-argument, name-flag-above-too, scope-middle, order-levels, global-own, global-parent, global-top, format-select-above |
 | US77-044 | convention | name-flag-twice, name-argument-twice, name-flag-above-too |

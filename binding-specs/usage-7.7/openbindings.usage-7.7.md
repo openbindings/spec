@@ -506,10 +506,10 @@ before the spellings, as in `"myid: --weird <w>"`. The pages do not mention it, 
 `weird`. A flag with no spelling but its `negate`, as in `flag "credit:" negate="--no-credit"`, goes
 by its label, `credit`, and a value for it is excluded (US77-090).
 
-**US77-041 [pin]** An argument's name is the text between its brackets, without a leading `--`:
-`file` for `<file>...`, `path` for `[-- path]`. An argument with several names, as in `<from> <to>`,
-or with `value_names`, goes by the first, as `reference/arg.md` says of `value_names`: "The first
-name replaces the argument's own label".
+**US77-041 [pin]** An argument's name is the text between its brackets, without a leading `--`
+that a space follows: `file` for `<file>...`, `path` for `[-- path]`. An argument with several
+names, as in `<from> <to>`, or with `value_names`, goes by the first, as `reference/arg.md` says of
+`value_names`: "The first name replaces the argument's own label".
 
 A flag or argument written in a form that no Usage page has, such as `--inspect=<PORT>` or `file`
 without brackets, refuses what an unknown word in that place does (US77-011). The exception is a
