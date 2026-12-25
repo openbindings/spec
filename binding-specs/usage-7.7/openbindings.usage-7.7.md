@@ -506,10 +506,10 @@ before the spellings, as in `"myid: --weird <w>"`. The pages do not mention it, 
 `weird`. A flag with no spelling but its `negate`, as in `flag "credit:" negate="--no-credit"`, goes
 by its label, `credit`, and a value for it is excluded (US77-090).
 
-**US77-041 [pin]** An argument's name is the text between its brackets, without a leading `--`:
-`file` for `<file>...`, `path` for `[-- path]`. An argument with several names, as in `<from> <to>`,
-or with `value_names`, goes by the first, as `reference/arg.md` says of `value_names`: "The first
-name replaces the argument's own label".
+**US77-041 [pin]** An argument's name is the text between its brackets, without a leading `--`
+that a space follows: `file` for `<file>...`, `path` for `[-- path]`. An argument with several
+names, as in `<from> <to>`, or with `value_names`, goes by the first, as `reference/arg.md` says of
+`value_names`: "The first name replaces the argument's own label".
 
 A flag or argument written in a form that no Usage page has, such as `--inspect=<PORT>` or `file`
 without brackets, refuses what an unknown word in that place does (US77-011). The exception is a
@@ -518,9 +518,13 @@ of such a file need not have chosen it. There are four:
 
 - the label of US77-040;
 - `-- <from> <to>` or `-- [from] [to]`, which is several names with `double_dash="required"`;
-- `<file...>` or `[file...]` in an `arg`, with no dots after the brackets, which is `<file>...` or
-  `[file]...`;
+- `<file...>` or `[file...]` in an `arg`, as its only name and with no dots after the brackets, which
+  is `<file>...` or `[file]...`;
 - `<+tool>` or `[+tool]` beside `sigil="+"`, which is `<tool>` or `[tool]` with that `sigil`.
+
+Everything else between the outer brackets belongs to the name: `FILE...` for `<FILE...>...`, and
+`<id>` for `[<id>]`. Several names of which one holds a space, as in `<my file> <to>`, are refused
+like a form that no page has, because Usage's library reads them as one name.
 
 The losing reading takes every form that Usage's library reads. For `file` without brackets the
 library says that the argument is required, and no page says so.

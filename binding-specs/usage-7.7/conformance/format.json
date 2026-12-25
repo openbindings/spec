@@ -1,10 +1,10 @@
 {
   "title": "OpenBindings Usage 7.7 kind candidate: conformance corpus, informative. The defining document governs where they differ.",
   "files": {
-    "source.json": 49,
+    "source.json": 50,
     "binding.json": 60,
-    "values.json": 82,
-    "words.json": 68,
+    "values.json": 86,
+    "words.json": 69,
     "streams.json": 59,
     "outcomes.json": 23,
     "lines.json": 47,
