@@ -42,7 +42,7 @@
             "uniqueItems": true,
             "items": {
               "type": "string",
-              "pattern": "^(USAGE|ASYNC|MCP|GRPC|CONN|GQL)-SS-[0-9]{2}$"
+              "pattern": "^(USAGE|ASYNC|MCP|CONN|GQL)-SS-[0-9]{2}$"
             }
           },
           "authority": {

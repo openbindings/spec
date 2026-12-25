@@ -52,6 +52,30 @@ arrive. The specification specifies the document model only.
   evidence can leave an assessment undetermined. Any proven violation
   establishes invalidity. Conformant by-value OBIs need no migration.
 
+### gRPC kind candidate
+
+- The unpublished [gRPC candidate](binding-specs/grpc/openbindings.grpc.md) is written for source
+  `kind` and `data` and binding `data`. One kind covers proto2, proto3 and Editions 2023 and 2024 in
+  any mixture, all four call shapes, TLS, and reflection v1 and v1alpha.
+- Required fields, groups, `DELIMITED` fields, extensions, message sets and files with
+  `json_format = LEGACY_BEST_EFFORT` are accepted. A descriptor set keeps its options, custom options
+  are ignored, and `x-` members of source and binding data mean nothing.
+- A request type that has no valid empty message, `google.protobuf.Value` among them, is refused
+  without an input value. Response fields the schema does not declare are left out. A status counts
+  as the server's only when it was received.
+- Its [corpus](binding-specs/grpc/conformance/README.md) stands beside the document and replaces the
+  earlier gRPC fixtures under `conformance/`. `scripts/verify-grpc-kind.mjs` checks the two against
+  each other.
+- Binding data can hold `input`, a member map or a JSONata expression, and `output`, an expression that
+  also sees response metadata. Both apply to each message of a stream. Context has a JSON form:
+  `server`, `transport`, `credentials`, `metadata` and `timeout`.
+- JSONata is evaluated by the rules of the OpenAPI 3.1 kind, which the document incorporates at a named
+  revision. A missing import that a method does not need, such as one only options use, refuses nothing.
+- A complete response stands when the connection closes or the stream is reset after it. A call is
+  sent again only when nothing of a response came and the protocol shows it was not processed.
+- Files of Edition 2026 are outside this revision. Whether replacing an address can remove TLS, and
+  whether chosen statuses can become values, are open.
+
 ### OpenAPI 3.0, 3.1 and 3.2 kind candidates
 
 The OpenAPI 3.1 kind states conformance (OA31-006) for implementations that act on bindings,

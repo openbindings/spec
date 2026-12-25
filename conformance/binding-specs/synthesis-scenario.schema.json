@@ -15,10 +15,10 @@
     },
     "bindingSpec": {
       "type": "string",
-      "pattern": "^openbindings\\.(usage|asyncapi|mcp|grpc|connect|graphql)@[1-9][0-9]*$"
+      "pattern": "^openbindings\\.(usage|asyncapi|mcp|connect|graphql)@[1-9][0-9]*$"
     },
     "family": {
-      "enum": ["usage", "asyncapi", "mcp", "grpc", "connect", "graphql"]
+      "enum": ["usage", "asyncapi", "mcp", "connect", "graphql"]
     },
     "description": { "type": "string", "minLength": 1 },
     "scenarios": {
@@ -31,7 +31,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^(USAGE|ASYNC|MCP|GRPC|CONN|GQL)-SS-[0-9]{2,}$"
+            "pattern": "^(USAGE|ASYNC|MCP|CONN|GQL)-SS-[0-9]{2,}$"
           },
           "rules": {
             "description": "Processor or generation rules exercised by semantic facts in this scenario, not blanket authority for every reference-strategy assertion it contains. Optional.",
@@ -40,7 +40,7 @@
             "uniqueItems": true,
             "items": {
               "type": "string",
-              "pattern": "^(USAGE|ASYNC|MCP|GRPC|CONN|GQL)-[PS]-[0-9]+$"
+              "pattern": "^(USAGE|ASYNC|MCP|CONN|GQL)-[PS]-[0-9]+$"
             }
           },
           "description": { "type": "string", "minLength": 1 },

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Verifies the binding-specification conformance subcorpus
-// (conformance/binding-specs/) against the six standalone brownfield
-// synthesis-family specifications. The OpenAPI family has no legacy evidence
-// here. Operation Graph has its own composition
+// (conformance/binding-specs/) against the five standalone brownfield
+// synthesis-family specifications. The OpenAPI and gRPC families have no legacy
+// evidence here. Operation Graph has its own composition
 // corpus and is invocation-only because its operation contracts live in the
 // containing OBI.
 //
@@ -14,7 +14,7 @@
 //      directory, and its `bindingSpec` is that family's exact identifier.
 //   3. Each fixture's `section` names a section heading that exists in the
 //      family specification.
-//   4. Every family D-rule defined in the six brownfield specs' Conformance sections is
+//   4. Every family D-rule defined in the five brownfield specs' Conformance sections is
 //      either covered by a fixture or listed as **Deferred** in the
 //      subcorpus README; no rule has two fixture files.
 //   5. Every negative test (`valid: false`) carries `violates`, and every
@@ -83,11 +83,6 @@ const FAMILIES = {
     bindingSpec: "openbindings.mcp@1",
     prefix: "MCP",
     spec: join(SPEC_ROOT, "binding-specs", "mcp", "openbindings.mcp.md"),
-  },
-  grpc: {
-    bindingSpec: "openbindings.grpc@1",
-    prefix: "GRPC",
-    spec: join(SPEC_ROOT, "binding-specs", "grpc", "openbindings.grpc.md"),
   },
   connect: {
     bindingSpec: "openbindings.connect@1",
@@ -223,7 +218,7 @@ function extractSpecificationVersion(md) {
 // formally deferred rules.
 function extractDeferredRules(readme) {
   const out = new Set();
-  const re = /\|\s*((?:USAGE|MCP|GRPC|CONN|ASYNC|GQL)-D-\d+)\s*\|\s*\*\*Deferred/g;
+  const re = /\|\s*((?:USAGE|MCP|CONN|ASYNC|GQL)-D-\d+)\s*\|\s*\*\*Deferred/g;
   let m;
   while ((m = re.exec(readme)) !== null) out.add(m[1]);
   return out;
@@ -383,14 +378,13 @@ for (const ruleId of deferred) {
   }
 }
 
-// Portable P-rule scenario files for all six standalone brownfield synthesis specifications. These files preserve permitted
+// Portable P-rule scenario files for all five standalone brownfield synthesis specifications. These files preserve permitted
 // alternatives explicitly; the verifier checks shape, identity, citations,
 // and distinct rule-id coverage, while family adapters execute them against SDKs.
 const processorTargets = [
   "usage",
   "asyncapi",
   "mcp",
-  "grpc",
   "connect",
   "graphql",
 ];
@@ -485,7 +479,6 @@ for (const [rule, dirs] of processorPRules) {
 // earlier OpenBindings draft's binding-specification completeness requirement.
 const fidelityTargets = [
   "asyncapi",
-  "grpc",
   "connect",
   "graphql",
   "mcp",
@@ -723,26 +716,26 @@ try {
   const synthesisSchema = JSON.parse(readFileSync(SYNTHESIS_SCHEMA, "utf8"));
   const probeFile = (source) => ({
     format: "openbindings.binding-spec-synthesis-scenarios@4",
-    bindingSpec: "openbindings.grpc@1",
-    family: "grpc",
+    bindingSpec: "openbindings.connect@1",
+    family: "connect",
     description: "verifier probe; not part of the corpus",
     scenarios: [
       {
-        id: "GRPC-SS-99",
+        id: "CONN-SS-99",
         description: "verifier probe; not part of the corpus",
         source,
-        expected: { outcome: "refused", rules: ["GRPC-P-01"] },
+        expected: { outcome: "refused", rules: ["CONN-P-01"] },
       },
     ],
   });
   const probes = [
-    ["carrying `content`", { bindingSpec: "openbindings.grpc@1", content: {} }, true],
+    ["carrying `content`", { bindingSpec: "openbindings.connect@1", content: {} }, true],
     [
       "carrying `location`",
-      { bindingSpec: "openbindings.grpc@1", location: "https://example.com/a.proto" },
+      { bindingSpec: "openbindings.connect@1", location: "https://example.com/a.proto" },
       true,
     ],
-    ["carrying neither `location` nor `content`", { bindingSpec: "openbindings.grpc@1" }, false],
+    ["carrying neither `location` nor `content`", { bindingSpec: "openbindings.connect@1" }, false],
   ];
   for (const [what, source, shouldValidate] of probes) {
     const probe = ajvOk(SYNTHESIS_SCHEMA, probeFile(source));
@@ -846,8 +839,8 @@ rmSync(tmp, { recursive: true, force: true });
     },
     {
       what: "portable synthesis scenarios",
-      pattern: /The (\d+) scenarios exercise all six standalone brownfield synthesis specifications/,
-      shape: "The <N> scenarios exercise all six standalone brownfield synthesis specifications",
+      pattern: /The (\d+) scenarios exercise all five standalone brownfield synthesis specifications/,
+      shape: "The <N> scenarios exercise all five standalone brownfield synthesis specifications",
       actual: counts.synthesis.scenarios,
     },
   ];
@@ -866,7 +859,7 @@ rmSync(tmp, { recursive: true, force: true });
   }
 }
 
-console.log(`Family D-rules defined across six brownfield synthesis specs: ${definedDRules.size}`);
+console.log(`Family D-rules defined across five brownfield synthesis specs: ${definedDRules.size}`);
 console.log(`Fixture files: ${files}`);
 console.log(`Rules covered by fixtures: ${fixtureRules.size}`);
 console.log(`Rules deferred per README: ${deferred.size}`);

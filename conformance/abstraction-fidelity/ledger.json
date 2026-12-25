@@ -88,14 +88,13 @@
       "evidence": [
         "../invocation-fidelity/README.md",
         "../invocation-fidelity/STATUS.md",
-        "../invocation-fidelity/grpc.json",
         "../invocation-fidelity/connect.json",
         "../invocation-fidelity/graphql.json",
         "../invocation-fidelity/mcp.json",
         "../invocation-fidelity/usage.json",
         "../invocation-fidelity/asyncapi.json"
       ],
-      "notes": "The AsyncAPI, gRPC, Connect, GraphQL, MCP and Usage candidate families run portable source-to-synthesis-to-operation-invocation fidelity scenarios in both reference SDKs. The eighth candidate family, Operation Graph, is invocation-only and is covered by its portable identity-law and execution corpus. The abstract assertions cover application values, partial outputs, and completion without native facts; controlled peers and native differential/integration suites retain the lower-layer oracle separately. Remaining family work is measured artifact coverage, not a known abstraction-boundary gap."
+      "notes": "The AsyncAPI, Connect, GraphQL, MCP and Usage candidate families run portable source-to-synthesis-to-operation-invocation fidelity scenarios in both reference SDKs. The eighth candidate family, Operation Graph, is invocation-only and is covered by its portable identity-law and execution corpus. The abstract assertions cover application values, partial outputs, and completion without native facts; controlled peers and native differential/integration suites retain the lower-layer oracle separately. Remaining family work is measured artifact coverage, not a known abstraction-boundary gap."
     },
     {
       "id": "AF-BINDING-002",

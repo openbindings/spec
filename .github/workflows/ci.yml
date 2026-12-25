@@ -77,6 +77,12 @@ jobs:
       - name: Exercise the OpenAPI address verifier's controls
         run: node scripts/test-verify-openapi-targets.mjs
 
+      - name: Verify the gRPC kind against its corpus
+        run: node scripts/verify-grpc-kind.mjs
+
+      - name: Exercise the gRPC kind verifier's controls
+        run: node scripts/test-verify-grpc-kind.mjs
+
       - name: Verify binding-spec publication records
         run: node scripts/verify-binding-spec-publications.mjs
 

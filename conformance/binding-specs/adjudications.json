@@ -8,7 +8,6 @@
         "ASYNC-SS-02",
         "GQL-SS-03",
         "GQL-SS-04",
-        "GRPC-SS-02",
         "CONN-SS-02",
         "MCP-SS-02",
         "USAGE-SS-03"
@@ -20,7 +19,6 @@
           "ASYNC-P-01",
           "GQL-D-01",
           "GQL-D-02",
-          "GRPC-D-02",
           "CONN-D-02",
           "MCP-D-01",
           "USAGE-D-01"
@@ -34,29 +32,6 @@
       "evidence": [
         "conformance/binding-specs/synthesis-scenario.schema.json",
         "conformance/binding-specs/synthesis/*.json"
-      ]
-    },
-    {
-      "id": "BS-A-20260723-02",
-      "date": "2026-07-23",
-      "scenarios": [
-        "GRPC-SS-02"
-      ],
-      "authority": {
-        "upstreamFact": "A gRPC server is addressed by a port-explicit gRPC dial target; an HTTPS URL is not one of the binding artifact's three admitted address forms.",
-        "documentRules": [],
-        "bindingRules": [
-          "GRPC-D-02"
-        ]
-      },
-      "discrepancy": "The Go gRPC synthesizer validated outputLocation but allowed an invalid source location when protobuf content was embedded, emitting an OBI its invoker would refuse.",
-      "owner": "implementation",
-      "resolution": "Validate the source location with the same GRPC-D-02 parser used by invocation before loading embedded content or emitting the source.",
-      "compatibility": "implementation-compatible",
-      "status": "fixed",
-      "evidence": [
-        "openbindings-go/formats/grpc/invoker.go",
-        "conformance/binding-specs/synthesis/grpc.json#GRPC-SS-02"
       ]
     },
     {
@@ -83,53 +58,6 @@
       ]
     },
     {
-      "id": "BS-A-20260723-04",
-      "date": "2026-07-23",
-      "scenarios": [
-        "GRPC-SS-02"
-      ],
-      "authority": {
-        "upstreamFact": "A gRPC server is addressed by a port-explicit gRPC dial target; an HTTPS URL is not one of the binding artifact's three admitted address forms.",
-        "documentRules": [],
-        "bindingRules": [
-          "GRPC-D-02"
-        ]
-      },
-      "discrepancy": "The TypeScript gRPC synthesizer used its dial-location validator only for outputLocation and skipped it for embedded-content source locations.",
-      "owner": "implementation",
-      "resolution": "Apply the same GRPC-D-02 location validation to every source before choosing embedded-schema or reflection discovery.",
-      "compatibility": "implementation-compatible",
-      "status": "fixed",
-      "evidence": [
-        "openbindings-ts/packages/grpc/src/authoring.ts",
-        "conformance/binding-specs/synthesis/grpc.json#GRPC-SS-02"
-      ]
-    },
-    {
-      "id": "BS-A-20260723-05",
-      "date": "2026-07-23",
-      "scenarios": [
-        "GRPC-SS-03"
-      ],
-      "authority": {
-        "upstreamFact": "Some represented targets remain callable only after the consumer supplies an artifact-permitted choice: gRPC transport security for a bare host:port target.",
-        "documentRules": [],
-        "bindingRules": [
-          "GRPC-P-02"
-        ]
-      },
-      "discrepancy": "Both reference SDKs emitted exhaustive synthesis coverage but left the requirements field empty for targets whose binding specification requires runtime configuration before dispatch.",
-      "owner": "implementation",
-      "resolution": "Derive a stable configuration.transport prerequisite from the same resolution rules used by invocation, while proving that a scheme-qualified gRPC address adds no such requirement.",
-      "compatibility": "implementation-compatible",
-      "status": "fixed",
-      "evidence": [
-        "openbindings-go/formats/grpc/coverage.go",
-        "openbindings-ts/packages/grpc/src/coverage.ts",
-        "conformance/binding-specs/synthesis/grpc.json#GRPC-SS-03"
-      ]
-    },
-    {
       "id": "BS-A-20260723-06",
       "date": "2026-07-23",
       "scenarios": [
@@ -151,32 +79,6 @@
         "openbindings-go/formats/connect/invoker.go",
         "openbindings-ts/packages/connect/src/authoring.ts",
         "conformance/binding-specs/synthesis/connect.json#CONN-SS-03"
-      ]
-    },
-    {
-      "id": "BS-A-20260723-07",
-      "date": "2026-07-23",
-      "scenarios": [
-        "GRPC-SS-04",
-        "GRPC-SS-05"
-      ],
-      "authority": {
-        "upstreamFact": "The synthesized OBI's emitted gRPC location, after any requested outputLocation rewrite, determines whether transport security is explicit or remains a consumer choice.",
-        "documentRules": [],
-        "bindingRules": [
-          "GRPC-P-02"
-        ]
-      },
-      "discrepancy": "The first transport-requirement implementation derived coverage from the discovery address, allowing outputLocation rewriting to leave stale or missing callability evidence.",
-      "owner": "implementation",
-      "resolution": "Derive configuration.transport from the finalized source entry emitted in the synthesized OBI, and prove both scheme-qualified-to-bare and bare-to-scheme-qualified rewrites.",
-      "compatibility": "implementation-compatible",
-      "status": "fixed",
-      "evidence": [
-        "openbindings-go/formats/grpc/coverage.go",
-        "openbindings-ts/packages/grpc/src/authoring.ts",
-        "conformance/binding-specs/synthesis/grpc.json#GRPC-SS-04",
-        "conformance/binding-specs/synthesis/grpc.json#GRPC-SS-05"
       ]
     }
   ]

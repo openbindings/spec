@@ -38,8 +38,8 @@ optional invoker interface rather than enlarge the OBI document model.
 Seven candidate families accept a standalone brownfield source from which an
 application operation contract can be derived: OpenAPI, AsyncAPI, gRPC,
 Connect, GraphQL, MCP, and Usage. The active slices cover all of them except
-OpenAPI, whose candidates were rewritten for the current OpenBindings specification and have no
-slices here. Every slice executes the joined source → synthesis →
+OpenAPI and gRPC, whose candidates were rewritten for the current OpenBindings specification and
+have no slices here. Every slice executes the joined source → synthesis →
 operation-invocation path in both reference SDKs. The families use controlled
 protocol peers or process runtimes, with native
 integration suites supplying additional lower-layer evidence. Exact statuses,
@@ -48,7 +48,7 @@ lower artifact runtimes, protocol harnesses, or out-of-band tooling. The
 abstract assertions are application values, ordering, partial outputs, and
 completion behavior.
 
-The current corpus contains 22 scenarios in six binding-specification
+The current corpus contains 19 scenarios in five binding-specification
 slices, one file per covered family.
 
 The project also publishes `openbindings.operation-graph@1`. It is an
