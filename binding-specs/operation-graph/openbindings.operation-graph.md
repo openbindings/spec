@@ -60,6 +60,7 @@ Rules from OG-051 on were added later. They stand where they belong, not at the 
 | **Host** | The environment and the policy that a runner works for: which suppliers, credentials, limits and permissions there are |
 | **Value** | One JSON value. An object or an array is one value, also `[]`. `null` is a value |
 | **Input closes** | The caller has given its last value and says so. An input that breaks off has not closed |
+| **Report** | What a run that did not end in success tells its caller beyond the ending (OG-036). It has no fixed form |
 | **Fed by** | A node is fed by the node or the caller from which an edge leads to it |
 
 **OG-006 [convention]** A runner conforms when every run that it does not refuse makes the calls and has the ending that this document states. A runner MAY refuse any run before its first call (cause `host`, OG-037). This document does not say what must be supported.
@@ -373,6 +374,8 @@ Note: leaving calls to end has a price. A live log never ends, so only the host'
 | **Failed** | The run stopped in any other case | Something was done or may have been done. The report says what is known |
 | **Cancelled** | The caller cancelled before the run had ended | Something may have been done. The report says what is known |
 
+A run that ends *failed* has the identifier `openbindings.operation-graph.failed`.
+
 An output value that describes a problem, such as `{"approved": false}`, is a value like any other. It does not make a call or a run fail.
 
 **OG-035 [convention]** For the ending and the report, each call that began counts as one of these:
@@ -385,49 +388,39 @@ An output value that describes a problem, such as `{"approved": false}`, is a va
 
 **If anything was done, or may have been done, the run has failed.** That is so if any call that began counts as `completed` or `mayHaveActed`, on any branch and in any run of a graph with `each`, or if the caller got a value. What stopped the run, and which call ended last, makes no difference. Only a run that stopped without any of this is *refused* or *context required*. (A run that the caller cancelled is *cancelled*.)
 
-For an outer run, an inner run that is *refused* or *context required* counts as `noEffect`. One that was cancelled also counts as `noEffect` if its report shows that no call has acted or may have acted, and it gave no value. Every other one that did not end in success counts as `mayHaveActed`.
+For an outer run, an inner run that is *refused* or *context required* counts as `noEffect`. One that was cancelled also counts as `noEffect` if the outer run knows that nothing was done in it: none of its calls counts as `completed` or `mayHaveActed`, and it gave no value. Every other one that did not end in success counts as `mayHaveActed`.
 
-**OG-036 [convention]** A run that ends *refused*, *failed* or *cancelled* gives a report. For a cancelled run, that holds where the report can still reach somebody. A run that ends *failed* also has the identifier `openbindings.operation-graph.failed`. The report is an object with these members and no others:
+**OG-036 [convention]** A run that ends *refused*, *failed* or *cancelled* gives a report. For a cancelled run, that holds where the report can still reach somebody. The report says:
 
-| Member | Present | Value |
-| --- | --- | --- |
-| `cause` | Always | A word from OG-037 |
-| `node` | For `supplier`, `loop`, `several`, `call`. For `notTaken` and `host`, if a node is concerned | The name of a node of this graph |
-| `outcome` | For `call` | `"refused"` or `"contextRequired"` as in OG-035. `"failed"`: every other end |
-| `identifier` | For `call`, if the call ended with one | That string, unchanged |
-| `data` | For `call` with the outcome `refused` or `failed`, if the call ended with data or with a reason | That JSON value, unchanged. If it has both, the data |
-| `reason` | If the call has both | The reason, unchanged |
-| `needs` | For `call` with the outcome `contextRequired` | What is missing, in the form of OG-043 |
-| `finishedRuns` | If the graph has `each` and a run had begun *(open 1)* | How many runs ended in success |
-| `within` | If a graph within was open when this run stopped or was cancelled, and gave a report | An array of `{"node": ..., "report": ...}`, one for each such call, in any order. The report in `data` is not repeated |
-| `message` | Always allowed | A text for a person. Nobody compares it, and no program reads it |
-| `calls` | If a call began | An object. Its member names are the nodes that were called. Each value is an object with the words of OG-035 and how often each applies, without those that are 0. With `each`, it counts all runs *(open 1)* |
+| What | When |
+| --- | --- |
+| Why the run ended | Always. It is one of the causes in OG-037 |
+| At which node | For `supplier`, `loop`, `several` and `call`. For `notTaken` and `host`, if a node is concerned |
+| How the call ended that stopped the run | For `call`: refused, context required, or in another way (OG-035). With it, unchanged, what the call ended with: an identifier, data, a reason, a description of missing context |
+| What became of the calls | If a call began. For each node that was called: how many of its calls count as `completed`, as `noEffect` and as `mayHaveActed`. With `each`, the calls of all runs are counted *(open 1)* |
+| How many runs ended in success | If the graph has `each` and a run had begun *(open 1)* |
+| The same about a graph within, as far as the runner knows it | If that graph did not end in success, or if what is wrong was found in it before the first call |
 
-A node that is missing in `calls` was not called. The report contains no input value and no credential, also not in `message`. A description of context says what is missing. It is not meant to hold a secret.
+So a report says which node was concerned, however deep it is. If another runner carried out the graph within, its report is simply what that call ended with. The outer runner does not have to understand it.
 
-For example, stock was reserved, and then the answer of a payment was lost:
+**This document fixes what a report says, and not its form.** The words for causes and counts stand for their meanings, and a runner can use others. A runner whose reports are meant for programs SHOULD document their form.
 
-```json
-{
-  "cause": "call",
-  "node": "pay",
-  "outcome": "failed",
-  "calls": {"reserve": {"completed": 1}, "pay": {"mayHaveActed": 1}}
-}
-```
+A report can leave something out, because it would be too long or because the host withholds it. Then it says that it is not complete. In a complete report, a node that is not named as called was not called. The ending is never left out.
 
-If the call was itself a graph, its own report is in `data`. A reader finds the inner node there. If it ended in *context required*, it has no report, and `needs` names the inner node. So a report always says which node needed what, however deep that node is. What was wrong in a graph within, found before the first call, is reported in the same form, as if the inner graph had been called and had refused. `calls` is then absent, since none was made.
+The runner puts no input value and no credential into a report. What a call ended with was written by its supplier and can hold one. A host can withhold it.
 
-**OG-037 [convention]** The causes:
+For example, stock was reserved, and then the answer of a payment was lost. The report says that the call of `pay` ended the run and failed, that one call of `reserve` is `completed`, and that one call of `pay` counts as `mayHaveActed`.
+
+**OG-037 [convention]** The causes, each with the word that this document uses for it:
 
 | Cause | The run ended because |
 | --- | --- |
 | `graph` | The document, the source or the graph is not valid (OG-008 to OG-015) |
 | `supplier` | A node has no supplier (OG-017) |
-| `loop` | A graph is within itself (OG-020). The node is the one through which it comes back *(open 2)* |
+| `loop` | A graph is within itself (OG-020). The node is the one through which it comes back |
 | `several` | Several values can come, or came, to a node whose binding takes at most one (OG-023, OG-030) *(open 1)* |
 | `call` | A call ended otherwise than in success |
-| `notTaken` | A value was not taken (OG-033) *(open 3)* |
+| `notTaken` | A value was not taken (OG-033) |
 | `input` | The caller's input broke off |
 | `cancelled` | The caller cancelled. For a graph within, also: the outer run stopped |
 | `host` | A limit, a policy or an inability of the host or the runner |
@@ -452,7 +445,7 @@ If several arise at about the same time, any one of them can be the first. Befor
 {"nodes": {"pay": {"token": "t-1"}}}
 ```
 
-**OG-043 [convention]** A run that ends in *context required* gives its caller an object with two members. `nodes` is a list: the node's name and, if its call was itself a graph, the names within, from the outside in. `description` is what the call said about the missing context, unchanged.
+**OG-043 [convention]** A run that ends in *context required* tells its caller two things. The first is the node whose call needs the context. If it is in a graph within, the nodes that lead to it are named too, from the outside in. The second is what the call said about the missing context, unchanged. OG-042 says in which form a caller can give it.
 
 **OG-044 [convention]** If a host needs a consent before it makes a call, for example before it starts a program or calls a service for the first time, only whom the host asks can give it, or a policy that the host accepts for them. The graph, a node, an earlier call and the runner cannot. A runner that is asked for consent on the way hands the question on, and does not answer it. If the answer is no, the call does not begin, and the run stops (cause `host`, with that node). A consent for a graph covers the calls within it only if they were named when it was asked for.
 
@@ -480,6 +473,7 @@ Note: an *approval* that is part of the work, such as `askApprover` in §4, is a
 | Values from different edges reach one node, or `$output` | Their order |
 | One branch stops the run while another is at work | Whether calls on the other branch had begun, whether they are left to end, how they count, and whether their values still reach the caller. So also the ending: *refused* or *context required* if nothing else had begun, and otherwise *failed* (OG-035) |
 | Several causes at about the same time | Which one is reported |
+| A run does not end in success | The form of the report, and what it leaves out (OG-036) |
 | A call that can give several values gives one, goes on, and then fails | Whether a call that takes several values had already acted on it. The same for a run of a graph with `each`: none, one or several payments *(open 1)*. Whether the caller still gets the value |
 | The caller cancels, or a host's limit is reached | How far the run had come |
 | A supplier ends in success without having taken a value, and does not say so | Whether that is noticed (OG-047) |
@@ -491,7 +485,7 @@ Note: an *approval* that is part of the work, such as `askApprover` in §4, is a
 
 **OG-047 [limit]** A runner knows that a value was not taken only if something tells it. A supplier that takes the first of three values, ends in success and says nothing about the rest leaves a run that looks complete.
 
-**OG-048 [limit]** A completed call counts as something that was done (OG-035), also one that only read or changed a value. So a missing sign-in that shows up later makes the run *fail*, even if nothing but a filter was called before. The report then says what is missing (`needs`).
+**OG-048 [limit]** A completed call counts as something that was done (OG-035), also one that only read or changed a value. So a missing sign-in that shows up later makes the run *fail*, even if nothing but a filter was called before. The report then says what is missing.
 
 **OG-049 [limit]** Edges put one call's success before another call. They do not put effects in order. If a supplier reports success when it has only accepted the work, the effect of a later node can still come first.
 
@@ -511,7 +505,7 @@ Note: an *approval* that is part of the work, such as `askApprover` in §4, is a
 
 **Question 1. When is a node called more than once?** Working answer: only where the author writes `each`. Otherwise several values for a binding that takes one are refused.
 
-These rules depend on it: OG-010, OG-023, OG-025, OG-027, OG-029, OG-030, OG-032, OG-035, OG-036, OG-037, OG-038, OG-046, OG-050. OG-032 and OG-035 only speak of graphs with `each`, so no sentence of theirs has a mark. Two entries of the table in OG-037 still have the marks of questions 2 and 3, which are decided. The report is under review, and the marks go with it.
+These rules depend on it: OG-010, OG-023, OG-025, OG-027, OG-029, OG-030, OG-032, OG-035, OG-036, OG-037, OG-038, OG-046, OG-050. OG-032 and OG-035 only speak of graphs with `each`, so no sentence of theirs has a mark.
 
 The question has two more parts: the runs of `each` begin before the feed has ended, and go strictly one after another. The working answer refuses. Allowing more later breaks no graph that works. Letting the runs of `each` go at the same time would need a word from the author, because a graph can rely on their order.
 
@@ -533,12 +527,14 @@ A runner can offer a graph through the voluntary Operation Invoker and Binding I
 | Ending | Last frame in this realization |
 | --- | --- |
 | Success | `complete` |
-| Refused | `error`, code `ERR_REFUSED`, the report as `data` |
+| Refused | `error`, code `ERR_REFUSED`. The report can be its `data` |
 | Context required | `error`, code `CONTEXT_REQUIRED`. `data` is a challenge. Its schema describes the context of the whole run (OG-042): an object with `nodes`, in it the node, in it what the node's own challenge described. References inside the inner schema must still lead where they did |
-| Failed | `error`, code `openbindings.operation-graph.failed`, the report as `data` |
-| Cancelled | `error`, code `ERR_CANCELLED`, the report as `data`. Nothing if the exchange has ended. Then the host can still show or keep the report |
+| Failed | `error`, code `openbindings.operation-graph.failed`. The report can be its `data` |
+| Cancelled | `error`, code `ERR_CANCELLED`. The report can be its `data`. Nothing if the exchange has ended. Then the host can still show or keep the report |
 
-In the other direction of this realization, a node's call that ends with `ERR_REFUSED`, `CONTEXT_REQUIRED`, `ERR_OPERATION_NOT_FOUND`, `ERR_BINDING_NOT_FOUND` or `ERR_BINDING_SELECTION_REQUIRED` counts as `noEffect`. Every other error counts as `mayHaveActed`. All but `CONTEXT_REQUIRED` have the outcome `refused`. The code is the `identifier` in the report, except for `ERR_REFUSED` and `CONTEXT_REQUIRED`. The error's data is `data`.
+In this realization, the runner documents the form of a report. A caller that does not know the form can still rely on the code.
+
+In the other direction of this realization, a node's call that ends with `ERR_REFUSED`, `CONTEXT_REQUIRED`, `ERR_OPERATION_NOT_FOUND`, `ERR_BINDING_NOT_FOUND` or `ERR_BINDING_SELECTION_REQUIRED` counts as `noEffect`. Every other error counts as `mayHaveActed`. All but `CONTEXT_REQUIRED` count as refused calls. What the call ended with (OG-036) is the error's data, and its code unless that is `ERR_REFUSED` or `CONTEXT_REQUIRED`.
 
 A supplier's `input_closed` says that it takes no more input. A value that comes after it was not taken (OG-033). The message does not say which of the earlier values were used.
 

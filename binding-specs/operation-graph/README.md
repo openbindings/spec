@@ -27,8 +27,7 @@ and limits are §13, security considerations §15.
 One question is not decided: when a node is called more than once.
 [§14](openbindings.operation-graph.md#14-open-question) has the answer that the text works with
 for now, and the rules that depend on it. In the rules, a sentence that rests on it ends with
-*(open 1)*. The failure report (OG-035 to OG-037, OG-042 and OG-043) is under review. The
-candidate is not ready to publish before both are settled.
+*(open 1)*. The candidate is not ready to publish before it is decided.
 
 ## Cases
 
