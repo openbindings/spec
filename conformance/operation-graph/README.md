@@ -239,6 +239,10 @@ output stream against `expected`. Because operations are mocked, it needs only a
 graph engine, a JSONata evaluator (`jsonata`), and a JSON Schema validator
 (`ajv`); it does not depend on any binding-invocation stack.
 
+The runner uses jsonata 2.2.1 for its security repairs. All 49 execution
+fixtures give the same results with jsonata 2.1.1, and in a dispute the version
+that the binding specification names, jsonata-js 2.1.1, decides.
+
 ```
 cd runners/js
 npm install
