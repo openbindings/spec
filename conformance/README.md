@@ -13,10 +13,14 @@ draft, including native references, consumer-local declarations, schema
 environments and assessment against explicitly supplied representations. The manifest indexes
 these cases. This is a qualification baseline, not a claim that any SDK passes it.
 
-[draft checks](draft-checks/README.md) retains focused design checks. An
+`draft-checks/` retains focused design checks. An
 adapter must run the complete manifest and report its actual results.
-[SOURCE-MODEL-DRAFT.md](../SOURCE-MODEL-DRAFT.md) records the remaining
+`SOURCE-MODEL-DRAFT.md` records the remaining
 implementation and family-candidate work.
+
+A release carries this file, the manifest, the two schemas, `document/` and
+`scenarios/`. Everything else named here is in the specification repository,
+<https://github.com/openbindings/spec>.
 
 ## Coverage
 
@@ -50,7 +54,7 @@ Each row names a rule of §10 or a section of `openbindings.md`, the files that 
 | OBI-16 | `document/OBI-16.json` | Physical selections, defining documents, supplied and unavailable resources, array tokens, chains, sharing, cycles and schema recursion. |
 | 12 | `document/section-12.json` | Extensions on OBI-defined objects leave the document conforming; an x- member named like an OBI-defined field remains an extension. A member beginning X- is not an extension. Scenarios also show that extensions change no meaning in the OpenBindings document model. |
 
-Per-family protocol rules (`…-P-…`, e.g. `GRPC-P-04`, `CONN-P-06`) are each family's binding-specification obligations and live in the [`binding-specs/`](binding-specs/README.md) subcorpus rather than the OpenBindings rule format. Its portable processor scenarios cover every P-rule of the six standalone brownfield synthesis families without prescribing an SDK configuration API. The repository verifier checks their shape and rule coverage; they become cross-implementation execution evidence only when family adapters run them against independent processors. The invocation-only Operation Graph binding has its own identity-law and execution corpus because the operations it binds are declared in the containing OBI rather than its source document. Mirrored reference-SDK behavioral suites remain additional implementation evidence, not a substitute for those portable scenarios.
+Per-family protocol rules (`…-P-…`, e.g. `GRPC-P-04`, `CONN-P-06`) are each family's binding-specification obligations and live in the `binding-specs/` subcorpus rather than the OpenBindings rule format. Its portable processor scenarios cover every P-rule of the six standalone brownfield synthesis families without prescribing an SDK configuration API. The repository verifier checks their shape and rule coverage; they become cross-implementation execution evidence only when family adapters run them against independent processors. The invocation-only Operation Graph binding has its own identity-law and execution corpus because the operations it binds are declared in the containing OBI rather than its source document. Mirrored reference-SDK behavioral suites remain additional implementation evidence, not a substitute for those portable scenarios.
 
 ## Subcorpora
 
@@ -58,8 +62,8 @@ Two pre-kind candidate subcorpora live alongside the current OpenBindings corpus
 
 | Subcorpus | Covers | Verifier |
 |---|---|---|
-| [`binding-specs/`](binding-specs/README.md) | Source rules (D-rules), portable processor scenarios covering every P-rule, and portable artifact-to-OBI synthesis accounting for the six standalone brownfield synthesis binding specifications: `openbindings.usage@1`, `openbindings.mcp@1`, `openbindings.grpc@1`, `openbindings.connect@1`, `openbindings.asyncapi@1`, `openbindings.graphql@1` | `node scripts/verify-binding-specs.mjs` (shape and coverage; family adapters execute behavior) |
-| [`operation-graph/`](operation-graph/README.md) | `openbindings.operation-graph@1`: graph well-formedness rules, source rules, and replayable executions | `node scripts/verify-operation-graph.mjs` (+ reference runner) |
+| `binding-specs/` | Source rules (D-rules), portable processor scenarios covering every P-rule, and portable artifact-to-OBI synthesis accounting for the six standalone brownfield synthesis binding specifications: `openbindings.usage@1`, `openbindings.mcp@1`, `openbindings.grpc@1`, `openbindings.connect@1`, `openbindings.asyncapi@1`, `openbindings.graphql@1` | `node scripts/verify-binding-specs.mjs` (shape and coverage; family adapters execute behavior) |
+| `operation-graph/` | `openbindings.operation-graph@1`: graph well-formedness rules, source rules, and replayable executions | `node scripts/verify-operation-graph.mjs` (+ reference runner) |
 
 ## Layout
 
