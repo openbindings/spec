@@ -114,8 +114,8 @@ This kind incorporates [OpenBindings Specification 0.2.0](../../openbindings.md)
 | JSON Pointer | [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901), through OAS §4.6 | Reference fragments |
 | HTTP semantics | [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) | The exchange |
 | HTTP caching | [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111) | Reusing a stored retrieval response (§5.3) |
-| HTTP/1.1 | [RFC 9112](https://www.rfc-editor.org/rfc/rfc9112) §8 | When a response that states no length is complete (§10.1) |
-| HTTP/2 | [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113) §8.7 | Resending a request the protocol shows was not processed (§7) |
+| HTTP/1.1 | [RFC 9112](https://www.rfc-editor.org/rfc/rfc9112) §8 and §9.5 | When a response that states no length is complete (§10.1); when request content may stop early (§7) |
+| HTTP/2 | [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113) §8.1 and §8.7 | When request content may stop early, and resending a request the protocol shows was not processed (§7) |
 | Cookies | [RFC 6265](https://www.rfc-editor.org/rfc/rfc6265) | Cookie parameters and API keys |
 | Origins | [RFC 6454](https://www.rfc-editor.org/rfc/rfc6454) | Destination and credential keys (§11.2) |
 | URL Standard | [Commit snapshot `55d6699373ba68a16ec182f34222a74ed8bc3dac`](https://url.spec.whatwg.org/commit-snapshots/55d6699373ba68a16ec182f34222a74ed8bc3dac/) (the August 2026 Review Draft), the frozen form WHATWG publishes, not the living text, which has no fixed revision | Target URLs and hosts (§9.5); form serialization (§9.4) |
@@ -804,6 +804,7 @@ so the request carries no content and no `Content-Type`, with or without `media`
 | Input cardinality and timing | At most one input value. The request is formed once input closes, from that value or none; a second value refuses the invocation before anything is sent |
 | Requests and repeats | One request of the operation and the redirects it follows (§9.8), repeated only as the next two rules permit |
 | Output cardinality and ordering | At most one value, from the complete final response, only on success. Under `responseRecords`, at most one for each record or event, in order (§10.5) |
+| Sending and an early response | Where the protocol and the host's HTTP stack support it, an early final 2xx or a first output value does not by itself end the sending of request content (RFC 9110 §7.5). An implementation may stop sending after any other final response, on cancellation, or when the server closes the connection, or says that it will, or resets the stream (RFC 9112 §9.5, RFC 9113 §8.1). Without that support, whether the rest of the request content is sent once a final response has begun is the host's (OA31-112). A complete final response is decided by OA31-117 also when not all of the content was sent |
 | Completion | Exactly one of the outcomes below |
 | Partial output and late failure | None: no value is emitted before the outcome is known. Under `responseRecords`, values can precede a failure, and stand (OA31-141) |
 | Cancellation | At any point; a sent request's effects may have happened |
