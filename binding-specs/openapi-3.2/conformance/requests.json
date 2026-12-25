@@ -31089,5 +31089,228 @@
         }
       }
     }
+  },
+  {
+    "id": "Q32-307",
+    "case": "A declared login whose reference needs a base the description lacks refuses the request, although context names another login and holds its credential",
+    "rules": [
+      "OA32-033",
+      "OA32-009",
+      "OA31-020",
+      "OA31-100"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "remote": []
+                },
+                {
+                  "local": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "remote": {
+                    "$ref": "auth.json#/components/securitySchemes/key"
+                  },
+                  "local": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "security": [
+        "local"
+      ],
+      "credentials": {
+        "https://api.example": {
+          "local": "secret"
+        }
+      }
+    },
+    "resourceReads": [],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    }
+  },
+  {
+    "id": "Q32-308",
+    "case": "A declared login whose reference has two known targets refuses the request, although context names another login and holds its credential",
+    "rules": [
+      "OA32-033",
+      "OA32-009",
+      "OA32-010",
+      "OA31-020",
+      "OA31-096",
+      "OA31-100"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "$ref": "https://docs.example/one.json#/components/pathItems/items"
+                }
+              },
+              "security": [
+                {
+                  "remote": []
+                },
+                {
+                  "local": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "remote": {
+                    "$ref": "https://docs.example/auth.json#/components/securitySchemes/key"
+                  },
+                  "local": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "security": [
+        "local"
+      ],
+      "credentials": {
+        "https://api.example": {
+          "local": "secret"
+        }
+      }
+    },
+    "resources": {
+      "https://docs.example/one.json": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyHex": "7b226f70656e617069223a22332e322e31222c222473656c66223a2268747470733a2f2f646f63732e6578616d706c652f617574682e6a736f6e222c22696e666f223a7b227469746c65223a2250617274222c2276657273696f6e223a2231227d2c22636f6d706f6e656e7473223a7b22706174684974656d73223a7b226974656d73223a7b2224726566223a2268747470733a2f2f646f63732e6578616d706c652f74776f2e6a736f6e232f636f6d706f6e656e74732f706174684974656d732f6974656d73227d7d2c227365637572697479536368656d6573223a7b226b6579223a7b2274797065223a226170694b6579222c22696e223a22686561646572222c226e616d65223a22582d4f6e65227d7d7d7d"
+      },
+      "https://docs.example/two.json": {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "bodyHex": "7b226f70656e617069223a22332e322e31222c222473656c66223a2268747470733a2f2f646f63732e6578616d706c652f617574682e6a736f6e222c22696e666f223a7b227469746c65223a2250617274222c2276657273696f6e223a2231227d2c22636f6d706f6e656e7473223a7b22706174684974656d73223a7b226974656d73223a7b22676574223a7b7d7d7d2c227365637572697479536368656d6573223a7b226b6579223a7b2274797065223a226170694b6579222c22696e223a22686561646572222c226e616d65223a22582d54776f227d7d7d7d"
+      }
+    },
+    "resourceReads": [
+      "https://docs.example/one.json",
+      "https://docs.example/two.json"
+    ],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    }
   }
 ]
