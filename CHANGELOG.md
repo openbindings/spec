@@ -580,11 +580,12 @@ covers any meaning it gives the document, not only the meaning of fields, which
   holds unreleased first-revision candidates: one OpenAPI kind per OAS line
   (`openbindings.openapi-2.0@1`, `openbindings.openapi-3.0@1`,
   `openbindings.openapi-3.1@1`, `openbindings.openapi-3.2@1`) and candidates
-  for AsyncAPI, GraphQL, gRPC, Connect, MCP, usage (CLI), and operation
-  graphs. None is published. The four OpenAPI candidates are written
+  for command-line programs described by Usage 7.7
+  (`openbindings.usage-7.7@1`), AsyncAPI, GraphQL, gRPC, Connect, MCP, and
+  operation graphs. None is published. The four OpenAPI candidates are written
   for the current document model, 2.0, 3.0 and 3.2 by incorporating the 3.1
-  document at a pinned revision; the others are not yet revised to the kind
-  model.
+  document at a pinned revision, and so is the Usage 7.7 candidate; the others
+  are not yet revised to the kind model.
   The three OpenAPI 3.x candidates refuse an unquoted, untagged YAML `<<` key
   and identify its line, path and two remedies. The shared multipart rule refuses
   a form declaring a charset other than UTF-8 or US-ASCII in `_charset_`, or

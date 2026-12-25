@@ -111,7 +111,7 @@ unfinished or untranslated material waits in a source's data.
 | Top-level examples, overview, changelog, migration guide | Updated |
 | Focused structural and schema-inventory checks | Updated; see [draft checks](conformance/draft-checks/README.md) |
 | OpenBindings document corpus, scenarios and manifest | Migrated to sources, binding `source` and `data`, and OBI-07 as the source reference; see [OpenBindings coverage](conformance/README.md#coverage) |
-| Binding family candidates and their corpora | The OpenAPI 2.0, 3.0, 3.1 and 3.2 candidates and their corpora use source and binding `data`. The other candidates predate kinds; each still requires its data, reference, and base-preservation design under the source model |
+| Binding family candidates and their corpora | The OpenAPI 2.0, 3.0, 3.1 and 3.2 candidates and the Usage 7.7 candidate, with their corpora, use source and binding `data`. The other candidates predate kinds; each still requires its data, reference, and base-preservation design under the source model |
 | SDKs and conformance runner adapters | No qualification run of the current corpus is recorded, and the repository carries no runner adapter |
 | Released snapshots and published binding bundles | Unchanged |
 

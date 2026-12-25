@@ -1,0 +1,50 @@
+{
+  "title": "OpenBindings Usage 7.7 kind candidate: conformance corpus, informative. The defining document governs where they differ.",
+  "files": {
+    "source.json": 49,
+    "binding.json": 60,
+    "values.json": 79,
+    "words.json": 67,
+    "streams.json": 59,
+    "outcomes.json": 23,
+    "lines.json": 47,
+    "tools.json": 10
+  },
+  "case": {
+    "id, rules, about": "Its name, the rules it exercises (US77-NNN in the defining document), and why it is there. README.md inverts the arrays into a table.",
+    "file": "A Usage file in files/. The source data is then {\"document\": <its text>}.",
+    "source": "Instead of file: the source data itself.",
+    "binding": "The binding data. Absent means that there is none.",
+    "operationInput": "The operation's input schema, where the case is about a value that schema admits. The kind does not read it.",
+    "input": "The input value. Absent means that there is none.",
+    "secondInput": "A second input value.",
+    "context": "Binding context. <dir> at the start of a path stands for a folder the runner chooses. On Windows a runner puts a drive before an absolute path.",
+    "implementation": "What the implementation is like. Absent: it finds the tool and runs it. program null: it has no tool for bin. takesProgram false: a program file would not help. isTheTool: it is itself the tool, and has no program file. doesNotUse: members of context that it will not use. refuses: it does not run this tool, and this is why. longestLine: the longest line, in bytes, that it can hold.",
+    "caller": "stopsAfter: how many output values the caller takes before it stops.",
+    "run": "What the tool does. status: its exit status, 0 when absent. signal: a signal ended it. unknown: nobody can tell whether it started or how it ended. start: it could not be started, and this is why. windowsStatus: a 32-bit exit status on Windows. stdout is text and stdoutHex is bytes. stdoutOnTerminal: what it would print to a terminal. ended false: something it started can still write to the output. readsStdin false: it never reads its input.",
+    "parsersDiffer": "Where one of Usage's own parsers reads the words in another way, and why.",
+    "expect": "What must happen, below."
+  },
+  "expect": {
+    "refused": "The run did not start. The value is the refusal class (section 14 of the document).",
+    "contextRequired": "The run did not start, and context is asked for this member.",
+    "words": "The exact words the tool is given, without its own name.",
+    "stdin": "The exact text on standard input. null is no input.",
+    "stdinJson": "A JSON value on standard input. White space, the order of members and the spelling of a number are free in its text, and nothing may follow it.",
+    "ran": "The program file that is run, or one of the texts: found by the implementation, the tool itself.",
+    "folder": "The folder in which the tool resolves relative paths. The text \"the implementation's own\" means that nothing was changed.",
+    "environment": "All the variables the tool sees, or the same text.",
+    "output": "{\"value\": <the output value>}, or \"none\" for success without a value.",
+    "outputs": "For an output in JSON Lines: the output values in order. fails can stand beside it.",
+    "fails": "The invocation is unsuccessful with this outcome.",
+    "stopped": "true: the tool is stopped before its end."
+  },
+  "use": [
+    "Each case is independent. A member of expect that a case does not have says nothing about it.",
+    "Compare values as JSON values: member order free, numbers by exact value, strings exactly. Compare words and standard input exactly.",
+    "A case with words and without run ends at the start of the run.",
+    "Compare a refusal class only where the implementation reports one. Refusing is always allowed before the run has started, so a notSupported report where the case names another result records a path that was not exercised.",
+    "A case of lines.json must end the same however the output is cut into pieces.",
+    "All tools, names and values are synthetic. The files named after git, curl and rg hold a few of the options of those tools, and nothing in a case runs them."
+  ]
+}

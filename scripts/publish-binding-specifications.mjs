@@ -14,7 +14,7 @@
  *     --published-at 2026-07-23 \
  *     --openbindings-release 0.2.0 \
  *     --adjudication conformance/binding-specs/adjudications.json \
- *     --families operation-graph@1,usage@1,openapi@1,mcp@1,grpc@1,connect@1,asyncapi@1
+ *     --families operation-graph@1,usage-7.7@1,openapi@1,mcp@1,grpc@1,connect@1,asyncapi@1
  *
  * --adjudication names the committed record that approved the cohort; the
  * script refuses to mint without one.
@@ -48,9 +48,9 @@ const FAMILIES = {
     identifier: "openbindings.operation-graph",
     document: "binding-specs/operation-graph/openbindings.operation-graph.md",
   },
-  usage: {
-    identifier: "openbindings.usage",
-    document: "binding-specs/usage/openbindings.usage.md",
+  "usage-7.7": {
+    identifier: "openbindings.usage-7.7",
+    document: "binding-specs/usage-7.7/openbindings.usage-7.7.md",
   },
   "openapi-2.0": {
     identifier: "openbindings.openapi-2.0",

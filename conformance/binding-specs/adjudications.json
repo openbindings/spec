@@ -10,8 +10,7 @@
         "GQL-SS-04",
         "GRPC-SS-02",
         "CONN-SS-02",
-        "MCP-SS-02",
-        "USAGE-SS-03"
+        "MCP-SS-02"
       ],
       "authority": {
         "upstreamFact": "An accepted artifact family can still present an invalid source identity or a target for which faithful OBI synthesis is impossible; returning a partial interface is not equivalent to refusing that source.",
@@ -22,8 +21,7 @@
           "GQL-D-02",
           "GRPC-D-02",
           "CONN-D-02",
-          "MCP-D-01",
-          "USAGE-D-01"
+          "MCP-D-01"
         ]
       },
       "discrepancy": "The version-1 synthesis scenario exchange could compare only successful synthesis results, so it could not prove required whole-source refusal.",
