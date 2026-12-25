@@ -46,6 +46,9 @@ Each shows a part of a rule that no case, or only one, showed before.
 | `several-out-of-each-into-a-graph` | OG-016, OG-023 | A graph with `each` gives several receipts. The operation that takes only one of them is in another graph within. |
 | `a-circle-further-down` | OG-016, OG-020, OG-036 | Two graphs within call each other. The graph that was asked for is not part of the circle. The payment is not made. |
 | `sign-in-and-a-refused-call-within` | OG-016, OG-024 | `check` lacks a sign-in, and the host will not call `pay`, which is in a graph within. A sign-in would not help, so the caller is not asked for one. |
+| `nobody-uses-the-receipt` | OG-033, OG-034, OG-056 | No edge takes what `pay` answers. The payment is made all the same, the run waits for it, and it fails if the payment fails. |
+| `nothing-for-the-caller` | OG-034, OG-056 | No edge leads to `$output`. Both operations are called, and the run ends in success without a value. |
+| `the-binding-leaves-a-member-out` | OG-033, OG-052 | The binding hands on two of three members. That is what its author wanted, and no loss. |
 | `large-numbers-out-of-a-call` | OG-031, OG-036 | Numbers that do not fit into a double come out of a call as they were given, as a value and in a report. |
 
 ## New in the format
@@ -56,6 +59,7 @@ Each shows a part of a rule that no case, or only one, showed before.
 | `callsAtOnce` above 1 | Most of OG-032 is about how several places are shared |
 | `wholeInput` in `host` | OG-032 treats a caller who can still give values differently |
 | `usesInput` in a script | A kind can say that a binding takes at most one value, and that it uses none |
+| `leavesOut` in a script | Shows that what a binding leaves out counts as taken |
 | `lingers` in a script | A cancelled call can need a moment to end, and keeps its place until then |
 | `"own"` for `timeLimit` | OG-032 asks the host for a limit of its own. If the case gives one, that cannot be seen |
 | A number for `saysTaken` | What a supplier says can differ from what it was handed |

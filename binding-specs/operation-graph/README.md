@@ -24,15 +24,16 @@ and limits are §13, security considerations §15.
 
 ## Open before publication
 
-Seven questions are not decided. [§14](openbindings.operation-graph.md#14-open-questions) lists
-them, with the answer that the text works with for now and the rules that depend on it. In the
-rules, a sentence that rests on such an answer ends with the number of its question, such as
-*(open 1)*. The candidate is not ready to publish before all seven are decided.
+One question is not decided: when a node is called more than once.
+[§14](openbindings.operation-graph.md#14-open-question) has the answer that the text works with
+for now, and the rules that depend on it. In the rules, a sentence that rests on it ends with
+*(open 1)*. The failure report (OG-035 to OG-037, OG-042 and OG-043) is under review. The
+candidate is not ready to publish before both are settled.
 
 ## Cases
 
 [cases](cases/README.md) and [cases-2](cases-2/README.md) are plain JSON that any runner can
 execute, and informative. The second folder is newer, and
-eight of its cases take the place of those with the same name in the first. In both, `open` names the
-undecided questions that an expected result rests on. This repository has no runner for them. Its
+eight of its cases take the place of those with the same name in the first. In both, `open: [1]` says
+that an expected result rests on the undecided question. This repository has no runner for them. Its
 check `scripts/verify-operation-graph-cases.mjs` only compares their graphs with the schema in the text.

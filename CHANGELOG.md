@@ -587,8 +587,9 @@ covers any meaning it gives the document, not only the meaning of fields, which
   document at a pinned revision, and so are the Usage 7.7 and operation graph
   candidates; the others are not yet revised to the kind model. The operation
   graph candidate was written anew: a node names an operation, an edge carries
-  values, and the graph holds no expressions, schemas or conditions. Seven of its
-  questions are still open and marked in its text.
+  values, and the graph holds no expressions, schemas or conditions. One of its
+  questions is still open and marked in its text: when a node is called more
+  than once. Its failure report is under review.
   The three OpenAPI 3.x candidates refuse an unquoted, untagged YAML `<<` key
   and identify its line, path and two remedies. The shared multipart rule refuses
   a form declaring a charset other than UTF-8 or US-ASCII in `_charset_`, or

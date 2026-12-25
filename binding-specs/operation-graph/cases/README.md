@@ -16,7 +16,7 @@
 | [stop.json](stop.json) | Calls that are at work when a run stops, a replaced supplier, a circle that no document shows, slow readers, a host that makes one call after another |
 | [data.json](data.json) | Binding data that is or is not a graph. Put each `data` into the `document` in place of the text there. A graph that is not valid is refused with the cause `graph` |
 
-`open` lists the numbers of the undecided questions (section 14 of the text) that the expected result depends on.
+`open: [1]` says that the expected result depends on the undecided question (section 14 of the text).
 
 ## What a case holds
 

@@ -1,6 +1,6 @@
 # More cases for operation graphs
 
-25 December 2026, for the [fifth draft of the rules](../openbindings.operation-graph.md). 34 cases with 49 runs. They come after the [first ones](../cases/README.md), which stay as they are. Where a case and the text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
+25 December 2026, for the [fifth draft of the rules](../openbindings.operation-graph.md). 37 cases with 54 runs. They come after the [first ones](../cases/README.md), which stay as they are. Where a case and the text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
 
 | File | About |
 | --- | --- |
@@ -8,9 +8,10 @@
 | [places.json](places.json) | A host that can have only so many calls open together |
 | [readers.json](readers.json) | A caller who does not read, and a host for which the case sets no limit |
 | [stopping.json](stopping.json) | What is cancelled, what is left to end, and what does not begin any more |
+| [unused.json](unused.json) | Answers that nobody uses, a graph that gives its caller nothing, a binding that leaves something out |
 | [before.json](before.json) | What is found before the first call, facts about a binding, large numbers |
 
-[CHANGES.md](CHANGES.md) says what is new and why. What follows is the whole format. New members are marked. `open` lists the numbers of the undecided questions (section 14 of the text) that the expected result depends on.
+[CHANGES.md](CHANGES.md) says what is new and why. What follows is the whole format. New members are marked. `open: [1]` says that the expected result depends on the undecided question (section 14 of the text).
 
 ## What a case holds
 
@@ -34,6 +35,7 @@
 | `needsContext` | Without context, the call ends in *context required* with this description, before it answers. The runner cannot learn it before the call |
 | `saysTaken` | `true`: when the call ends, the runner is told how many values it took. **New:** a number. Then it says that it took so many, whatever it was handed |
 | `saysNoMore` | `true`: as soon as the first value is handed to it, and before any step of its own, it says that it takes no more input |
+| `leavesOut` | **New.** Members that the binding's own data does not hand on. `answers` sees each value without them. `calls` in a result names what the runner handed over, so with them |
 | `lingers` | **New.** Milliseconds for which the call stays open after it was cancelled. Then it ends, and says nothing about effects |
 
 An answer:
@@ -96,5 +98,5 @@ Compare JSON values, not text. One case holds a number that does not fit into a 
 
 ## What these cases do not show
 
-- They were written by the author of the text, and played by a simulation of the same author: random orders, no clock, no connection. There a lingering call, a limit of time and a caller who goes away exist only in a simple form.
+- They were written by the author of the text, and played by a simulation of the same author: random orders, no clock, no connection. There a lingering call, a limit of time and a caller who goes away exist only in a simple form. It has not played the three in [unused.json](unused.json), which came later.
 - What a host does if it loses places while a run is at work (OG-032, last point) has no case. A host that counts its own places never gets there.
