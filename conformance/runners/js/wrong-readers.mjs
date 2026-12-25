@@ -157,6 +157,61 @@ export const wrongReaders = [
     caughtBy: "document/section-5.2.json#/tests/0",
   },
   {
+    cites: "5.3", misreading: "takes the lower value as the stronger preference",
+    file: "observe.js", replace: "keys[difference > 0 ? 0 : 1]", by: "keys[difference > 0 ? 1 : 0]",
+    caughtBy: "PREFERENCE-01",
+  },
+  {
+    cites: "5.3", misreading: "ignores a negative preference",
+    file: "observe.js", replace: "a.preference && b.preference", by: "a.preference?.sign >= 0 && b.preference?.sign >= 0",
+    caughtBy: "PREFERENCE-02",
+  },
+  {
+    cites: "5.3", misreading: "reads an omitted preference as zero",
+    file: "observe.js", replace: "const difference = comparable ? a.preference.compare(b.preference) : 0", by: "const value = x => Number(x.preference?.source ?? 0)\n  const difference = a.operation === b.operation ? value(a) - value(b) : 0",
+    caughtBy: "PREFERENCE-03",
+  },
+  {
+    cites: "5.3", misreading: "ranks a deprecated binding below one that declares no less",
+    file: "observe.js", replace: "const difference = comparable ? a.preference.compare(b.preference) : 0", by: "const stale = x => Number(x.deprecated === true)\n  const difference = (comparable ? a.preference.compare(b.preference) : 0) || stale(b) - stale(a)",
+    caughtBy: "PREFERENCE-04",
+  },
+  {
+    cites: "5.3", misreading: "ranks every deprecated binding last",
+    file: "observe.js", replace: "comparable ? a.preference.compare(b.preference) : 0", by: "(b.deprecated === true) - (a.deprecated === true) || (comparable ? a.preference.compare(b.preference) : 0)",
+    caughtBy: "PREFERENCE-06",
+  },
+  {
+    cites: "5.3", misreading: "orders equal preferences as written",
+    file: "observe.js", replace: "a.preference.compare(b.preference) : 0", by: "a.preference.compare(b.preference) || 1 : 0",
+    caughtBy: "PREFERENCE-07",
+  },
+  {
+    cites: "5.3", misreading: "compares preferences across operations",
+    file: "observe.js", replace: "a.operation === b.operation && ", by: "",
+    caughtBy: "PREFERENCE-08",
+  },
+  {
+    cites: "5.3", misreading: "compares preferences by their spelling",
+    file: "observe.js", replace: "a.preference.compare(b.preference)", by: "Number(a.preference.source !== b.preference.source) && (a.preference.compare(b.preference) || 1)",
+    caughtBy: "PREFERENCE-09",
+  },
+  {
+    cites: "5.3", misreading: "reads an extension as the preference",
+    file: "observe.js", replace: "keys.map(key => entry(doc.bindings, key))", by: "keys.map(key => entry(doc.bindings, key)).map(x => ({...x, preference: x.preference ?? x['x-preference']}))",
+    caughtBy: "PREFERENCE-11",
+  },
+  {
+    cites: "5.3", misreading: "reads an extension as the deprecation",
+    file: "observe.js", replace: "doc.bindings[key].deprecated === true", by: "(doc.bindings[key].deprecated ?? doc.bindings[key]['x-deprecated']) === true",
+    caughtBy: "PREFERENCE-10",
+  },
+  {
+    cites: "5.3", misreading: "reads every deprecated field as a recommendation, also false",
+    file: "observe.js", replace: "doc.bindings[key].deprecated === true", by: "Object.hasOwn(doc.bindings[key], 'deprecated')",
+    caughtBy: "PREFERENCE-12",
+  },
+  {
     cites: "5.5", misreading: "says that every value satisfies its schema",
     file: "evaluate.js", replace: "return !!visit(schema,value,'',[])", by: "return true",
     caughtBy: "VALUES-02",

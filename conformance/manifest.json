@@ -6,11 +6,11 @@
   ],
   "corpusVersion": "0.2.0",
   "totals": {
-    "files": 27,
+    "files": 28,
     "fixtureFiles": 20,
-    "scenarioFiles": 7,
+    "scenarioFiles": 8,
     "tests": 486,
-    "scenarios": 164,
+    "scenarios": 176,
     "positives": 195,
     "negatives": 281,
     "undetermined": 10,
@@ -22,6 +22,7 @@
       "5",
       "5.1",
       "5.2",
+      "5.3",
       "5.5",
       "6",
       "7",
@@ -33,6 +34,7 @@
   "actions": {
     "check-dependency-kind": 22,
     "check-examples": 8,
+    "compare-bindings": 12,
     "identify-operation": 23,
     "validate-document": 14,
     "validate-operation-values": 97,
@@ -228,6 +230,15 @@
       "scenarios": 21,
       "actions": {
         "identify-operation": 21
+      }
+    },
+    {
+      "path": "scenarios/5.3-preference.json",
+      "section": "5.3",
+      "format": "openbindings.document-scenarios@4",
+      "scenarios": 12,
+      "actions": {
+        "compare-bindings": 12
       }
     },
     {

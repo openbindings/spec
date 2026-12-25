@@ -31,6 +31,7 @@ Each row names a rule of §10 or a section of `openbindings.md`, the files that 
 | 5 | `document/section-5.json` | Author claims. Each document carries a claim a plausibility heuristic would doubt (an `idempotent` claim either way, examples outside their schemas, and realization, consumption, and correspondence claims a description seems to contradict); whether a claim is true is outside conformance, so each document conforms. The fixtures concern the document only: whether a claim holds against a realization, the software the OBI describes, or a published set of operations is outside any document fixture. |
 | 5.1 | `scenarios/5.1-names.json`, `scenarios/5.1-examples.json` | Which operation a string identifies: keys and aliases alike, exact strings only (case, white space, a trailing newline, prefixes, qualified segments), prototype-like names, `x-` keys, and the keys of other maps, which identify nothing; an operation's bindings are those whose `operation` holds its key, whatever their `deprecated`, `preference`, and `data`. What examples claim for each value: true, false, no claim where no schema is stated, undefined, and resting on a resource the document does not contain. |
 | 5.2 | `document/section-5.2.json` | A source's data is arbitrary JSON that the specification never reads as schemas. Schema-shaped values, dialects, IDs, duplicate anchors, dynamic anchors, malformed or dangling references and nested OBI documents in source data never enter the schema inventory or affect conformance. |
+| 5.3 | `scenarios/5.3-preference.json` | What the author signals about two bindings. The higher `preference` is the stronger, up to both ends of the range. Equal values, an omitted value and bindings of different operations give no order. `deprecated` recommends migration only when it is `true`, and neither signal affects the other. Extensions named after the fields signal nothing. |
 | 5.5 | `scenarios/5.5-values.json` | Values against schemas under JSON Schema 2020-12: format annotations, ECMA-262 edition 11 patterns in Unicode mode, recursion, exact numbers, the eight default meta-schemas and contained identifiers that take precedence, supplied external schemas and dialects, no stated schema, and dependence on undefined or external results through applicators and annotations. Pointers into identified and nested relative resources preserve their bases. Malformed references within identified resources stay undefined. Former missing-target, ambiguous-name and document dynamic-anchor value scenarios now assert document nonconformance under OBI-12 or OBI-14. |
 | 6 | `scenarios/6-kinds.json` | Whether a binding meets a `kinds` constraint, compared with the kind of the binding's source: kinds are exact strings, with no case folding, trimming, Unicode normalization, URI or URN normalization, decomposition, or inferred order; URI-shaped kinds are names, not addresses; the kind is read from the source the binding names, never from another source or from an extension on the binding; `kinds` is an any-of constraint, and without it a dependency places no constraint on kind. |
 | 7 | `scenarios/7-native.json` | Adopted aliases, consumer keys, dependency kinds, example claims, dynamic scope, schema bases and external evaluation in the defining environment. |
@@ -178,6 +179,7 @@ Each scenario carries `id` (its file's prefix and a number, such as `VALUES-07`,
 | `check-examples` | §5.1 | `document`, `operation` | per example and side the example supplies, the claim's truth: `true`, `false`, `undefined`, `external`, or `no-claim` |
 | `validate-operation-values` | §5.5 | `document`, `operation`, `side`, `values`; optional `resources` | one result per value; optional `dependsOn` |
 | `check-dependency-kind` | §5.4, §6 | `document`, `dependency`, `binding` | `meets` or `does-not-meet` |
+| `compare-bindings` | §5.3 | `document` or `documentText`, `bindings` (two keys) | `stronger` with `bindingKey` (the author states a stronger preference for that binding), or `no-order`; and `deprecatedKeys`, those of the two from which the author recommends migrating away |
 | `validate-document` | §10 | exactly one of `document`, `documentText`, `documentBase64` | `conformant`; `non-conformant` with optional `violates` (a minimum set); or `not-assessed`, for a text declaring a version that no published text governs; optional `dependsOn` |
 
 For value evaluation the eight published OBI-10 meta-schemas are available without an entry in `resources`. A contained schema takes precedence in the applicable environment, including for a reference from a default (§5.5). These cases provide no additional external representation for a default URI. A default supplies no entry in `nativeResources`.
@@ -192,7 +194,7 @@ For value evaluation the eight published OBI-10 meta-schemas are available witho
 
 **Example results.** `true` and `false` state the example's claim for a value (§5.1); `undefined` and `external` follow the value's result, as above; `no-claim` marks a value where no schema is stated.
 
-**Supplied native objects.** The four semantic actions other than `validate-document` also accept `given.nativeResources` with the same URI matching and a supplied `document` for each address. These scenarios require resolved declarations. Use the consumer's keys, adopted claims and the physical schema environment. For document assessment with native evidence use the fixtures above. Native resources are never automatically offered to a schema evaluator.
+**Supplied native objects.** The actions other than `validate-document` and `compare-bindings` also accept `given.nativeResources` with the same URI matching and a supplied `document` for each address. These scenarios require resolved declarations. Use the consumer's keys, adopted claims and the physical schema environment. For document assessment with native evidence use the fixtures above. Native resources are never automatically offered to a schema evaluator.
 
 **Supplied external schemas.** `given.resources` supplies schema documents for external references, each at its absolute URI; the expected results are what JSON Schema gives with them (§5.5), including the dialect JSON Schema assigns an external schema, and 2020-12 for a schema document whose root declares no `$schema`. This scenario input is separate from the document's `sources`, whose data is always ordinary data.
 
@@ -210,7 +212,7 @@ The corpus states what the document means; a runner judges the software's answer
 | native assessment fixture | the stated assessment, with the same minimum and excluded rule checks as boolean fixtures | a different assessment or a decline FAILs |
 | boolean fixture, `validate-document` | every rule in `violates` violated and none in `notViolated`; a conforming text concluded conformant, or (for `validate-document` only, since fixtures carry no `dependsOn`) declined under a `dependsOn` feature the software declares unsupported | a wrong conclusion FAILs; a decline on a non-conforming text FAILs; a decline on a conforming text despite declared support is a SHORTFALL |
 | `not-assessed` | no conclusion: the software reports that this text does not assess the document | a `conformant` or `non-conformant` conclusion FAILs |
-| `identified` / `not-found`, `meets` / `does-not-meet` | the same outcome | another outcome FAILs |
+| `identified` / `not-found`, `meets` / `does-not-meet`, `stronger` / `no-order` | the same outcome, with the same keys | another outcome FAILs |
 
 ### Features
 
@@ -245,7 +247,7 @@ npm ci --prefix conformance/runners/js --ignore-scripts
 node conformance/runners/js/run.mjs
 ```
 
-The reader is test tooling, with no more authority than any other implementation. Where it disagrees with a case, the specification decides which of them is wrong. A new rule or cited section needs a new entry in `runners/js/wrong-readers.mjs`.
+The reader is test tooling. It is no reference implementation, has no more authority than any other implementation, and is not part of a release. Where it disagrees with a case, the specification decides which of them is wrong. A new rule or cited section needs a new entry in `runners/js/wrong-readers.mjs`.
 
 ## Executors
 

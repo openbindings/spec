@@ -52,6 +52,7 @@ const editText = (p, f) => (root) => writeFileSync(join(root, p), f(readFileSync
 const scenario = (file, id) => file.scenarios.find((s) => s.id === id);
 const NAMES = "conformance/scenarios/5.1-names.json";
 const EXAMPLES = "conformance/scenarios/5.1-examples.json";
+const PREFERENCE = "conformance/scenarios/5.3-preference.json";
 const VALUES = "conformance/scenarios/5.5-values.json";
 const KINDS = "conformance/scenarios/6-kinds.json";
 const CONFORMANCE = "conformance/scenarios/10-conformance.json";
@@ -210,6 +211,14 @@ const NEGATIVE = [
   ["a prefix another file uses", "is also used by",
     editJSON(EXAMPLES, (f) => { f.scenarios.forEach((s, i) => { s.id = `NAMES-${String(90 + i)}`; }); })],
   // Scenarios: what the document says
+  ["the weaker binding called the stronger", "but the document says",
+    editJSON(PREFERENCE, (f) => { scenario(f, "PREFERENCE-01").expected.bindingKey = "zeroPreference"; })],
+  ["an order between equal values", "but the document says",
+    editJSON(PREFERENCE, (f) => { Object.assign(scenario(f, "PREFERENCE-07").expected, { outcome: "stronger", bindingKey: "exp" }); })],
+  ["a deprecation left out", "but the document says",
+    editJSON(PREFERENCE, (f) => { scenario(f, "PREFERENCE-04").expected.deprecatedKeys = []; })],
+  ["a compared binding that the document lacks", "a named binding is not in the document",
+    editJSON(PREFERENCE, (f) => { scenario(f, "PREFERENCE-02").given.bindings[0] = "missing"; })],
   ["one result too few for the values", "results for",
     editJSON(VALUES, (f) => { scenario(f, "VALUES-37").expected.results.pop(); })],
   ["no-schema where a schema is stated", "but the operation states input schema",

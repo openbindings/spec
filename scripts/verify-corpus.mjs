@@ -20,9 +20,9 @@
 //      prefix no other file uses; per action, one result per value, absolute
 //      resource URIs, named operations, dependencies, and bindings present,
 //      no-schema and no-claim exactly where no schema is stated, complete
-//      example expectations, which operation a string identifies and whether
-//      a binding meets a kinds constraint as the document says (sections 5.1,
-//      5.4, and 6), and violates only on a non-conformant outcome.
+//      example expectations, which operation a string identifies, which of
+//      two bindings is preferred, and whether a binding meets a kinds
+//      constraint as the document says (sections 5.1, 5.3, 5.4, and 6), and violates only on a non-conformant outcome.
 //   5. The README's coverage table has one row per cited rule or section,
 //      listing exactly the files that cite it; every rule has a row, and a
 //      rule row without files is marked deferred.
@@ -261,6 +261,14 @@ function verifyFixture(fixture, relPath, ctx) {
   });
 }
 
+function parseDocument(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
 // What the document says a string identifies (section 5.1): the operation
 // whose key or one of whose aliases equals it, and that operation's bindings.
 function identify(d, name) {
@@ -279,6 +287,15 @@ function meets(d, dependency, binding) {
   const source = d.bindings[binding].source;
   const kind = isObject(d.sources) && own(d.sources, source) ? d.sources[source].kind : undefined;
   return dep.kinds.some((k) => k === kind);
+}
+
+// What the author signals about two bindings (section 5.3). JSON.parse is exact here: every preference is within the safe integers.
+function compareBindings(d, keys) {
+  const [a, b] = keys.map((k) => d.bindings[k]);
+  const higher = Math.sign(a.preference - b.preference); // NaN when either is absent
+  const deprecatedKeys = keys.filter((k) => d.bindings[k].deprecated === true).sort();
+  if (a.operation !== b.operation || !higher) return { outcome: "no-order", deprecatedKeys };
+  return { outcome: "stronger", bindingKey: keys[higher > 0 ? 0 : 1], deprecatedKeys };
 }
 
 function verifyScenarios(file, relPath, ctx) {
@@ -357,6 +374,17 @@ function verifyScenarios(file, relPath, ctx) {
         }
         const want = meets(d, g.dependency, g.binding) ? "meets" : "does-not-meet";
         if (e.outcome !== want) err(`${label}: expected ${e.outcome}, but the document says ${want} (sections 5.4 and 6)`);
+        break;
+      }
+      case "compare-bindings": {
+        const doc = d ?? parseDocument(g.documentText);
+        if (!isObject(doc?.bindings) || !(g.bindings || []).every((k) => own(doc.bindings, k))) {
+          err(`${label}: a named binding is not in the document`);
+          break;
+        }
+        const want = compareBindings(doc, g.bindings);
+        const have = { ...e, deprecatedKeys: [...(e.deprecatedKeys || [])].sort() };
+        if (!isDeepStrictEqual(have, want)) err(`${label}: expected ${JSON.stringify(have)}, but the document says ${JSON.stringify(want)} (section 5.3)`);
         break;
       }
       case "identify-operation": {

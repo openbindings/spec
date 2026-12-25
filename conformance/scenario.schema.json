@@ -36,6 +36,9 @@
             "$ref": "#/$defs/validateValues"
           },
           {
+            "$ref": "#/$defs/compareBindings"
+          },
+          {
             "$ref": "#/$defs/checkDependencyKind"
           },
           {
@@ -322,6 +325,103 @@
             },
             "dependsOn": {
               "$ref": "#/$defs/features"
+            }
+          }
+        }
+      }
+    },
+    "compareBindings": {
+      "description": "Which of two bindings the author prefers, and away from which the author recommends migration (section 5.3).",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/common"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "action": {
+          "const": "compare-bindings"
+        },
+        "given": {
+          "description": "document, or documentText where the spelling of a number matters, and the keys of the two bindings.",
+          "type": "object",
+          "required": [
+            "bindings"
+          ],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "document"
+              ]
+            },
+            {
+              "required": [
+                "documentText"
+              ]
+            }
+          ],
+          "properties": {
+            "document": {
+              "$ref": "#/$defs/obiDocument"
+            },
+            "documentText": {
+              "type": "string"
+            },
+            "bindings": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "expected": {
+          "type": "object",
+          "required": [
+            "outcome",
+            "deprecatedKeys"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "outcome": {
+              "description": "stronger: the author states a stronger preference for the binding under bindingKey. no-order: the document orders neither before the other.",
+              "enum": [
+                "stronger",
+                "no-order"
+              ]
+            },
+            "bindingKey": {
+              "type": "string"
+            },
+            "deprecatedKeys": {
+              "description": "Those of the two bindings, in any order, away from which the author recommends migration.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "stronger"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "bindingKey"
+            ]
+          },
+          "else": {
+            "properties": {
+              "bindingKey": false
             }
           }
         }

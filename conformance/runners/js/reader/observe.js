@@ -25,6 +25,15 @@ function dependencyKind(doc, given) {
   return {status: !kinds || kinds.includes(kind) ? 'meets' : 'does-not-meet'}
 }
 
+function compareBindings(doc, keys) {
+  const [a, b] = keys.map(key => entry(doc.bindings, key))
+  const deprecatedKeys = keys.filter(key => doc.bindings[key].deprecated === true).sort()
+  const comparable = a.operation === b.operation && a.preference && b.preference
+  const difference = comparable ? a.preference.compare(b.preference) : 0
+  if (difference === 0) return {status: 'no-order', deprecatedKeys}
+  return {status: 'stronger', bindingKey: keys[difference > 0 ? 0 : 1], deprecatedKeys}
+}
+
 function exampleClaims(op, evaluate) {
   const examples = Object.create(null)
   for (const [key, example] of Object.entries(op.examples ?? {})) {
@@ -43,6 +52,7 @@ function answer(action, given) {
   if (action === 'validate-document' || report.status !== 'conformant') return report
   if (action === 'identify-operation') return identify(doc, given.name)
   if (action === 'check-dependency-kind') return dependencyKind(doc, given)
+  if (action === 'compare-bindings') return compareBindings(doc, given.bindings)
   const op = entry(doc.operations, given.operation)
   const evaluate = evaluator(doc, given.resources, positions.get(given.operation))
   if (action === 'validate-operation-values') return {results: given.values.map(v => evaluate(op[given.side], v))}
