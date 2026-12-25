@@ -87,6 +87,7 @@ conformance/
   invocation-fidelity/          (per-family invocation-fidelity scenarios; checked by the binding-specs verifier)
   abstraction-fidelity/         (abstraction-alignment ledger, informative; checked by the binding-specs verifier)
   operation-graph/              (operation-graph subcorpus; own README + verifier)
+  runners/js/                   (deliberately wrong readers that the cases must catch)
   EVIDENCE-POLICY.md            (what conformance content is published, and what qualification evidence stays local)
 ```
 
@@ -230,6 +231,17 @@ A harness reports each case in exactly one category.
 | FAIL | The answer is one the case forbids. |
 | SHORTFALL | A decline where the software declares every feature the case depends on supported. The declaration is the software's own, so a harness that holds software to it fails a SHORTFALL. |
 | OMITTED | Not administered, with the reason, such as an action the software does not implement. |
+
+## Wrong readers
+
+`runners/js/` shows that the cases tell a wrong reading from a right one. It holds a small document reader and a list of misreadings, each a change of one place in it, such as "accepts a repeated member name". The unchanged reader must answer every case of the manifest as expected. Each wrong reader must fail at the case named for it, and every rule of §10 and every section the corpus cites must have one.
+
+```sh
+npm ci --prefix conformance/runners/js --ignore-scripts
+node conformance/runners/js/run.mjs
+```
+
+The reader is test tooling, with no more authority than any other implementation. Where it disagrees with a case, the specification decides which of them is wrong. A new rule or cited section needs a new entry in `runners/js/wrong-readers.mjs`.
 
 ## Executors
 
