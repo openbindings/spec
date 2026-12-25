@@ -301,7 +301,7 @@ replaces a library that hides required facts or imposes conflicting policy.
 | Specification   | Document                                                                           | Status                                                                                             | Identifier(s)                    | Target (summary)                                                                                                                                                   |
 | --------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | operation-graph | [openbindings.operation-graph.md](operation-graph/openbindings.operation-graph.md) | **unreleased @1 candidate** | `openbindings.operation-graph@1` | JSON Pointer to a graph definition |
-| usage-7.7       | [openbindings.usage-7.7.md](usage-7.7/openbindings.usage-7.7.md)                   | **unreleased @1 candidate** | `openbindings.usage-7.7@1`       | command names separated by spaces (absent = the top-level command) |
+| usage-7.7       | [openbindings.usage-7.7.md](usage-7.7/openbindings.usage-7.7.md)                   | **unreleased @1 candidate** | `openbindings.usage-7.7@1`       | command names separated by spaces, or an array of them (absent = the top-level command) |
 | openapi-2.0     | [openbindings.openapi-2.0.md](openapi-2.0/openbindings.openapi-2.0.md)             | **unreleased @1 candidate** | `openbindings.openapi-2.0@1`     | Paths key and fixed HTTP method |
 | openapi-3.0     | [openbindings.openapi-3.0.md](openapi-3.0/openbindings.openapi-3.0.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.0@1`     | Paths key and fixed HTTP method |
 | openapi-3.1     | [openbindings.openapi-3.1.md](openapi-3.1/openbindings.openapi-3.1.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.1@1`     | Paths key and fixed HTTP method |
@@ -494,8 +494,8 @@ cannot confine the consequence — because resolving it would determine the
 artifact's own inventory, or import an execution or filesystem authority the
 revision does not define — it refuses the source and says so as an explicit
 coverage limit with its reason. This is an exclusion, not a defect, and it is
-not derivable from part 2. The Usage 7.7 candidate's refusal of `include` and
-`multicall` ([US77-010](usage-7.7/openbindings.usage-7.7.md#52-checks-on-the-whole-file))
+not derivable from part 2. The Usage 7.7 candidate's refusal of `include`
+([US77-010](usage-7.7/openbindings.usage-7.7.md#52-checks-on-the-whole-file))
 is the pattern.
 A revision does not reach for this to avoid designing a confinement boundary;
 where a defect has a defensible owning unit, it confines.

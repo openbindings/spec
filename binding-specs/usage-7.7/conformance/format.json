@@ -1,13 +1,13 @@
 {
   "title": "OpenBindings Usage 7.7 kind candidate: conformance corpus, informative. The defining document governs where they differ.",
   "files": {
-    "source.json": 46,
-    "binding.json": 56,
-    "values.json": 71,
-    "words.json": 63,
-    "streams.json": 58,
+    "source.json": 49,
+    "binding.json": 60,
+    "values.json": 76,
+    "words.json": 66,
+    "streams.json": 59,
     "outcomes.json": 23,
-    "lines.json": 46,
+    "lines.json": 47,
     "tools.json": 10
   },
   "case": {
@@ -30,7 +30,7 @@
     "contextRequired": "The run did not start, and context is asked for this member.",
     "words": "The exact words the tool is given, without its own name.",
     "stdin": "The exact text on standard input. null is no input.",
-    "stdinJson": "A JSON value on standard input. Spacing inside its text is free, and nothing may follow it.",
+    "stdinJson": "A JSON value on standard input. White space, the order of members and the spelling of a number are free in its text, and nothing may follow it.",
     "ran": "The program file that is run, or one of the texts: found by the implementation, the tool itself.",
     "folder": "The folder in which the tool resolves relative paths. The text \"the implementation's own\" means that nothing was changed.",
     "environment": "All the variables the tool sees, or the same text.",
