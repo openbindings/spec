@@ -571,9 +571,11 @@ the tool is asked for its short help (`reference/cmd.md`), and its exit status d
 
 **US77-049 [convention]** An invocation cannot be sent when a flag or argument is not given, the
 command itself declares it `required` without a condition or, for an argument, writes it in `<...>`
-(`reference/arg.md`), and the file gives it no `default`, no environment variable and no `config`
-property. This is not checked when the invocation gives a flag that is `exclusive`, or that has an
-`action` other than `set`, such as a help flag, because such a flag stands alone.
+(`reference/arg.md`) and does not set `required=#false`, and the file gives it no `default`, no
+environment variable and no `config` property. This is not checked when the invocation gives a flag
+that is `exclusive`, or that has an `action` other than `set`, such as a help flag, because such a
+flag stands alone. No page shows an argument in `<...>` with `required=#false`. In Usage's library
+the property then wins, and the argument is optional.
 
 **US77-050 [convention]** Two flags cannot be sent together when one `overrides` the other.
 Usage lets the last one win (`reference/flag.md`), and the members of an object have no order. The
@@ -948,12 +950,15 @@ These calls cannot be sent, and stand under the same condition:
 | Call | Rule |
 | --- | --- |
 | A value for a name that two flags, or two arguments of the command, share | US77-044 |
+| A `global` flag that a nearer flag hides by its name or its spelling, though Usage takes it before the command's name | US77-043, US77-064 |
 | Two flags together, when one `overrides` the other | US77-050 |
 | A text that starts with `-` and that Usage reads as a plain value, for an argument that stands before one with `double_dash="required"` | US77-065 |
 
 These have no form in binding data, so nothing can ask for them: several input values, several
-invocations in one command line (`restart_token`), input and output that are not text, and reading an
-output with another framing than the one the file states. They stand under the same condition.
+invocations in one command line (`restart_token`), the name and words of an external command
+(`external_subcommand`), how to ask for an output when the file does not say (US77-023), input and
+output that are not text, and reading an output with another framing than the one the file states.
+They stand under the same condition.
 
 An expression for `failure` sees the whole output. With `jsonl` nobody holds the whole output any
 more, and its result would come on top of the values already given.

@@ -8,7 +8,7 @@ the document governs, and the difference is a defect in one of them.
 | --- | --- |
 | [`source.json`](source.json) | 49 cases. The source data, the checks on the whole file, and words the edition does not have |
 | [`binding.json`](binding.json) | 60 cases. The binding data, the command, what is left out of it, context, and the order of refusals |
-| [`values.json`](values.json) | 76 cases. The native input, the three forms of `input`, names, and what each value sends |
+| [`values.json`](values.json) | 77 cases. The native input, the three forms of `input`, names, and what each value sends |
 | [`words.json`](words.json) | 66 cases. The words: their order, how a value is written, `--`, and where each value lands |
 | [`streams.json`](streams.json) | 59 cases. Standard input, reading `text` and `json`, and which output is read |
 | [`outcomes.json`](outcomes.json) | 23 cases. Exit statuses, `output`, `failure` and the outcomes |
@@ -100,7 +100,7 @@ members of a case (US77-071).
 | US77-046 | convention | switch-off, repeat-empty, arguments-empty-list, required-exclusive-off, required-empty-list, overrides-off |
 | US77-047 | pin | unknown-in-config-off, switch-off, switch-off-negate, switch-off-bool-value, switch-off-bool-value-short, switch-off-bool-value-short-default, switch-off-default-false, switch-off-default, switch-off-default-if, switch-off-env, switch-off-config, format-variable-off, format-variable-stuck |
 | US77-048 | convention | default-not-sent, choices-not-checked, required-from-variable, help-when-nothing, help-flag-before, help-flag-after, flag-var-max |
-| US77-049 | convention | unknown-in-config-required, required-flag, required-argument, required-from-variable, required-exclusive, required-exclusive-off, required-empty-list, required-config |
+| US77-049 | convention | unknown-in-config-required, required-flag, required-argument, required-from-variable, required-exclusive, required-exclusive-off, required-empty-list, required-config, required-set-false |
 | US77-050 | convention | overrides, overrides-off |
 | US77-051 | convention | zero-byte, surrogate, unicode, stdin-zero-byte |
 | US77-052 | convention | member-output-wrong, output-expression, output-none |

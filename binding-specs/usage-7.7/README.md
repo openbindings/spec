@@ -23,12 +23,12 @@ its label. The informative [conformance corpus](conformance/README.md) sits besi
 
 ## Open before publication
 
-The candidate is not ready to publish. What it leaves out without a reason that PB-02 allows is the
-second table of [§12.1](openbindings.usage-7.7.md#121-what-is-left-out): the Usage pages settle those
+The candidate is not ready to publish. US77-090 lists what it leaves out without a reason that
+PB-02 allows ([§12.1](openbindings.usage-7.7.md#121-what-is-left-out)): the Usage pages settle those
 features, or binding data could state them, so each has to be admitted or given a reason. Admitting
 one later than publication would need another identifier
-([PB-03](../PROJECT-POLICY.md#pb-03-published-meaning-and-revisions)). All of them are refused by
-name, so admitting one before publication changes the meaning of no binding that works.
+([PB-03](../PROJECT-POLICY.md#pb-03-published-meaning-and-revisions)). All of them are
+refused, so admitting one before publication changes the meaning of no binding that works.
 
 The most used of them is an optional value (`value_optional`, `default_missing`).
 
