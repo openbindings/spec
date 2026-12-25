@@ -31089,5 +31089,103 @@
         }
       }
     }
+  },
+  {
+    "id": "Q32-307",
+    "case": "A declared login whose reference needs a base the description lacks refuses the request, although context names another login and holds its credential",
+    "rules": [
+      "OA32-033",
+      "OA32-009",
+      "OA31-020",
+      "OA31-100"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              },
+              "security": [
+                {
+                  "remote": []
+                },
+                {
+                  "local": []
+                }
+              ],
+              "components": {
+                "securitySchemes": {
+                  "remote": {
+                    "$ref": "auth.json#/components/securitySchemes/key"
+                  },
+                  "local": {
+                    "type": "apiKey",
+                    "in": "header",
+                    "name": "X-Key"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {
+      "security": [
+        "local"
+      ],
+      "credentials": {
+        "https://api.example": {
+          "local": "secret"
+        }
+      }
+    },
+    "resourceReads": [],
+    "expected": {
+      "operationRequests": [],
+      "terminal": {
+        "outcome": "refused",
+        "code": "ERR_REFUSED",
+        "refusal": "unusable",
+        "valuesJson": []
+      }
+    }
   }
 ]
