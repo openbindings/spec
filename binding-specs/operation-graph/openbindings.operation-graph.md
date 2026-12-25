@@ -285,7 +285,7 @@ Note: this has a price. Before the first call, nobody can know which nodes a run
 
 Note: a filter that lets nothing through therefore stops everything that only it feeds. That is no failure.
 
-**OG-027 [convention]** With `each`, there is one run for each value that the caller gives, in the order in which they come *(open 1)*. In each run, `$input` carries that one value and then ends. A run begins when its value has come and the run before it has ended in success. It does not wait for the caller's input to close. If a run ends in any other way, no further run begins, and the whole stops for that cause. If the caller's input breaks off, the run that is at work goes on to its end, and then the whole ends with the cause `input`. The calls of all runs count together, for the ending (OG-035) and for the report. If the caller gives no value, there is no run, and the whole ends in success without a value.
+**OG-027 [convention]** With `each`, there is one run for each value that the caller gives, in the order in which they come *(open 1)*. In each run, `$input` carries that one value and then ends. A run begins when its value has come and the run before it has ended in success *(open 1)*. It does not wait for the caller's input to close *(open 1)*. If a run ends in any other way, no further run begins, and the whole stops for that cause. If the caller's input breaks off, the run that is at work goes on to its end, and then the whole ends with the cause `input` *(open 1)*. The calls of all runs count together, for the ending (OG-035) and for the report. If the caller gives no value, there is no run, and the whole ends in success without a value.
 
 Note: this is how an author writes a second call. For one payment for each of several refunds, an operation `payEach` is bound to a graph with `each` that calls `pay`, and the outer graph calls `payEach`. A payment can then be made while the feed of refunds is still open, and stays made if the feed fails afterwards. An author who does not want that puts an operation in between that gives its values only after its input has closed.
 
@@ -310,7 +310,7 @@ An edge from a call that ended in any other way does not end. The run stops (OG-
 
 So within one run, an operation that is known to take one value or none never starts on the word of a call that has not ended well. A run of a graph with `each` can (OG-027) *(open 1)*.
 
-**OG-052 [convention]** Every value that reaches a node whose binding uses no input counts as taken, however many there are.
+**OG-052 [convention]** Every value that reaches a node whose binding uses no input counts as taken, however many there are *(open 3)*.
 
 **OG-030 [convention]** If a second value reaches a node whose binding is known to take at most one, and does use its input, the run stops (cause `several`). The node is not called *(open 1)*.
 
@@ -350,7 +350,7 @@ Note: one place is enough if, with the graphs within written out, nothing that c
 
 The run also stops if the runner learns that a value was not taken (cause `notTaken`) *(open 3)*: a value reaches a node after its call has ended or has said that it takes no more input, or the kind or the supplier says so. If that call ended in success, it still counts as `completed`. OG-052 is the exception.
 
-**OG-053 [configuration point]** After a stop, the run ends when its open calls have ended, but no later than after a time that the host sets. Calls that are still open then are cancelled and count as `mayHaveActed`. A value that has not reached the caller when the run stops, or that a call gives later, MAY still reach them. It begins nothing.
+**OG-053 [configuration point]** After a stop, the run ends when its open calls have ended, but no later than after a time that the host sets *(open 7)*. Calls that are still open then are cancelled and count as `mayHaveActed`. A value that has not reached the caller when the run stops, or that a call gives later, MAY still reach them. It begins nothing.
 
 Note: leaving calls to end has a price. A live log never ends, so only the host's time ends the run. A person who was asked for an approval is still asked, although the answer changes nothing any more. A short time is enough for a payment.
 
@@ -391,10 +391,10 @@ For an outer run, an inner run that is *refused* or *context required* counts as
 | `data` | For `call` with the outcome `refused` or `failed`, if the call ended with data or with a reason | That JSON value, unchanged. If it has both, the data |
 | `reason` | If the call has both | The reason, unchanged |
 | `needs` | For `call` with the outcome `contextRequired` | What is missing, in the form of OG-043 |
-| `finishedRuns` | If the graph has `each` and a run had begun | How many runs ended in success |
+| `finishedRuns` | If the graph has `each` and a run had begun *(open 1)* | How many runs ended in success |
 | `within` | If a graph within was open when this run stopped or was cancelled, and gave a report | An array of `{"node": ..., "report": ...}`, one for each such call, in any order. The report in `data` is not repeated |
 | `message` | Always allowed | A text for a person. Nobody compares it, and no program reads it |
-| `calls` | If a call began | An object. Its member names are the nodes that were called. Each value is an object with the words of OG-035 and how often each applies, without those that are 0. With `each`, it counts all runs |
+| `calls` | If a call began | An object. Its member names are the nodes that were called. Each value is an object with the words of OG-035 and how often each applies, without those that are 0. With `each`, it counts all runs *(open 1)* |
 
 A node that is missing in `calls` was not called. The report contains no input value and no credential, also not in `message`. A description of context says what is missing. It is not meant to hold a secret.
 
@@ -427,7 +427,7 @@ If the call was itself a graph, its own report is in `data`. A reader finds the 
 
 If several arise at about the same time, any one of them can be the first. Before the first call, OG-016 applies.
 
-**OG-038 [convention]** If the caller's input breaks off, the run stops (cause `input`). It never counts as closed. With `each`, the run at work first goes on to its end (OG-027).
+**OG-038 [convention]** If the caller's input breaks off, the run stops (cause `input`). It never counts as closed. With `each`, the run at work first goes on to its end (OG-027) *(open 1)*.
 
 **OG-039 [convention]** The caller can cancel at any time before the run has ended. Then no further call begins, and every open call is cancelled at once, at every level, also in graphs within. OG-053 says how long the run waits for them. A caller who goes away without a word has cancelled, unless the host keeps the run for them. Values that the caller has got stay given. If the run had already stopped, or all calls had ended in success, it MAY end as it would have without the cancelling.
 
@@ -504,13 +504,15 @@ Note: an *approval* that is part of the work, such as `askApprover` in §4, is a
 
 | | Question | Working answer in this text | Rules that depend on it |
 | --- | --- | --- | --- |
-| 1 | When is a node called more than once? | Only where the author writes `each`. Otherwise several values for a binding that takes one are refused | OG-010, OG-023, OG-025, OG-027, OG-029, OG-030, OG-037, OG-046, OG-050 |
+| 1 | When is a node called more than once? | Only where the author writes `each`. Otherwise several values for a binding that takes one are refused | OG-010, OG-023, OG-025, OG-027, OG-029, OG-030, OG-032, OG-035, OG-036, OG-037, OG-038, OG-046, OG-050 |
 | 2 | Can a graph call itself? | No. Refused before the first call | OG-020, OG-037 |
-| 3 | What if a call ends well and leaves values unread? | The run fails, if the runner can know it | OG-031, OG-033, OG-037, OG-046, OG-047 |
+| 3 | What if a call ends well and leaves values unread? | The run fails, if the runner can know it | OG-031, OG-033, OG-037, OG-046, OG-047, OG-052 |
 | 4 | Can a node stand without an edge to it? | No. The graph is not valid | OG-015 |
 | 5 | What if no edge takes the caller's value? | Cannot happen, because of 4 | OG-015 |
 | 6 | In which order do values from two branches come? | No order is promised | OG-031, OG-046 |
-| 7 | One branch fails. What happens to a payment that is at work on another? | It is left to end, within a time that the host sets | OG-033, OG-046 |
+| 7 | One branch fails. What happens to a payment that is at work on another? | It is left to end, within a time that the host sets | OG-033, OG-046, OG-053 |
+
+OG-032 and OG-035 only speak of graphs with `each`, so no sentence of theirs has a mark.
 
 Question 1 has two more parts: the runs of `each` begin before the feed has ended, and go strictly one after another. Working answers 1 to 5 refuse. Allowing more later breaks no graph that works. Letting the runs of `each` go at the same time would need a word from the author, because a graph can rely on their order.
 

@@ -34,4 +34,5 @@ rules, a sentence that rests on such an answer ends with the number of its quest
 [cases](cases/README.md) and [cases-2](cases-2/README.md) are plain JSON that any runner can
 execute, and informative. The second folder is newer, and
 eight of its cases take the place of those with the same name in the first. In both, `open` names the
-undecided questions that an expected result rests on. This repository has no runner for them.
+undecided questions that an expected result rests on. This repository has no runner for them. Its
+check `scripts/verify-operation-graph-cases.mjs` only compares their graphs with the schema in the text.

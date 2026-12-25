@@ -16,16 +16,6 @@
 | [stop.json](stop.json) | Calls that are at work when a run stops, a replaced supplier, a circle that no document shows, slow readers, a host that makes one call after another |
 | [data.json](data.json) | Binding data that is or is not a graph. Put each `data` into the `document` in place of the text there. A graph that is not valid is refused with the cause `graph` |
 
-**New since the fourth draft:** in stop.json `one-place-and-a-value-around-the-approver`, `one-place-and-nothing-known`, `one-place-and-each`, `one-place-and-two-graphs-in-a-row`. In failure.json `sign-in-and-a-refused-call`. No other case changed.
-
-**New since the third draft:** in failure.json `refused-while-another-works`, `sign-in-while-another-works`, `refused-after-a-value`, `failure-that-did-nothing`, `refusal-with-data-only`, `consent-refused-on-the-way`, `time-is-up`, `sign-in-and-no-supplier`. In nesting.json `within-is-not-valid`, `cancel-reaches-a-graph-within`, `each-within-ends-badly-later`. In stop.json `nothing-begins-after-a-stop`, `caller-never-reads`, `more-than-the-host-holds`, `one-call-after-another`. In repetition.json `several-out-of-each`, `several-straight-through`. In suppliers.json `source-with-null`, `reference-to-a-reference`, `reference-that-leads-nowhere`, `a-wrong-choice`, `context-of-another-form`. In values.json `caller-waits-for-an-answer`. Also a second run of `input-breaks-off-after-one`, and a clearer sentence at `cancel-after-two-payments`.
-
-**New since the second draft:** `check-fails-while-payEach-pays`, `within-ends-well-after-a-stop`, `within-that-began-nothing`, `gives-more-than-is-known`, `a-node-named-x-ray`, `x-name` in data.json, and a second run of `choice-for-an-inner-node`.
-
-**New since the first draft:** all of each.json, facts.json and stop.json. `sign-in-on-a-way-not-taken` in approval.json. `one-value-from-a-graph-within`, `sign-in-missing-within-later` and `an-equal-copy-is-no-circle` in nesting.json. `choice-for-an-inner-node` and `preference-does-not-choose` in suppliers.json.
-
-**Cases of the first draft that changed:** `sign-in-missing-later` (the report has `needs`), `cancel-a-live-answer` (a report, and a second run), `a-stop-is-not-a-close` (only `waitAfterStop`), `too-many-levels` (the report is compared), `x-word` in data.json (now a graph).
-
 `open` lists the numbers of the undecided questions (section 14 of the text) that the expected result depends on.
 
 ## What a case holds

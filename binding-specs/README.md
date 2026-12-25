@@ -27,6 +27,8 @@ source, binding and invocation rules and state their differences under OAS 3.0.4
 3.2.1. [OpenAPI 2.0](openapi-2.0/openbindings.openapi-2.0.md) does the same under OAS 2.0.
 [Usage 7.7](usage-7.7/openbindings.usage-7.7.md) is written for the current draft too, and
 incorporates the pinned 3.1 candidate's JSONata rules.
+The [operation graph](operation-graph/openbindings.operation-graph.md) candidate is written for the
+current draft as well, and has no transforms.
 Other family candidates still contain pre-kind fields (`bindingSpec`, `location`,
 `selector`) and require revision. [PROJECT-POLICY.md](PROJECT-POLICY.md) states the
 project's completeness and revision requirements; these are not OpenBindings requirements

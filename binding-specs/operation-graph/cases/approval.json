@@ -655,6 +655,7 @@
    "id": "approval-two-ways-to-pay",
    "about": "Two filters both let a refund of exactly 100 through. Two values meet at a payment that takes one. It is not called.",
    "rules": ["OG-023", "OG-030"],
+   "open": [1],
    "documents": {
     "main": {
      "openbindings": "0.2.0",
