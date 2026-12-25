@@ -98,7 +98,6 @@ try {
     '{\n  "format": "openbindings.binding-spec-errata@1",\n  "errata": []\n}\n'
   );
   mkdirSync(join(temp, "conformance", "binding-specs"), { recursive: true });
-  mkdirSync(join(temp, "conformance", "operation-graph"), { recursive: true });
 
   const candidatePath = join(
     temp,

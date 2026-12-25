@@ -584,8 +584,11 @@ covers any meaning it gives the document, not only the meaning of fields, which
   (`openbindings.usage-7.7@1`), AsyncAPI, GraphQL, gRPC, Connect, MCP, and
   operation graphs. None is published. The four OpenAPI candidates are written
   for the current document model, 2.0, 3.0 and 3.2 by incorporating the 3.1
-  document at a pinned revision, and so is the Usage 7.7 candidate; the others
-  are not yet revised to the kind model.
+  document at a pinned revision, and so are the Usage 7.7 and operation graph
+  candidates; the others are not yet revised to the kind model. The operation
+  graph candidate was written anew: a node names an operation, an edge carries
+  values, and the graph holds no expressions, schemas or conditions. Seven of its
+  questions are still open and marked in its text.
   The three OpenAPI 3.x candidates refuse an unquoted, untagged YAML `<<` key
   and identify its line, path and two remedies. The shared multipart rule refuses
   a form declaring a charset other than UTF-8 or US-ASCII in `_charset_`, or
@@ -632,9 +635,9 @@ covers any meaning it gives the document, not only the meaning of fields, which
   publication completeness, revisions, JSONata for transforms) governs only
   the project's own `openbindings.*` kinds. The 0.1 operation-graph companion
   in `formats/operation-graph/` is now the `openbindings.operation-graph@1`
-  candidate. The `conformance/binding-specs/` and
-  `conformance/operation-graph/` subcorpora are not evidence of conformance
-  to the current OpenBindings specification.
+  candidate. The `conformance/binding-specs/`
+  subcorpus is not evidence of conformance to the current OpenBindings
+  specification.
 - **Publication tooling.** `scripts/publish-binding-specifications.mjs`
   publishes named candidate revisions as immutable, self-contained bundles
   under `binding-specs/releases/`, recorded in `publications.json` with a

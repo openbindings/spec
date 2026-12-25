@@ -1,921 +1,551 @@
-# `openbindings.operation-graph` Binding Specification
+# `openbindings.operation-graph` kind
+
+**Status: unpublished candidate.** Fifth draft, 24 December 2026. This document defines the candidate kind `openbindings.operation-graph@1`. It changes in place until it is published, and until then the identifier names nothing that an implementation may claim. Implementations use private kind strings of their own. It replaces two earlier candidates of the same name, which had steps with expressions.
+
+**Seven questions are undecided.** This text takes a working answer to each, so that a runner can be built. A sentence that depends on one ends with its number, such as *(open 1)*. The numbers are listed in [§14](#14-open-questions).
+
+A graph carries out one operation by connecting other operations of the same document.
+
+- [1. Status and identifier](#1-status-and-identifier)
+- [2. Conventions](#2-conventions)
+- [3. Authorities](#3-authorities)
+- [4. Overview (informative)](#4-overview-informative)
+- [5. Source data](#5-source-data)
+- [6. Binding data](#6-binding-data)
+- [7. Before the first call](#7-before-the-first-call)
+- [8. A run](#8-a-run)
+- [9. How a run ends](#9-how-a-run-ends)
+- [10. Context and consent](#10-context-and-consent)
+- [11. What the host decides](#11-what-the-host-decides)
+- [12. What may differ between two runs](#12-what-may-differ-between-two-runs)
+- [13. Exclusions and limits](#13-exclusions-and-limits)
+- [14. Open questions](#14-open-questions)
+- [15. Security considerations (informative)](#15-security-considerations-informative)
+- [16. Realization through the project's interfaces (informative)](#16-realization-through-the-projects-interfaces-informative)
 
 ## 1. Status and identifier
 
-**Status: unreleased first-revision candidate.** This document proposes **`openbindings.operation-graph@1`** as the first project identifier for this family. The identifier has not been published and this candidate remains mutable. Publication will mint the exact, opaque identifier under project [PB-01](../PROJECT-POLICY.md#pb-01-exact-project-identifiers); later incompatible changes will require a different identifier under [PB-03](../PROJECT-POLICY.md#pb-03-published-meaning-and-revisions).
+**OG-001 [convention]** A binding whose source is of this kind holds a graph. The graph is the author's way of carrying out the binding's operation, here called the *enclosing* operation. This document gives the graph its meaning (OpenBindings §6).
 
-**Migration to the OpenBindings document model is pending.** This candidate still uses fields from the pre-kind 0.2 draft, including `bindingSpec`, `location`, or `selector`. Its source and binding examples and conformance fixtures are candidate evidence only; they do not assert conformance to the current OpenBindings `kind` model. Project publication requires revision against that model and [PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness).
+**OG-002 [convention]** The candidate identifier is `openbindings.operation-graph@1`, compared as an exact string.
 
-The identifier appears in the `bindingSpec` field of an OpenBindings `sources` entry:
+## 2. Conventions
+
+**OG-003 [incorporated]** The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) only when they appear in all capitals. A plain statement such as "the run ends" is a rule too.
+
+**OG-004 [convention]** Every normative paragraph carries a rule identifier and one of these labels. The status line, §4, §14 to §16, notes and examples add no requirement.
+
+| Label | Meaning |
+| --- | --- |
+| `[incorporated]` | The cited source states the rule |
+| `[convention]` | This document decides. Every reader can rely on it |
+| `[configuration point]` | The host or the caller can supply a choice here |
+| `[exclusion]` | Not accepted, with the reason |
+| `[limit]` | Accepted, with what is not covered |
+
+Rules from OG-051 on were added later. They stand where they belong, not at the end.
+
+**OG-005 [convention]** These words are used in one sense only:
+
+| Word | Meaning |
+| --- | --- |
+| **Document** | The OpenBindings interface document that holds the graph's binding |
+| **Node** | A named place in a graph where one operation is called. Two nodes can name the same operation |
+| **Edge** | A connection that carries values from one output to one input |
+| **Supplier** | The binding through which a node's operation is called. It has a source, and the source's kind says what the binding means |
+| **Call** | One invocation of a node's supplier. It takes input values until its input closes, gives output values, and ends once |
+| **Run** | One carrying out of a graph |
+| **Caller** | Whoever asked for the run. For a graph inside another graph, that is the outer run |
+| **Runner** | The software that carries out runs under this document |
+| **Host** | The environment and the policy that a runner works for: which suppliers, credentials, limits and permissions there are |
+| **Value** | One JSON value. An object or an array is one value, also `[]`. `null` is a value |
+| **Input closes** | The caller has given its last value and says so. An input that breaks off has not closed |
+| **Fed by** | A node is fed by the node or the caller from which an edge leads to it |
+
+**OG-006 [convention]** A runner conforms when every run that it does not refuse makes the calls and has the ending that this document states. A runner MAY refuse any run before its first call (cause `host`, OG-037). This document does not say what must be supported.
+
+## 3. Authorities
+
+**OG-007 [convention]** This kind relies on the [OpenBindings specification 0.2.0](https://github.com/openbindings/spec/blob/deec00c7dc979fab0eb4c91822dd60ea37df2978/openbindings.md) for documents, operations, bindings, dependencies, native references and kinds. No upstream standard describes these graphs, so everything else here is this document's own. A supplier's own kind governs its call: how values reach it, when it acts and how it ends. This document changes none of that.
+
+## 4. Overview (informative)
+
+A refund up to 100 is paid at once. A larger one is paid only if a person approves it.
 
 ```json
 {
+  "openbindings": "0.2.0",
+  "name": "Refunds",
+  "operations": {
+    "refund": {"description": "Pays a refund. One over 100 needs an approval."},
+    "keepSmall": {"description": "Gives the refund back if it is at most 100, and otherwise nothing."},
+    "keepLarge": {"description": "Gives the refund back if it is over 100, and otherwise nothing."},
+    "askApprover": {"description": "Asks a person about a refund. Gives the answer."},
+    "combine": {"description": "Takes a refund and an answer, in any order. Gives one object with both."},
+    "keepApproved": {"description": "Gives the refund if the answer beside it is a yes, and otherwise nothing."},
+    "pay": {"description": "Pays one refund. Gives a receipt."}
+  },
   "sources": {
-    "myGraph": {
-      "bindingSpec": "openbindings.operation-graph@1",
-      "content": { ... }
-    }
-  }
-}
-```
-
-The `openbindings.` prefix indicates binding specifications governed by the OpenBindings project. Third-party binding specifications SHOULD use their own prefix to avoid misrepresenting governance.
-
-This document also carries its own edition label: it defines **version 0.2.0** of the graph-unit format — the version each graph declares in its `openbindings.operation-graph` field ([§12](#12-operation-graph-definition)). That label is not the binding-specification revision: the proposed identifier is `openbindings.operation-graph@1`, and the graph-unit format carries its own version field, whose semantics this document defines. The graph format is pre-1.0, and minor-version updates MAY include breaking changes. Version 0.2.0 is a ground-up rewrite around the transparency principle (see [Transparency](#11-transparency-the-identity-law)); earlier draft graph formats remain available in version-control history for comparison only.
-
-- This document is licensed under the Apache 2.0 License (see `LICENSE`).
-- The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when, they appear in all capitals.
-
-## 2. Scope and incorporated authorities
-
-This is the **OpenBindings project's** candidate binding specification for **operation graphs** — a source family the project itself defines. There is no external artifact authority to incorporate for the artifact itself: the graph-unit format, its node semantics, and its execution model are this document's own normative content, the graph semantics chapters ([§10](#10-overview) through [§23](#23-deferred-from-020)). This document is a companion to the [OpenBindings Specification v0.2.0](../../openbindings.md) and depends on concepts defined there (operations, bindings, sources, transforms, invocations).
-
-Incorporated authorities: [JSONata 2.1](https://docs.jsonata.org/) for graph-embedded expressions and [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) for graph-embedded schemas — both incorporated on this specification's own terms, which rule the evaluation semantics at each embedding ([Transforms](#transforms), [Embedded schemas](#embedded-schemas)) — and [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901) JSON Pointer for `selector` addressing ([§7](#7-selector)).
-
-This specification defines portable graph meaning, not an invocation service API. Its event flow, closure, error, and cancellation rules describe the observable interaction denoted by a graph. Frame protocols, invocation handles, task scheduling, buffers, cancellation plumbing, and other runtime architecture remain implementation surface except where their effects are observably constrained below.
-
-## 3. Accepted source representations
-
-The addressable unit of this binding specification is the [Operation graph definition](#12-operation-graph-definition), not the JSON document that contains it. An operation graph source document is therefore any JSON document containing at least one operation graph definition addressable by JSON Pointer. The shape of the surrounding document is unconstrained.
-
-A single document MAY contain multiple operation graphs, including graphs declaring different versions of this format. Each graph carries its own version field; the document itself has no version field. A document whose root is itself a graph definition is valid; so is a graph embedded at any other JSON Pointer location within an arbitrary host document. Tools MUST NOT reject a document because its shape does not match the conventional layout below.
-
-Two carried representations are accepted, discriminated structurally: **object** `content`, the parsed source document; and **string** `content`, its JSON source text, parsed per [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) — this family is JSON-native and defines no other grammar. Duplicate object keys are refused loudly: RFC 8259 leaves duplicate handling to the parser, so a source text carrying them has no single meaning, and a graph is not addressable from a text two parsers read differently. Revision 1 of this specification governs graph units declaring **exactly `0.2.0`**. Any other value is refused loudly per [OG-T-02](#24-conformance), including a later `0.2.x` value this document has not incorporated. Accepting a later graph-unit edition publishes a new binding-specification identifier after review, never an in-place widening.
-
-### Conventional shape (non-normative)
-
-For files whose primary purpose is to hold operation graphs, the recommended top-level shape is a `graphs` map keyed by graph name:
-
-```json
-{
-  "graphs": {
-    "getAllUserDetails": {
-      "openbindings.operation-graph": "0.2.0",
-      "nodes": { ... },
-      "edges": [ ... ]
-    }
-  }
-}
-```
-
-This is a convention, not a requirement (see [§3](#3-accepted-source-representations) for the normative statement of what containing shapes are valid).
-
-## 4. `location`
-
-A source's `location`, when present, is an **absolute URI addressing the source document itself** — `https://example.com/graphs.json`, `file:///srv/graphs.json`. Dereferencing it yields an accepted representation ([§3](#3-accepted-source-representations)); a bare filesystem path is a relative reference in form and is not an accepted `location` under this candidate (OG-D-02). This family is artifact-located: graphs execute wherever their operations' own bindings point, and `location` names only the document that holds them.
-
-## 5. `content`
-
-A source's `content`, when present, MUST be one of the two representations of [§3](#3-accepted-source-representations): the parsed source document as an object, or its JSON source text as a string. No other JSON type is an accepted `content` value under this specification.
-
-## 6. Composition
-
-When `content` is present it is the artifact the processor interprets, under this pre-kind candidate's content-first rule; a co-present `location` is the document's origin — provenance and refresh, never a competing artifact. Operation-graph documents are **self-contained by construction**: embedded schemas reference nothing outside themselves ([OG-V-18](#19-validation-rules)) and no URI-bearing cross-document reference exists — operation keys resolve against the containing OBI's operations map ([OG-V-11](#19-validation-rules)), never against a base — so this specification defines no reference-base role for `location` (earlier checklist item 4: the answer is _none_).
-
-## 7. `selector`
-
-A binding whose `source` references an `openbindings.operation-graph` document MUST address its target operation graph using a [JSON Pointer (RFC 6901)](https://www.rfc-editor.org/rfc/rfc6901) fragment.
-
-The Pointer carried by the fragment is evaluated against the operation graph source document. The resolved value MUST be a valid [Operation graph definition](#12-operation-graph-definition). The empty JSON Pointer is represented as the fragment `"#"` and resolves to the whole document, so a document whose root is a graph definition is addressable without naming.
-
-The leading `#` is part of the syntax; it denotes a fragment identifier per RFC 3986 in shape only — the value is a **verbatim string**, and no URI processing applies to it. Tools that resolve `selector` MUST treat the value as a JSON Pointer, MUST NOT accept bare graph keys (e.g., `"paginateAll"`) as shorthand, and MUST NOT percent-decode it: a target has exactly one conformant spelling (RFC 6901 escaping included), matched byte-for-byte per the OpenBindings specification's literal-form doctrine (OpenBindings [§7](../../openbindings.md#7-reference-resolution)). A percent-encoded rendering of that spelling (`#/graphs/paginate%41ll` for `#/graphs/paginateAll`) is not the spelling and denotes nothing.
-
-A `selector` that does not resolve, or whose resolved value is not a valid operation graph definition, is a binding error; tools acting on the binding MUST surface it.
-
-`selector` is REQUIRED on bindings governed by this specification. To target a graph at the document root, use the JSON Pointer fragment `"#"`. This specification does not define a "whole document" interpretation for an absent `selector`.
-
-## 8. Target and interaction
-
-The binding target is the operation graph the binding's `selector` addresses ([§7](#7-selector)): the graph _is_ the binding, satisfying the bound operation's contract by composing other operations ([§10](#10-overview)). The interaction pattern is never declared — a graph's boundary cardinality is emergent from its contents and the bindings selected at runtime ([§10](#10-overview)) — and the observable interaction surface this specification works with is named by the interaction model below.
-
-### Interaction model
-
-The OpenBindings specification deliberately defines no invocation API or runtime lifecycle: invocation is a processor concern ([OpenBindings §1.1](../../openbindings.md#11-out-of-scope)), and an operation's interaction pattern is determined by its selected binding, not declared ([OpenBindings §5.1](../../openbindings.md#51-operations)). A graph nevertheless composes the observable interactions selected bindings denote, so this specification needs names for that semantic surface. The vocabulary below is part of graph meaning; it does not prescribe a processor API or internal architecture.
-
-- **Invocation**: one use of an operation through a selected binding, from initiation until terminal status.
-- **Input side**: the sequence of values the caller **writes** into the invocation, in order, followed by a **close**. **Close responsibility**: the input side is closed by the caller, or _from below_ by the selected binding when the binding can know that no further input is meaningful (a unary binding closes after its first read). When the binding cannot know, closure rests with the caller; a caller that neither writes nor closes owns the resulting hang.
-- **Output side**: the sequence of values the invocation emits, in order, ending in completion.
-- **Terminal status**: an invocation ends in exactly one of **normal completion** or a **terminal error**; a terminal error carries the error the processor surfaces to the caller.
-- **Cancellation**: the caller may cancel an invocation at any point; cancellation tears down the invocation and any work it carries.
-
-Cardinality descriptors used in this document — no-input, unary, server-streaming, client-streaming, bidirectional — are informal names for observed write/read counts under a selected binding, not declarations; per the OpenBindings specification, neither an operation nor this format declares them.
-
-_Correspondence (informative)._ The OpenBindings project's `binding-invoker` interface expresses this same surface as a typed frame stream (`open`/`input`/`close` in; `output`/`complete`/`error` out, with `input_closed` signalling closure from below), and states the same principle: cardinality is observed by how the caller drives the frames, not declared. That interface is an informational artifact, not part of this format's normative dependencies; the definitions above stand on their own.
-
-## 9. Operation-boundary correspondence
-
-Boundary correspondence is this specification's own deep content, defined normatively by the graph semantics chapters: each caller-facing input value enters the graph as one event at the `input` node, and each event reaching the `output` node is one caller-facing output value ([`input`](#input), [`output`](#output), [Invocation start](#invocation-start)); which outcomes are successes is fixed by terminal status — normal completion versus terminal error — under the [identity law](#11-transparency-the-identity-law) and the [error semantics](#errors). A binding that selects an operation-graph source MAY carry the OpenBindings specification's binding-level `inputTransform`/`outputTransform`, applied per item at the operation boundary, outside the graph ([Invocation start](#invocation-start)).
-
-**Transform positions.** The graph's own `$input` context binding is defined for the graph's internal expressions ([Runtime context](#18-runtime-context), [Transforms](#transforms)) by this specification's semantics chapters — as OpenBindings §5.5 and the transform-evaluation rule in the earlier draft anticipated for a governing specification's own expression positions (both since removed; see the [changelog](../../CHANGELOG.md)).
-
-At the pre-kind draft's **binding-level** transform positions — `inputTransform`/`outputTransform` on a binding selecting a graph source — this specification defines **no** context bindings: those transforms evaluate in the OpenBindings specification's closed environment, unaugmented. The `$input` binding exists only at this specification's own node-expression positions.
-
-## 10. Overview
-
-### At a glance
-
-An operation graph is a small dataflow program that _is_ a binding: it implements one operation's contract by wiring other operations together. Nodes are steps; edges carry streams of events between them. The smallest graph is a bare passthrough — `input → output`, piping every caller write straight back out — but the canonical graph wraps a single operation:
-
-```json
-{
-  "openbindings.operation-graph": "0.2.0",
-  "nodes": {
-    "in": { "type": "input" },
-    "get": { "type": "operation", "operation": "users.get" },
-    "out": { "type": "output" }
+    "graphs": {"kind": "openbindings.operation-graph@1"},
+    "tools": {"kind": "example.tools@1"}
   },
-  "edges": [
-    { "from": "in", "to": "get" },
-    { "from": "get", "to": "out" }
-  ]
-}
-```
-
-Three ideas carry the whole format:
-
-- **Nodes are _what_; edges are _how data flows_.** A node's `type` fixes its behavior; an edge is a plain wire with no logic on it.
-- **Every node is an operation invocation.** An `operation` node invokes an operation chosen at runtime; the built-ins (`each`, `transform`, `filter`, `map`, `buffer`, `combine`, `exit`) invoke behavior this spec defines; `input` and `output` are the graph's own invocation, surfaced.
-- **Cardinality is never declared — it emerges.** Nothing says how many inputs or outputs a graph has; that falls out of its contents and the bindings selected at runtime. The governing guarantee is the [identity law](#11-transparency-the-identity-law): the wrapper above must behave exactly like invoking `users.get` directly.
-
-New readers may prefer to skim the [normative examples](#21-normative-examples) first — they trace eight graphs end to end — and return here for the precise model.
-
-### The model
-
-An operation graph is a **binding**. It satisfies an operation's contract by composing other operations as a directed graph of typed nodes connected by edges.
-
-Everything in a graph is an operation invocation. An `operation` node invokes an operation whose behavior is bound at runtime through the processor's ordinary binding selection. Every other processing node invokes an operation whose behavior is bound by this specification — a **built-in**. Two binding authorities, one node model. The `input` and `output` nodes are the graph's own invocation, surfaced as nodes: `input` is the stream of values the caller writes; `output` is the stream of values the caller reads.
-
-Edges carry **streams of events**. A node receives the merged streams of its incoming edges and emits a stream along all of its outgoing edges. Cardinality appears nowhere in this format: a graph does not declare how many inputs it accepts or how many outputs it produces, an `operation` node does not know or assume the cardinality of the operation it invokes, and no behavior anywhere is conditioned on cardinality. Cardinality belongs to bindings, is resolved at runtime, and is delegated to exactly the place the OpenBindings specification delegates it. A graph's boundary cardinality is **emergent** from its contents.
-
-## 11. Transparency (the identity law)
-
-The format's governing principle, stated as a conformance requirement:
-
-> **The identity law.** A graph consisting of `input → operation(y) → output` MUST be observationally indistinguishable from a direct invocation of the operation `y`.
-
-Observational equivalence is defined over the surface named in [Interaction model](#interaction-model):
-
-- **Input acceptance**: which caller writes are accepted, and when the invocation's input side closes (including closure initiated by the implementation; see [Input-side closure](#input-side-closure-back-closure)).
-- **Output stream**: the contents and ordering of emitted values, within the guarantees of [Determinism and portability](#17-determinism-and-portability).
-- **Terminal status**: normal completion versus terminal error, and the error surfaced.
-- **Cancellation response**: caller cancellation tears down the underlying invocation.
-
-Explicitly **excluded** from the equivalence surface:
-
-- **Transport metadata.** Operation graphs are a format that carries no leading or trailing metadata; a graph binding's metadata is empty regardless of inner operations' metadata.
-- **Timing and buffering.** The wrapper may add latency or buffering hops; equivalence is over streams and outcomes, not schedules.
-
-Excluding schedules does not exclude **causal availability**: the wrapper MUST initiate the inner invocation without waiting for a caller write, and MUST consume an output that the inner invocation can produce before input. An implementation may delay delivery, but it may not introduce a dependency on future input that direct invocation does not have. Otherwise a caller that waits for an initial server output before writing would complete directly and deadlock through the wrapper.
-
-The law is testable. A conforming implementation's acceptance criterion is: the trivial wrapper graph, executed over a controlled binding, passes the same invocation-conformance scenarios as a direct invocation of the wrapped operation — across no-input, unary, server-streaming, client-streaming, and bidirectional selected bindings.
-
-Consequences of the law, which the rest of this document realizes:
-
-1. An `operation` node is a pure conduit to one invocation (see [`operation`](#operation)); per-invocation-per-event behavior is a distinct built-in (see [`each`](#each)).
-2. An empty input stream is piped as an empty input stream: a graph invoked with zero writes invokes a directly-wrapped operation with zero writes, which is exactly a no-input invocation. No value is synthesized.
-3. The graph closes its caller-facing input side when its contents stop accepting input, mirroring a directly-invoked binding that closes its own input (see [Input-side closure](#input-side-closure-back-closure)).
-4. An unhandled terminal error on an `operation` conduit terminates the graph invocation with that error: a direct invocation that errors terminally surfaces the error, so the bare wrapper must as well. Conduit terminal errors are therefore fatal by default, and only an explicit `onError` on the node opts them into in-graph handling (see [Errors](#errors)).
-
-## 12. Operation graph definition
-
-An operation graph is a JSON object:
-
-```json
-{
-  "openbindings.operation-graph": "0.2.0",
-  "description": "Fetches a user.",
-  "nodes": {
-    "in": { "type": "input" },
-    "get": { "type": "operation", "operation": "users.get" },
-    "out": { "type": "output" }
-  },
-  "edges": [
-    { "from": "in", "to": "get" },
-    { "from": "get", "to": "out" }
-  ]
-}
-```
-
-- `openbindings.operation-graph` (REQUIRED, string): the version of this format the graph was authored against. Under this revision its value MUST be exactly `0.2.0` ([OG-T-02](#24-conformance)). Each graph in a document declares its own version independently.
-- `description` (OPTIONAL, string): a human-readable description of what the graph does.
-- `nodes` (REQUIRED): a map of named nodes. Each key is a node identifier matching `^[A-Za-z_][A-Za-z0-9_.-]*$`; each value is a [Node](#14-node-definitions). Node keys MUST be unique within the graph (for object `content` this follows from the parsed data model; for string `content` it rests on [§3](#3-accepted-source-representations)'s duplicate-key refusal).
-- `edges` (REQUIRED): an array of [Edge](#15-edge-definition) objects defining the connections between nodes.
-
-**Version precedence.** Each graph's own `openbindings.operation-graph` field governs how that graph is interpreted and executed, and is the value this format's own version refusal ([OG-T-02](#24-conformance)) is applied against; the binding specification identifier (`openbindings.operation-graph@1`) identifies the governing specification and carries no graph-format version. Because one document may hold graphs at differing versions, only the graph's own field can govern per-graph execution — and under this identifier no second version carrier exists to disagree with it: the graph's field is the sole version signal.
-
-There is no explicit `entry` field. The entry point is the `input` node and the exit point is the `output` node; see [Validation rules](#19-validation-rules) for structural constraints.
-
-## 13. Node model
-
-Every node has the same shape: it receives the merged event streams of its incoming edges and emits an event stream along all of its outgoing edges (the `input` node has no incoming edges; the `output` and `exit` nodes have no outgoing edges). Every node is a JSON object with a REQUIRED `type` field, the discriminator that determines its behavior and which other fields are valid. All processing nodes — every type except the boundary nodes `input` and `output`, which are not invocations of their own and cannot fail as nodes — support:
-
-- `onError` (OPTIONAL, string): the key of a node to route error events to if this node fails. The error event shape is:
-
-```json
-{
-  "error": { "code": "TIMEOUT_EXCEEDED" },
-  "event": { "id": "item-1" }
-}
-```
-
-- `error` (any): the failure's identifier string (see [Error identifiers](#errors)) or, for a failure originating in an inner invocation, its abstract terminal record as the JSON object `{ "code": <string> }` with `data` included exactly when it was present on the inner record. This preserves absent versus explicit-null data without carrying a language-native error object.
-- `event` (any, OPTIONAL): the event being processed when the failure occurred. Present exactly when the failure is attributable to a single event (a per-event failure); absent for an `operation` conduit's terminal error, which belongs to the invocation as a whole, not to any one write (see [`operation`](#operation)).
-
-Error policy is **fatal unless explicitly handled**. For a **per-event failure** — an `each` invocation failing, a `WRITE_REJECTED` at a non-accepting `operation` node, `MAP_NOT_ARRAY`, `TRANSFORM_UNDEFINED` — the portable error event is `{ "error": <failure>, "event": <event> }`. If `onError` is set, that event is routed to the named node and the graph continues; otherwise the graph invocation terminates with the error event as its terminal data. For a **conduit terminal error**, `onError` likewise opts the error into graph handling, but the routed event is `{ "error": <failure> }` with no event member; without `onError`, the graph terminates with the inner terminal error itself, exactly as direct invocation would. The [identity law](#11-transparency-the-identity-law) requires the latter unwrapped record. This symmetric fatal default makes loss an authored choice: route `onError` to a transform for a fallback, to an operation for logging, to an `exit` node for explicit termination, or to a filtering/dead-end path for explicit disposal. A node type with no defined failure modes (`exit`, `buffer`, `combine`, and a schema-based `filter`) never fires `onError`; declaring it on such a node is valid and inert.
-
-**Two binding authorities.** Every node is an operation invocation. An `operation` node invokes an operation whose behavior is bound at runtime by binding selection; a **built-in** node invokes an operation whose behavior is bound by this specification — its documented operational expectation is its binding. The built-ins are `each`, `transform`, `filter`, `map`, `buffer`, `combine`, and `exit`. The boundary nodes `input` and `output` are not invocations of their own; they are the graph's own invocation, surfaced.
-
-> **Note on terms.** A graph _is a binding_ in the [sense defined by OpenBindings](../../openbindings.md#53-bindings): a `bindings` entry selects it as an operation's target. When this document says "two binding **authorities**," it means _what fixes a node's behavior_ — runtime selection for an `operation` node, this specification for a built-in — not a second kind of OpenBindings `bindings` entry.
-
-**The lifting rule.** A node's behavior over a stream follows from what it is:
-
-- _Stateless per-event built-ins_ (`transform`, `filter`, `map`) have exactly one lifting over a stream — apply per event — because for a stateless function, "one instance over the stream" and "an instance per event" are indistinguishable. No choice exists, so none is offered.
-- _Stateful built-ins_ (`buffer`, `combine`) are by definition one instance per graph invocation; their cross-event state is what they are.
-- _Operations_ carry session identity — state, connection, side-effect scope, lifecycle — so two distinct liftings exist: one invocation written every arriving event (`operation`, the conduit) and one invocation per arriving event (`each`). Both are cardinality-agnostic toward the inner operation: the conduit asserts nothing, and `each` fixes only the graph's own write count per session, which any caller of any operation is entitled to do. The two coincide when exactly one event arrives, and differ at zero events and at two or more (see [`operation`](#operation) and [`each`](#each)).
-
-Built-ins exist exactly where external operations cannot reach — cross-event state within a graph invocation (`buffer`, `combine`), invocation instantiation (`each`), control (`exit`) — or where hermeticity demands it: `transform`, `filter`, and `map` could be modeled as external operations, but binding them in the spec keeps graphs executable without network dependencies and keeps their evaluation deterministic.
-
-**Closed type set.** A conformant graph of format version 0.2.0 uses only the node types defined in this document. Unlike an unknown metadata field, an unknown node `type` is an executable step a tool cannot safely skip: a graph containing one is non-invocable under this format version (OG-V-14). Custom execution nodes require a distinct binding specification identifier or profile.
-
-## 14. Node definitions
-
-### `input`
-
-```json
-{ "type": "input" }
-```
-
-The graph's caller-facing input side, surfaced as a node. Each value the caller writes to the graph invocation becomes one event emitted by this node, in write order. Each such event roots a **lineage** (see [Lineage](#maxiterations-and-event-lineage)). The node's output stream completes when the caller closes the input side, or when the implementation closes it on the caller's behalf per [Input-side closure](#input-side-closure-back-closure).
-
-A graph invoked with zero writes emits zero events here: an empty input stream is an empty stream. No value is synthesized.
-
-An operation graph MUST have exactly one `input` node. The `input` node MUST NOT have any incoming edges.
-
-### `output`
-
-```json
-{ "type": "output" }
-```
-
-The graph's caller-facing output side, surfaced as a node. Every event that reaches this node is emitted to the caller as one output of the graph-bound operation. Per the OpenBindings specification, output validation applies per item at the operation boundary when a consumer claims it (OpenBindings [§5.2](../../openbindings.md#55-schemas)) — a validation-claim concern, not this specification's.
-
-An operation graph MUST have exactly one `output` node. The `output` node MUST NOT have any outgoing edges.
-
-### `operation`
-
-```json
-{
-  "type": "operation",
-  "operation": "users.get",
-  "timeout": 30000
-}
-```
-
-The conduit: the invocation handle, as a node. An `operation` node holds **one invocation** of the named operation per graph invocation and pipes its incoming stream into it:
-
-- The invocation is opened when the graph invocation opens, before the graph waits for or accepts its first caller write. Its output side is consumed immediately and independently of its input side. An output available before any input therefore flows downstream without waiting for an arriving event.
-- Each arriving event is written to the invocation as one input, in arrival order.
-- When the node's incoming edges complete, the node closes the invocation's input side.
-- Each output the invocation emits flows downstream as one event, in emission order.
-- The node has no knowledge of, opinion on, or behavior conditioned by the operation's cardinality. Binding selection at runtime determines everything, exactly as for a top-level invocation.
-
-Opening is deliberately **not gated by whether an upstream event later reaches the node**. An `operation` node denotes a live invocation session whose input happens to be a stream; it is not a conditional task. A filter, transform, or fan-out upstream controls which writes enter that already-open session, but does not select whether the session exists. Authors who want “invoke only for events that reach this branch” use [`each`](#each) after the filtering branch; zero events then means zero invocations. This uniform session rule keeps an `operation` node's no-input and output-before-input behavior independent of incidental graph topology. The identity law requires it for the trivial wrapper, while this paragraph explicitly defines its intentional extension to every `operation` node.
-
-Fields:
-
-- `operation` (REQUIRED, string): the operation key to invoke.
-- `timeout` (OPTIONAL, integer >= 1): total budget in milliseconds for the invocation, measured from graph-invocation start until its output stream completes; not an idle or per-event timeout. On expiry the invocation terminates with `TIMEOUT_EXCEEDED`, handled as a conduit terminal error (see **Failure** below).
-
-The containing OBI document is the operation namespace: `operation` resolves against that document's `operations` map only (OG-V-11), and this format defines no cross-document operation reference. To orchestrate an external service, declare an operation for it in the containing OBI and bind that operation to the external service's artifact through an ordinary source; the graph then references it by its local key like any other operation.
-
-An operation node invokes the named operation through the containing OBI processor's ordinary operation-invocation path. This format does not inspect or interpret the referenced operation's bindings directly: binding selection, context resolution, input/output transforms, source loading, and format-specific `selector` handling are performed by the processor the same way they are for a top-level invocation. Because binding selection is a processor concern, a graph whose behavior depends on which of several non-equivalent bindings is selected is not fully portable; authors who need portable behavior should ensure referenced operations have behaviorally equivalent bindings, or only one actionable binding in the relevant processing environment.
-
-**Acceptance.** The node mirrors its invocation's input side. While the invocation accepts input, the node accepts events. When the invocation's input side closes from below (the selected binding closes it, e.g. a unary binding after its first read) or the invocation terminates, the node becomes **non-accepting**: subsequent arriving events are not written; each becomes a `WRITE_REJECTED` error event handled per `onError` or fatal when unhandled. Non-acceptance participates in [Input-side closure](#input-side-closure-back-closure).
-
-**Failure.** A terminal error on the held invocation (including `TIMEOUT_EXCEEDED` from this node's `timeout`) is a failure of the invocation as a whole, not of any single write, and is handled in one of two ways:
-
-- If the node sets `onError`, an error event carrying the terminal error is routed to the named node — without an `event` member, since the failure is not attributable to one event — the node's output completes, the node is non-accepting thereafter, and the graph continues.
-- If the node does not set `onError`, the graph invocation terminates with the invocation's terminal error, exactly as if an `exit` node with `error: true` had been reached with the inner terminal error as the error data: previously emitted outputs are not retracted, in-flight events and inner invocations are cancelled, and the caller-facing input side is closed.
-
-The conduit terminal-error default is forced by the [identity law](#11-transparency-the-identity-law): terminal status is on the equivalence surface, so the bare wrapper must surface the inner invocation's terminal error identically to direct invocation. Write rejections at a non-accepting node are per-event failures, not conduit terminal errors; they are routed per `onError` with the rejected event attached, or terminate the graph with that error event when unhandled.
-
-**Cardinality notes (informative).** With exactly one arriving event, `operation` and [`each`](#each) coincide: one invocation, one write. With zero events, `operation` performs one no-input invocation (required by the identity law) while `each` performs none. With two or more, `operation` writes them all into one session while `each` opens a session per event. The old per-event behavior of this format lived entirely at the one-event point where the two forms are indistinguishable.
-
-An `operation` node MUST NOT participate in a cycle (OG-V-10): a node whose inner input closes only on upstream completion cannot sit on a loop whose completion depends on it.
-
-**Diagnostic (non-normative).** A multi-emission path — most commonly a `map` — feeding an `operation` node is usually a missing `each`: with a unary selected binding it yields one result and converts the remaining events into write-rejection error events. The pattern is legitimate when the inner operation genuinely consumes an input stream, so validators should warn, not fail.
-
-### `each`
-
-```json
-{
-  "type": "each",
-  "operation": "users.get",
-  "maxIterations": 100,
-  "timeout": 5000
-}
-```
-
-A built-in, higher-order: invoke the referenced operation **once per arriving event**. For each event, the node opens one invocation through the processor's ordinary invocation path, writes the event as that invocation's only input, closes its input side, and emits its outputs downstream as events. Zero arriving events means zero invocations.
-
-Fields:
-
-- `operation` (REQUIRED, string): the operation key to invoke per event. Resolved against the containing OBI's `operations` map, identically to [`operation`](#operation).
-- `maxIterations` (OPTIONAL, integer >= 1): the maximum number of invocations this node may open per event lineage. REQUIRED if the node is part of a cycle (OG-V-09). When an arriving event's lineage count for this node has reached the limit, the event is dropped rather than invoked — a safety bound, not an error; other events are unaffected.
-- `timeout` (OPTIONAL, integer >= 1): per-invocation budget in milliseconds, from drive until that invocation's output stream completes. On expiry, that invocation fails as a node failure for the triggering event.
-
-Invocations spawned by an `each` node MAY run concurrently. Outputs of a single invocation flow downstream in emission order; the interleaving of outputs across concurrently running invocations is implementation-defined (see [Determinism and portability](#17-determinism-and-portability)).
-
-A failed invocation (terminal error, `TIMEOUT_EXCEEDED`) produces an error event carrying the triggering event, routed per `onError`; other in-flight invocations and events continue normally.
-
-`each` fixes the graph's contribution — one write per session — and asserts nothing about the operation's nature; a single write-and-close is one complete action under the [interaction model](#interaction-model).
-
-### `transform`
-
-```json
-{
-  "type": "transform",
-  "transform": "{ \"id\": user_id, \"name\": full_name }"
-}
-```
-
-Reshapes events. A stateless per-event built-in: for each arriving event, the expression is evaluated with the event as `$` and the lineage's root input as `$input` ([Runtime context](#18-runtime-context)); the result replaces the event and flows downstream.
-
-- `transform` (REQUIRED, string): a [Transform](#transforms) expression.
-
-### `filter`
-
-Gates events: passing events flow downstream; failing events are dropped. Two mechanisms, mutually exclusive (OG-V-12):
-
-**Schema-based:**
-
-```json
-{ "type": "filter", "schema": { "required": ["nextCursor"] } }
-```
-
-- `schema` (object): a JSON Schema 2020-12 object. Events that validate pass; others are dropped.
-
-**Expression-based:**
-
-```json
-{ "type": "filter", "transform": "role = $input.requiredRole" }
-```
-
-- `transform` (string): a [Transform](#transforms) expression evaluated with the event as `$` and the lineage's root input as `$input`. The event passes when the boolean cast of the defined result is `true`, per JSONata 2.1's boolean casting rules (the semantics of its `$boolean()` function: `false`, `null`, `0`, the empty string, an empty array, an array whose members all cast to `false`, and the empty object cast to `false`; everything else casts to `true`); otherwise the event is dropped. An undefined result neither passes nor drops: it fails the node with `TRANSFORM_UNDEFINED` per [Transforms](#transforms).
-
-### `map`
-
-```json
-{ "type": "map", "transform": "ids" }
-```
-
-Unpacks an array into individual events. The expression is evaluated with the event as `$` and `$input` as the lineage root; the result MUST be an array, and each element is emitted as a separate event downstream, in array order. A defined non-array result fails the node with `MAP_NOT_ARRAY`; an undefined result fails it with `TRANSFORM_UNDEFINED` per [Transforms](#transforms).
-
-- `transform` (REQUIRED, string): a [Transform](#transforms) expression.
-
-### `buffer`
-
-```json
-{ "type": "buffer", "limit": 10 }
-```
-
-Accumulates incoming events into a batch and emits the batch as a single array event. One accumulator instance per graph invocation.
-
-- `limit` (OPTIONAL, integer >= 1): flush after accumulating this many events, then reset and continue (a tumbling window of disjoint batches). "No more than N": if upstream completes first, the partial batch is flushed.
-- `until` (OPTIONAL, JSON Schema): flush when an event matches; the matching event is **not** included and is dropped. Reset and continue. Mutually exclusive with `through`.
-- `through` (OPTIONAL, JSON Schema): flush when an event matches; the matching event **is** included. Reset and continue. Mutually exclusive with `until`.
-
-With no conditions (`{ "type": "buffer" }`), the buffer drains all upstream events and flushes a single array when all incoming edges complete; if it received no events, it emits nothing (not an empty array), consistent with the conditional variants. With conditions, any remaining partial batch is flushed when all incoming edges complete; no variant silently discards a trailing partial batch. A buffer MAY combine `limit` with `until` or `through`; when multiple conditions would fire on the same event, `limit` takes precedence.
-
-The buffer's output is always an array of the accumulated events. In a graph invocation with multiple input lineages, a buffer accumulates across lineages; for per-lineage batching, see the [per-event scoping idiom](#per-event-scoping-idiom-informative).
-
-### `combine`
-
-```json
-{ "type": "combine" }
-```
-
-Joins multiple incoming sources by pairing the latest event from each into a keyed object. Keys are the source node names (from incoming edges); values are the most recent event from each source. One instance per graph invocation.
-
-A combine node is **ready** once every incoming source has either produced at least one event or completed. It emits nothing before readiness. Once ready, it emits a combined object, and emits again on every subsequent event from any still-active source. A source that completed without producing contributes `null`. If source completion makes the node ready, it emits one combined object immediately. The node completes when all incoming sources have completed and any readiness-triggered emission has been delivered.
-
-The combined object's keys are node identifiers, so renaming a source node changes the shape every downstream expression reads; treat the names of nodes feeding a `combine` as part of the graph's internal contract.
-
-**Portability.** A `combine` driven by sources that each emit exactly once produces exactly one combined emission and is fully portable. When a source emits more than once, emission count and contents depend on cross-path interleaving and are implementation-defined. Authors who require portable output SHOULD drive `combine` only with single-emission sources. In multi-lineage graph invocations, sources commonly multi-emit; for per-lineage joins, see the [per-event scoping idiom](#per-event-scoping-idiom-informative).
-
-### `exit`
-
-```json
-{ "type": "exit" }
-```
-
-```json
-{ "type": "exit", "error": true }
-```
-
-Terminates the graph invocation immediately when an event reaches this node.
-
-- `error` (OPTIONAL, boolean, default `false`): if `false`, the event is emitted to the graph's output stream before termination (early return). If `true`, the graph terminates with an error and the event is the error data, not emitted as output.
-
-In both cases: previously emitted outputs are not retracted; all in-flight events (including partial buffer contents and combine state) are discarded; all inner invocations — `operation` conduits and `each` spawns — are cancelled; and the caller-facing input side is closed.
-
-The `exit` node MUST NOT have any outgoing edges.
-
-### Transforms
-
-**Authority snapshot.** JSONata 2.1 means the official [`version-2.1.0` documentation source](https://github.com/jsonata-js/jsonata/tree/5d1473277e0022d8580e00f891b12080eb3edd74/website/versioned_docs/version-2.1.0), and the jsonata-js 2.1.1 behavioral tiebreak means official tag commit [`5d1473277e0022d8580e00f891b12080eb3edd74`](https://github.com/jsonata-js/jsonata/tree/5d1473277e0022d8580e00f891b12080eb3edd74). The rendered documentation and later repository revisions are informative and do not alter this identifier; advancing the normative pin publishes a new binding-specification identifier.
-
-Wherever a node embeds a dynamic expression, the value is a plain [JSONata](https://docs.jsonata.org/) expression string in the **JSONata 2.1** language, with jsonata-js 2.1.1 as the normative behavioral tiebreak — the same pin the earlier 0.2.0 draft used for binding transforms (OpenBindings §5.5 in that draft, since removed; see the [changelog](../../CHANGELOG.md)), deliberately aligned but independently stated, so this identifier's meaning never drifts if a future OpenBindings draft changes that pin: a language change here arrives only by revision of this document. Tools claiming `openbindings.operation-graph@1` conformance MUST support it ([OG-T-03](#24-conformance)). The evaluation environment is this specification's own rule: closed over the event, this specification's documented bindings (`$input`), and JSONata's standard library — a tool MUST NOT extend it further for graph-supplied expressions, neither with host-reaching bindings (filesystem, network, environment variables, process state) nor with pure custom functions. These are the same commitments the OpenBindings specification makes for binding transforms — deliberately aligned, the language pinned here and the closure independently ruled.
-
-If a transform expression evaluates to `undefined` (no result), the node fails with `TRANSFORM_UNDEFINED`. If it evaluates to `null`, the event becomes `null` and flows downstream normally. This applies to all nodes that use transforms (`transform`, `map`, `filter`).
-
-### Embedded schemas
-
-Wherever a node embeds a JSON Schema (`filter.schema`, `buffer.until`, `buffer.through`), this format rules the schema's form itself ([OG-V-18](#19-validation-rules)): JSON Schema 2020-12 in object form; `$schema`, when present, equal to `https://json-schema.org/draft/2020-12/schema`; and no `$vocabulary` anywhere within it. Embedded schemas are **self-contained**: no keyword within an embedded schema references anything outside it (OG-V-18) — a graph is a movable unit, and a schema reaching outside itself would need a resolution scope no host is obliged to provide. This is stricter than OpenBindings, which permits schema `$ref` at OBI positions under its own reference rules ([§5.2](../../openbindings.md#55-schemas), OBI-11). Here, `$ref`, `$dynamicRef`, `$dynamicAnchor`, and `$anchor`-fragment references all appear nowhere within an embedded schema. At evaluation, `format` is an annotation, never an assertion: an engine MUST NOT gate an event on `format` (aligned with the OpenBindings specification's treatment of `format` in embedded 2020-12 schemas, but independently ruled). The shared dialect constraints and the graph-specific self-containment rule are independently specified here, so a graph engine validates a graph with no lookup in the OpenBindings specification.
-
-## 15. Edge definition
-
-```json
-{ "from": "fetchPage", "to": "collectPages" }
-```
-
-- `from` (REQUIRED, string): the key of the source node.
-- `to` (REQUIRED, string): the key of the target node.
-
-Edges carry no logic — no conditions, no transforms, no priorities. They are wires carrying event streams.
-
-**Fan-out**: a node with multiple outgoing edges sends every event it produces to ALL targets. Combined with `filter` nodes, this is the graph's branching mechanism.
-
-**Fan-in**: multiple edges targeting one node merge their streams. Per-event nodes process merged events in arrival order; `buffer` accumulates them together; `combine` tracks latest-per-source; an `operation` node writes them into its one invocation in arrival order.
-
-**Dead ends**: a node with no path to `output` is legal; its events are discarded, but its side effects occur. In particular, every `operation` node is opened even if no event reaches it; use `each` when invocation itself must be conditional on an event. A dead end is a side-effect-only path, not fire-and-forget: its inner invocations remain in flight and graph completion still waits for them unless cancellation or an `exit` tears them down.
-
-**Ordering**: events delivered along a single edge preserve the order the source produced them; cross-edge interleaving at fan-in is implementation-defined (see [Determinism and portability](#17-determinism-and-portability)).
-
-## 16. Execution semantics
-
-### Invocation start
-
-When a graph-bound operation is invoked, the implementation first opens the one held invocation for **every `operation` node**, starts each declared timeout budget, and begins consuming every held invocation's output side. It completes that startup before waiting for or accepting the first caller write. Opening is not ordered by node-key or edge order, and no graph may depend on relative startup timing; the requirement is that caller input and inner output can progress independently. This is the session semantic defined under [`operation`](#operation), not an inference that every topological branch was selected: `operation` nodes are unconditional sessions, while `each` nodes are event-conditioned invocations.
-
-The graph binding then surfaces the invocation through the boundary nodes: each value the caller writes is accepted (subject to [Input-side closure](#input-side-closure-back-closure)) and emitted as one event at the `input` node, in write order, each rooting a lineage; each event reaching the `output` node is emitted to the caller as one output. The caller closing the input side completes the `input` node's output stream.
-
-A binding that selects an operation-graph source MAY carry the pre-kind draft's binding-level `inputTransform`/`outputTransform`. In that draft, they apply per item at the operation boundary, outside the graph: `inputTransform` reshapes each caller write before it becomes an event at the `input` node, and `outputTransform` reshapes each event the `output` node emits before output validation (OpenBindings [§5.2](../../openbindings.md#55-schemas)). The graph itself never sees untransformed input or emits untransformed output when those fields are declared.
-
-### Per-event processing
-
-When an event arrives at a node, the node processes it per its [definition](#14-node-definitions): an `operation` node writes it into its held invocation (or rejects it as an error event if non-accepting); an `each` node opens one invocation for it (or drops it if its lineage count has reached `maxIterations`); `transform`, `filter`, and `map` evaluate per event; `buffer` accumulates and checks flush conditions in the precedence order limit, until/through; `combine` records latest-per-source and emits if ready; `exit` terminates the invocation; `output` emits to the caller. After a node produces output events, each is sent along every outgoing edge.
-
-### Completion propagation
-
-When a node has processed all incoming events and will produce no more output, its output stream is complete. Completion propagates along edges:
-
-- The `input` node completes when the caller closes the input side or the implementation closes it per [Input-side closure](#input-side-closure-back-closure).
-- An `operation` node's incoming completion closes its invocation's input side; the node's output completes when the invocation's output stream completes (or on terminal failure with `onError` set, after the error event is routed; an unhandled terminal failure terminates the graph instead — see [Errors](#errors)).
-- An `each` node's output completes when its incoming edges are complete and all spawned invocations have completed.
-- `transform`, `filter`, and `map` complete when their incoming edges complete.
-- A `buffer` flushes any remaining accumulated events (per its variant) when all incoming edges complete, then completes; if nothing is accumulated, it emits no final batch.
-- A `combine` follows its readiness rules: if source completion makes it ready it emits once, then completes when all sources have completed.
-- A node's output is complete when the node itself is complete and all its output events have been delivered.
-- For completion purposes, a declared `onError` reference counts as an incoming edge from the declaring node: a node fed only by error routes completes when every node declaring it as an `onError` target has completed. This matches how `onError` references already count for reachability (OG-V-06) and cycle safety (OG-V-09) — a node that could still receive a routed error event is not complete, and error events routed to it are never dropped as late arrivals.
-
-### Input-side closure (back-closure)
-
-The graph's input side closes from below, mirroring a directly-invoked binding that closes its own input. An implementation MUST close the caller-facing input side when **every node targeted by an outgoing edge of the `input` node is non-accepting**. Non-acceptance is defined for `operation` nodes (the held invocation's input side has closed, or the invocation has terminated) and arises globally when an `exit` node has terminated the invocation. Built-in nodes, including `each`, are always accepting.
-
-Consequently: a graph whose input feeds only `operation` nodes closes its caller's input exactly when its contents do — the trivial unary wrapper closes input after the first write, identically to direct invocation — while a graph whose input feeds an `each` node or other built-in genuinely cannot know when input is done, so closure rests with the caller, consistent with the [interaction model](#interaction-model)'s close-responsibility rule for bindings that cannot know. Authors should note which case a graph is in; a caller that neither writes nor closes against a graph awaiting input is the same documented caller-owned hang as for any such binding.
-
-### Graph completion
-
-The graph invocation is complete when either (a) an `exit` node is reached, which terminates it immediately, or (b) the `input` node has completed, all events have finished flowing — reached `output`, reached a dead end, or been dropped — and no events or inner invocations are in flight. In cyclic graphs — data cycles and error routes alike — completion is judged by **quiescence**: a cycle (or an error-route feedback) is complete when every event within it has been dropped or has left it and no new event can enter. An implementation MUST complete the affected nodes at that point rather than wait on the circular edge-completion dependency the literal per-edge rule would create. The detection mechanism (reference counting, liveness tracking, drain detection) is implementation-defined — a non-portable axis as to timing only, never as to which events are delivered.
-
-### Cancellation
-
-If the caller cancels the graph invocation, or an `exit` node is reached, cancellation propagates to all inner invocations — `operation` conduits and `each` spawns. Buffers discard accumulated contents without flushing; combines discard latest values without emitting.
-
-### Errors
-
-**Per-event failures.** When a node fails while processing an event (an `each` invocation's terminal error or `TIMEOUT_EXCEEDED`, `MAP_NOT_ARRAY`, `TRANSFORM_UNDEFINED`, a `WRITE_REJECTED` at a non-accepting `operation` node, or any other failure attributable to a single event), the failing event does not propagate along the node's normal outgoing edges. Its error event is `{ "error": <error>, "event": <eventBeingProcessed> }`, where a graph-native failure is its identifier string and an invocation failure is its `{code,data?}` record. If `onError` is set, that event is routed to the named node and other in-flight events continue normally. If `onError` is absent, the graph invocation terminates with that complete error event as its terminal error data; previously emitted caller outputs stand, while in-flight events and inner invocations are cancelled and caller input closes. Explicit disposal is expressed by routing `onError` to a path that intentionally emits nothing, never by omission.
-
-**Conduit terminal errors.** When an `operation` node's held invocation terminates with an error, the failure belongs to the invocation as a whole. If the node sets `onError`, an error event (`{ "error": <terminalRecord> }`, with no `event` member) is routed to the named node, the node completes and is non-accepting, and the graph continues. If the node does not set `onError`, the graph invocation terminates with that error — previously emitted outputs are not retracted, in-flight events and inner invocations are cancelled, and the caller-facing input side closes — exactly as for an `exit` node with `error: true` whose error data is the inner terminal record. The graph's terminal error is the inner terminal record itself, the value direct invocation would surface, not an error-event wrapper around it; the `{ "error": ... }` shape exists only for events routed inside the graph. This fatal default is required by the [identity law](#11-transparency-the-identity-law)'s terminal-status clause; see [`operation`](#operation).
-
-**Error identifiers.** When the failure is one this specification defines, the `error` member carries its identifier, in SCREAMING_SNAKE_CASE:
-
-| Identifier                     | Raised by                                                                            |
-| ------------------------------ | ------------------------------------------------------------------------------------ |
-| `TIMEOUT_EXCEEDED`             | an `operation` or `each` node whose `timeout` budget expires                         |
-| `WRITE_REJECTED`               | a non-accepting `operation` node receiving an event                                  |
-| `MAP_NOT_ARRAY`                | a `map` node whose expression yields a defined, non-array result                     |
-| `TRANSFORM_UNDEFINED`          | a `transform`, `filter`, or `map` node whose expression yields no result (undefined) |
-| `EXPRESSION_EVALUATION_FAILED` | a `transform`, `filter`, or `map` node whose expression evaluation throws            |
-
-A failure originating inside an inner invocation (the operation itself fails) surfaces the inner abstract terminal record as the `error` value: exactly `{ "code": <string> }` or `{ "code": <string>, "data": <JSON value> }`, preserving whether `data` was absent or explicitly null. These records are not drawn from the identifier table below. An expression **evaluation failure** (a throw — a JSONata `$error()`, a type error, an unknown function — as distinct from an undefined result) is a per-event failure whose portable `error` value is `EXPRESSION_EVALUATION_FAILED`; processor-specific diagnostic prose may be surfaced out of band but never replaces that identifier in the graph event. It MUST NOT be `TRANSFORM_UNDEFINED`, which is reserved for expressions that evaluate to no result — the classes are distinct. Which evaluations throw and which yield undefined follows the JSONata reference implementation, per this document's [Transforms](#transforms) deference. Because inner failures are objects while graph-native identifiers are strings, the two namespaces do not collide. Future versions of this format may add identifiers; graphs that route on `error` values should treat unrecognized identifiers as ordinary failure values, not errors in themselves.
-
-### `maxIterations` and event lineage
-
-`maxIterations` protects against unbounded loops in cyclic graphs. The counter is tracked **per event lineage**, per `each` node. Each event entering at the `input` node roots a lineage with every count at zero. Counts propagate:
-
-- An `each` node increments its own count for the event it processes before invoking; the spawned invocation's output events inherit the incremented counts. Once an arriving event's count for the node would exceed `maxIterations`, the event is dropped — not an error.
-- `transform` and `filter` pass counts through unchanged; a filtered-out event propagates nothing.
-- `map` copies the input event's counts onto every element event it emits (the amplification noted under [Security considerations](#22-security-considerations)).
-- A node that merges several events into one output — `buffer` on flush, `combine` on emit, and an `operation` node — gives the merged output, for each `each` node, the **maximum** of that count among the contributing events. For `buffer` and `combine`, contributors are the events in that flush/emission. For an opaque `operation` conduit, contributors are conservatively every input event whose write the held invocation accepted **before that output was emitted**; an output available on open has no contributors. A later write never retroactively changes an already-emitted output's lineage. A merge never lowers a count, so merges cannot be used to escape a bound.
-- An `onError` route carries the failing event's lineage; for a conduit terminal error, which has no single failing event, the error event carries the merged lineage of every input event whose write was accepted before the terminal error occurred, per the merge rule above. `onError` references count as edges for cycle detection (OG-V-09), so error loops are bounded identically to data loops.
-
-For `$input` attribution at merge points, see [Runtime context](#18-runtime-context).
-
-Because counts only increase along a lineage and merges take the maximum, a cycle containing an `each` node with `maxIterations` cannot spawn invocations indefinitely within any single lineage. This is a per-lineage bound; it does not bound total event count or total invocations when `map` or fan-out creates additional lineage branches.
-
-### Flow control
-
-Events in transit between nodes are held in implementation-managed queues; this specification does not fix their capacity. Implementations SHOULD bound them. In particular, an `operation` or `each` node SHOULD consume its inner invocations' output with bounded read-ahead, so that a saturated downstream path propagates backpressure to the invocation — and through it to the transport — rather than accumulating unbounded in-graph state; and admission of caller writes at the `input` node SHOULD be similarly bounded, so a saturated graph backpressures its caller. In the absence of a declared timeout expiring, bounding strategy affects resource behavior and timing but not the portable event semantics below. With a declared wall-clock timeout, scheduling and backpressure can determine whether expiry occurs; that environment-sensitive outcome is explicitly outside outcome portability. The event-amplification limits under [Security considerations](#22-security-considerations) are a termination backstop, not flow control.
-
-### Per-event scoping idiom (informative)
-
-`buffer` and `combine` are scoped to the graph invocation. When a graph processes multiple lineages (multiple caller writes, or multiplication via `map`), per-lineage batching or joining is expressed by **nesting**: place the per-event logic — the parallel fan-out, the `combine`, the `buffer` — in a separate graph, bind it to an operation, and reference that operation from an `each` node. Each event then receives its own sub-invocation, and invocation scope one level down _is_ lineage scope. See [Example 5](#example-5-per-event-parallel-join-via-nesting).
-
-## 17. Determinism and portability
-
-A graph's output is the events that reach `output`, plus any event emitted by an `exit` with `error: false`. These guarantees concern the graph engine given fixed node behavior; a non-deterministic operation or transform propagates its non-determinism to the output.
-
-Portable behavior (every conforming implementation MUST honor it):
-
-- **Per-edge order.** Events along a single edge preserve production order.
-- **Conduit fidelity.** An `operation` node writes arriving events in arrival order and emits the invocation's outputs in emission order: a faithful, lossless, in-order conduit.
-- **`map` order.** Elements are emitted in array order.
-- **Element-node evaluation.** For a deterministic expression, the result of `transform`, `filter`, or `map` is a function of the event and `$input` alone.
-- **The output multiset.** Given deterministic operations and expressions, and a graph in which every node receives its events in a fixed order, the multiset of output events is determined by the graph and its input stream. A graph with a single caller write and no reconverging concurrent paths has a fully determined output; the identity-law wrapper is fully determined for every cardinality.
-- **Eventual completion.** In the absence of cancellation, inner-operation/environment failure, or a declared wall-clock timeout expiring, a graph that these semantics say completes will complete under every conforming implementation; completion is determined by the data, not by scheduling.
-
-Implementation-defined behavior (conforming implementations MAY differ):
-
-- **Interleaving across concurrent paths** reconverging at a fan-in node.
-- **Interleaving across concurrent `each` invocations'** outputs.
-- **`combine` emission count and content** when any source emits more than once.
-- **Order within a flushed `buffer`** fed by concurrent paths (same multiset, unspecified element order).
-- **Completion-detection mechanism and timing**, especially for cycles.
-- **Output-event order across concurrent paths.**
-- **Whether and when a declared wall-clock timeout expires**, because transport latency, processor scheduling, backpressure, and host load are environmental inputs. A graph that needs outcome portability across environments must not make its successful result depend on completing within such a budget; timeout remains a safety policy with a portable failure identifier, not a deterministic logical clock.
-
-Authors who need a byte-stable output order should funnel results through a single path before `output` — for example, collect into a `buffer` and sort within a `transform` — or keep concurrency inside nested single-write sub-graphs.
-
-### What is not guaranteed (informative)
-
-A graph's _topology_ is easily mistaken for an _ordering_; they are not the same. The clearest trap is the `map → each → buffer` shape of [Example 4](#example-4-map-and-collect): `map` emits the ids in array order, but `each` opens one invocation per id and those invocations run concurrently. Because **interleaving across concurrent `each` invocations' outputs** is implementation-defined, the order in which results arrive at the `buffer`, and so the element order of the single array it emits, is not guaranteed. Example 4 guarantees the _multiset_ of results, not the _sequence_: a consumer reading `[Alice, Bob, Carol]` positionally relies on one implementation's scheduling, not on this format. The "single linear path" of edges is a red herring — the `each` node is a concurrency point sitting on it.
-
-A second instance is concurrent paths racing a shared sink. A `map` or fan-out feeding both an `output` path and an `exit` does not guarantee _how many_ events reach `output` before the `exit` fires; `exit` terminates "when an event reaches this node," and which concurrently-in-flight events were already emitted is a timing property the [identity law](#11-transparency-the-identity-law)'s equivalence surface excludes.
-
-Both are removed by the techniques above, not by assuming a schedule. The exit race also has a structural fix: route the racing events through a `buffer`, whose partial contents an `exit` discards (it never emits mid-race), so the early return is deterministic. Pinning an order the engine does not promise is the most common portability defect in operation graphs.
-
-## 18. Runtime context
-
-Transform and filter expressions evaluate with:
-
-- `$` — the current event.
-- `$input` — the **root input event of the current event's lineage**: the caller-written value this event descends from. Immutable. For an event descending from a merge (`buffer` flush, `combine` emission, or an `operation` conduit written from multiple lineages), `$input` is defined if and only if all contributors defined by [event lineage](#maxiterations-and-event-lineage) share one root; otherwise `$input` is unbound (undefined) during evaluation. For a conduit output, the contributor cutoff is the instant that output is emitted: accepted earlier writes contribute, later writes never do. An `operation` output emitted before that invocation receives any input therefore has no root and an undefined `$input`. The expression's overall result then governs, per the undefined-result rule under [Transforms](#transforms): an expression whose result is undefined fails the node with `TRANSFORM_UNDEFINED`, while an expression that handles the undefined `$input` and yields a defined result proceeds normally (a `filter` expression yielding a defined falsy result drops the event as usual). In a graph invoked with a single write — the common case — events descending from that write share its root and `$input` behaves as a constant.
-
-There is no accumulated state (`$steps` or similar). Events carry their own data; if a downstream node needs upstream data, it must flow through the edges, or via `$input`, or via the [per-event scoping idiom](#per-event-scoping-idiom-informative).
-
-## 19. Validation rules
-
-The following rules apply to each operation graph definition (the value at which a binding's `selector` resolves). Enforcement is a tool obligation: a tool acting on an operation-graph binding MUST validate the graph against these rules before acting on it ([OG-T-01](#24-conformance)). Each rule carries a stable identifier (`OG-V-##`) so validators, fixtures, and errata can cite it unambiguously; identifiers are never reused, never renumbered. The per-node field-presence requirements marked (REQUIRED) in the node definitions above are equally normative and are encoded by this format's JSON Schema; a validator applies both the enumerated rules and node well-formedness (required fields present, defined fields well-typed).
-
-This format's `openbindings.operation-graph.schema.json` expresses the structural portion for validator tooling. It is a **derived artifact, not a second source of truth: where prose and schema conflict, the prose governs** (the same posture OpenBindings [§10](../../openbindings.md#10-conformance) takes toward `openbindings.schema.json`). Graph objects are closed except for the explicit `x-` extension namespace: an unknown non-extension field violates OG-V-19, while an `x-` field follows [§20](#20-extensions). Exact graph-unit versioning supplies forward evolution; silently ignoring an executable-field typo does not.
-
-- **OG-V-01**: The graph MUST declare an `openbindings.operation-graph` string field matching the SemVer 2.0.0 pattern. Whether this specification accepts that well-formed version is the distinct processor gate OG-T-02.
-- **OG-V-02**: The graph MUST contain exactly one node with `"type": "input"`.
-- **OG-V-03**: The graph MUST contain exactly one node with `"type": "output"`.
-- **OG-V-04**: The `input` node MUST NOT be the target of any edge.
-- **OG-V-05**: The `output` node MUST NOT be the source of any edge.
-- **OG-V-06**: Every node MUST be reachable from the `input` node by transitively following edges and `onError` references (no orphan nodes).
-- **OG-V-07**: Every edge MUST reference valid node keys in both `from` and `to`.
-- **OG-V-08**: There MUST NOT be duplicate edges (same `from` and `to` pair).
-- **OG-V-09**: Every cycle in the graph MUST contain at least one `each` node with `maxIterations` declared. Cycle detection follows both data edges and `onError` references: an `onError` route is a control edge for this purpose.
-- **OG-V-10**: `operation` nodes MUST NOT participate in any cycle (following data edges and `onError` references).
-- **OG-V-11**: `operation` and `each` nodes MUST reference operations that exist in the containing OBI's `operations` map.
-- **OG-V-12**: `filter` nodes MUST have exactly one of `schema` or `transform`.
-- **OG-V-13**: `buffer` nodes MUST NOT have both `until` and `through`.
-- **OG-V-14**: Every node MUST have a `type` whose value is one of the types defined by this specification (`input`, `output`, `operation`, `each`, `transform`, `filter`, `map`, `buffer`, `combine`, `exit`). A graph containing any other `type` is not a conformant graph of this format version; a tool acting on such a binding MUST fail it rather than execute partially.
-- **OG-V-15**: If a node declares `onError`, the referenced node key MUST exist in the graph.
-- **OG-V-16**: `exit` nodes MUST NOT have any outgoing edges.
-- **OG-V-17**: The `input` and `output` nodes MUST NOT declare `onError`. The boundary nodes are not invocations of their own and cannot fail as nodes; only processing nodes support `onError` (see [Node model](#13-node-model)).
-- **OG-V-18**: Every schema embedded in a graph definition (`filter.schema`, `buffer.until`, `buffer.through`) is a JSON Schema 2020-12 object; its `$schema`, when present, equals `https://json-schema.org/draft/2020-12/schema`; and it is **self-contained** — no keyword references anything outside it, which forecloses `$vocabulary` and every reference keyword the dialect defines: `$ref`, `$dynamicRef`, `$dynamicAnchor`, and `$anchor`-fragment references all appear nowhere within it (see [Embedded schemas](#embedded-schemas)).
-- **OG-V-19**: At the graph, node, and edge object levels, every field is either defined for that exact object/type or begins with `x-`. An unknown non-`x-` field, including a field defined for a different node type, is a validation failure rather than ignored executable text.
-
-**Diagnostics (non-normative).** Validators should warn when a multi-emission path (e.g., a `map`) feeds an `operation` node — usually a missing `each` — and may warn when none of the `input` node's direct consumers is an `operation` node, since back-closure considers only direct consumers ([Input-side closure](#input-side-closure-back-closure)) and such a graph's callers always own input closure. The latter covers the `input → transform → operation` shape, which does not back-close like the bare wrapper even though an `operation` node sits one hop away; see [Deferred from 0.2.0](#23-deferred-from-020) (transitive back-closure).
-
-These rules apply to the graph definition itself; the enclosing JSON document has no specified shape and is not subject to validation by this specification.
-
-## 20. Extensions
-
-- Graph definitions MAY include extension fields whose keys begin with `x-` at any graph-controlled object location (the graph itself, nodes, edges).
-- Tools MUST ignore `x-` fields they do not understand.
-- `x-` fields MUST NOT change the meaning of any defined field for purposes of validation, execution, or compatibility.
-- A field that is neither defined for that exact graph/node/edge object nor `x-`-prefixed is a validation failure under OG-V-19. This intentionally differs from the OpenBindings specification's open OBI object model: graph definitions are executable artifacts with their own exact version gate and extension namespace. A mistyped `timeot` must not silently remove a safety budget, and `maxIterations` on an `operation` node must not look effective when it belongs only to `each`.
-
-The enclosing JSON document is unconstrained, so extension schemes outside the graph definition are the host document's concern.
-
-## 21. Normative examples
-
-### Example 1: The identity wrapper
-
-```json
-{
-  "graphs": {
-    "getUser": {
-      "openbindings.operation-graph": "0.2.0",
-      "nodes": {
-        "in": { "type": "input" },
-        "get": { "type": "operation", "operation": "users.get" },
-        "out": { "type": "output" }
-      },
-      "edges": [
-        { "from": "in", "to": "get" },
-        { "from": "get", "to": "out" }
-      ]
-    }
-  }
-}
-```
-
-**Execution (unary selected binding)**: the caller writes `{ "id": "u1" }`; the event is written into the held `users.get` invocation; the inner binding reads it and closes its input; `get` becomes non-accepting; with `in`'s only consumer non-accepting, the graph closes the caller's input side — the caller never closes, exactly as with direct invocation. The invocation's single output flows to `out`. **Execution (other cardinalities)**: the same graph pipes every caller write into the one invocation and every output back out; for a client-streaming or bidirectional selected binding, the caller writes and closes exactly as it would directly. **Execution (terminal error)**: if the inner invocation terminates with an error, the graph invocation terminates with that error — `get` has no `onError`, so the conduit's fatal default applies and terminal status is preserved. This graph is the conformance anchor for the [identity law](#11-transparency-the-identity-law).
-
-### Example 2: Pagination aggregation
-
-Fetches pages in a cycle until no more exist, collects the results, returns the aggregate.
-
-```json
-{
-  "graphs": {
-    "paginateAll": {
-      "openbindings.operation-graph": "0.2.0",
-      "nodes": {
-        "in": { "type": "input" },
-        "fetchPage": {
-          "type": "each",
-          "operation": "items.fetchPage",
-          "maxIterations": 100
+  "bindings": {
+    "refund": {
+      "operation": "refund",
+      "source": "graphs",
+      "data": {
+        "nodes": {
+          "small": "keepSmall",
+          "large": "keepLarge",
+          "ask": "askApprover",
+          "both": "combine",
+          "approved": "keepApproved",
+          "pay": "pay"
         },
-        "hasMore": {
-          "type": "filter",
-          "schema": { "required": ["nextCursor"] }
-        },
-        "prepareCursor": {
-          "type": "transform",
-          "transform": "{ \"filter\": $input.filter, \"cursor\": nextCursor }"
-        },
-        "collectPages": { "type": "buffer" },
-        "aggregate": {
-          "type": "transform",
-          "transform": "{ \"items\": $reduce($, function($a, $v){ $append($a, $v.items) }, []) }"
-        },
-        "out": { "type": "output" }
-      },
-      "edges": [
-        { "from": "in", "to": "fetchPage" },
-        { "from": "fetchPage", "to": "collectPages" },
-        { "from": "fetchPage", "to": "hasMore" },
-        { "from": "hasMore", "to": "prepareCursor" },
-        { "from": "prepareCursor", "to": "fetchPage" },
-        { "from": "collectPages", "to": "aggregate" },
-        { "from": "aggregate", "to": "out" }
-      ]
-    }
+        "edges": [
+          ["$input", "small"],
+          ["$input", "large"],
+          ["large", "ask"],
+          ["large", "both"],
+          ["ask", "both"],
+          ["both", "approved"],
+          ["approved", "pay"],
+          ["small", "pay"],
+          ["pay", "$output"]
+        ]
+      }
+    },
+    "keepSmall": {"operation": "keepSmall", "source": "tools", "data": "keepSmall"},
+    "keepLarge": {"operation": "keepLarge", "source": "tools", "data": "keepLarge"},
+    "askApprover": {"operation": "askApprover", "source": "tools", "data": "askApprover"},
+    "combine": {"operation": "combine", "source": "tools", "data": "combine"},
+    "keepApproved": {"operation": "keepApproved", "source": "tools", "data": "keepApproved"},
+    "pay": {"operation": "pay", "source": "tools", "data": "pay"}
   }
 }
 ```
 
-**Execution trace**:
+| Input | What happens | The caller gets |
+| --- | --- | --- |
+| A refund of 50 | `large` gives nothing, so `ask`, `both` and `approved` are never called. `pay` gets the refund from `small` | The receipt |
+| A refund of 500, and the person says yes | `ask` gets the refund. `both` gets the refund and the answer, and gives one object. `approved` gives the refund, and `pay` gets it | The receipt |
+| A refund of 500, and the person says no | `approved` gives nothing. `pay` is never called | Success, without a value |
+| A refund of 500, and the connection breaks while `pay` works | Nobody knows whether the payment was made. Nothing is repeated | A failure that says: `pay` may have acted |
 
-1. The caller writes `{ "filter": "active" }` and **closes input** (`in` feeds an `each`, so closure is caller-owned). The event roots a lineage and flows to `fetchPage`.
-2. `fetchPage` invokes `items.fetchPage` once for the event → `{ "items": ["a","b"], "nextCursor": "pg2" }`. The output fans to `collectPages` (buffered) and `hasMore`.
-3. `hasMore` passes (has `nextCursor`); `prepareCursor` produces `{ "filter": "active", "cursor": "pg2" }` (lineage preserved, `$input` is the root write); the event re-enters `fetchPage` — lineage count 2.
-4. The second invocation returns `{ "items": ["c"] }` (no `nextCursor`); buffered; `hasMore` drops it. The cycle drains.
-5. Completion propagates: `in` is complete (caller closed), the cycle is drained, `collectPages`' incoming edges complete → flush `[{...pg1}, {...pg2}]` → `aggregate` → `out` emits `{ "items": ["a","b","c"] }`.
+Three things to notice. The graph holds no condition: the rule is in the operations `keepSmall`, `keepLarge` and `keepApproved`. The refund goes around the approver, because the approver only answers. And `combine` is called once, with everything that reaches it.
 
-### Example 3: Parallel combine
+## 5. Source data
+
+**OG-008 [convention]** A source of this kind has no `data`. No artifact is involved. A binding whose source has `data`, whatever is in it, cannot be run (cause `graph`).
+
+**OG-009 [convention]** A graph is read together with the `operations`, `bindings`, `sources` and `dependencies` of its document. An entry that is a native reference counts as the entry it leads to (OpenBindings §7.6). If the runner needs an entry whose reference leads nowhere, the run is refused (cause `graph`). If the runner cannot get what the reference leads to, it is refused too (cause `host`). To find the bindings of an operation for which the host chose none, the runner needs all bindings of the document.
+
+Note: this has a price. One binding that cannot be read, even of an operation that no graph uses, refuses every graph of the document in which the host has left the choice of a binding open.
+
+## 6. Binding data
+
+**OG-010 [convention]** Binding data is an object with these members and no others:
+
+| Member | Required | Value |
+| --- | --- | --- |
+| `nodes` | Yes | An object with at least one member. Each member is a node. Its name is the node's name, its value says what the node calls |
+| `edges` | Yes | An array of edges, at least one. An edge is an array of two strings, from and to |
+| `each` | No | `true` or `false`. `true`: the graph runs once for each input value (OG-027) *(open 1)*. Absent means `false` |
+
+A member whose name begins with `x-` means nothing and is ignored. Any other member that this table does not name makes the graph not valid. A misspelled word must not change what is called without anyone noticing.
+
+**OG-011 [convention]** A node's name is not empty and does not begin with `$`. One that begins with `x-` is a name like any other, and its node is not ignored. Names distinguish nodes and appear in reports. They have no other meaning. Neither has the order in which nodes or edges are written.
+
+**OG-012 [convention]** A node's value is one of these:
+
+| Value | The node calls |
+| --- | --- |
+| A string | The operation with that key in the document's `operations`, through one of its bindings |
+| `{"dependency": "<key>"}` | The operation that the document's dependency of that key names, through the supplier that the host chose for that dependency |
+
+In the object, a member whose name begins with `x-` is ignored, and no other member is allowed. An operation is named by its key. An alias is not accepted here, as in the `operation` field of a binding (OpenBindings §5.1).
+
+**OG-013 [convention]** The first string of an edge is a node's name or `$input`. The second is a node's name or `$output`. `$input` stands for the values that the caller gives, `$output` for the values that the caller gets. An edge has no other parts: it holds no condition, no mapping and no name.
+
+**OG-014 [convention]** The data has this form:
 
 ```json
 {
-  "graphs": {
-    "enrichOrder": {
-      "openbindings.operation-graph": "0.2.0",
-      "nodes": {
-        "in": { "type": "input" },
-        "customer": { "type": "operation", "operation": "customers.get" },
-        "orders": { "type": "operation", "operation": "orders.list" },
-        "combined": { "type": "combine" },
-        "out": { "type": "output" }
-      },
-      "edges": [
-        { "from": "in", "to": "customer" },
-        { "from": "in", "to": "orders" },
-        { "from": "customer", "to": "combined" },
-        { "from": "orders", "to": "combined" },
-        { "from": "combined", "to": "out" }
-      ]
-    }
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["nodes", "edges"],
+  "additionalProperties": false,
+  "patternProperties": {"^x-": true},
+  "properties": {
+    "nodes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[^$]"},
+      "additionalProperties": {
+        "oneOf": [
+          {"type": "string", "minLength": 1},
+          {
+            "type": "object",
+            "required": ["dependency"],
+            "additionalProperties": false,
+            "patternProperties": {"^x-": true},
+            "properties": {"dependency": {"type": "string", "minLength": 1}}
+          }
+        ]
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {"type": "string", "minLength": 1}
+      }
+    },
+    "each": {"type": "boolean"}
   }
 }
 ```
 
-**Execution**: the caller's single write fans into both conduits, which run concurrently; each unary inner binding reads its one input and closes, both nodes become non-accepting, and the graph back-closes the caller's input. `combine` waits for readiness and emits one object: `{ "customer": {...}, "orders": [...] }`. Single-emission sources, fully portable.
+**OG-015 [convention]** Beyond that form, a graph is valid only if all of these hold:
 
-### Example 4: Map and collect
+1. Each string in an edge is allowed in its place (OG-013) and names a node of this graph or the boundary.
+2. No edge is written twice.
+3. No path of edges leads from a node back to itself.
+4. An edge leads to every node *(open 4)*.
+5. Every operation and every dependency that a node names is in the document.
+
+Note: it follows that every node can be reached from `$input`, so an input value always has somewhere to go *(open 5)*. An operation that needs no value is written behind `$input`, or behind the node it should wait for. If its kind says that the binding uses no input, whatever reaches it counts as taken (OG-052).
+
+Note: these are allowed. A node from which no edge leads: it is called, and its output values go nowhere. A graph without an edge to `$output`: it gives no value. An edge from `$input` to `$output`: it hands the caller's values back.
+
+## 7. Before the first call
+
+**OG-016 [convention]** Before the first call of a run, the runner looks through the graph and through every graph within it. A graph is *within* another if it is the supplier of one of its nodes, or is within such a graph. If anything in OG-008 to OG-023, or in the form of the context (OG-042), is wrong at any level, the run is refused and **no call is made**, also none that would have been harmless. If several things are wrong, any one of them can be the one reported.
+
+### 7.1 Suppliers
+
+**OG-017 [configuration point]** Every node has exactly one supplier.
+
+- **For an operation:** the binding that the host chose for this node or for this operation. If the two differ, the choice for the node counts. A choice for an operation holds for every node of the same document, also in graphs within. A node in a graph within is addressed by the names of the nodes that lead to it, from the outside in, as in OG-042. If the host chose none, and the runner can act on the kind of exactly one of the operation's bindings, it is that one. If it can act on none, or on several without a choice, there is no supplier (cause `supplier`). Then `preference`, `deprecated` and the order of the bindings do not choose. A host's own policy may follow them, and that is a choice of the host. If the host chose something that is not a binding of this operation, or that the runner cannot act on, there is no supplier either. No other binding is taken in its place. The graph itself cannot name a binding.
+- **For a dependency:** the binding that the host chose for that dependency, in this document or in another one. Whether that binding carries out the operation that is meant, under whatever key, is for the host to judge. If the dependency has `kinds`, the kind of the binding's source is one of them. If the host chose none, or one that the runner cannot act on, there is no supplier, also when the operation has bindings of its own.
+
+All nodes that name one dependency have the same supplier. A node that names an operation is never given the supplier of a dependency.
+
+**OG-018 [convention]** The documents and the suppliers that were looked through are the ones that are called, in the whole run and at every level. If one of them is replaced in the meantime, the run goes on with what was looked through, or it makes no further call (cause `host`). It never calls a binding that was not looked through. For this rule a document is unchanged if it is equal as a JSON value.
+
+**OG-054 [limit]** The program or the service behind a binding can change while the documents stay the same. OG-018 does not cover that.
+
+### 7.2 Graphs within graphs
+
+**OG-019 [convention]** A supplier can itself be a binding of this kind. Its run follows every rule of this document on its own. For the outer run it is a call like any other. In a call, a binding of this kind takes several values, and gives several, whatever its nodes give. Its values therefore move on as they come (OG-031), also if the inner run fails later. OG-023 looks inside instead.
+
+**OG-020 [convention]** A graph that is within itself is refused (cause `loop`) *(open 2)*. Two graphs are the same if they are the same binding of the same document that the host holds. An equal copy is another document. Its host can have chosen other suppliers for it.
+
+**OG-021 [configuration point]** A host MAY limit how many graphs can be inside one another. The number is the host's own. The graph that was asked for counts as the first. If the documents show more levels than the host allows, the run is refused before the first call (cause `host`). The node that is reported is the one that leads too deep, in the graph where it stands.
+
+**OG-022 [limit]** A supplier can lead back to the same graph in a way that no document shows, for example a program or a service that asks for the graph again. No runner can see such a circle beforehand. A host that makes such calls possible needs a limit of its own that ends it.
+
+### 7.3 Several values for a binding that takes one
+
+**OG-023 [convention]** A graph is refused (cause `several`) if an edge that can carry several values leads to a node whose binding takes at most one value in a call *(open 1)*. What a binding takes and gives is known as OG-051 says. A binding that uses no input takes any number of values here. An edge *can carry several values* in these cases:
+
+| The edge comes from | It can carry several values if |
+| --- | --- |
+| `$input` | In the graph that was asked for: never. In a graph within, one that can carry several values leads to its node, and the inner graph does not have `each` |
+| A node whose binding can give more than one value in a call that took at most one | Always |
+| A node whose binding gives at most one value for each value it takes | An edge that can carry several leads to that node |
+| A node whose supplier is a graph | An edge that can carry several leads to that graph's `$output`. If it has `each`, also if an edge that can carry several leads to the node |
+| Any other node, also one whose kind does not say | Never |
+
+Note: the rule finds graphs that cannot work, before anything has acted. It looks at one edge at a time. Two edges that each carry one value can still lead to one node, as they do to `pay` in §4. If two values then meet there, OG-030 applies.
+
+**OG-051 [configuration point]** A runner needs three facts about a binding: whether it takes at most one value in a call, how many values it can give, and whether it uses its input at all. They come from what the binding's kind says. If the runner cannot read that, the host can supply them for the binding. Otherwise they are not known. A runner never guesses them from names, from schemas or from an earlier call. If a call gives a second value although its binding is known to give at most one, the run stops (cause `host`, with that node), and neither value moves on.
+
+Note: **the protection in this document is only as good as these facts.** Where they are not known, the graph still runs. Then several values are found only when the binding refuses the second. A call can begin on the word of a call that fails afterwards, because OG-029 cannot hold it back. OG-046 lists the differences. A host for which that is not good enough supplies the facts, or refuses the run (OG-006).
+
+### 7.4 What the host knows is missing
+
+**OG-024 [convention]** When nothing in OG-016 is wrong, the runner goes on: if it can learn before the first call that a call at any level will not be possible, it does not start the run. This holds for a missing credential (the run ends in *context required*, OG-034), for a consent that was not given, and for a supplier that the host will not call (both cause `host`). The missing credential is reported only if the runner knows of nothing else that stands in the way.
+
+Note: without this, a graph could make a payment and only then find that the next node needs a sign-in. A runner cannot always learn it. Then the run stops at that node, and the report says what was done before.
+
+Note: this has a price. Before the first call, nobody can know which nodes a run will reach. In §4, a refund of 50 never reaches the approver. If the sign-in for the approver is missing and the runner knows it, the refund is still not paid.
+
+## 8. A run
+
+### 8.1 How often a node is called
+
+**OG-025 [convention]** In one run, a node is called at most once *(open 1)*. All values that reach it go into that one call *(open 1)*. Two nodes that name the same operation are two calls.
+
+**OG-026 [convention]** **No value, no call.** A node that another node feeds is called only if at least one value reaches it. A node that only the caller feeds is called in every run, also when the caller gives no value. Its call then gets no value either, as if the caller had called that operation directly.
+
+Note: a filter that lets nothing through therefore stops everything that only it feeds. That is no failure.
+
+**OG-027 [convention]** With `each`, there is one run for each value that the caller gives, in the order in which they come *(open 1)*. In each run, `$input` carries that one value and then ends. A run begins when its value has come and the run before it has ended in success. It does not wait for the caller's input to close. If a run ends in any other way, no further run begins, and the whole stops for that cause. If the caller's input breaks off, the run that is at work goes on to its end, and then the whole ends with the cause `input`. The calls of all runs count together, for the ending (OG-035) and for the report. If the caller gives no value, there is no run, and the whole ends in success without a value.
+
+Note: this is how an author writes a second call. For one payment for each of several refunds, an operation `payEach` is bound to a graph with `each` that calls `pay`, and the outer graph calls `payEach`. A payment can then be made while the feed of refunds is still open, and stays made if the feed fails afterwards. An author who does not want that puts an operation in between that gives its values only after its input has closed.
+
+### 8.2 When a call begins, and what it gets
+
+**OG-028 [convention]** An edge *ends* when no further value can come along it:
+
+| The edge comes from | It ends when |
+| --- | --- |
+| `$input` | The caller's input has closed |
+| A node | The node's call has ended in success and every edge to the node has ended. Or every edge to the node has ended and the node is not called (OG-026) |
+
+An edge from a call that ended in any other way does not end. The run stops (OG-033).
+
+**OG-029 [convention]** When a call begins depends on what is known about the binding (OG-051):
+
+| The binding takes | The call begins | It gets |
+| --- | --- | --- |
+| At most one value | When every edge to the node has ended, and OG-026 says that it is called | The one value that came, or none. Then its input closes |
+| Nothing: the kind says that the binding uses no input | The same | No value. Its input closes at once |
+| Several values, or it is not known | When the first value reaches the node. If only the caller feeds it, when the run begins | Each value as it comes. Its input closes when every edge to the node has ended |
+
+So within one run, an operation that is known to take one value or none never starts on the word of a call that has not ended well. A run of a graph with `each` can (OG-027) *(open 1)*.
+
+**OG-052 [convention]** Every value that reaches a node whose binding uses no input counts as taken, however many there are.
+
+**OG-030 [convention]** If a second value reaches a node whose binding is known to take at most one, and does use its input, the run stops (cause `several`). The node is not called *(open 1)*.
+
+**OG-031 [convention]** Values move like this:
+
+- Every edge from a node carries every value that the node's call gives. Every edge from `$input` carries every value that the caller gives.
+- If a binding is known to give at most one value in a call, that value moves on when the call has ended in success. That includes a binding that takes at most one value and gives at most one for each. Otherwise each value moves on as it comes, and does not wait for the end of the call.
+- Values from one call keep their order along an edge. Values that come from different edges have no order among each other, even if one was given earlier *(open 6)*.
+- A value arrives exactly as it was given: the same members, the same text, numbers of the same decimal value. A runner that cannot do that stops the run (cause `host`).
+- What reaches `$output` goes to the caller in the same way. A value that the caller has got stays given, whatever happens later.
+- If the runner knows that a value on an edge was lost, the run does not end in success *(open 3)*. A value that a node gives, and that no edge takes on, is not lost.
+
+Note: an operation that brings two branches together must be able to tell its values apart by what is in them.
+
+**OG-032 [convention]** Readers can be slow, and a host can have few calls open at the same time. No value is dropped because of that, and no run waits for ever.
+
+- A runner MAY wait for a slow reader, also for a slow caller, as long as the host's limits allow.
+- Waiting on one edge does not hold back another edge, until the runner can hold no more values. Then it lets the giver wait, or stops the run (cause `host`). What waits in front of a node never keeps that node's own values from moving on. Otherwise each would wait for the other.
+- A host MAY delay a call that takes one value or none. It MAY delay any other call only until a value waits for it whose giver is still open. Having few places is no reason to delay a call for which it has a place that no other call needs. A call can still wait for something else, such as a consent (OG-044). The caller is open until `$input` has ended (OG-028). The call of a graph within does not count as an open call here. The calls in it do. As long as whoever gives the values to a graph with `each` is still open, the run at work has a place for at least one call.
+- A host that can have only so many calls open refuses the graph before the first call, unless the edges and the known facts (OG-051) show that this is enough. Then it gives out its places so that they stay enough. If it turns out on the way that they are not, because a call that may not wait has no place, or because every open call waits for one that has no place, it stops the run (both cause `host`). Such a host also sets a limit of time for the run, and stops it when the time is up (cause `host`, OG-045).
+
+Note: a host that makes one call after another can run a row of operations that are known to take one value each, with an approval among them, and it can bring together two answers that are each known to be one value. It cannot offer a feed whose values are used while it is still open, also not by a graph with `each`. Two more graphs it can offer only if it has the whole input before the run begins: one in which two operations take values from the caller as they come, and one in which `$input` leads both to an approval and past it to the node behind.
+
+Note: a call that never ends, such as a live log, keeps its place. What waits for that place waits until the host's time is up.
+
+Note: one place is enough if, with the graphs within written out, nothing that can give values while it is still open leads to a call that takes several values, to one about which that is not known, or to a graph with `each`, and if `$input` leads to at most one such call or graph, which nothing else feeds. The part about `$input` falls away inside a graph with `each`, and if the whole input is there before the run begins.
+
+### 8.3 Calls that go wrong
+
+**OG-033 [convention]** The run **stops** when a call ends otherwise than in success, or for another cause in OG-037. After that:
+
+- No further call begins, on any branch and at any level.
+- A graph within is not cancelled. It is told to stop, whether or not its input has closed: it begins nothing more, and these points hold for its own calls. If nothing was left to begin and all its calls end in success, the inner run has ended in success. Otherwise it ends *cancelled*, with its report.
+- Any other open call whose input has closed, or that takes no more input, SHOULD be left to end by itself *(open 7)*. The rest of the open calls are cancelled.
+- The runner **never closes the input of an open call** to end it. For many operations, a closed input means: now act.
+- Nothing is repeated, not even if the supplier's author says that a repetition does no harm. No other supplier is tried. Going on to wait for a call that is still open, for example after a restart of the host, is no repetition.
+
+The run also stops if the runner learns that a value was not taken (cause `notTaken`) *(open 3)*: a value reaches a node after its call has ended or has said that it takes no more input, or the kind or the supplier says so. If that call ended in success, it still counts as `completed`. OG-052 is the exception.
+
+**OG-053 [configuration point]** After a stop, the run ends when its open calls have ended, but no later than after a time that the host sets. Calls that are still open then are cancelled and count as `mayHaveActed`. A value that has not reached the caller when the run stops, or that a call gives later, MAY still reach them. It begins nothing.
+
+Note: leaving calls to end has a price. A live log never ends, so only the host's time ends the run. A person who was asked for an approval is still asked, although the answer changes nothing any more. A short time is enough for a payment.
+
+## 9. How a run ends
+
+**OG-034 [convention]** A run ends in exactly one of these ways:
+
+| Ending | When | What the caller can rely on |
+| --- | --- | --- |
+| **Success** | Every edge has ended and every call has ended in success, also calls whose values go nowhere | The caller has all values. There may be none |
+| **Refused** | The run stopped, and nothing was done (OG-035) | Nothing was done |
+| **Context required** | As *refused*, and the cause is a call that ended, or would end, in *context required* | Nothing was done. With the context that is described, a new run can go on |
+| **Failed** | The run stopped in any other case | Something was done or may have been done. The report says what is known |
+| **Cancelled** | The caller cancelled before the run had ended | Something may have been done. The report says what is known |
+
+An output value that describes a problem, such as `{"approved": false}`, is a value like any other. It does not make a call or a run fail.
+
+**OG-035 [convention]** For the ending and the report, each call that began counts as one of these:
+
+| Word | When |
+| --- | --- |
+| `completed` | It ended in success |
+| `noEffect` | It ended otherwise, and its kind or supplier says that the operation was not carried out. This document calls such an end *context required* if context is missing, and otherwise *refused*, whatever word the supplier has for it. Whether something was sent does not matter |
+| `mayHaveActed` | Everything else: a failure without that statement, a lost answer, a call that was cancelled and says nothing more, a call whose end is not known |
+
+**If anything was done, or may have been done, the run has failed.** That is so if any call that began counts as `completed` or `mayHaveActed`, on any branch and in any run of a graph with `each`, or if the caller got a value. What stopped the run, and which call ended last, makes no difference. Only a run that stopped without any of this is *refused* or *context required*. (A run that the caller cancelled is *cancelled*.)
+
+For an outer run, an inner run that is *refused* or *context required* counts as `noEffect`. One that was cancelled also counts as `noEffect` if its report shows that no call has acted or may have acted, and it gave no value. Every other one that did not end in success counts as `mayHaveActed`.
+
+**OG-036 [convention]** A run that ends *refused*, *failed* or *cancelled* gives a report. For a cancelled run, that holds where the report can still reach somebody. A run that ends *failed* also has the identifier `openbindings.operation-graph.failed`. The report is an object with these members and no others:
+
+| Member | Present | Value |
+| --- | --- | --- |
+| `cause` | Always | A word from OG-037 |
+| `node` | For `supplier`, `loop`, `several`, `call`. For `notTaken` and `host`, if a node is concerned | The name of a node of this graph |
+| `outcome` | For `call` | `"refused"` or `"contextRequired"` as in OG-035. `"failed"`: every other end |
+| `identifier` | For `call`, if the call ended with one | That string, unchanged |
+| `data` | For `call` with the outcome `refused` or `failed`, if the call ended with data or with a reason | That JSON value, unchanged. If it has both, the data |
+| `reason` | If the call has both | The reason, unchanged |
+| `needs` | For `call` with the outcome `contextRequired` | What is missing, in the form of OG-043 |
+| `finishedRuns` | If the graph has `each` and a run had begun | How many runs ended in success |
+| `within` | If a graph within was open when this run stopped or was cancelled, and gave a report | An array of `{"node": ..., "report": ...}`, one for each such call, in any order. The report in `data` is not repeated |
+| `message` | Always allowed | A text for a person. Nobody compares it, and no program reads it |
+| `calls` | If a call began | An object. Its member names are the nodes that were called. Each value is an object with the words of OG-035 and how often each applies, without those that are 0. With `each`, it counts all runs |
+
+A node that is missing in `calls` was not called. The report contains no input value and no credential, also not in `message`. A description of context says what is missing. It is not meant to hold a secret.
+
+For example, stock was reserved, and then the answer of a payment was lost:
 
 ```json
 {
-  "graphs": {
-    "getAllUserDetails": {
-      "openbindings.operation-graph": "0.2.0",
-      "nodes": {
-        "in": { "type": "input" },
-        "listUsers": { "type": "operation", "operation": "users.list" },
-        "unpack": { "type": "map", "transform": "ids" },
-        "getDetails": { "type": "each", "operation": "users.get" },
-        "collect": { "type": "buffer" },
-        "out": { "type": "output" }
-      },
-      "edges": [
-        { "from": "in", "to": "listUsers" },
-        { "from": "listUsers", "to": "unpack" },
-        { "from": "unpack", "to": "getDetails" },
-        { "from": "getDetails", "to": "collect" },
-        { "from": "collect", "to": "out" }
-      ]
-    }
-  }
+  "cause": "call",
+  "node": "pay",
+  "outcome": "failed",
+  "calls": {"reserve": {"completed": 1}, "pay": {"mayHaveActed": 1}}
 }
 ```
 
-**Execution**: the caller writes `{}`; `listUsers` (a conduit) returns `{ "ids": ["u1","u2","u3"] }` and back-closes the input; `unpack` emits three events; `getDetails` opens three invocations (possibly concurrent), one per id; `collect` flushes the three results when `getDetails` completes; `out` emits the array, whose element order is not guaranteed because `getDetails` runs concurrently (see [What is not guaranteed](#what-is-not-guaranteed-informative)). The `map → each` pairing is the canonical per-item pattern; `map → operation` here would pipe three ids into one unary invocation and reject two — the diagnostic case.
+If the call was itself a graph, its own report is in `data`. A reader finds the inner node there. If it ended in *context required*, it has no report, and `needs` names the inner node. So a report always says which node needed what, however deep that node is. What was wrong in a graph within, found before the first call, is reported in the same form, as if the inner graph had been called and had refused. `calls` is then absent, since none was made.
 
-### Example 5: Per-event parallel join via nesting
+**OG-037 [convention]** The causes:
 
-A stream of order ids, each enriched by a per-event parallel join. The join lives in a nested single-write graph (Example 3), referenced as an operation:
+| Cause | The run ended because |
+| --- | --- |
+| `graph` | The document, the source or the graph is not valid (OG-008 to OG-015) |
+| `supplier` | A node has no supplier (OG-017) |
+| `loop` | A graph is within itself (OG-020). The node is the one through which it comes back *(open 2)* |
+| `several` | Several values can come, or came, to a node whose binding takes at most one (OG-023, OG-030) *(open 1)* |
+| `call` | A call ended otherwise than in success |
+| `notTaken` | A value was not taken (OG-033) *(open 3)* |
+| `input` | The caller's input broke off |
+| `cancelled` | The caller cancelled. For a graph within, also: the outer run stopped |
+| `host` | A limit, a policy or an inability of the host or the runner |
+
+If several arise at about the same time, any one of them can be the first. Before the first call, OG-016 applies.
+
+**OG-038 [convention]** If the caller's input breaks off, the run stops (cause `input`). It never counts as closed. With `each`, the run at work first goes on to its end (OG-027).
+
+**OG-039 [convention]** The caller can cancel at any time before the run has ended. Then no further call begins, and every open call is cancelled at once, at every level, also in graphs within. OG-053 says how long the run waits for them. A caller who goes away without a word has cancelled, unless the host keeps the run for them. Values that the caller has got stay given. If the run had already stopped, or all calls had ended in success, it MAY end as it would have without the cancelling.
+
+**OG-055 [limit]** If the runner itself is ended from outside, there is no ending and no report. Then anything may have been done. No host repeats the run by itself.
+
+**OG-040 [limit]** A run that ended is over. A new run starts from the beginning and makes all its calls again, also those that had completed. The kind has no way to go on from the middle, and it undoes nothing.
+
+## 10. Context and consent
+
+**OG-041 [convention]** An edge grants nothing. That a node is connected gives its supplier no credential, no permission and no knowledge of the caller. Each call is an invocation of its own, with the context that the host or the caller gives for it. Context for one node reaches the call of that node and nothing else: no other node, no value, no report. This holds also for two nodes with the same supplier.
+
+**OG-042 [configuration point]** The host supplies the context of each call, as for any call of that binding. A runner MAY also take it from the caller. If both have context for one call, the host decides which is used. Then the context of a run is an object with one member, `nodes`: an object whose member names are nodes, and whose values are the context for those calls. If the node's supplier is a graph, that value has the same form again. Any other form, also an object without `nodes`, and a name that is no node, is refused (cause `host`).
 
 ```json
-{
-  "graphs": {
-    "enrichOrders": {
-      "openbindings.operation-graph": "0.2.0",
-      "nodes": {
-        "in": { "type": "input" },
-        "enrich": { "type": "each", "operation": "orders.enrichOne" },
-        "out": { "type": "output" }
-      },
-      "edges": [
-        { "from": "in", "to": "enrich" },
-        { "from": "in", "to": "out" },
-        { "from": "enrich", "to": "out" }
-      ]
-    }
-  }
-}
+{"nodes": {"pay": {"token": "t-1"}}}
 ```
 
-Here `orders.enrichOne` is bound to the `enrichOrder` graph of Example 3. The caller streams order events and closes when done; each event receives its own sub-invocation, whose internal `combine` is scoped to exactly that event. Invocation scope one level down is lineage scope: this is how per-lineage joins and batches are expressed without per-lineage primitives. (The `in → out` edge also passes the raw events through, illustrating fan-out; omit it to emit enrichments only.)
+**OG-043 [convention]** A run that ends in *context required* gives its caller an object with two members. `nodes` is a list: the node's name and, if its call was itself a graph, the names within, from the outside in. `description` is what the call said about the missing context, unchanged.
 
-### Example 6: Streaming fan-out with filters
+**OG-044 [convention]** If a host needs a consent before it makes a call, for example before it starts a program or calls a service for the first time, only whom the host asks can give it, or a policy that the host accepts for them. The graph, a node, an earlier call and the runner cannot. A runner that is asked for consent on the way hands the question on, and does not answer it. If the answer is no, the call does not begin, and the run stops (cause `host`, with that node). A consent for a graph covers the calls within it only if they were named when it was asked for.
 
-```json
-{
-  "graphs": {
-    "routeEvents": {
-      "openbindings.operation-graph": "0.2.0",
-      "nodes": {
-        "in": { "type": "input" },
-        "stream": { "type": "operation", "operation": "events.subscribe" },
-        "isError": { "type": "filter", "schema": { "required": ["error"] } },
-        "isSuccess": { "type": "filter", "transform": "$not($exists(error))" },
-        "handleError": { "type": "each", "operation": "errors.log" },
-        "handleSuccess": { "type": "each", "operation": "results.store" },
-        "out": { "type": "output" }
-      },
-      "edges": [
-        { "from": "in", "to": "stream" },
-        { "from": "stream", "to": "isError" },
-        { "from": "stream", "to": "isSuccess" },
-        { "from": "isError", "to": "handleError" },
-        { "from": "isSuccess", "to": "handleSuccess" },
-        { "from": "handleError", "to": "out" },
-        { "from": "handleSuccess", "to": "out" }
-      ]
-    }
-  }
-}
-```
+Note: an *approval* that is part of the work, such as `askApprover` in §4, is an ordinary operation. The rule above is about what the host itself allows.
 
-**Execution**: the caller's subscription request is piped into one `events.subscribe` invocation; its output stream fans through the filters; each routed event gets its own handler invocation; results from both paths reach `out`. The graph completes when the subscription's output completes.
+## 11. What the host decides
 
-### Example 7: Error handling with `onError`
+**OG-045 [configuration point]** These are the host's. A document cannot ask for them, and none of them changes the calls, the values or the endings that this document states:
 
-```json
-{
-  "graphs": {
-    "fetchWithFallback": {
-      "openbindings.operation-graph": "0.2.0",
-      "nodes": {
-        "in": { "type": "input" },
-        "fetchDetail": {
-          "type": "each",
-          "operation": "items.get",
-          "timeout": 5000,
-          "onError": "fallback"
-        },
-        "fallback": {
-          "type": "transform",
-          "transform": "{ \"id\": event.id, \"name\": \"unknown\", \"error\": error }"
-        },
-        "out": { "type": "output" }
-      },
-      "edges": [
-        { "from": "in", "to": "fetchDetail" },
-        { "from": "fetchDetail", "to": "out" },
-        { "from": "fallback", "to": "out" }
-      ]
-    }
-  }
-}
-```
+| The host decides | Bounds |
+| --- | --- |
+| How a call reaches its supplier, and where the runner itself works | The supplier's kind sees the same interaction |
+| Which calls are open at the same time | OG-029 says the earliest moment. OG-032 says which calls a host can make wait longer, and what it does if it cannot have enough of them open |
+| Limits: time, also after a stop (OG-053), size, number of calls, levels | A limit ends a run with the cause `host`. It never shortens or skips something and calls it success |
+| Suppliers, credentials, consent, who may call | §7.1, §10 |
+| What it stores, shows and logs | OG-041. A host SHOULD be able to say for a run that was cut off which calls had begun and how each counts (OG-035) |
+| Whether values are checked against the operations' schemas | A check can stop the run (cause `host`). It never changes a value |
 
-**Execution (error path)**: an item's fetch times out; the error event `{ "error": { "code": "TIMEOUT_EXCEEDED" }, "event": { "id": "item-1" } }` routes to `fallback`, which reads `event.id` and the complete `error` record (distinct from `$input`, the lineage root) and emits `{ "id": "item-1", "name": "unknown", "error": { "code": "TIMEOUT_EXCEEDED" } }` to `out`. Other items continue unaffected.
+## 12. What may differ between two runs
 
-### Example 8: Fatal per-event error with `exit`
+**OG-046 [convention]** Two runs with the same documents, input, context and suppliers, in which every supplier does the same with the same input, can differ only in these ways. An author who cannot accept one of them needs an edge or an operation that prevents it.
 
-All unhandled node failures are fatal by default (see [Errors](#errors)). This example makes the policy explicit by routing an `each` failure to an `exit` node, which also gives the graph an obvious place to add centralized error transformation later:
+| Situation | What can differ |
+| --- | --- |
+| Values from different edges reach one node, or `$output` | Their order *(open 6)* |
+| One branch stops the run while another is at work | Whether calls on the other branch had begun, whether they are left to end *(open 7)*, how they count, and whether their values still reach the caller. So also the ending: *refused* or *context required* if nothing else had begun, and otherwise *failed* (OG-035) |
+| Several causes at about the same time | Which one is reported |
+| A call that can give several values gives one, goes on, and then fails | Whether a call that takes several values had already acted on it. The same for a run of a graph with `each`: none, one or several payments *(open 1)*. Whether the caller still gets the value |
+| The caller cancels, or a host's limit is reached | How far the run had come |
+| A supplier ends in success without having taken a value, and does not say so | Whether that is noticed (OG-047) *(open 3)* |
+| One runner knows what a binding takes and gives, and another cannot tell (OG-051) | **Whether something is done at all.** Behind a call that answers and then fails, the first runner makes no payment, and the second can make one. Whether several values for a one-value binding are found before the first call (cause `several`), or the binding refuses the second (cause `call`), or acts on the first and drops the others without a word. Whether a value for an operation that uses no input counts as not taken |
+| One runner knows before the first call what is missing, and another does not (OG-024) | Whether the run is refused, or runs as far as it comes. It can even succeed, if it never reaches the node that lacks something |
+| The runners can act on different kinds, have different numbers of calls open, or judge differently whether these are enough | Whether a node has a supplier, and which. Whether the graph is refused, or stopped on the way (OG-032) |
 
-```json
-{
-  "graphs": {
-    "strictFetchAll": {
-      "openbindings.operation-graph": "0.2.0",
-      "nodes": {
-        "in": { "type": "input" },
-        "fetch": {
-          "type": "each",
-          "operation": "items.get",
-          "timeout": 5000,
-          "onError": "die"
-        },
-        "die": { "type": "exit", "error": true },
-        "out": { "type": "output" }
-      },
-      "edges": [
-        { "from": "in", "to": "fetch" },
-        { "from": "fetch", "to": "out" }
-      ]
-    }
-  }
-}
-```
+## 13. Exclusions and limits
 
-**Execution (error)**: one item's invocation times out; the error event `{ "error": { "code": "TIMEOUT_EXCEEDED" }, "event": { ... } }` routes to `die`; the graph terminates with the error event as its error data. Previously emitted outputs are not retracted; in-flight invocations for other items are cancelled; the stream closes as failed. Without `onError`, the graph would terminate with the same error event under the fatal default; the explicit route documents where this graph applies its policy.
+**OG-047 [limit]** A runner knows that a value was not taken only if something tells it. A supplier that takes the first of three values, ends in success and says nothing about the rest leaves a run that looks complete *(open 3)*.
 
-## 22. Security considerations
+**OG-048 [limit]** A completed call counts as something that was done (OG-035), also one that only read or changed a value. So a missing sign-in that shows up later makes the run *fail*, even if nothing but a filter was called before. The report then says what is missing (`needs`).
 
-The security considerations that apply to any OpenBindings processor — transform evaluation sandboxing, artifact fetching restrictions, schema processing limits (see the [OpenBindings specification's Security considerations](../../openbindings.md#9-security-considerations)) — apply to graph processors equally. The bounds this section recommends are sanctioned exceptions to the completion guarantees: a graph the execution semantics say completes MAY instead terminate with a resource-bound error when a bound is exceeded, and conformance judgments (the identity law included) apply absent bound exhaustion. Format-specific concerns:
+**OG-049 [limit]** Edges put one call's success before another call. They do not put effects in order. If a supplier reports success when it has only accepted the work, the effect of a later node can still come first.
 
-- **Event amplification**: `map` converts one event into many, and `each` converts each event into an invocation. A `map` inside a cycle is the primary amplification vector: N events per iteration under `maxIterations` M can reach N^M. Implementations SHOULD enforce a maximum total event count per graph invocation and terminate with an error when exceeded.
-- **Cycle amplification**: fan-out within a cycle multiplies events per iteration; `maxIterations` bounds per-lineage invocations, not total event count.
-- **Error chains**: `onError` routing can chain invocations in response to failures. The primary bound is normative: error events inherit lineage and `onError` routes count as cycle edges, so error loops must pass through an `each` with `maxIterations` (OG-V-09, OG-V-10). Implementations MAY additionally cap error-chain depth as defense in depth.
-- **Held invocations**: `operation` conduits hold live invocations (and their connections) for the graph invocation's lifetime; the [Flow control](#flow-control) bounds and the caller's cancellation are the containment mechanisms.
-- **Cross-graph nesting**: an `operation` or `each` node's selected binding may itself be an operation graph, and graphs may recurse mutually; `maxIterations` and the per-invocation event cap reset at each nesting level, so nesting depth is unbounded by this format's per-graph rules. Implementations SHOULD carry a recursion budget across nested graph invocations and terminate the invocation with an error when it is exceeded. The budget error is the inner invocation's terminal error; the containing graph handles it under the ordinary error semantics (fatal for an unhandled `operation` conduit, per-event for `each`).
+**OG-050 [exclusion]** These have no form here:
 
-## 23. Deferred from 0.2.0
+| Left out | Ground |
+| --- | --- |
+| Conditions, mappings, constants and results in the graph | They are operations, with a contract that can be read, tested and replaced |
+| A second call without the author's word | Three reports and three pages of one report look the same to a runner. Only an author knows that each value stands alone *(open 1)* |
+| Paths that lead back to a node | Each call would wait for the other to end |
+| Going on after a failure, a second supplier, repeating, undoing | After a failure whose effect is not known, one more call can do the same thing twice |
+| Naming a binding of an operation | Which supplier is used is the host's choice. A document that needs two different ones declares two dependencies |
+| Labels on edges, several inputs or outputs for one node | An operation has one input and one output |
+| Time limits in the graph | One graph would give different results on different machines |
 
-The following are out of scope for version 0.2.0 of the graph-unit format and candidates for future versions:
+## 14. Open questions
 
-- **Reusable sub-graphs**: `$ref` within graphs to other graphs or shared node subgraphs. (Nesting via graph-bound operations covers reuse today; see the [per-event scoping idiom](#per-event-scoping-idiom-informative).)
-- **Per-event regions**: an inline subgraph instantiated per event, scoping `buffer` and `combine` per lineage natively. `each` is the special case `region(operation)`; the nesting idiom covers the general case meanwhile.
-- **Transitive back-closure**: propagating non-acceptance backward through pure nodes (`transform`, `filter`, `map`) so that `input → transform → operation` back-closes like the bare wrapper. Today back-closure considers only the `input` node's direct consumers.
-- **Combine timeout**: emitting a combined object before readiness, on a timer, with `null` for not-yet-produced sources.
-- **Time-based buffer windows**: flush conditions based on elapsed time.
-- **Tee (emit and continue)**: emitting to `output` while forwarding along the same path. Achievable today via fan-out.
-- **Detach mode**: running a side-effect branch independently of the graph invocation's lifecycle.
+| | Question | Working answer in this text | Rules that depend on it |
+| --- | --- | --- | --- |
+| 1 | When is a node called more than once? | Only where the author writes `each`. Otherwise several values for a binding that takes one are refused | OG-010, OG-023, OG-025, OG-027, OG-029, OG-030, OG-037, OG-046, OG-050 |
+| 2 | Can a graph call itself? | No. Refused before the first call | OG-020, OG-037 |
+| 3 | What if a call ends well and leaves values unread? | The run fails, if the runner can know it | OG-031, OG-033, OG-037, OG-046, OG-047 |
+| 4 | Can a node stand without an edge to it? | No. The graph is not valid | OG-015 |
+| 5 | What if no edge takes the caller's value? | Cannot happen, because of 4 | OG-015 |
+| 6 | In which order do values from two branches come? | No order is promised | OG-031, OG-046 |
+| 7 | One branch fails. What happens to a payment that is at work on another? | It is left to end, within a time that the host sets | OG-033, OG-046 |
 
-## 24. Conformance
+Question 1 has two more parts: the runs of `each` begin before the feed has ended, and go strictly one after another. Working answers 1 to 5 refuse. Allowing more later breaks no graph that works. Letting the runs of `each` go at the same time would need a word from the author, because a graph can rely on their order.
 
-A tool's obligations follow the capabilities it exercises, mirroring the [OpenBindings specification's conformance model (§10)](../../openbindings.md#10-conformance). Rules carry stable identifiers under the same discipline as those in OpenBindings: never reused, never renumbered. Source rules (`OG-D-##`) bind OBI content governed by this specification; validation rules (`OG-V-##`, [§19](#19-validation-rules)) bind graph definitions; tool rules (`OG-T-##`) bind implementations claiming support for `openbindings.operation-graph@1`. These rules test preservation of graph meaning and observable interaction, not one invocation API. Validation follows the OpenBindings specification's partial-validation posture.
+## 15. Security considerations (informative)
 
-- **OG-D-01**: `content`, when present, is the parsed source document as an object or its JSON source text as a string, per [§3](#3-accepted-source-representations) and [§5](#5-content).
-- **OG-D-02**: `location`, when present, is an absolute URI addressing the source document, per [§4](#4-location).
-- **OG-D-03**: `selector` is present and is an [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901) JSON Pointer fragment resolving to a graph definition (`"#"` addressing a root-level graph), in the fragment's one verbatim spelling — never percent-decoded — per [§7](#7-selector).
-- **OG-T-01** (acting on an operation-graph binding: validating, generating code, invoking): MUST validate the target graph definition against the [validation rules](#19-validation-rules) (OG-V-01 through OG-V-19) and MUST fail the binding rather than act on a graph that violates them.
-- **OG-T-02** (all processors): MUST accept this revision's graph-unit version only when `openbindings.operation-graph` is exactly the string `0.2.0`, and MUST report any other version as a version refusal distinct from graph non-conformance ([OG-T-01](#24-conformance)). SemVer precedence, build metadata equivalence, and inferred patch compatibility do not widen this exact incorporated set. Accepting a later graph-unit value publishes a new binding-specification identifier.
-- **OG-T-03** (executing graphs): MUST evaluate node expressions in the pinned language of [Transforms](#transforms) — JSONata 2.1, jsonata-js 2.1.1 tiebreak — whose evaluation commitments deliberately align with the OpenBindings specification's binding transforms (OpenBindings §5.5 in the earlier draft, since removed; see the [changelog](../../CHANGELOG.md)).
-- **OG-T-04** (executing graphs): MUST implement the [Execution semantics](#16-execution-semantics), including the portable behavior in [Determinism and portability](#17-determinism-and-portability), and MUST satisfy the [identity law](#11-transparency-the-identity-law); the acceptance criterion is the identity-law test stated there.
+- **A graph is instructions from its author.** Whoever can change it can take the approval out. It protects against mistakes, not against its author. A host that must have a check makes it at the point where the effect happens.
+- **Silence is not a yes.** Guard an effect with an operation that gives a value only for a clear yes, as `keepApproved` does. An operation that gives a value unless it finds a no lets a missing answer through.
+- **Look at what else leads to the effect.** One more edge to `pay` goes around the approval. Tools can list every path from `$input` to a node.
+- **`each`, and a payment that takes several values as they come,** can act on a value before the call that gave it has failed (OG-046). Put an operation in between that gives its values only when its input has closed.
+- **Two branches into a graph with `each`** can pay twice, with success. If both filters let a refund of exactly 100 through, `pay` stops the run, but `payEach` makes two payments. Tools can point out where branches meet in front of an `each`.
+- **A binding that nobody knows about** is not protected (OG-051). Put no effect behind it that must not happen on the word of a failed call.
+- **Values are disclosed.** A graph sends one supplier's answer to another. An operation in between can take out what the next one should not see.
+- **Reports are disclosed.** A report names nodes and hands on what a supplier chose to say about its failure.
 
-The specification repository carries a conformance corpus for this format under `conformance/operation-graph/` — execution fixtures (including the identity-law suite), validation fixtures keyed to `OG-V-##` identifiers, and a reference runner. The corpus is the empirical check for these obligations; running an independent implementation against it unmodified is the intended way to exercise them. As with the OpenBindings corpus, it is reference material, not part of this specification: the normative text governs, fixtures yield to prose where they disagree, and a rule without fixtures is no less binding.
+## 16. Realization through the project's interfaces (informative)
 
-## 25. References
+A runner can offer a graph through the voluntary [Operation Invoker and Binding Invoker](https://github.com/openbindings/interfaces/tree/8e2cb6a533e7d13c1d6564218f1d3636cf72af20) interfaces, and can call its nodes through them. The endings of §9 then look like this:
 
-- **[OpenBindings]** The OpenBindings specification, `openbindings.md` in this repository. Current authority for operations, bindings, and sources; this pre-kind candidate's transform and former binding-specification citations require migration before publication.
-- **[JSONata]** "JSONata documentation," [`version-2.1.0` source snapshot](https://github.com/jsonata-js/jsonata/tree/5d1473277e0022d8580e00f891b12080eb3edd74/website/versioned_docs/version-2.1.0), with jsonata-js 2.1.1 at official tag commit `5d1473277e0022d8580e00f891b12080eb3edd74` as the normative behavioral tiebreak. Incorporated authority for graph-embedded expression evaluation ([Transforms](#transforms)); the [rendered documentation](https://docs.jsonata.org/) is informative if it differs.
-- **[RFC 8259]** "The JavaScript Object Notation (JSON) Data Interchange Format." <https://www.rfc-editor.org/rfc/rfc8259>. Cited for string-content parsing ([§3](#3-accepted-source-representations)).
-- **[JSON Schema]** "JSON Schema 2020-12." <https://json-schema.org/draft/2020-12>. Incorporated authority for graph-embedded schemas ([Embedded schemas](#embedded-schemas)).
-- **[RFC 6901]** "JavaScript Object Notation (JSON) Pointer." <https://www.rfc-editor.org/rfc/rfc6901>. Incorporated authority for `selector` addressing ([§7](#7-selector)).
-- **[RFC 3986]** "Uniform Resource Identifier (URI): Generic Syntax." <https://www.rfc-editor.org/rfc/rfc3986>
-- **[SemVer]** "Semantic Versioning 2.0.0." <https://semver.org/spec/v2.0.0.html> — the graph-unit version field's grammar and precedence (OG-V-01, OG-T-02).
-- **[binding-invoker]** The OpenBindings project's [`binding-invoker`](https://openbindings.com/interfaces/binding-invoker) interface (informative) — the frame-stream correspondence noted under [§8](#8-target-and-interaction).
-- **[BCP 14]** RFC 2119 / RFC 8174 (key words).
-- The [catalog README](../README.md) (informative) — identifier discipline, the completeness doctrine, and the JSON-based-specification unit pattern this specification follows.
+| Ending | Last frame in this realization |
+| --- | --- |
+| Success | `complete` |
+| Refused | `error`, code `ERR_REFUSED`, the report as `data` |
+| Context required | `error`, code `CONTEXT_REQUIRED`. `data` is a challenge. Its schema describes the context of the whole run (OG-042): an object with `nodes`, in it the node, in it what the node's own challenge described. References inside the inner schema must still lead where they did |
+| Failed | `error`, code `openbindings.operation-graph.failed`, the report as `data` |
+| Cancelled | `error`, code `ERR_CANCELLED`, the report as `data`. Nothing if the exchange has ended. Then the host can still show or keep the report |
+
+In the other direction of this realization, a node's call that ends with `ERR_REFUSED`, `CONTEXT_REQUIRED`, `ERR_OPERATION_NOT_FOUND`, `ERR_BINDING_NOT_FOUND` or `ERR_BINDING_SELECTION_REQUIRED` counts as `noEffect`. Every other error counts as `mayHaveActed`. All but `CONTEXT_REQUIRED` have the outcome `refused`. The code is the `identifier` in the report, except for `ERR_REFUSED` and `CONTEXT_REQUIRED`. The error's data is `data`.
+
+A supplier's `input_closed` says that it takes no more input. A value that comes after it was not taken (OG-033). The message does not say which of the earlier values were used.
+
+What these interfaces cannot say today:
+
+- how many values a binding takes and gives, and whether it uses its input. A runner that has only these interfaces cannot tell (OG-046), unless the host supplies the facts (OG-051);
+- which values a supplier took (OG-047);
+- that a call is to stop gently. They know only a cancel, by ending the exchange. A graph within that is called through them is cancelled when the outer run stops: what is at work in it can be cut off, and its report is lost (OG-033);
+- what was done, to a caller who cancelled by ending the exchange.
+
+The cases in [cases/](cases/README.md) are informative. Where a case and this text differ, the text governs.

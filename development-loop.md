@@ -139,9 +139,8 @@ A family whose corpus contradicts a spec exclusion gets a Rank entry like any ot
 `openbindings.operation-graph@1` is deliberately outside this standalone
 artifact-synthesis table. A graph composes operations already declared by its
 containing OBI and does not carry independent application contracts from which
-a new interface could be synthesized. Its development loop is the portable
-identity-law and execution corpus: direct and graph-wrapped invocation must
-remain observationally identical at the abstract operation boundary. If a
+a new interface could be synthesized. Its development loop is the
+[cases](binding-specs/operation-graph/README.md#cases) beside its document. If a
 future graph edition carries an independently authored operation contract,
 that new source capability would reopen the synthesis decision; current tools
 must not present a locally invented contract as portable synthesis under the

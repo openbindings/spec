@@ -28,7 +28,7 @@ What it does NOT snapshot:
     identified per family by integer revision (e.g. openbindings.grpc@1),
     independent of the OpenBindings specification's semver. Their immutable publication bundles
     already live under binding-specs/releases/ and are verified separately.
-  - conformance/binding-specs/, conformance/operation-graph/ — binding-specification
+  - conformance/binding-specs/ — binding-specification
     corpora, keyed to binding-specification identifiers, not to the OpenBindings rule
     identifiers
   - scripts/ — repo-wide tooling, not part of any specific release

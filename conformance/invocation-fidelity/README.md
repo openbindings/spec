@@ -51,14 +51,13 @@ completion behavior.
 The current corpus contains 18 scenarios in five binding-specification
 slices, one file per covered family.
 
-The project also publishes `openbindings.operation-graph@1`. It is an
+The project also has the candidate `openbindings.operation-graph@1`. It is an
 invocation-only composition binding, not an eighth standalone synthesis
 source: a graph names operations in its containing OBI and deliberately does
 not redeclare their application input/output contracts. Inventing those
-contracts from the graph would violate the synthesis boundary. Its invocation
-fidelity is covered by the separate portable Operation Graph identity-law and
-execution corpus in both SDKs; it is not counted as a joined brownfield
-synthesis slice.
+contracts from the graph would violate the synthesis boundary. It has
+[cases of its own](../../binding-specs/operation-graph/README.md#cases); it is
+not counted as a joined brownfield synthesis slice.
 
 The current state and remaining gates are tracked in
 [`STATUS.md`](STATUS.md).

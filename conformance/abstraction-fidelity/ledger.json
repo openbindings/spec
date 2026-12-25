@@ -93,7 +93,7 @@
         "../invocation-fidelity/mcp.json",
         "../invocation-fidelity/asyncapi.json"
       ],
-      "notes": "The AsyncAPI, gRPC, Connect, GraphQL and MCP candidate families run portable source-to-synthesis-to-operation-invocation fidelity scenarios in both reference SDKs. The eighth candidate family, Operation Graph, is invocation-only and is covered by its portable identity-law and execution corpus. The abstract assertions cover application values, partial outputs, and completion without native facts; controlled peers and native differential/integration suites retain the lower-layer oracle separately. Remaining family work is measured artifact coverage, not a known abstraction-boundary gap."
+      "notes": "The AsyncAPI, gRPC, Connect, GraphQL and MCP candidate families run portable source-to-synthesis-to-operation-invocation fidelity scenarios in both reference SDKs. The eighth candidate family, Operation Graph, is invocation-only and has cases of its own beside its document. The abstract assertions cover application values, partial outputs, and completion without native facts; controlled peers and native differential/integration suites retain the lower-layer oracle separately. Remaining family work is measured artifact coverage, not a known abstraction-boundary gap."
     },
     {
       "id": "AF-BINDING-002",
@@ -172,7 +172,7 @@
       "id": "AF-IFACE-002",
       "layer": "interface",
       "scope": "application-authored values on unsuccessful completion",
-      "issue": "Restricting InvocationError.data to interface-owned codes would erase a failure value deliberately authored by an application-level binding source, including an Operation Graph event sent to an error exit.",
+      "issue": "Restricting InvocationError.data to interface-owned codes would erase a failure value deliberately authored by an application-level binding source, including what a failed step of an operation graph ended with.",
       "classification": "application-contract",
       "ordinaryCallerDependency": true,
       "owner": "binding- and operation-invoker interfaces",
@@ -219,11 +219,9 @@
       "status": "resolved",
       "evidence": [
         "../../binding-specs/operation-graph/openbindings.operation-graph.md",
-        "../../../openbindings-go/formats/operationgraph/README.md",
-        "../../../openbindings-ts/packages/operationgraph/README.md",
-        "../operation-graph"
+        "../../binding-specs/operation-graph/cases/README.md"
       ],
-      "notes": "Operation Graph remains fully invokable when an OBI supplies the composed operation contract and binding. Neither reference synthesizer advertises the family. Both SDKs run the portable identity-law and execution corpus, which is the correct operation-level fidelity proof for this invocation-only meta-binding."
+      "notes": "Operation Graph remains fully invokable when an OBI supplies the composed operation contract and binding. No synthesizer advertises the family. The candidate was replaced, and its cases are the ones beside its document."
     },
     {
       "id": "AF-SDK-004",

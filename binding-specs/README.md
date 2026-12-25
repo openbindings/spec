@@ -7,8 +7,8 @@ maintains. They place no obligation on third-party kinds or implementations.
 **Sources revision in progress.** The current draft restores `sources`: each
 source carries `kind` and optional `data`, each binding names its source and
 carries optional `data`, and both are read under the source's kind. The OpenAPI
-2.0, 3.0, 3.1 and 3.2 candidates and the Usage 7.7 candidate are written for that
-model, and the other candidates predate kinds. Each of those requires an explicit data-contract
+2.0, 3.0, 3.1 and 3.2 candidates, the Usage 7.7 candidate and the operation graph
+candidate are written for that model, and the other candidates predate kinds. Each of those requires an explicit data-contract
 migration before claiming the current model.
 Their publication records and earlier evidence are unchanged; see
 [the draft status](../SOURCE-MODEL-DRAFT.md).
@@ -217,8 +217,8 @@ explicit operation:
 4. publish the corresponding permanent website routes.
 
 The bundle preserves the defining documents, the OpenBindings text and authoring
-doctrine they cited, and the publication-time binding-specification and
-operation-graph conformance evidence. `publication.json` hashes every archived
+doctrine they cited, and the publication-time binding-specification
+conformance evidence. `publication.json` hashes every archived
 file, while the top-level manifest hashes that record. CI verifies the digest
 chain and rejects edits, removals, or renames beneath `binding-specs/releases/`.
 It also requires each mutable family path to remain byte-identical to the
@@ -231,14 +231,14 @@ semantic changes use a new identifier.
 
 Several exact upstream patch editions may belong in one revision when they share an upstream line and the artifact identifies its own edition. The accepted editions remain a finite enumeration: a future edition never widens an existing sibling. A family designed to span all upstream versions may omit the upstream-line segment under the naming convention above. No compatibility or range relation between distinct binding-specification identifiers is inferred.
 
-The Operation Graph candidate uses proposed binding identifier `openbindings.operation-graph@1`; each graph independently carries its graph-unit format version. Earlier development tokens remain only in version-control history.
+The Operation Graph candidate uses proposed binding identifier `openbindings.operation-graph@1`. A graph carries no format version of its own. Earlier development tokens remain only in version-control history.
 
 ## Artifact authority and presence
 
 A binding specification governs a family of sources and bindings; it is not required to begin with an externally defined artifact family. Artifact **authority** and artifact **presence** are separate choices:
 
 1. A specification may incorporate an existing artifact format and protocol. The four `openbindings.openapi-<line>@1` siblings incorporate their named OpenAPI line and HTTP.
-2. A specification may define the artifact format and interaction model itself. `openbindings.operation-graph@1` defines the graph artifact, its nodes, and its execution semantics; there is no external artifact authority for it to incorporate.
+2. A specification may define the artifact format and interaction model itself. `openbindings.operation-graph@1` defines the graph that a binding's data holds, its nodes and edges, and how a run goes; there is no external authority for it to incorporate.
 3. A specification may accept an artifactless source mode. `openbindings.connect@1`'s descriptorless mode uses a service `location` and binding `selector` without schema `content`; the Connect protocol and the binding specification completely define the narrower interaction. Under the current model, a kind may likewise let a binding with no data target what its source addresses, leaving the source's kind and data as the complete concrete address.
 
 The **source** remains required in every case. In the pre-kind candidates,
@@ -280,7 +280,7 @@ translation rather than reimplementing the entire upstream stack.
 
 Where the binding specification defines the domain itself, those responsibilities
 may necessarily meet. `openbindings.operation-graph@1`, for example, defines its
-own graph artifact and execution model and intentionally invokes operations from
+own graphs and execution model and intentionally invokes operations from
 the containing OBI; independence from OpenBindings would be a false goal. Its
 implementation should still keep generic SDK behavior separate from graph-owned
 behavior, but the graph executor is not expected to masquerade as a standalone
@@ -300,7 +300,7 @@ replaces a library that hides required facts or imposes conflicting policy.
 
 | Specification   | Document                                                                           | Status                                                                                             | Identifier(s)                    | Target (summary)                                                                                                                                                   |
 | --------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| operation-graph | [openbindings.operation-graph.md](operation-graph/openbindings.operation-graph.md) | **unreleased @1 candidate** | `openbindings.operation-graph@1` | JSON Pointer to a graph definition |
+| operation-graph | [openbindings.operation-graph.md](operation-graph/openbindings.operation-graph.md) | **unreleased @1 candidate** | `openbindings.operation-graph@1` | the graph itself: nodes that name operations, and edges |
 | usage-7.7       | [openbindings.usage-7.7.md](usage-7.7/openbindings.usage-7.7.md)                   | **unreleased @1 candidate** | `openbindings.usage-7.7@1`       | command names separated by spaces, or an array of them (absent = the top-level command) |
 | openapi-2.0     | [openbindings.openapi-2.0.md](openapi-2.0/openbindings.openapi-2.0.md)             | **unreleased @1 candidate** | `openbindings.openapi-2.0@1`     | Paths key and fixed HTTP method |
 | openapi-3.0     | [openbindings.openapi-3.0.md](openapi-3.0/openbindings.openapi-3.0.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.0@1`     | Paths key and fixed HTTP method |
@@ -625,7 +625,7 @@ The adversarial review resolved the former lower-confidence questions below. The
 
 - **Usage:** the 7.7 candidate replaces the earlier `openbindings.usage@1` candidate, and its own rules answer what that candidate resolved here: names of flags and arguments ([§8.2](usage-7.7/openbindings.usage-7.7.md#82-names-of-flags-and-arguments)), what a value sends ([§8.3](usage-7.7/openbindings.usage-7.7.md#83-what-a-value-sends)) and the separator `--` ([§9.3](usage-7.7/openbindings.usage-7.7.md#93-the-separator)).
 - **AsyncAPI:** the first-revision candidate is being realigned around AsyncAPI's own protocol-binding system. The outer OpenBindings specification delegates concrete protocol semantics to the selected AsyncAPI binding and runtime driver rather than maintaining an HTTP/WebSocket allowlist here.
-- **Operation Graph startup:** every held `operation` invocation opens at graph start. This preserves the identity law and output-before-input causality; the eager timing consequence is explicit and covered by OG-EX-39..46.
+- **Operation Graph:** the current candidate replaces the earlier one of the same name, so what that one resolved here no longer holds. Its rules say when a call begins ([§8.2](operation-graph/openbindings.operation-graph.md#82-when-a-call-begins-and-what-it-gets)). Seven questions are still open ([§14](operation-graph/openbindings.operation-graph.md#14-open-questions)).
 - **GraphQL:** The operation is a named operation definition in a carried executable document, validated and typed against a carried or live-introspected schema; the caller's input is the variables map and the successful output is the whole `data` map of one execution result. A GraphQL result under §8's classification that carries `data` and `errors` emits `data` and then completes unsuccessfully with the errors as application-authored failure data. Subscriptions are bound on the graphql-ws and graphql-sse transports against an endpoint carried in the source's data, with a configuration point for the disposition of an errored event; the earlier root-field candidate is retired (program record: `audit/graphql-family-2026-09-06`).
 
 These decisions are intentionally specific. “Let each implementation choose” is not an acceptable substitute; a future review keeps the rule, replaces it with a better incorporated/configured rule, or narrows the supported set explicitly.
@@ -888,7 +888,7 @@ tooling. The corpus verifier enforces this mechanically: a paragraph in a
 family specification using coupling vocabulary without a scoping marker fails
 `verify-binding-specs`.
 
-A specification whose address forms, artifact forms, or **execution model** create exposure beyond the OpenBindings specification's threat surface — an executable address form, an artifact that names local resources, a composition engine with amplification or recursion surface — adds a **security consideration** with a normative floor where the exposure is of the specification's own making; `openbindings.operation-graph@1`'s security-considerations section is the pattern.
+A specification whose address forms, artifact forms, or **execution model** create exposure beyond the OpenBindings specification's threat surface — an executable address form, an artifact that names local resources, a composition engine with amplification or recursion surface — adds a **security consideration** with a normative floor where the exposure is of the specification's own making; `openbindings.operation-graph@1`, for example, refuses a graph that is within itself (OG-020) and rules that an edge grants no credential and no permission (OG-041).
 
 Where a specification labels the provenance of each normative paragraph, this project's publications use one shared scheme: **`incorporated`** for a rule the cited source states, the citation naming that source; and **`pin`**, **`convention`**, **`configuration point`**, **`exclusion`**, and **`limit`** for the specification's own decisions, each naming what kind of decision it makes. The scheme is house style rather than a conformance requirement, and it is what makes the label audit possible: every `incorporated` rule is enumerable and checkable against its cited text, and a `convention` makes the checkable claim that no authority speaks.
 
@@ -907,4 +907,4 @@ When an accepted artifact is itself a JSON document (rather than a wire-protocol
 - **The target is a JSON Pointer ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)).** Concretely, targets look like `"#/graphs/foo"` rather than `"foo"`. The empty pointer `"#"` resolves to the document root, so a document whose root _is_ a binding unit can be addressed without a name. This convention exists to prevent addressing sprawl across JSON-based sources: one shared scheme keeps targets self-describing and lets tools share resolution machinery. Authors with a concrete reason to deviate are free to do so: how binding data identifies a target is each kind's own to define (OpenBindings [§5.3](../openbindings.md#53-bindings), PB-02 item 5).
 - **The enclosing document's shape is the author's concern.** Units may be embedded in a dedicated file, alongside units of other specifications, or at an `x-`-prefixed location inside an unrelated host document.
 
-[`openbindings.operation-graph`](operation-graph/openbindings.operation-graph.md) follows this pattern: the specification defines a graph definition (its `nodes`, `edges`, validation rules, and required version field); the enclosing JSON document has no prescribed shape. A conventional `graphs` map at the root is documented for ergonomics but is non-normative.
+[`openbindings.operation-graph`](operation-graph/openbindings.operation-graph.md) needs none of this. Its graph is the binding's data itself, so there is no other document to address.
