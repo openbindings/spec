@@ -25,16 +25,16 @@ The coordinator can be offered as a binding invoker for the graph kind itself. T
 
 ## 2. Before the first call
 
-The kind asks for a result: nothing is called if something is wrong at any level (OG-016). One order that gives this result:
+The kind asks for a result: nothing is called if something is wrong at any level (OG-016). It asks this of what the host has when the run begins, so do it for every run, or make sure that nothing has changed since. One order that gives this result:
 
 1. Read the graph and check its form and its edges.
 2. For each node, ask the host for its choice. Without one, take the operation's bindings and ask which kinds can be acted on, for example with `listKinds` of the Kind Descriptor interface. Stop unless exactly one is left (OG-017).
-3. If the supplier is a graph, do the same there. Remember the way down. A graph that is on its own way down is a circle (OG-020). Stop at the host's limit of levels (OG-021). The graph that was asked for is best counted as the first.
+3. If the supplier is a graph, do the same there. Remember the way down. A graph that is on its own way down is a circle (OG-020). Stop at the host's limit of levels (OG-021). The graph that was asked for counts as the first.
 4. Note what is known about each binding (OG-051): from its kind, or from the host. Then look for edges that can carry several values to a binding that takes one (OG-023).
 5. Work out whether the room is enough ([below](#5-few-calls-at-the-same-time)).
 6. Ask what is missing, for example with `preflightBinding` for each node, with the context that its call would get. An answer of `null` proves nothing. A missing sign-in is reported last (OG-024).
 
-Keep the documents and the choices that were used, and use only those in the run (OG-018). A copy in memory is enough.
+Keep the documents and the choices that were used, and use only those in the run (OG-018). A copy in memory is enough. Do not keep it for the next run without a look at what the host has then.
 
 A node of a graph within can be named by the names that lead to it, from the outside in, for example `rest/draft`. The context of a run nests in the same way (OG-042). A host can use this for its choices too.
 
