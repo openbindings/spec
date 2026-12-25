@@ -6,10 +6,10 @@ the document governs, and the difference is a defect in one of them.
 
 | File | Holds |
 | --- | --- |
-| [`source.json`](source.json) | 49 cases. The source data, the checks on the whole file, and words the edition does not have |
+| [`source.json`](source.json) | 50 cases. The source data, the checks on the whole file, and words the edition does not have |
 | [`binding.json`](binding.json) | 60 cases. The binding data, the command, what is left out of it, context, and the order of refusals |
-| [`values.json`](values.json) | 82 cases. The native input, the three forms of `input`, names, and what each value sends |
-| [`words.json`](words.json) | 68 cases. The words: their order, how a value is written, `--`, and where each value lands |
+| [`values.json`](values.json) | 85 cases. The native input, the three forms of `input`, names, and what each value sends |
+| [`words.json`](words.json) | 69 cases. The words: their order, how a value is written, `--`, and where each value lands |
 | [`streams.json`](streams.json) | 59 cases. Standard input, reading `text` and `json`, and which output is read |
 | [`outcomes.json`](outcomes.json) | 23 cases. Exit statuses, `output`, `failure` and the outcomes |
 | [`lines.json`](lines.json) | 47 cases. Outputs in JSON Lines |
@@ -62,7 +62,7 @@ members of a case (US77-071).
 | US77-008 | convention | None |
 | US77-009 | convention | file-absent, file-not-text, file-other-member, file-x-member, example-section-4 |
 | US77-010 | pin | file-not-kdl, edition-newer-line, edition-newer-patch, edition-ten, edition-same, edition-older, edition-not-a-version, include, bin-missing, bin-path, example-section-4, script-comments, edition-suffix |
-| US77-011 | pin | unknown-top, unknown-elsewhere, unknown-in-flag, unknown-in-flag-above, unknown-in-flag-above-given, unknown-in-arg, unknown-in-global, unknown-in-cmd, unknown-in-flagset, unknown-in-output, unknown-in-other-output, unknown-in-example, unknown-in-complete, unknown-in-flag-argument, unknown-in-select, unknown-in-config, unknown-in-config-off, unknown-in-config-required, unknown-in-config-output, flagset-unknown, form-equals, form-no-brackets |
+| US77-011 | pin | unknown-top, unknown-elsewhere, unknown-in-flag, unknown-in-flag-above, unknown-in-flag-above-given, unknown-in-arg, unknown-in-global, unknown-in-cmd, unknown-in-flagset, unknown-in-output, unknown-in-other-output, unknown-in-example, unknown-in-complete, unknown-in-flag-argument, unknown-in-select, unknown-in-config, unknown-in-config-off, unknown-in-config-required, unknown-in-config-output, flagset-unknown, flagset-argument, form-equals, form-several-with-space, form-no-brackets |
 | US77-012 | pin | twice-bin, twice-select, twice-select-elsewhere, twice-output, twice-output-top, twice-default-node, twice-property |
 | US77-013 | convention | include, schema-file, mount |
 | US77-014 | convention | member-unknown, member-x, member-format-wrong, member-stdinFraming-wrong, member-input-wrong, member-input-slot-wrong, member-output-wrong, member-failure-zero, member-failure-fraction, member-expression-wrong, map-unknown-member, command-array-empty, lines-framing-wrong |
@@ -92,9 +92,9 @@ members of a case (US77-071).
 | US77-038 | convention | map-no-place, map-extra-member, extra-members-map |
 | US77-039 | convention | map-unknown-flag, map-unknown-argument |
 | US77-040 | pin | name-short, name-short-refused, name-library-prefix, name-ellipsis, name-ellipsis-sign, switch-negate-only |
-| US77-041 | pin | name-several, name-dashes, name-ellipsis-sign, form-equals, form-dots-inside, form-dots-inside-optional, form-no-brackets, form-sigil-inside, form-sigil-inside-required, separator-several-names |
+| US77-041 | pin | name-several, name-dashes, name-ellipsis-sign, form-equals, form-dots-inside, form-dots-inside-optional, form-dots-twice, form-brackets-inside, form-several-with-space, form-no-brackets, form-sigil-inside, form-sigil-inside-required, separator-several-names |
 | US77-042 | convention | name-case |
-| US77-043 | incorporated | flagset-own, flagset-unknown, name-flag-above-too, scope-middle, order-levels, global-own, global-parent, global-top, format-select-above |
+| US77-043 | incorporated | flagset-own, flagset-unknown, flagset-argument, name-flag-above-too, scope-middle, order-levels, global-own, global-parent, global-top, format-select-above |
 | US77-044 | convention | name-flag-twice, name-argument-twice, name-flag-above-too |
 | US77-045 | pin | name-several, switch-on, switch-on-negate, switch-null, switch-text, text-null, text-number, text-true, text-object, text-list, text-list-null, repeat-list, repeat-one, repeat-empty, arguments-list, arguments-empty-list, name-ellipsis, name-ellipsis-sign, flag-var-max, delimiter-flag-list, curl |
 | US77-046 | convention | switch-off, repeat-empty, arguments-empty-list, required-exclusive-off, required-empty-list, overrides-off |
@@ -115,7 +115,7 @@ members of a case (US77-071).
 | US77-061 | pin | separator-dash, separator-dash-alone, separator-command, separator-alias, separator-help, separator-sigil, separator-other-command, separator-automatic-first, delimiter-whole-first |
 | US77-062 | pin | separator-automatic, separator-automatic-separator, separator-automatic-separator-last, separator-automatic-later, separator-automatic-and-required, separator-automatic-command, separator-automatic-sigil, separator-automatic-delimiter |
 | US77-063 | pin | separator-dash-alone, separator-other-command-off, separator-automatic, git-checkout |
-| US77-064 | convention | delimiter-whole, restart-token, separator-required-only, separator-taken, separator-taken-not-given, flag-blocks-command, flag-blocks-command-global, separator-automatic-later, separator-automatic-and-required, separator-second-required, short-means-other, delimiter-flag, delimiter-argument, terminator, terminator-inside, argument-skipped, argument-after-greedy, var-max-full, var-max-not-full, var-max-over, restart-token-text |
+| US77-064 | convention | delimiter-whole, restart-token, separator-required-only, separator-taken, separator-taken-not-given, flag-blocks-command, flag-blocks-command-global, separator-automatic-later, separator-automatic-and-required, separator-second-required, short-means-other, delimiter-flag, delimiter-argument, terminator, terminator-inside, argument-skipped, argument-after-greedy, var-max-full, var-max-not-full, var-max-over, restart-token-text, restart-token-flag-above |
 | US77-065 | convention | separator-after-automatic |
 | US77-066 | convention | member-stdinFraming-wrong, stdin-text, stdin-text-object, stdin-text-null, stdin-surrogate, stdin-json-object, stdin-json-text, stdin-json-null, papers-check, papers-tidy |
 | US77-067 | convention | stdin-none, stdin-empty |

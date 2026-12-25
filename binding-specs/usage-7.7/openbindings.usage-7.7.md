@@ -518,9 +518,13 @@ of such a file need not have chosen it. There are four:
 
 - the label of US77-040;
 - `-- <from> <to>` or `-- [from] [to]`, which is several names with `double_dash="required"`;
-- `<file...>` or `[file...]` in an `arg`, with no dots after the brackets, which is `<file>...` or
-  `[file]...`;
+- `<file...>` or `[file...]` in an `arg`, as its only name and with no dots after the brackets, which
+  is `<file>...` or `[file]...`;
 - `<+tool>` or `[+tool]` beside `sigil="+"`, which is `<tool>` or `[tool]` with that `sigil`.
+
+Everything else between the outer brackets belongs to the name: `FILE...` for `<FILE...>...`, and
+`<id>` for `[<id>]`. Several names of which one holds a space, as in `<my file> <to>`, are refused
+like a form that no page has, because Usage's library reads them as one name.
 
 The losing reading takes every form that Usage's library reads. For `file` without brackets the
 library says that the argument is required, and no page says so.
