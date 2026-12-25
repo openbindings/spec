@@ -38,7 +38,7 @@ realization and is no part of this kind.
 
 **OA20-004 [convention]** Every normative paragraph of this document carries a rule
 identifier `OA20-NNN` and one of the provenance labels of OA31-004, and §5 lists them with
-the OAS 2.0 sections they rest on. The overview (§3), §4.12 and examples add no
+the OAS 2.0 sections they rest on. The overview (§3), §4.11 and examples add no
 requirement. The [delta corpus](conformance/README.md) beside this document is
 informative. It holds vectors for each difference and for a few ordinary calls, tagged
 with OA20 and OA31 rules, and where it and this text differ, the text governs.
@@ -942,17 +942,7 @@ required, or completes unsuccessfully, is not resumed. Whether to invoke again i
 caller's choice, and an invocation supplying the context an earlier one required is formed
 afresh from its own input value (OA31-125, OA31-131).
 
-### 4.10 Pull
-
-**OA20-045 [convention]** A pull is not required, and which operations it offers and how it
-names them are free. For each binding it writes, it makes the claims of OpenBindings §5.3,
-which hold only as this document gives the binding's behavior. A schema it writes is its
-inference and validates nothing here (OA31-056). It writes no `media` for a choice the
-description leaves open or that OA20-048 makes by convention, and on refresh it keeps a
-`media` the author recorded. Every Operation Object under Paths stays a target
-(OA20-015), and a binding without `media` stays valid and sends requests without content.
-
-### 4.11 Exclusions and limits
+### 4.10 Exclusions and limits
 
 **OA20-046 [exclusion]** In place of OA31-132's table, these are outside the accepted
 domain, each for the reason given. A request that needs one is refused.
@@ -995,7 +985,7 @@ OA31-132's rows for webhooks and callbacks and for `http` schemes do not arise u
 - Where the media type stays open, content goes only once the binding's `media` names one
   (OA20-027 to OA20-029, OA20-048).
 
-### 4.12 Where the two texts agree (informative)
+### 4.11 Where the two texts agree (informative)
 
 The incorporated rules apply unchanged in these matters.
 
@@ -1023,7 +1013,7 @@ The incorporated rules apply unchanged in these matters.
 
 Each rule is the paragraph carrying its identifier. This table gives every rule in order,
 the OAS 2.0 sections it rests on, and the incorporated rules it changes. The rules from
-OA20-007 on are the differences.
+OA20-007 on are the differences. OA20-045 is a retired identifier and names no rule.
 
 | Rule | Label | OAS 2.0 | Incorporated rules |
 | --- | --- | --- | --- |
@@ -1073,6 +1063,5 @@ OA20-007 on are the differences.
 | OA20-042 | pin | §6.3, §6.4.12 | Changes OA31-118, OA31-121 and OA31-137 |
 | OA20-043 | pin | §6.4.12 | Changes OA31-119 and applies OA31-118 |
 | OA20-044 | convention | | Applies OA31-037 to OA31-039 |
-| OA20-045 | convention | | None |
 | OA20-046 | exclusion | §6.4.9, §6.4.24 | Replaces OA31-132's table |
 | OA20-047 | limit | §6.4.9, §6.4.19 | Changes OA31-133 |
