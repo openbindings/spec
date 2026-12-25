@@ -648,8 +648,9 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 | Nested `multipart/*` content in a URL-encoded member, which has no place to name a boundary. Nesting below the first level, which OAS §4.15.2 leaves optional. | OA32-019 and OA32-030 | OAS defining multipart content in a URL-encoded field. A demonstrated need for deeper nesting. |
 | Ordinary parameters whose `content` is `multipart/form-data`. No parameter has a field to name a multipart boundary. | OA31-063 | OAS defining multipart content in a parameter |
 | Sending modeled `application/linkset` outside a request body or header parameter | OA32-032, OA31-063 | Placement-specific encodings of the RFC 9264 representation |
-| Optional inspection through `$dynamicRef`, and validation of binary instances. | OA31-056 and OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
-| An encapsulating format such as `multipart/related`, or an application-assigned default reference base other than the private base of OA32-009. | OA31-010, OA31-021, OA32-009 | A source representation with a defined document and base for each part |
+| Optional inspection through `$dynamicRef`, which OAS §4.24.4.2 leaves to each implementation. This kind reads a schema whose type stands only behind it as one without `type`. | OA32-020 | An admitted value mapping with the additional selection and constraint combination rules |
+| An encapsulating format such as `multipart/related`, whose support OAS Appendix F.2 does not require. It can hold several documents, each with a base of its own. Source data carries one, and a description in several documents is used through its references or bundled into one (OA31-021). | OA31-010 and OA31-021 | A source representation with a defined document and base for each part |
+| An application-assigned default reference base other than the private base of OA32-009. Neither the description nor source data states it, so two hosts could take one relative reference to different places (RFC 3986 §5.1.4). An author states a base in `$self` or `location`. | OA32-009 | An authority that fixes such a base |
 
 Four more cases stay excluded until they are settled, though PB-02 allows no reason to leave
 them out. OAS settles how to carry them out, or binding data could state it. This list is
@@ -852,10 +853,9 @@ status other than 204 is 200.
 | A JSON sequence of the records `1` and `[2]` | Two, `1` then `[2]` | `1`, `[2]` | `{"b":1}`, `{"b":[2]}` | `200`, `200` |
 | `application/json` content `null`, `[]` or `[1,2]` | One, that value | That value | `{"b":null}`, `{"b":[]}` or `{"b":[1,2]}` | `200` |
 
-Timing. A record's view is available once OA32-021 ends the record. As the transport
-makes content available, the implementation frames it and maps each ended record
-without waiting for later records or for the end of the content, emitting its value as
-downstream capacity allows. A transport that gives only the complete content still
+Timing. A record's view is available once OA32-021 ends the record. Its value is given
+without waiting for later records or for the end of the content, where the transport delivers
+content as it arrives. A transport that gives only the complete content still
 yields one view per record, each mapped on its own. The count is a property of each
 received response. The description, its declared media and this kind fix no number of
 values, promise nothing about when the server sends records or the transport delivers
@@ -920,19 +920,11 @@ records of a sequence included (OA32-041). No input value streams into request c
 and this kind defines no upload of several values. Records that arise only while the
 request is being sent are therefore outside it.
 
-Where the host's HTTP stack supports it, the request and the response have independent
-lifetimes. The response, and with it OA32-034's values, can begin before the request
-content has been completely sent, and can continue after it. This kind requires neither.
-Where the exchange and the protocol support it, an early final 2xx or a first output
-value does not by itself end the sending of request content, and while that support
-holds the implementation keeps the progress of input and of the response independent.
-Sending still ends when the request content is rejected, on cancellation, or on a
-completion that precludes further sending. Without that support, whether the rest of
-the request content is sent once a final response has begun is the host's (OA31-112).
-A response may explicitly acknowledge facts of the application, but a completed write,
-a status or an emitted value does not by itself show that the server read or consumed
-every octet of the request content. Emitting a value establishes nothing about whether
-the caller consumed it. Cancellation follows OA31-037.
+Where the exchange and the protocol support it, an early final 2xx or a first output value
+does not by itself end the sending of request content. Sending ends when the request content
+is rejected, on cancellation, or on a completion that precludes further sending. Without that
+support, whether the rest of the request content is sent once a final response has begun is
+the host's (OA31-112). Cancellation follows OA31-037.
 
 **OA32-036 [convention]** Three contracts stay distinct. For a sequential Media Type
 Object, `schema` constrains the complete content as one array of all its items, and
@@ -1123,7 +1115,7 @@ a convention of OpenBindings or of the kind.
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
 | OA32-024 | convention | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
 | OA32-025 | convention | §4.6 | Changes OA31-090 and OA31-130. Applies OA31-023 and OA31-088. |
-| OA32-026 | exclusion | §§4.9.1, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2 and 4.24.4 | Changes OA31-132. Applies OA32-034, OA32-035, OA32-039 to OA32-042, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
+| OA32-026 | exclusion | §§4.9.1, 4.14.1, 4.14.3 to 4.14.5, 4.15.2, 4.15.4.1, 4.15.4.2, 4.21.2 and 4.24.4, and Appendix F.2 | Changes OA31-132. Applies OA32-009, OA32-034, OA32-035, OA32-039 to OA32-042, OA31-021, OA31-037, OA31-040, OA31-063, OA31-073, OA31-078, OA31-082 to OA31-085, OA31-117 and OA31-121. |
 | OA32-027 | limit | §4.5.1, §4.12.3, §4.17.1, §4.19, §4.22, §4.24.4.2, §4.25, §4.26, §5 | Changes OA31-133. Applies OA31-010, OA31-023, OA31-024, OA31-027, OA31-056, OA31-073, OA31-121 and OA32-020. |
 | OA32-028 | pin | §4.17.1 | Changes OA31-023 and OA31-105. Applies OA31-118 and OA31-121. |
 | OA32-029 | incorporated | §4.14.5.1 and §4.15.4 | Applies OA31-023, OA31-073 and OA31-078 without a required schema |
@@ -1177,6 +1169,14 @@ declared structure is not applied (OA32-027).
 For a multipart body with unnamed parts, pull describes an array whose items are what
 `prefixItems`, `items` and `itemSchema` describe (OA32-042). It offers the headers their entries declare through `partHeaders` (OA32-043). For a request body in a sequence format, pull describes an array whose items are what
 `itemSchema` and the `items` of `schema` describe (OA32-041).
+
+Where the host's HTTP stack supports it, the request and the response have independent
+lifetimes, and an implementation keeps the progress of input and of the response apart. The
+response, and with it OA32-034's values, can begin before the request content has been
+completely sent, and can continue after it (OA32-035). A completed write, a status or an
+emitted value does not by itself show that the server read or consumed every octet of the
+request content, though a response may explicitly acknowledge facts of the application.
+Emitting a value establishes nothing about whether the caller consumed it.
 
 In the binding invoker's realization, OA32-034's values are output values delivered
 in record order, and OA32-039's in dispatch order. A later `openbindings.openapi.response` error,

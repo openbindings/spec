@@ -59,6 +59,9 @@ sits beside the document.
   access is used when all its credentials are there. With only some of them, context is
   required.
 
+A pull writes no `media` for a choice the description leaves open or that OA20-048 makes by
+convention. On refresh it keeps a `media` the author recorded.
+
 ## Why it differs from 3.x
 
 | Rule | Reason |

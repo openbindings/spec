@@ -24,13 +24,12 @@ Q20-001, Q20-002, S20-001 and S20-002.
 
 ## Rules no vector covers
 
-43 of the document's 49 rules have a vector. These have none:
+43 of the document's 48 rules have a vector. These have none:
 
 | Rules | Why |
 | --- | --- |
 | OA20-001 and OA20-004 to OA20-006 | Conventions of the document, its authorities and its citations, which no exchange shows |
 | OA20-044 | It changes nothing in the rules on repeats, which the 3.1 corpus exercises |
-| OA20-045 | A pull writes bindings and sends no request |
 
 ## OA20 rule to vectors
 
@@ -82,7 +81,6 @@ Q20-001, Q20-002, S20-001 and S20-002.
 | OA20-042 | pin | S20-009 to S20-017, S20-034, S20-036, S20-041, S20-048 |
 | OA20-043 | pin | S20-003, S20-019, S20-020, S20-028 to S20-032 |
 | OA20-044 | convention | None |
-| OA20-045 | convention | None |
 | OA20-046 | exclusion | Q20-007, Q20-105, Q20-154, Q20-226, S20-024 |
 | OA20-047 | limit | Q20-231 to Q20-233, Q20-254, S20-021, S20-022, S20-038 to S20-041 |
 
