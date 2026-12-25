@@ -71,8 +71,7 @@ Two boundaries keep the verdicts honest:
 - **Resolution-dependent tests always embed content.** A `selector`-resolution
   negative is only offline-decidable when the artifact rides in the
   document; a location-only source leaves resolution inconclusive and is
-  never fixtured as a resolution negative (the operation-graph subcorpus's
-  OG-D-03 precedent).
+  never fixtured as a resolution negative.
 - **Capability gaps are inconclusive, not failed.** Judging embedded-artifact
   tests takes the family's artifact processor — a protobuf compiler for grpc/connect, an AsyncAPI processor
   for that family. A validator without the capability reports those tests
@@ -483,7 +482,7 @@ and legible; embed content whenever a test's verdict depends on resolution.
 
 The corpus is currently aligned with each family's unreleased first `@1`
 candidate under OpenBindings 0.2.0 semantics. No binding family has been published.
-Operation Graph is the eighth candidate family; its invocation-only composition semantics use the
-separate [`operation-graph/`](../operation-graph/) corpus because the graph's
+Operation Graph is the eighth candidate family; its invocation-only composition semantics have
+[cases of their own](../../binding-specs/operation-graph/README.md#cases) because the graph's
 operation contracts live in the containing OBI rather than a standalone
 synthesizable source.

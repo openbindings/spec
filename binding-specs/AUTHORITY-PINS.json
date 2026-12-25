@@ -96,7 +96,6 @@
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
         "binding-specs/asyncapi/openbindings.asyncapi.md",
-        "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/README.md",
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
@@ -121,7 +120,6 @@
       "bytes": 28360,
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
-        "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
@@ -167,7 +165,6 @@
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
         "binding-specs/connect/openbindings.connect.md",
-        "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
@@ -354,10 +351,10 @@
       "bytes": 64328,
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
-        "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
+        "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/usage-7.7/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
@@ -383,11 +380,11 @@
       "bytes": 162227,
       "retrievedAt": "2026-08-20T17:06:56Z",
       "citedBy": [
-        "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/graphql/openbindings.graphql.md",
         "binding-specs/openapi-2.0/openbindings.openapi-2.0.md",
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
         "binding-specs/openapi-3.2/openbindings.openapi-3.2.md",
+        "binding-specs/operation-graph/openbindings.operation-graph.md",
         "binding-specs/usage-7.7/openbindings.usage-7.7.md"
       ],
       "matchTokens": [
@@ -2372,31 +2369,6 @@
       ]
     },
     {
-      "id": "jsonata-2.1",
-      "name": "JSONata 2.1 documentation source snapshot",
-      "edition": "2.1 (jsonata-js 2.1.1)",
-      "kind": "git-tree",
-      "repo": "jsonata-js/jsonata",
-      "tag": "v2.1.1",
-      "commit": "5d1473277e0022d8580e00f891b12080eb3edd74",
-      "path": "website/versioned_docs/version-2.1.0",
-      "probe": {
-        "path": "website/versioned_docs/version-2.1.0/overview.md",
-        "sha256": "ca3237d14a1fa62c455511037cf97a0eed92d0a94e730f811b0b15e19d8c990a",
-        "bytes": 2180
-      },
-      "retrievedAt": "2026-08-20T17:06:56Z",
-      "citedBy": [
-        "binding-specs/operation-graph/openbindings.operation-graph.md"
-      ],
-      "matchTokens": [
-        "5d1473277e0022d8580e00f891b12080eb3edd74"
-      ],
-      "families": [
-        "operation-graph"
-      ]
-    },
-    {
       "id": "jsonata-js-2.2.2",
       "name": "jsonata-js 2.2.2: program, documentation and test suite",
       "edition": "jsonata-js 2.2.2 program, documentation and test suite",
@@ -2421,24 +2393,6 @@
       "families": [
         "openapi-3.1",
         "usage-7.7"
-      ]
-    },
-    {
-      "id": "semver-2.0.0",
-      "family": "operation-graph",
-      "name": "Semantic Versioning 2.0.0",
-      "edition": "2.0.0",
-      "kind": "url",
-      "url": "https://semver.org/spec/v2.0.0.html",
-      "citedUrls": [],
-      "sha256": "f9d4b8b1a5e9a0de6621dbbc70d69fdf05310b7a737509317b94a7bddfb9409e",
-      "bytes": 31121,
-      "retrievedAt": "2026-08-20T17:06:56Z",
-      "citedBy": [
-        "binding-specs/operation-graph/openbindings.operation-graph.md"
-      ],
-      "matchTokens": [
-        "semver.org/spec/v2.0.0.html"
       ]
     },
     {

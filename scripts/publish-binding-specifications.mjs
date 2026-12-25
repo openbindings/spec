@@ -355,10 +355,6 @@ try {
     join(ROOT, "conformance", "binding-specs"),
     join(snapshotRoot, "conformance", "binding-specs")
   );
-  copyTree(
-    join(ROOT, "conformance", "operation-graph"),
-    join(snapshotRoot, "conformance", "operation-graph")
-  );
   // The binding-specification corpus README derives its fixture convention
   // from the OpenBindings corpus schema by relative link; retain that dependency so
   // the archived evidence remains self-contained.

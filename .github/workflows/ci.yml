@@ -50,17 +50,8 @@ jobs:
       - name: Validate authority pin manifest JSON
         run: python3 -m json.tool binding-specs/AUTHORITY-PINS.json > /dev/null
 
-      - name: Validate operation-graph schema is valid JSON
-        run: python3 -m json.tool binding-specs/operation-graph/openbindings.operation-graph.schema.json > /dev/null
-
-      - name: Verify operation-graph examples and conformance subcorpus
-        run: node scripts/verify-operation-graph.mjs
-
-      - name: Run operation-graph reference runner (executes execution fixtures)
-        run: |
-          cd conformance/operation-graph/runners/js
-          npm ci --ignore-scripts
-          node run.mjs
+      - name: Check the operation-graph cases against the schema in the text
+        run: node scripts/verify-operation-graph-cases.mjs
 
       - name: Verify binding-specs conformance subcorpus
         run: node scripts/verify-binding-specs.mjs

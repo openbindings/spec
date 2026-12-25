@@ -2,8 +2,8 @@
 // Verifies the binding-specification conformance subcorpus
 // (conformance/binding-specs/) against the five standalone brownfield
 // synthesis-family specifications. The OpenAPI and Usage families have no legacy
-// evidence here. Operation Graph has its own composition
-// corpus and is invocation-only because its operation contracts live in the
+// evidence here. Operation Graph has its cases beside its document
+// and is invocation-only because its operation contracts live in the
 // containing OBI.
 //
 // Checks performed:
