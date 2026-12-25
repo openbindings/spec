@@ -589,7 +589,7 @@
     },
     {
       "id": "NATIVE-09",
-      "description": "The native representation supplies a schema reference, leaving its value result external (§5.5).",
+      "description": "The external representation supplies a schema reference, leaving its value result external (§5.5).",
       "action": "validate-operation-values",
       "given": {
         "document": {

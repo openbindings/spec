@@ -13,8 +13,8 @@ draft, including native references, consumer-local declarations, schema
 environments and assessment against explicitly supplied representations. The manifest indexes
 these cases. This is a qualification baseline, not a claim that any SDK passes it.
 
-`draft-checks/` retains focused design checks. An
-adapter must run the complete manifest and report its actual results.
+`draft-checks/` retains focused design checks. A
+runner must run the complete manifest and report its actual results.
 `SOURCE-MODEL-DRAFT.md` records the remaining
 implementation and family-candidate work.
 
@@ -36,7 +36,7 @@ Each row names a rule of §10 or a section of `openbindings.md`, the files that 
 | 6 | `scenarios/6-kinds.json` | Whether a binding meets a `kinds` constraint, compared with the kind of the binding's source: kinds are exact strings, with no case folding, trimming, Unicode normalization, URI or URN normalization, decomposition, or inferred order; URI-shaped kinds are names, not addresses; the kind is read from the source the binding names, never from another source or from an extension on the binding; `kinds` is an any-of constraint, and without it a dependency places no constraint on kind. |
 | 7 | `scenarios/7-native.json` | Adopted aliases, consumer keys, dependency kinds, example claims, dynamic scope, schema bases and external evaluation in the defining environment. |
 | 7.4 | `scenarios/7.4-dynamic-scope.json` | Recursive children exercise ordinary references, static anchors and the outermost matching dynamic anchor across two and three resources. |
-| 10 | `document/section-10.json`, `scenarios/10-conformance.json` | Native evidence, known violations with incomplete evidence, incompatible uses, empty maps, adopted claims and schema environments. Whether a text conforms, beside the rule fixtures: the `version` field and an `x-openbindings` extension do not change the declared version, the patch number carries no meaning, a violating document violates the rules it breaks, and an escape that denotes an unpaired surrogate makes a text non-conformant. A text declaring a version that no published text governs (`0.3.0`) is not assessed, while a lookalike that declares no version (its `openbindings` member repeated) is governed by these rules and assessed. |
+| 10 | `document/section-10.json`, `scenarios/10-conformance.json` | Assessment with external representations, known violations with incomplete evidence, incompatible uses, empty maps, adopted claims and schema environments. Whether a text conforms, beside the rule fixtures: the `version` field and an `x-openbindings` extension do not change the declared version, the patch number carries no meaning, a violating document violates the rules it breaks, and an escape that denotes an unpaired surrogate makes a text non-conformant. A text declaring a version that no published text governs (`0.3.0`) is not assessed, while a lookalike that declares no version (its `openbindings` member repeated) is governed by these rules and assessed. |
 | OBI-01 | `document/OBI-01.json` | Complete. The fixture format's mutually exclusive `documentText` and `documentBase64` carriages preserve exact input text and bytes, covering malformed JSON (a truncation, a `NaN` literal, a trailing comma), malformed UTF-8, a leading UTF-8 BOM, and duplicate keys at root and nested positions, including a key that repeats another only once its escape is decoded (RFC 8259 §8.3), and escapes that denote unpaired surrogates in string values and member names, inside an embedded schema too, with a surrogate pair and an escaped noncharacter as positives, in addition to ordinary positives. A text that declares no version (§8.1, Version declaration: one that is not UTF-8, has a leading byte-order mark, does not parse as JSON, or repeats its `openbindings` member) is governed by these rules, whatever version it looks like it holds; an ill-formed byte anywhere in a text means it declares no version, so a text reading `0.3.0` with an ill-formed byte in another member violates OBI-01. A text that violates OBI-01 is non-conformant through it alone: OBI-02 to OBI-16 apply only to JSON values whose texts meet OBI-01 (§10). |
 | OBI-02 | `document/OBI-02.json` | Structural constraints and optional members of current OBI-defined objects. A binding requires `operation` and `source`; a source requires a non-empty string `kind`, and a missing, empty, or non-string kind violates OBI-02 alone, never OBI-07. Source data and binding data may be any JSON, including present `null`; a source's `description` is a string, and only the listed members and `x-` extensions are allowed. The removed root `resources` map and the removed binding `kind` and `content` members are unknown fields. `sources` must be a map of source objects whose keys follow the name grammar. Reference name syntax overlaps OBI-06, OBI-07, and OBI-08; an unfamiliar kind is valid, and a non-empty kind has no grammar. Preference covers type, both bounds and the spelling 1.0. |
 | OBI-03 | `document/OBI-03.json` | Complete. An empty prerelease (`0.2.0-`) is not SemVer. Every positive declares a version on the 0.2 line, the only line with text. A missing, non-string, or non-SemVer member, one nested below the root, and a text that is not an object declare no version, so these rules govern them; a text declaring another line is not governed by them (§10), so no fixture holds one, and `scenarios/10-conformance.json` carries the `not-assessed` case. |
@@ -77,7 +77,7 @@ conformance/
   document/                     (validity fixtures)
     OBI-01.json ... OBI-16.json (one file per rule of section 10)
     section-5.json              (author claims)
-    section-10.json             (assessment against native evidence)
+    section-10.json             (assessment with external representations)
     section-12.json             (extensions)
     section-5.2.json            (source data)
   scenarios/                    (scenarios, one file per section and topic)
@@ -105,11 +105,11 @@ node scripts/verify-corpus.mjs
 node scripts/test-verify-corpus.mjs
 ```
 
-The verifier also compares the manifest inventory to the case files and follows native selections offline. It checks evidence coverage, physical pointers, cycles, structural definitions, alias collisions and consumer relationships. It leaves schema environments, schema evaluation and the remaining conformance judgments to the cases and adapters. Passing these consistency checks supplies no implementation result.
+The verifier also compares the manifest inventory to the case files and follows native selections offline. It checks evidence coverage, physical pointers, cycles, structural definitions, alias collisions and consumer relationships. It leaves schema environments, schema evaluation and the remaining conformance judgments to the cases and runners. Passing these consistency checks supplies no implementation result.
 
 ## Fixture file format
 
-Each fixture file cites either one rule of §10 or one section. A rule file is named after its rule (`document/OBI-01.json`), declares `rule` and `section` `"10"`, and quotes the rule's text as its description; a section file is named after its section (`document/section-12.json`) and declares `section` alone. Each test supplies exactly one consumer input carriage and either a boolean validity expectation or an assessment against native evidence.
+Each fixture file cites either one rule of §10 or one section. A rule file is named after its rule (`document/OBI-01.json`), declares `rule` and `section` `"10"`, and quotes the rule's text as its description; a section file is named after its section (`document/section-12.json`) and declares `section` alone. Each test supplies exactly one consumer input carriage and either a boolean validity expectation or an assessment with the external representations it supplies.
 
 ```json
 {
@@ -142,11 +142,13 @@ Field semantics:
 - `tests[*].violates` (optional, only with `valid: false` or `assessment: "invalid"`): rules the text violates. By convention, OBI-02 is not listed when a more specific rule already names the violation, even though the derived schema would also express it. **Semantics: minimum set.** The text violates at least the listed rules and may violate others; a runner never requires a report to be exactly the listed set.
 - `tests[*].notViolated` (optional, only with `valid: false` or `assessment: "invalid"`): rules the text does not violate although it violates another, the mirror of `violates`: the rule holds, holds vacuously, or does not apply. For example, on a text that violates OBI-01, OBI-02 to OBI-16 apply only to JSON values whose texts meet OBI-01 (§10). The two lists are disjoint.
 
-Fixtures MAY include a file-level `notes` field (string) holding rationale about the file's coverage. It is informational and not consumed by harnesses.
+Fixtures MAY include a file-level `notes` field (string) holding rationale about the file's coverage. It is informational, and no runner reads it.
 
 A fixture test is identified by its file and position, `document/OBI-12.json#/tests/40`; a position, once published, keeps its test, and new tests are appended.
 
-### Native assessments
+### Assessments with external representations
+
+A native reference with an absolute URI selects from an external representation (§7.6). `nativeResources` supplies those representations, or says what is known of them.
 
 ```json
 {
@@ -165,11 +167,11 @@ A fixture test is identified by its file and position, `document/OBI-12.json#/te
 
 Use `nativeResources` and `assessment` together in place of `valid`. Each test starts fresh. Match an external address by its exact absolute URI without a fragment, including any query. Supply exactly one entry per reached address, even when multiple selections share it. Each entry has `uri` and exactly one of `document`, `documentText`, `documentBase64` (same carriage semantics as the consumer), `unavailable: true` (unknown), or `absent: true` (established nonexistence). A supplied JSON null, a missing pointer in a supplied representation, and an unavailable representation are different inputs. Use `[]` for purely local cases. Never fetch additional evidence or resolve relative to fixture paths.
 
-Judge `valid`, `invalid` and `undetermined` exactly as §10 defines them. The manifest counts the first two as positives and negatives, and counts undetermined cases separately. An unavailable entry alone cannot establish invalidity. A known violation still decides the assessment. If no completion can conform but the particular failing rule depends on the missing bytes, an invalid assessment omits `violates`. For example, an unavailable binding with no operation keys either lacks a required field, fails lookup, or fails to supply a binding at all. A version outside the governing model remains a separate `not-assessed` scenario.
+Judge `valid`, `invalid` and `undetermined` exactly as §10 defines them. The scenarios call the first two `conformant` and `non-conformant`, with the same meaning. The manifest counts the first two as positives and negatives, and counts undetermined cases separately. An unavailable entry alone cannot establish invalidity. A known violation still decides the assessment. If no completion can conform but the particular failing rule depends on the missing bytes, an invalid assessment omits `violates`. For example, an unavailable binding with no operation keys either lacks a required field, fails lookup, or fails to supply a binding at all. A version outside the governing model remains a separate `not-assessed` scenario.
 
 ## Scenario format
 
-What a document means beyond whether it conforms is tested by portable scenarios in format `openbindings.document-scenarios@4`, described by `scenario.schema.json`. Each file in `scenarios/` declares the `section` that answers its cases and is named after it (`5.5-values.json`). A scenario names an action, the given input, and what the document means for it. The format standardizes no SDK method, exception type, diagnostic text, validation library, or report serialization: an adapter translates its implementation's native surface to these inputs and outcomes.
+What a document means beyond whether it conforms is tested by portable scenarios in format `openbindings.document-scenarios@4`, described by `scenario.schema.json`. Each file in `scenarios/` declares the `section` that answers its cases and is named after it (`5.5-values.json`). A scenario names an action, the given input, and what the document means for it. The format standardizes no SDK method, exception type, diagnostic text, validation library, or report serialization: an adapter translates between the software under test and these inputs and outcomes. A runner is the program that administers the cases, and an adapter is the part of it that connects one implementation.
 
 Each scenario carries `id` (its file's prefix and a number, such as `VALUES-07`, unique in the corpus and never reused), `description` (what the document means, citing the section or rule that says so), `action`, `given`, and `expected`.
 
@@ -194,11 +196,13 @@ For value evaluation the eight published OBI-10 meta-schemas are available witho
 
 **Example results.** `true` and `false` state the example's claim for a value (§5.1); `undefined` and `external` follow the value's result, as above; `no-claim` marks a value where no schema is stated.
 
-**Supplied native objects.** The actions other than `validate-document` and `compare-bindings` also accept `given.nativeResources` with the same URI matching and a supplied `document` for each address. These scenarios require resolved declarations. Use the consumer's keys, adopted claims and the physical schema environment. For document assessment with native evidence use the fixtures above. Native resources are never automatically offered to a schema evaluator.
+**Supplied external representations.** The actions other than `validate-document` and `compare-bindings` also accept `given.nativeResources` with the same URI matching and a supplied `document` for each address. These scenarios require resolved declarations. Use the consumer's keys, adopted claims and the physical schema environment. For document assessment with external representations use the fixtures above. These representations are never automatically offered to a schema evaluator.
 
 **Supplied external schemas.** `given.resources` supplies schema documents for external references, each at its absolute URI; the expected results are what JSON Schema gives with them (§5.5), including the dialect JSON Schema assigns an external schema, and 2020-12 for a schema document whose root declares no `$schema`. This scenario input is separate from the document's `sources`, whose data is always ordinary data.
 
 ### Judging
+
+Software **declines** when it gives no verdict: it reports none of the answers that the question allows. In an assessment, `undetermined` is one of them. `orNoVerdict` marks a value for which it may.
 
 The corpus states what the document means; a runner judges the software's answer against it. Why software could not answer is its own reporting and is not tested.
 
@@ -209,14 +213,14 @@ The corpus states what the document means; a runner judges the software's answer
 | `external` | any decline (the corpus does not supply the resource) | a result FAILs |
 | `no-schema` / `no-claim` | no result | a result FAILs |
 | example claim `true` / `false` | the same claim truth | as `satisfies` / `fails` |
-| native assessment fixture | the stated assessment, with the same minimum and excluded rule checks as boolean fixtures | a different assessment or a decline FAILs |
+| `assessment` fixture | the stated assessment, with the same minimum and excluded rule checks as boolean fixtures | a different assessment or a decline FAILs |
 | boolean fixture, `validate-document` | every rule in `violates` violated and none in `notViolated`; a conforming text concluded conformant, or (for `validate-document` only, since fixtures carry no `dependsOn`) declined under a `dependsOn` feature the software declares unsupported | a wrong conclusion FAILs; a decline on a non-conforming text FAILs; a decline on a conforming text despite declared support is a SHORTFALL |
 | `not-assessed` | no conclusion: the software reports that this text does not assess the document | a `conformant` or `non-conformant` conclusion FAILs |
 | `identified` / `not-found`, `meets` / `does-not-meet`, `stronger` / `no-order` | the same outcome, with the same keys | another outcome FAILs |
 
 ### Features
 
-An adapter declares each feature the cases depend on as supported or unsupported. The list is the set of features this corpus's cases depend on, not every limitation software may have.
+The software under test declares each feature the cases depend on as supported or unsupported, through its adapter. The list is the set of features this corpus's cases depend on, not every limitation software may have.
 
 | Feature | Software that supports it |
 |---|---|
@@ -229,13 +233,13 @@ An adapter declares each feature the cases depend on as supported or unsupported
 
 ### Run categories
 
-A harness reports each case in exactly one category.
+A runner reports each case in exactly one category.
 
 | Category | Meaning |
 |---|---|
 | pass | The answer is one the case allows, including a decline under a `dependsOn` feature the software declares unsupported. |
 | FAIL | The answer is one the case forbids. |
-| SHORTFALL | A decline where the software declares every feature the case depends on supported. The declaration is the software's own, so a harness that holds software to it fails a SHORTFALL. |
+| SHORTFALL | A decline where the software declares every feature the case depends on supported. The declaration is the software's own, so a runner that holds software to it fails a SHORTFALL. |
 | OMITTED | Not administered, with the reason, such as an action the software does not implement. |
 
 ## Wrong readers
@@ -251,7 +255,7 @@ The reader is test tooling. It is no reference implementation, has no more autho
 
 ## Executors
 
-No implementation is designated to execute the corpus's actions, and the corpus records no implementation's results. An adapter for any implementation runs the complete manifest, administering every case or omitting it with its reason, and reports each case in one run category.
+No implementation is designated to execute the corpus's actions, and the corpus records no implementation's results. A runner for any implementation runs the complete manifest, administering every case or omitting it with its reason, and reports each case in one run category.
 
 ## Usage
 
@@ -282,5 +286,5 @@ results and the expected failures, as well as the SDK `pin`. Use
 paths of the manifest, both format schemas and every manifest-listed case file,
 with each UTF-8 path, a NUL byte, the exact file bytes and another NUL byte.
 This detects rewritten expectations even when case IDs and counts are unchanged.
-No expected failure set for the current corpus is asserted until an adapter
+No expected failure set for the current corpus is asserted until a runner
 actually runs it.
