@@ -501,17 +501,26 @@ binding unusable, whether or not a value comes for it.
 has no long one, without the dashes: `format` for `-F --format <format>`, `C` for `-C <path>`. No
 other spelling names it. An ellipsis after a spelling is not part of it, and makes the flag
 repeatable as `var` does: `--include... <pattern>` is the flag `include` (`reference/flag.md`). In a
-flag and in an argument, `…` means the same as `...`. Usage's library also accepts a label before
-the spellings, as in `"myid: --weird <w>"`. The pages do not mention it, and the name is `weird`.
+flag and in an argument, `…` means the same as `...`. Usage's library also reads and writes a label
+before the spellings, as in `"myid: --weird <w>"`. The pages do not mention it, and the name is
+`weird`.
 
 **US77-041 [pin]** An argument's name is the text between its brackets, without a leading `--`:
-`file` for `<file>...`, `path` for `[-- path]`. With no brackets it is the whole text. An argument
-with several names, as in `<from> <to>`, or with `value_names`, goes by the first, as
-`reference/arg.md` says of `value_names`: "The first name replaces the argument's own label".
+`file` for `<file>...`, `path` for `[-- path]`. An argument with several names, as in `<from> <to>`,
+or with `value_names`, goes by the first, as `reference/arg.md` says of `value_names`: "The first
+name replaces the argument's own label".
 
-A flag or argument written in any other form that the Usage pages do not have, such as
-`--inspect=<PORT>` or `<file...>`, refuses what an unknown word in that place does (US77-011).
-Usage's library reads some of these forms, and the losing reading takes them from there.
+A flag or argument written in a form that no Usage page has, such as `--inspect=<PORT>`,
+`<file...>`, or `file` without brackets, refuses what an unknown word in that place does (US77-011).
+The exception is a form that Usage's own library writes when it turns a description back into a
+file, since the author of such a file need not have chosen it. There are three:
+
+- the label of US77-040;
+- `-- <from> <to>` or `-- [from] [to]`, which is several names with `double_dash="required"`;
+- `[+tool]` beside `sigil="+"`, which is `[tool]` with that `sigil`.
+
+The losing reading takes every form that Usage's library reads. For `file` without brackets the
+library says that the argument is required, and no page says so.
 
 **US77-042 [convention]** Names match exactly, letter case included.
 
