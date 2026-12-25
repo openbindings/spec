@@ -22,9 +22,9 @@ OpenAPI 3.2 line alone, as OAS §2.1 puts the feature set in `major.minor` (OA32
 
 **OA32-003 [convention]** This document incorporates the
 [OpenAPI 3.1 kind document](../openapi-3.1/openbindings.openapi-3.1.md), called the 3.1
-document here, as it stands at commit `622afc971d72` of this
+document here, as it stands at commit `fb6238c22716` of this
 repository, the revision whose bytes have SHA-256
-`d76922487b0a368d3929ab58c1effe41e0d57f56584eca860a1a4de25509cb04`. Its rules OA31-003
+`7e0bc12c04f3b07db451ad2ceaa01ed618cbb187c82e4c50f8f9ad8bdf27e29c`. Its rules OA31-003
 to OA31-136 and OA31-143, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA31-137 to OA31-142 are not rules of this kind and
@@ -920,11 +920,8 @@ records of a sequence included (OA32-041). No input value streams into request c
 and this kind defines no upload of several values. Records that arise only while the
 request is being sent are therefore outside it.
 
-Where the exchange and the protocol support it, an early final 2xx or a first output value
-does not by itself end the sending of request content. Sending ends when the request content
-is rejected, on cancellation, or on a completion that precludes further sending. Without that
-support, whether the rest of the request content is sent once a final response has begun is
-the host's (OA31-112). Cancellation follows OA31-037.
+OA31-037 says when the sending of request content may end before all of it is sent. For that,
+each value of OA32-034 or OA32-039 is an output value.
 
 **OA32-036 [convention]** Three contracts stay distinct. For a sequential Media Type
 Object, `schema` constrains the complete content as one array of all its items, and
@@ -1124,7 +1121,7 @@ a convention of OpenBindings or of the kind.
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
 | OA32-033 | convention | §4.30 and §6.3 | Changes OA31-023, OA31-097, OA31-100, OA31-124, OA31-125 and OA31-130. Applies OA31-055, OA31-098, OA31-127 and OA31-128. |
 | OA32-034 | convention | §4.14.3.1 and §4.14.3.1.1 | Changes OA31-006, OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx responses. Applies OA31-038, OA31-039, OA31-046, OA31-052, OA31-112, OA31-118 to OA31-122 and OA31-133. |
-| OA32-035 | convention | | Applies OA31-037, OA31-041 to OA31-044, OA31-112 and OA32-041 |
+| OA32-035 | convention | | Applies OA31-037, OA31-041 to OA31-044, OA32-034, OA32-039 and OA32-041 |
 | OA32-036 | convention | §§4.14.1, 4.14.3.1 and 4.14.3.1.1 | Applies OA31-118 |
 | OA32-037 | incorporated | §4.14.4, with the HTML and Encoding Standards | Changes OA31-121 for this media. Applies OA31-118 to OA31-120. |
 | OA32-038 | pin | §4.14.4, §4.14.1 | Applies OA31-118 and OA31-122 |
