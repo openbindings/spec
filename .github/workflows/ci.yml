@@ -112,6 +112,11 @@ jobs:
       - name: Exercise the runner-results comparator's controls
         run: node scripts/test-check-runner-results.mjs
 
+      - name: Check that the corpus catches deliberately wrong readers
+        run: |
+          npm ci --prefix conformance/runners/js --ignore-scripts
+          node conformance/runners/js/run.mjs
+
       - name: Check conformance manifest is up-to-date
         run: |
           node scripts/generate-conformance-manifest.mjs

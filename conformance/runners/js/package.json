@@ -1,0 +1,14 @@
+{
+  "name": "openbindings-wrong-readers",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Runs deliberately wrong document readers against the OpenBindings corpus. Test tooling, not a reference implementation.",
+  "scripts": {
+    "test": "node run.mjs"
+  },
+  "dependencies": {
+    "@eslint-community/regexpp": "4.12.4",
+    "ajv": "8.20.0"
+  }
+}
