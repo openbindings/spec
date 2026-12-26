@@ -57,11 +57,11 @@ If the host asks a person for a consent on the way, the question is passed on to
 | It ends otherwise | An `error` frame, or an exchange that breaks off |
 | It is cancelled | The exchange is ended. There is no frame for it |
 
-An operation that is known to take one value gets `open`, one `input` and `close` together, when its turn has come (OG-029). One about which that is not known gets `open`, all its values and `close` together, when every edge to it has ended. Only if the caller alone feeds it, in the graph that was asked for, it gets them as they come.
+An operation that is known to take one value gets `open`, one `input` and `close` together, when its turn has come (OG-029). One about which that is not known gets `open`, all its values and `close` together, when every edge to it has ended. Only if the caller's values come to it straight, it gets them as they come.
 
-Keep the values of an `output` frame back until `complete`, unless it is known that the binding can give several (OG-031). An `error` frame, or an exchange that breaks off, drops them. If it is not known, hand what leads to the caller on at once.
+Keep the values of an `output` frame back until `complete`, unless the binding is known to give several (OG-031). An `error` frame, or an exchange that breaks off, drops them. If it is not known, hand on at once what goes straight to the caller.
 
-An invoker can send a request again with a renewed sign-in within one exchange, under the conditions of its kind (OG-033). For the coordinator, that is one call. No frame says that a second request went out. If the invoker says it in another way, put it into the report.
+If an exchange ended with `CONTEXT_REQUIRED`, the host can let the coordinator open a second one with the same binding, the same values and another sign-in, once and under the conditions of the binding's kind (OG-033). An invoker does not do that inside one exchange. For the graph, both exchanges are one call. The report names the second.
 
 A call that ends with `ERR_REFUSED`, `CONTEXT_REQUIRED`, `ERR_OPERATION_NOT_FOUND`, `ERR_BINDING_NOT_FOUND` or `ERR_BINDING_SELECTION_REQUIRED` counts as `noEffect`. Every other error counts as `mayHaveActed`, and so does an exchange that breaks off (OG-035). All of the five but `CONTEXT_REQUIRED` are refused calls. What the call ended with (OG-036) is the error's data, and its code unless that is `ERR_REFUSED` or `CONTEXT_REQUIRED`.
 
@@ -71,16 +71,16 @@ Hold a limited number of values for each edge, so that one slow reader does not 
 
 If the caller reads nothing, every edge fills up in the end. Only the limit of time ends such a run.
 
-Values that are held back need room too. If they fill it, waiting for room is no use, because only the end of the same call would free it. So stop the run (OG-032).
+Values that are held back need room too. If they fill it, waiting for room is no use, because only the end of the same call would free it. The same holds for values in front of a node that waits until that call is over. So stop the run (OG-032).
 
-Measure the time for each thing that waits, and not for the run (OG-032). No frame says that a supplier has begun its answer. An invoker or a host that sees it can tell the coordinator in another way. Without that, a call with no value yet counts as waiting. A live log whose values are read then goes on, and a value that is held back beside it is still noticed.
+Measure the time for each thing that waits, and not for the run (OG-032). No frame says that a supplier has begun its answer. An invoker or a host that sees it can tell the coordinator in another way. Without that, a call with no value yet counts as waiting. A binding that is not known to give several values waits until it ends or gives the next value, whatever can be seen. A live log whose values are read then goes on, and a value that is held back beside it is still noticed.
 
 ## 5. Few calls at the same time
 
 A host that can have only so many calls open has to know before the first call whether that is enough (OG-032). One way to work it out is to count *places*. A call takes one from its beginning until it has ended, also while it is being cancelled.
 
 - The call of a graph within takes no place. The calls in it do. So write the graphs within out first.
-- Keep one place for every call that must not wait: it gets each value as it comes (OG-029), and a value can come to it whose giver is still open. That giver is the caller, unless the whole input is there before the run begins, or a call that is known to be able to give several values. The values of any other call are held back until it is over.
+- Keep one place for every call that must not wait: it gets each value as it comes (OG-029), and a value can come to it whose giver is still open. That giver is the caller, unless the whole input is there before the run begins, or a call that is known to give several values. The values of any other call are held back until it is over.
 - Keep one place for the run at work of a graph with `each`, if whoever gives its values can still be open.
 - Add one if a call that can wait leads to one that has a place kept.
 - At least one place is always needed.

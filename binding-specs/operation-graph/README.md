@@ -56,6 +56,7 @@ and says so, has not failed it either (OG-006). It has not shown that it can car
 | --- | --- |
 | In [places.json](cases-2/places.json): `one-place-and-two-branches` with one place, `one-place-and-a-longer-branch`, `one-place-and-two-that-read-the-caller` with the whole input there, `two-places-and-a-graph-that-has-stopped`, `one-place-and-three-levels`, `two-places-and-nothing-known`. In [repaired.json](cases-2/repaired.json) and [stop.json](cases/stop.json): the row of calls in `one-call-after-another`, `one-place-and-two-graphs-in-a-row`, `one-place-and-a-value-around-the-approver` with the whole input there, `one-place-and-nothing-known`. In [waiting.json](cases-2/waiting.json): `a-log-that-delivers`, `a-log-that-is-silent-at-first` | That a host with so few calls does not refuse. This is [the pattern's way of counting](execution-pattern.md#5-few-calls-at-the-same-time). How a run ends once it has begun is the kind's |
 | `openAtMost` in any case | That the host keeps to its own number |
+| In [waiting.json](cases-2/waiting.json): `a-graph-in-another-document`, the sign-ins in the run with both chosen | That the coordinator [keeps the documents apart](execution-pattern.md#1-who-does-what). Which supplier each graph has is the kind's |
 
 No case tests the frames of the pattern. These cases test the kind, and need a runner that carries
 out the graph within itself. The interfaces cannot say what they ask for, which is a gentle stop or
