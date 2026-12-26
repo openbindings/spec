@@ -1,6 +1,6 @@
 # Cases for operation graphs
 
-24 December 2026, for the [fifth draft of the rules](../openbindings.operation-graph.md). Plain JSON that any runner can execute. The rules are in [the text](../openbindings.operation-graph.md). Where a case and that text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
+24 December 2026, last changed on 26 December ([what changed](../cases-2/CHANGES.md#changed-on-26-december)), for the [fifth draft of the rules](../openbindings.operation-graph.md). Plain JSON that any runner can execute. The rules are in [the text](../openbindings.operation-graph.md). Where a case and that text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
 
 | File | About |
 | --- | --- |

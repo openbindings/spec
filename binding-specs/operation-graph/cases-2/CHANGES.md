@@ -1,6 +1,6 @@
 # What is new, and why
 
-25 December 2026. Compared with the [first cases](../cases/README.md).
+25 and 26 December 2026. Compared with the [first cases](../cases/README.md).
 
 ## Repaired cases
 
@@ -66,3 +66,42 @@ Each shows a part of a rule that no case, or only one, showed before.
 | `afterwards` in a run | Shows in the next run that a replacement took place |
 
 Two descriptions are more exact: when `saysNoMore` is said, and how a caller goes away (`goneAfterOutputs`).
+
+## Changed on 26 December
+
+The text now says that a runner waits where it is not known what a binding takes or gives. So these
+older cases have another result, or needed another script. Everything else is as it was.
+
+| Case | Rules | What changed |
+| --- | --- | --- |
+| `not-known-and-the-check-fails` in [facts.json](../cases/facts.json) | OG-029, OG-031 | The payment is never made. Before, it could be made |
+| `one-place-and-nothing-known`, in both folders | OG-029, OG-032 | One place is enough, because the second call waits for the first. Before, the host refused |
+| `two-places-and-nothing-known` in [places.json](places.json) | OG-029, OG-032 | Two places are enough, and only one is used |
+| `within-that-began-nothing` in [stop.json](../cases/stop.json) | OG-029, OG-031 | Same result. The kind of `watch` now says that it can give several values, or its value would be held back. Nothing is known about what `pay` takes, or the graph would be refused |
+
+New are the cases in [waiting.json](waiting.json). None of them rests on the undecided question.
+
+| Case | Rules | What it shows |
+| --- | --- | --- |
+| `check-gives-a-value-and-fails` | OG-031, OG-046, OG-051 | `check` gives a value and then fails. Its kind does not say how many values it can give, so the value is held back until the call has ended, and `pay` is never called. That `pay` can take several values makes no difference. If the host says that `check` can give several, `pay` can have acted on the first one. |
+| `not-known-beside-one-that-gives-several` | OG-029, OG-031, OG-051 | Two operations lead to `use`, which takes several values. It is known that `feed` can give several, so its values move on at once. Nothing is known about what `check` gives, so its value waits for the end of its call, and that call fails. |
+| `one-feed-and-two-readers` | OG-029, OG-049, OG-051 | A feed gives two values and then fails. `show` is known to take several values and gets both as they come. Nothing is known about `pay`, so it waits for the end of the feed and is never called. |
+| `two-ways-into-one-that-is-not-known` | OG-029, OG-049, OG-051 | `check` has ended well and `audit` is still at work. Nothing is known about `pay`, so it waits for both. `audit` fails, and nothing is paid. |
+| `the-caller-talks-to-one-that-is-not-known` | OG-029, OG-031 | Only the caller feeds `echo`, and only the caller gets what it gives. Nothing is known about it, and nothing is held back: the caller gives the second value only after getting the first answer. For the same reason no runner may keep the values until the end. |
+| `the-caller-gets-it-and-then-it-fails` | OG-031, OG-035 | `check` gives a value and then fails, and its kind does not say how many values it can give. The caller still gets the value. |
+| `not-known-in-a-graph-within` | OG-019, OG-031, OG-051 | The same `check` stands in a graph within. There, its value is held back in front of `$output` too. Otherwise the payment outside would act on it. |
+| `not-known-within-behind-a-feed-that-fails` | OG-019, OG-029 | The feed fails after its first value. Inside the graph that it feeds, nothing is known about `pay`. It waits until the feed has ended, as it would outside. |
+| `a-live-stream-in-front-of-one-that-is-not-known` | OG-029, OG-032, OG-046, OG-051 | `log` never ends. If nothing is known about `filter`, it never begins, and the host's limit for waiting ends the run. If the host says what `filter` takes and gives, the stream flows on. |
+| `a-live-log-beside-a-value-that-is-held-back` | OG-031, OG-032, OG-045 | The caller reads a log that goes on without end. Beside it, `check` has given a value and does not end. The kind does not say how many it can give, so the value is held back, and `file` waits for it. The host's limit for waiting ends the run, although the log still delivers. |
+| `a-log-that-delivers` | OG-032, OG-045 | The host has few places, and nothing may wait longer than a second. The log gives a value every 300 milliseconds and works for more than two seconds. Nothing waits, so the run goes on to its end. |
+| `held-back-values-fill-the-host` | OG-031, OG-032 | `check` gives a hundred values, and its kind does not say how many it can give. The host can hold ten. Letting `check` wait would not help, because only its end frees the values. So the host stops the run. A host without such a setting holds all of them. |
+| `a-graph-within-is-at-work-when-the-outer-one-stops` | OG-033, OG-035, OG-036 | `check` fails while `pay` works in a graph within. The payment is left to end. `book` would come next in that graph and does not begin. |
+| `a-renewed-sign-in` | OG-033, OG-046 | The service rejects the first sign-in. The kind of `pay` says that such a request was not carried out. The host may renew the sign-in and send the request again. It is still one call, and one payment. Or the call asks for a sign-in. |
+| `a-rejected-sign-in-and-nothing-said` | OG-033, OG-035 | The service rejects the first request, and the kind does not say that it was not carried out. Nothing is sent twice. |
+| `values-before-a-failure` | OG-031, OG-046 | `read` gives two values to the caller and to `sum`, and `sum` fails at the end. The run ends by itself and nobody needs a value earlier, so a runner may hand over the values at the end. It hands them over all the same. |
+
+| New in the format | Why it is needed |
+| --- | --- |
+| `named` in a result | OG-051 asks the runner to name what is not known before the first call |
+| `waitLimit` in `host`, `pauseMs` in a script | OG-032 limits what waits, and not a run that delivers |
+| `rejectsFirst` in a script, `requests` in a result | OG-033 allows a second request within one call only if the kind says that the first was not carried out |
