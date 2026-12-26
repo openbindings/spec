@@ -61,7 +61,7 @@ An operation that is known to take one value gets `open`, one `input` and `close
 
 Keep the values of an `output` frame back until `complete`, unless the binding is known to give several (OG-031). An `error` frame, or an exchange that breaks off, drops them. If it is not known, hand on at once what goes straight to the caller.
 
-If an exchange ended with `CONTEXT_REQUIRED`, the host can let the coordinator open a second one with the same binding, the same values and another sign-in, once and under the conditions of the binding's kind (OG-033). An invoker does not do that inside one exchange. For the graph, both exchanges are one call. The report names the second.
+If an exchange ended with `CONTEXT_REQUIRED`, the host can let the coordinator open a second one with the same binding, the same values and another sign-in, once and under the conditions of the binding's kind (OG-033). An invoker does not do that inside one exchange. For the graph, both exchanges are one call. The report names the second. Nothing is asked again after the run has stopped, and a graph within is never asked again as a whole.
 
 A call that ends with `ERR_REFUSED`, `CONTEXT_REQUIRED`, `ERR_OPERATION_NOT_FOUND`, `ERR_BINDING_NOT_FOUND` or `ERR_BINDING_SELECTION_REQUIRED` counts as `noEffect`. Every other error counts as `mayHaveActed`, and so does an exchange that breaks off (OG-035). All of the five but `CONTEXT_REQUIRED` are refused calls. What the call ended with (OG-036) is the error's data, and its code unless that is `ERR_REFUSED` or `CONTEXT_REQUIRED`.
 

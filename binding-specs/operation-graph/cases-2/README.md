@@ -1,6 +1,6 @@
 # More cases for operation graphs
 
-25 December 2026, last changed on 26 December, for the [fifth draft of the rules](../openbindings.operation-graph.md). 64 cases with 88 runs. They come after the [first ones](../cases/README.md). Where a case and the text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
+25 December 2026, last changed on 26 December, for the [fifth draft of the rules](../openbindings.operation-graph.md). 65 cases with 89 runs. They come after the [first ones](../cases/README.md). Where a case and the text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
 
 | File | About |
 | --- | --- |
