@@ -590,6 +590,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
   values, and the graph holds no expressions, schemas or conditions. One of its
   questions is still open and marked in its text: when a node is called more
   than once. It says what a failed run tells its caller, and fixes no form.
+  Where nobody knows what a supplier takes or gives, its values wait until its
+  call has ended well, and the runner names it before the start.
   The three OpenAPI 3.x candidates refuse an unquoted, untagged YAML `<<` key
   and identify its line, path and two remedies. The shared multipart rule refuses
   a form declaring a charset other than UTF-8 or US-ASCII in `_charset_`, or

@@ -1,6 +1,6 @@
 # What is new, and why
 
-25 December 2026. Compared with the [first cases](../cases/README.md).
+25 and 26 December 2026. Compared with the [first cases](../cases/README.md).
 
 ## Repaired cases
 
@@ -66,3 +66,56 @@ Each shows a part of a rule that no case, or only one, showed before.
 | `afterwards` in a run | Shows in the next run that a replacement took place |
 
 Two descriptions are more exact: when `saysNoMore` is said, and how a caller goes away (`goneAfterOutputs`).
+
+## Changed on 26 December
+
+The text now says that a runner waits where it is not known what a binding takes or gives. So these
+older cases have another result, or needed another script. Everything else is as it was.
+
+| Case | Rules | What changed |
+| --- | --- | --- |
+| `not-known-and-the-check-fails` in [facts.json](../cases/facts.json) | OG-029, OG-031 | The payment is never made. Before, it could be made |
+| `one-place-and-nothing-known`, in both folders | OG-029, OG-032 | One place is enough, because the second call waits for the first. Before, the host refused |
+| `two-places-and-nothing-known` in [places.json](places.json) | OG-029, OG-032 | Two places are enough, and only one is used |
+| `within-that-began-nothing` in [stop.json](../cases/stop.json) | OG-029, OG-031 | Same result. The kind of `watch` now says that it can give several values, or its value would be held back. Nothing is known about what `pay` takes, or the graph would be refused |
+
+New are the cases in [waiting.json](waiting.json). None of them rests on the undecided question.
+
+| Case | Rules | What it shows |
+| --- | --- | --- |
+| `check-gives-a-value-and-fails` | OG-031, OG-046, OG-051 | `check` gives a value and then fails. Its kind does not say how many values it can give, so the value is held back until the call has ended, and `pay` is never called. That `pay` can take several values makes no difference. If the host says that `check` can give several, `pay` can have acted on the first one. |
+| `not-known-beside-one-that-gives-several` | OG-029, OG-031, OG-051 | Two operations lead to `use`, which takes several values. It is known that `feed` gives several, so its value moves on at once, although the call is not over. It is not known what `check` gives, so its value waits for the end of its call, and that call fails. |
+| `one-feed-and-two-readers` | OG-029, OG-049, OG-051 | A feed gives two values and then fails. `show` is known to take several values and gets both as they come. Nothing is known about `pay`, so it waits for the end of the feed and is never called. |
+| `two-ways-into-one-that-is-not-known` | OG-029, OG-049, OG-051 | `check` has ended well and `audit` is still at work. Nothing is known about `pay`, so it waits for both. `audit` fails, and nothing is paid. |
+| `the-caller-talks-to-one-that-is-not-known` | OG-029, OG-031 | Only the caller feeds `echo`, and only the caller gets what it gives. Nothing is known about it, and nothing is held back: the caller gives the second value only after getting the first answer. For the same reason no runner may keep the values until the end. |
+| `the-caller-gets-it-and-then-it-fails` | OG-031, OG-035 | `check` gives a value and then fails, and its kind does not say how many values it can give. The caller still gets the value. |
+| `not-known-in-a-graph-within` | OG-019, OG-031, OG-051 | The same `check` stands in a graph within. There, its value is held back in front of `$output` too. Otherwise the payment outside would act on it. |
+| `not-known-within-behind-a-feed-that-fails` | OG-019, OG-029 | The feed fails after its first value. Inside the graph that it feeds, nothing is known about `pay`. It waits until the feed has ended, as it would outside. |
+| `a-live-stream-in-front-of-one-that-is-not-known` | OG-029, OG-032, OG-046, OG-051 | `log` never ends. If nothing is known about `filter`, it never begins, and the host's limit for waiting ends the run. If the host says what `filter` takes and gives, the stream flows on. |
+| `a-live-log-beside-a-value-that-is-held-back` | OG-031, OG-032, OG-045 | The caller reads a log that goes on without end. Beside it, `check` has given a value and does not end. The kind does not say how many it can give, so the value is held back, and `file` waits for it. The host's limit for waiting ends the run, although the log still delivers. |
+| `a-log-that-delivers` | OG-032, OG-045 | The host has few places, and nothing may wait longer than a second. The log gives a value every 300 milliseconds and works for more than two seconds. Nothing waits, so the run goes on to its end. |
+| `a-log-that-is-silent-at-first` | OG-032, OG-045 | Two logs say nothing for longer than the host lets anything wait. The first shows that its answer has begun, as a service does with the status and headers of a response. So nothing waits for an answer, and the run goes on. The second shows nothing, and the host's limit ends the run. |
+| `held-back-values-fill-the-host` | OG-031, OG-032 | `check` gives a hundred values, and its kind does not say how many it can give. The host can hold ten. Letting `check` wait would not help, because only its end frees the values. So the host stops the run. A host without such a setting holds all of them. |
+| `a-graph-within-is-at-work-when-the-outer-one-stops` | OG-033, OG-035, OG-036 | `check` fails while `pay` works in a graph within. The payment is left to end. `book` would come next in that graph and does not begin. |
+| `another-sign-in` | OG-033, OG-046 | The service refuses the first sign-in. The kind of `pay` says that such a request was not carried out, and permits a further invocation. The host may ask the same supplier once more with another sign-in. It is still one call, and one payment. Or the run ends and asks for a sign-in. |
+| `another-sign-in-is-refused-too` | OG-033, OG-035 | The service refuses every sign-in. The host may ask once more, and never a third time, although nothing was carried out. |
+| `another-sign-in-is-not-permitted` | OG-033, OG-035 | The service refuses the sign-in, but a condition of the kind is not met, for example because a redirect was followed. So the call fails, and nothing is asked twice. |
+| `another-sign-in-is-in-the-report` | OG-033, OG-036 | `pay` succeeds with a second sign-in, and then `book` fails. The report counts one call of `pay`, and names the second invocation. |
+| `no-other-sign-in-after-the-stop` | OG-033 | `check` fails while `pay` is still open, and `pay` is left to end. It ends in context required. Its kind would permit a further invocation, but the run has stopped, so nobody asks it again. |
+| `only-the-answer-decides` | OG-023, OG-031, OG-051 | The kind of `invoice` says that the answer can be one value or a series, and that only the answer decides. So it is not known, and the graph is not refused although `pay` takes one value. One value comes, and it is paid. |
+| `a-conversation-in-a-graph-within` | OG-019, OG-029, OG-031 | Graphs that only pass on what the caller and `echo` say to each other. The caller gives the second value only after getting the first answer. Nothing is known about `echo`, and nothing is held back, as if the caller had called it directly. |
+| `the-input-breaks-off-in-front-of-one-that-is-not-known` | OG-029, OG-038, OG-046 | The caller's input breaks off after one value. If nothing is known about `pay`, it can have paid. If it is known that it takes one value, it has not begun. |
+| `the-caller-gets-it-and-then-it-is-refused` | OG-031, OG-035, OG-046 | `check` gives a value, and then says that nothing was carried out. If it is not known how many values it gives, the caller has got one, and the run has failed. If it is known that it gives one, the caller gets nothing, and the run is refused. |
+| `for-the-caller-and-for-a-node` | OG-031 | What `check` gives goes to the caller and to `pay`, and it is not known how many values it gives. The caller gets the value at once and only once. `pay` gets it after the call has ended in success. |
+| `begun-and-then-nothing` | OG-032, OG-045 | Status and headers are there, and then nothing comes any more. The kind says that `pay` gives one value. So the call still waits, and the host's limit ends the run. |
+| `waiting-values-fill-the-host` | OG-029, OG-032, OG-051 | `reserve` has ended well. Then `feed` gives a hundred values, and it is not known what `use` takes. So they wait in front of it, and the host can hold ten. The run fails after the reservation was made. A host without such a setting holds all of them. |
+| `a-graph-in-another-document` | OG-016, OG-017, OG-041 | `main` and `shop` both have a dependency `bank`, and `main` reaches the graph `order` in `shop`. That graph uses only what the host chose and stored for `shop`. If that is missing, the bank and the sign-in of `main` never take its place. |
+| `values-before-a-failure` | OG-031, OG-046 | `read` gives two values to the caller and to `sum`, and `sum` fails at the end. The run ends by itself and nobody needs a value earlier, so a runner may hand over the values at the end. It hands them over all the same. |
+
+| New in the format | Why it is needed |
+| --- | --- |
+| `named` in a result | OG-051 asks the runner to name what is not known before the first call |
+| `waitLimit` in `host`, `pauseMs` in a script | OG-032 limits what waits, and not a run that delivers |
+| `showsBeginning` in a script | A call whose answer has begun does not wait for an answer (OG-032) |
+| `refusesSignIn` and `permitsAnother` in a script, `invocations` in a result, `askedAgain` in a report | OG-033 lets the host ask the same supplier once more only if its kind permits that, counts both as one call, and has the report name it |
+| `stored` in `host` | Two documents can have different sign-ins for the same service |

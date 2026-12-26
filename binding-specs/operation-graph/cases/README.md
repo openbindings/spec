@@ -1,6 +1,6 @@
 # Cases for operation graphs
 
-24 December 2026, for the [fifth draft of the rules](../openbindings.operation-graph.md). Plain JSON that any runner can execute. The rules are in [the text](../openbindings.operation-graph.md). Where a case and that text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
+24 December 2026, last changed on 26 December ([what changed](../cases-2/CHANGES.md#changed-on-26-december)), for the [fifth draft of the rules](../openbindings.operation-graph.md). Plain JSON that any runner can execute. The rules are in [the text](../openbindings.operation-graph.md). Where a case and that text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
 
 | File | About |
 | --- | --- |
@@ -32,7 +32,7 @@
 | Member | Meaning |
 | --- | --- |
 | `takes` | What the kind says of this binding. `"one"`: at most one value in a call. `"many"`: several. `"none"`: it uses no input. Absent: the kind does not say |
-| `gives` | `"one"`: at most one value in a call. `"each"`: at most one for each value it takes. `"many"`: can give several, although it took at most one. Absent: the kind does not say |
+| `gives` | `"one"`: at most one value in a call. `"each"`: at most one for each value it takes. `"many"`: the kind says that it gives a series, although it took at most one. Absent: the kind does not say, or says that only the answer decides |
 | `acts` | `"close"`: it waits until its input has closed, then answers once to all values together. `"each"`: it answers to each value as it comes, and ends in success after its input has closed. `"first"`: it answers to the first value at once and ends, without looking at the others. If its input closes without a value, it ends in success |
 | `answers` | The first entry that fits is used. If none fits, the runner has sent something wrong, and the case has failed |
 | `effect` | `true`: count one effect each time it answers, unless the answer has `noEffect` |
