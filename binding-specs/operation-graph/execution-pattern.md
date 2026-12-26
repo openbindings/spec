@@ -21,7 +21,7 @@ Use it if you want calls and graphs to be offered and used in the same way acros
 | A binding invoker for each kind | Carries out one call, and says how it ended |
 | The host | Chooses suppliers. Gives context and consent. Sets limits. Decides what is stored and shown |
 
-**The coordinator carries out every graph within itself.** It calls only the steps of that graph through the interfaces, never the graph. A graph within is one whose binding the host holds, in the same document or in another one that the host chose for a dependency. If the coordinator cannot do that, for example because another program alone has the sign-ins for the inner steps, it refuses the run before the first call (OG-006). The reason is the stop: a graph within begins nothing new and lets its work end (OG-033), and [these interfaces cannot say that](#8-what-these-interfaces-cannot-say). Cancelling could cut off a payment. Leaving the graph alone would begin new steps.
+**The coordinator carries out every graph within itself.** It calls only the steps of that graph through the interfaces, never the graph. A graph within is one whose binding the host holds, in the same document or in another one that the host chose for a dependency. If the coordinator cannot do that, for example because another program alone has the sign-ins for the inner steps, it refuses the run before the first call (OG-006). A graph in another document keeps the suppliers, the dependencies and the stored context that the host has for that document, and its steps never get those of the outer graph. If the coordinator cannot keep them apart, it refuses in the same way. The coordinator does this work itself because of the stop: a graph within begins nothing new and lets its work end (OG-033), and [these interfaces cannot say that](#8-what-these-interfaces-cannot-say). Cancelling could cut off a payment. Leaving the graph alone would begin new steps.
 
 A graph that somebody offers as a service, with suppliers of their own, is offered through an ordinary kind, for example one for HTTP. Then it is an ordinary call. Otherwise our host would choose who carries out their steps.
 
@@ -73,7 +73,7 @@ If the caller reads nothing, every edge fills up in the end. Only the limit of t
 
 Values that are held back need room too. If they fill it, waiting for room is no use, because only the end of the same call would free it. So stop the run (OG-032).
 
-Measure the time for each thing that waits, and not for the run (OG-032). A live log whose values are read then goes on, and a value that is held back beside it is still noticed.
+Measure the time for each thing that waits, and not for the run (OG-032). No frame says that a supplier has begun its answer. An invoker or a host that sees it can tell the coordinator in another way. Without that, a call with no value yet counts as waiting. A live log whose values are read then goes on, and a value that is held back beside it is still noticed.
 
 ## 5. Few calls at the same time
 
@@ -133,6 +133,7 @@ The coordinator documents the form of its report. A caller that does not know th
 | What a binding takes and gives, and whether it uses its input (OG-051) | No frame and no answer says it. Without a word from the host, the coordinator does not know, and waits (OG-029, OG-031) |
 | Which values a supplier took (OG-047) | Only that it takes no more |
 | That a graph within is told to stop, and is not cancelled (OG-033) | They know only a cancel. So the coordinator carries out graphs within itself ([above](#1-who-does-what)) |
+| That a supplier has begun its answer, before the first value (OG-032) | No frame says it |
 | What was done, for a caller who cancelled (OG-036) | Whoever ends the exchange gets nothing more |
 
 This page describes how things are, and proposes no change to the interfaces. A message for the third row could be added later.

@@ -94,6 +94,7 @@ New are the cases in [waiting.json](waiting.json). None of them rests on the und
 | `a-live-stream-in-front-of-one-that-is-not-known` | OG-029, OG-032, OG-046, OG-051 | `log` never ends. If nothing is known about `filter`, it never begins, and the host's limit for waiting ends the run. If the host says what `filter` takes and gives, the stream flows on. |
 | `a-live-log-beside-a-value-that-is-held-back` | OG-031, OG-032, OG-045 | The caller reads a log that goes on without end. Beside it, `check` has given a value and does not end. The kind does not say how many it can give, so the value is held back, and `file` waits for it. The host's limit for waiting ends the run, although the log still delivers. |
 | `a-log-that-delivers` | OG-032, OG-045 | The host has few places, and nothing may wait longer than a second. The log gives a value every 300 milliseconds and works for more than two seconds. Nothing waits, so the run goes on to its end. |
+| `a-log-that-is-silent-at-first` | OG-032, OG-045 | Two logs say nothing for longer than the host lets anything wait. The first shows that its answer has begun, as a service does with the status and headers of a response. So nothing waits for an answer, and the run goes on. The second shows nothing, and the host's limit ends the run. |
 | `held-back-values-fill-the-host` | OG-031, OG-032 | `check` gives a hundred values, and its kind does not say how many it can give. The host can hold ten. Letting `check` wait would not help, because only its end frees the values. So the host stops the run. A host without such a setting holds all of them. |
 | `a-graph-within-is-at-work-when-the-outer-one-stops` | OG-033, OG-035, OG-036 | `check` fails while `pay` works in a graph within. The payment is left to end. `book` would come next in that graph and does not begin. |
 | `a-renewed-sign-in` | OG-033, OG-046 | The service rejects the first sign-in. The kind of `pay` says that such a request was not carried out. The host may renew the sign-in and send the request again. It is still one call, and one payment. Or the call asks for a sign-in. |
@@ -104,4 +105,5 @@ New are the cases in [waiting.json](waiting.json). None of them rests on the und
 | --- | --- |
 | `named` in a result | OG-051 asks the runner to name what is not known before the first call |
 | `waitLimit` in `host`, `pauseMs` in a script | OG-032 limits what waits, and not a run that delivers |
+| `showsBeginning` in a script | A call whose answer has begun does not wait for an answer (OG-032) |
 | `rejectsFirst` in a script, `requests` in a result | OG-033 allows a second request within one call only if the kind says that the first was not carried out |

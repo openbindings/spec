@@ -361,7 +361,7 @@ Note: an operation that brings two branches together must be able to tell its va
 - **No run waits for ever.** A run in which something waits is stopped at the latest when the host's time for that is up (cause `host`, OG-045). A host that can have only so many calls open sets such a time for every run. These things wait:
   - a value for a reader or for room, and a call for room
   - a value that is held back (OG-031), or that is in front of a node until the other edges to it have ended (OG-029)
-  - a call whose input has closed, and that has neither given a value nor ended.
+  - a call whose input has closed, and that has neither given a value nor ended. It does not wait if the runner can see that the supplier has begun its answer, also when no value has come yet. For HTTP, that is when the status and the headers are there.
 - **A run that delivers may go on.** If nothing in it waits like this, no rule asks for an end, however long it lasts. That is so for a live log whose values are read. A host MAY limit such a run too, and then says so beforehand.
 
 Any call can also wait for something else, such as a consent (OG-044).

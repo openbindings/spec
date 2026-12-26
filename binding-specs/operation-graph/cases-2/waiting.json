@@ -546,6 +546,69 @@
    ]
   },
   {
+   "id": "a-log-that-is-silent-at-first",
+   "about": "Two logs say nothing for longer than the host lets anything wait. The first shows that its answer has begun, as a service does with the status and headers of a response. So nothing waits for an answer, and the run goes on. The second shows nothing, and the host's limit ends the run.",
+   "rules": ["OG-032", "OG-045"],
+   "documents": {
+    "main": {
+     "openbindings": "0.2.0",
+     "name": "Case",
+     "operations": {"main": {}, "unseen": {}, "begun": {}, "silent": {}},
+     "sources": {"graphs": {"kind": "openbindings.operation-graph@1"}, "remote": {"kind": "example.remote@1"}},
+     "bindings": {
+      "main": {
+       "operation": "main",
+       "source": "graphs",
+       "data": {"nodes": {"begun": "begun"}, "edges": [["$input", "begun"], ["begun", "$output"]]}
+      },
+      "unseen": {
+       "operation": "unseen",
+       "source": "graphs",
+       "data": {"nodes": {"silent": "silent"}, "edges": [["$input", "silent"], ["silent", "$output"]]}
+      },
+      "begun": {"operation": "begun", "source": "remote", "data": "begun"},
+      "silent": {"operation": "silent", "source": "remote", "data": "silent"}
+     }
+    }
+   },
+   "suppliers": {
+    "begun": {
+     "takes": "one",
+     "gives": "many",
+     "acts": "close",
+     "pauseMs": 1500,
+     "showsBeginning": true,
+     "answers": [{"give": [1]}]
+    },
+    "silent": {"takes": "one", "gives": "many", "acts": "close", "pauseMs": 1500, "answers": [{"give": [1]}]}
+   },
+   "runs": [
+    {
+     "name": "the answer has visibly begun",
+     "run": {"document": "main", "binding": "main"},
+     "host": {"callsAtOnce": 1, "waitLimit": 500, "waitAfterStop": 200},
+     "input": ["x"],
+     "expect": {"end": "success", "outputs": [1], "calls": {"begun": [["x"]]}, "effects": {}, "named": []}
+    },
+    {
+     "name": "nothing can be seen",
+     "run": {"document": "main", "binding": "unseen"},
+     "host": {"callsAtOnce": 1, "waitLimit": 500, "waitAfterStop": 200},
+     "input": ["x"],
+     "expect": {
+      "end": "failed",
+      "outputs": [],
+      "calls": {"silent": [["x"]]},
+      "effects": {},
+      "named": [],
+      "cancelled": ["silent"],
+      "nodeMayBeNamed": true,
+      "report": {"cause": "host", "calls": {"silent": {"mayHaveActed": 1}}}
+     }
+    }
+   ]
+  },
+  {
    "id": "held-back-values-fill-the-host",
    "about": "`check` gives a hundred values, and its kind does not say how many it can give. The host can hold ten. Letting `check` wait would not help, because only its end frees the values. So the host stops the run. A host without such a setting holds all of them.",
    "rules": ["OG-031", "OG-032"],

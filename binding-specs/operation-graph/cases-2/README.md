@@ -1,6 +1,6 @@
 # More cases for operation graphs
 
-25 December 2026, last changed on 26 December, for the [fifth draft of the rules](../openbindings.operation-graph.md). 53 cases with 72 runs. They come after the [first ones](../cases/README.md). Where a case and the text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
+25 December 2026, last changed on 26 December, for the [fifth draft of the rules](../openbindings.operation-graph.md). 54 cases with 74 runs. They come after the [first ones](../cases/README.md). Where a case and the text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
 
 | File | About |
 | --- | --- |
@@ -38,6 +38,7 @@
 | `saysNoMore` | `true`: as soon as the first value is handed to it, and before any step of its own, it says that it takes no more input |
 | `leavesOut` | **New.** Members that the binding's own data does not hand on. `answers` sees each value without them. `calls` in a result names what the runner handed over, so with them |
 | `pauseMs` | **New.** Milliseconds before each value that it gives, and before its end |
+| `showsBeginning` | **New.** `true`: as soon as its input has closed, the runner can see that the script has begun its answer, before any value (OG-032). A runner that has no way to see such a thing leaves the run out. Absent: it cannot be seen |
 | `rejectsFirst` | **New.** The service behind this script rejects the first request of a call for its sign-in. It accepts the second one, if there is one. `"notCarriedOut"`: the kind says that such a request was not carried out, and lets the same call go on with a renewed sign-in. `"notSaid"`: the kind says nothing about it, and the call fails. Whoever plays the case offers a new sign-in in both. A runner whose suppliers send no requests leaves the case out |
 | `lingers` | **New.** Milliseconds for which the call stays open after it was cancelled. Then it ends, and says nothing about effects |
 
