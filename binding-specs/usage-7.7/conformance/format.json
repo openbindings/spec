@@ -26,7 +26,7 @@
     "expect": "What must happen, below."
   },
   "expect": {
-    "refused": "The run did not start. The value is the refusal class (realization.md beside the document).",
+    "refused": "The run did not start. The value is the refusal class (realization.md beside the document). Where several mistakes meet, it is the class that page's order places first.",
     "contextRequired": "The run did not start, and context is asked for this member.",
     "words": "The exact words the tool is given, without its own name.",
     "stdin": "The exact text on standard input. null is no input.",

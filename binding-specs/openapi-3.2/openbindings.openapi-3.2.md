@@ -884,14 +884,15 @@ gives no value.
   record not yet ended under OA32-021 gives no value.
 
 Every value emitted before the failure stands. The first failure in content order ends the
-invocation, ahead of step 1 of OA31-117, and no value follows it. So a bad record before a
-break in the content completes with `openbindings.openapi.response`. A record that had not
-ended at the break gives neither a value nor a failure of its own. Records are taken in
-order, and none is passed over. How many of the records that ended before a break are still
-taken depends on what the transport and the host have passed on by then, and is not fixed.
-So a host that ends the exchange itself, at a deadline for example, can end the values there.
-The kind identifier carries no record, count or position (OA31-040). A sequence that
-never ends keeps the invocation open, and its emitted values stand (OA31-133).
+invocation, ahead of step 1 of OA31-117, and no value follows it. Every record that ended in
+the content the transport handed over, before a break or with it, is taken, in order, up to
+that failure. So a bad record among them completes with `openbindings.openapi.response`. How
+much the transport hands over is not fixed. A record that had not ended at the break gives
+neither a value nor a failure of its own. A host that ends the exchange itself, at a
+deadline for example, can end the values there. No value is owed after cancellation, or to a
+caller that takes no more. The kind identifier carries no record, count or position
+(OA31-040). A sequence that never ends keeps the invocation open, and its emitted values
+stand (OA31-133).
 
 No implicit replay. OA31-038 and OA31-039 permit a repeat only of a request to which no
 response was received. A sequence response, its late failure or its cancellation is
@@ -899,8 +900,9 @@ never the occasion to resend the request, send another, resume, or emit a value 
 The kind does not deduplicate or paginate (OA31-133). Host bounds (OA31-112) remain a
 separate policy and enter no value, and nothing a host is told does (OA31-040).
 
-**OA32-035 [convention]** One input value, or none, gives one request. A sequence response, or
-the values it has given, never gives another.
+**OA32-035 [convention]** One input value, or none, gives one request, apart from the
+repeats and redirects OA31-037 names. A sequence response, or the values it has given, never
+gives another.
 
 Separately, OA31-041's construction without an input value is unchanged. An absent
 `input` gives `{}`, a member map supplies only its constant slots, and a string sees `$`

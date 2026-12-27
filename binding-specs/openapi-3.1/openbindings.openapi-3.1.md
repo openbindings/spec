@@ -358,15 +358,15 @@ passes the load gates of §5.2:
 ```
 
 **OA31-011 [pin]** With `document` alone, the entry document is embedded and has no retrieval URI.
-The identifiers and references of its Schema Objects (OA31-019) then belong to this document
-alone, as OpenBindings §7.2 has it for an OBI. A relative `$id` such as `pet.json` gives an
-identifier no other document shares, and a `$ref` to `pet.json` in the document resolves to it.
-Relative ones compose as under a hierarchical base whose path ends in `/` (RFC 3986 §5.1.4, §5.2).
-A reference that stays among these names and leads to no schema of the document cannot be
-resolved, and nothing is retrieved for it. This gives no base to an OpenAPI reference or a server
-URL (OA31-020, OA31-090). With `location` alone, it is what dereferencing `location` obtains
-(§5.3). With both, `document` is the entry document, `location` its retrieval URI and base (RFC
-3986 §5.1.3), never dereferenced to obtain the entry document.
+Relative identifiers and references of its Schema Objects (OA31-019) that rest on no absolute
+`$id` then belong to this document alone, as OpenBindings §7.2 has it for an OBI. A relative `$id`
+such as `pet.json` gives an identifier no other document shares, and a `$ref` to `pet.json` in the
+document resolves to it. Relative ones compose as under a hierarchical base whose path ends in `/`
+(RFC 3986 §5.1.4, §5.2). A reference that stays among these names and leads to no schema of the
+document cannot be resolved, and nothing is retrieved for it. This gives no base to an OpenAPI
+reference or a server URL (OA31-020, OA31-090). With `location` alone, it is what dereferencing
+`location` obtains (§5.3). With both, `document` is the entry document, `location` its retrieval
+URI and base (RFC 3986 §5.1.3), never dereferenced to obtain the entry document.
 
 ### 5.2 Load gates
 
@@ -405,12 +405,12 @@ representation is the content of a complete final `200` response, codings remove
 obtain it. A stored response counts as obtained
 only when RFC 9111 §4 allows reusing it.
 
-**OA31-015 [pin]** The description, and every document it refers to, is what its address gives to a
-request that states no preference and carries no credential, no cookie and no value of the
-invocation. `Accept: */*` (OA31-105) and an `Accept-Encoding` under OA31-106 state none. Redirects
-are followed as in §9.8. A credential in context belongs to the API's origin (§11.2) and never goes
-with a retrieval, because the description can be hosted by somebody else. A host that can read a
-protected description supplies it under OA31-016.
+**OA31-015 [pin]** A retrieval, of the description or of a document it refers to, states no
+preference and carries no credential, no cookie and no value of the invocation. `Accept: */*`
+(OA31-105) and an `Accept-Encoding` under OA31-106 state none. Redirects are followed as in §9.8. A
+credential in context belongs to the API's origin (§11.2) and never goes with a retrieval, because
+the description can be hosted by somebody else. A host that can read a protected description
+supplies it under OA31-016.
 
 **OA31-016 [configuration point]** The caller may supply, through the host, a representation for
 a URI in place of dereferencing it: it is a reading of that URI, with that URI as its
@@ -805,7 +805,7 @@ so the request carries no content and no `Content-Type`, with or without `media`
 | Input cardinality and timing | At most one input value. The request is formed once input closes, from that value or none; a second value refuses the invocation before anything is sent |
 | Requests and repeats | One request of the operation and the redirects it follows (§9.8), repeated only as the next two rules permit |
 | Output cardinality and ordering | At most one value, from the complete final response, only on success. Under `responseRecords`, at most one for each record or event, in order (§10.5) |
-| Sending and an early response | A complete final response is decided by OA31-117 also when not all of the request content was sent. Whether the rest is still sent once a final response has begun is the host's (OA31-112). The service can still want it (RFC 9110 §7.5), or can have closed the connection or reset the stream (RFC 9112 §9.5, RFC 9113 §8.1) |
+| Sending and an early response | A final 2xx that begins early, or a first output value, is no reason to leave out the rest of the request content while it can still be sent (RFC 9110 §7.5). Where the protocol or the host's HTTP stack cannot send it, where the server closes the connection, says that it will, or resets the stream (RFC 9112 §9.5, RFC 9113 §8.1), and after any other final response, whether the rest is sent is the host's (OA31-112). A complete final response is decided by OA31-117 also when not all of the content was sent |
 | Completion | Exactly one of the outcomes below |
 | Partial output and late failure | None: no value is emitted before the outcome is known. Under `responseRecords`, values can precede a failure, and stand (OA31-141) |
 | Cancellation | At any point; a sent request's effects may have happened |
@@ -1012,7 +1012,8 @@ not a pattern.
 
 **OA31-052 [convention]** An evaluation gives the result this document states or fails; it never
 gives a different result. One that exceeds a bound of the implementation, or whose stated result
-the implementation cannot give, fails. A failed evaluation refuses the invocation for a string
+the implementation cannot give, fails. An implementation that knows before sending that it will fail
+an evaluation refuses then (OA31-006). A failed evaluation refuses the invocation for a string
 `input` and completes with `openbindings.openapi.response` for `output` and `failure`. The bounds
 are the implementation's; this kind sets none. The release's own limits, such as the largest range
 it builds (`D2014`), are its behaviour under OA31-047, not bounds of the implementation.
@@ -1063,9 +1064,10 @@ nothing, and nothing is coerced. The value's own JSON type selects its serializa
 ### 9.2 Outcome precedence
 
 **OA31-057 [convention]** An invocation ends in context required only when nothing in the source,
-the binding data or the input already prevents the request. Otherwise it is refused. So nobody is
-asked for a login for a call that could not be sent anyway. These conditions may be found in any
-order, and a refusal OA31-006 permits may come at any point.
+the binding data or the input prevents the request, and nothing in the context already given makes
+it one that cannot be sent. Otherwise it is refused. So nobody is asked for a login for a call that
+could not be sent anyway. These conditions may be found in any order, and a refusal OA31-006 permits
+may come at any point.
 
 ### 9.3 Parameters
 
@@ -1385,8 +1387,8 @@ meta-schema](https://spec.openapis.org/oas/3.2/meta/2026-02-26)). An explicit se
 from either declaration. Another dialect can be used where its semantics determine the facts this
 inspection needs, including reference resolution and the meanings of the keywords inspected. The
 declared dialect gives these keywords their meaning, and no other reading does: neither their
-spelling nor the default stands in for an explicit declaration. Where that meaning is not known to
-an implementation, OA31-006 lets it refuse, and the description has no defect for that. A
+spelling nor the default stands in for an explicit declaration. An implementation that does not
+know that meaning refuses (OA31-006), and the description has no defect for that. A
 malformed declaration or a misplaced `$schema` makes only the dependent form unusable (OA31-023).
 
 So `anyOf: [{"type": "string", "pattern": "^password$"}, {"type": "null"}]`, FastAPI's login
@@ -1796,11 +1798,11 @@ only alternative whose credentials are held.
 | `mutualTLS` | None: a value under its name cannot be sent | A client certificate the host presents for the destination origin. Only an explicit `security` election satisfies it |
 
 **OA31-102 [pin]** RFC 6750 §5.3 requires TLS "or equivalent transport security" for a bearer
-token. A bearer token travels to an `https` origin, or it goes to a loopback host (`localhost`, an
-IPv4 address in `127.0.0.0/8` or `::1`) and does not leave the computer. W3C Secure Contexts counts
-these origins potentially trustworthy; the losing reading, TLS alone, refuses them. Through a
-proxy, or where it is not certain that the token stays on the computer, the alternative is unusable
-for the request. Whether a proxy is used stays the host's choice (OA31-112).
+token. A bearer token goes to an `https` origin, or over `http` to a loopback host (`localhost`, an
+IPv4 address in `127.0.0.0/8` or `::1`) when the connection goes directly to a loopback address. W3C
+Secure Contexts counts these origins potentially trustworthy; the losing reading, TLS alone, refuses
+them. Where an `http` request goes through a proxy, or by a route that is not known to be direct,
+the alternative is unusable for it. Whether a proxy is used stays the host's choice (OA31-112).
 
 **OA31-103 [pin]** No credential the host holds outside context is used, for a request or a
 retrieval: no stored cookie, no cached authentication, and no client certificate except
@@ -2216,12 +2218,12 @@ value holds two items, and none is reordered, repeated or withheld as a duplicat
   and no value follows it. An item or content coding that cannot be read, or an `output` that
   fails, completes with `openbindings.openapi.response`. A break in the content is an exchange
   failure, and so is content past a size bound, one on a single item included. So a bad record
-  before a break completes with `openbindings.openapi.response` (S151).
-- **Break.** An item that had not ended at the break gives neither a value nor a failure of its own
-  (S153). Items are taken in order, and none is passed over. How many of the items that ended
-  before a break are still taken depends on what the transport and the host have passed on by then,
-  and is not fixed. So a host that ends the exchange itself, at a deadline for example, can end the
-  values there.
+  that is taken before a break completes with `openbindings.openapi.response` (S151).
+- **Break.** Every item that ended in the content the transport handed over, before the break or
+  with it, is taken, in order, up to the first failure. How much the transport hands over is not
+  fixed. An item that had not ended at the break gives neither a value nor a failure of its own
+  (S153). A host that ends the exchange itself, at a deadline for example, can end the values
+  there. No value is owed after cancellation, or to a caller that takes no more.
 - **Repeats.** Nothing after the final response begins makes the implementation send again.
 
 **OA31-142 [limit]** An invocation reads one response. The kind does not reconnect when an event

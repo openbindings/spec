@@ -55,7 +55,7 @@ members of a case (US77-071).
 | US77-002 | convention | None |
 | US77-003 | convention | None |
 | US77-004 | convention | tool-itself |
-| US77-005 | convention | program-would-not-help, program-not-allowed, never-starts |
+| US77-005 | convention | program-would-not-help, program-not-allowed, order-input-before-implementation, never-starts |
 | US77-006 | convention | None |
 | US77-007 | pin | name-library-prefix, dash-short |
 | US77-008 | convention | None |
@@ -66,7 +66,7 @@ members of a case (US77-071).
 | US77-013 | convention | include, schema-file, mount |
 | US77-014 | convention | member-unknown, member-x, member-format-wrong, member-stdinFraming-wrong, member-input-wrong, member-input-slot-wrong, member-output-wrong, member-failure-zero, member-failure-fraction, member-expression-wrong, map-unknown-member, command-array-empty, lines-framing-wrong |
 | US77-015 | convention | command-top, command-nested, command-with-space, command-alias, member-command-wrong, member-command-empty, member-command-space-after, command-array, command-array-same, command-array-empty, papers-check, curl |
-| US77-016 | convention | command-unknown, command-unknown-nested, command-twice |
+| US77-016 | convention | command-unknown, command-unknown-nested, command-twice, order-binding-before-input |
 | US77-017 | incorporated | command-not-callable |
 | US77-018 | incorporated | program-other-name |
 | US77-019 | incorporated | format-two-defaults-inherited, format-hidden, format-middle-refines |
@@ -85,7 +85,7 @@ members of a case (US77-071).
 | US77-032 | convention | program-unknown, never-starts, no-status-unknown |
 | US77-033 | convention | lines-output-fails, lines-not-json, lines-failure-late |
 | US77-034 | convention | unknown-in-flag, unknown-in-flag-above-given, order-context-form-first, order-binding-before-input, order-input-before-implementation, order-input-before-context |
-| US77-035 | convention | native, expression-not-object, native-flags-list, native-other-member, name-short-refused, name-case, name-argument-unknown, name-shared, papers-check |
+| US77-035 | convention | order-binding-before-input, order-input-before-implementation, native, expression-not-object, native-flags-list, native-other-member, name-short-refused, name-case, name-argument-unknown, name-shared, papers-check |
 | US77-036 | convention | member-input-wrong, no-input, native, extra-members-expression, expression, expression-undefined, expression-not-object |
 | US77-037 | convention | member-input-slot-wrong, stdin-star, map-unknown-member, map, map-absent, map-star-is-a-name, map-not-object, papers-check |
 | US77-038 | convention | map-no-place, map-extra-member, extra-members-map |
@@ -104,7 +104,7 @@ members of a case (US77-071).
 | US77-051 | convention | zero-byte, surrogate, unicode, stdin-zero-byte |
 | US77-052 | convention | member-output-wrong, output-expression, output-none |
 | US77-053 | convention | member-failure-zero, member-failure-fraction, failure-list, failure-list-no-output, windows-status, failure-expression, failure-expression-undefined, failure-expression-null, failure-expression-false, lines-failure-list, lines-failure-expression, lines-last-listed, papers-check, rg-no-match |
-| US77-054 | pin | windows-status |
+| US77-054 | pin | signal, signal-with-failure, windows-status |
 | US77-055 | convention | member-expression-wrong, expression, expression-fails, whole-stdin-empty, output-fails, lines-output-fails |
 | US77-056 | convention | extra-members-expression, whole-stdin-one, whole-stdin-empty, whole-stdin-direct, output-status, failure-expression, lines-output-whole |
 | US77-057 | convention | output-status, lines-output-no-status |

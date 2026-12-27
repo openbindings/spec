@@ -65,7 +65,7 @@ governs.
 - **Refused**: the invocation completes unsuccessfully and the run did not start.
 - **Context required**: the run did not start, and the outcome describes context with which a
   later invocation can proceed.
-- **Cancelled**: the invocation was stopped before its outcome was known.
+- **Cancelled**: the caller stopped the invocation before its outcome was known.
 - **An answer**: a run whose exit status the binding counts as one (§10.3).
 - **Not valid**: said of source or binding data, or of a file, that §5 or §6.1 does not allow.
   **Unusable**: said of a binding that does not fit the file, or that depends on a word the
@@ -259,9 +259,9 @@ by KDL's own rule, except where Usage refuses them.
 ### 5.4 Nothing in the file is run or opened
 
 **US77-013 [convention]** Commands written in the file (`mount run`, `choices run`, `complete run`
-and the like) are no part of what a binding means. An invocation runs none of them, and nothing it
-does depends on another file: not on one that `include` names (US77-010), and not on one that
-`schema file=` names, whose content this kind does not use.
+and the like) are no part of what a binding means. Neither reading a source under this kind nor an
+invocation runs one. Nothing an invocation does depends on another file: not on one that `include`
+names (US77-010), and not on one that `schema file=` names, whose content this kind does not use.
 
 ## 6. Binding data and the command
 
@@ -427,14 +427,17 @@ after the tool has ended and its output is complete (US77-069). With `jsonl` it 
 of values, in the order of their lines, each without waiting for a later line or the end of the run
 (§10.2).
 
-**US77-031 [convention]** An invocation can be cancelled at any time: by its caller, also by taking
-no more values, or by the host, for example when a time limit has passed. It ends as *cancelled*,
-also when the tool was stopped for that reason and left no exit status. It gives no value after
-that.
+**US77-031 [convention]** An invocation can be cancelled by its caller at any time, also by taking no
+more values or by a time limit the caller set. It ends as *cancelled*, also when the tool was
+stopped for that reason, and gives no value after that. A limit of the host that passes before the
+run has started refuses the invocation. A run that a limit of the host ended has no known exit
+status, whatever number the stopped tool leaves (US77-081, US77-082). After the tool has ended,
+US77-069 holds.
 
-When an invocation ends before its run does, because it was cancelled or because a line could not be
-read (US77-077), the run is brought to an end where the system allows it. How and how soon is open.
-No outcome says that the tool has stopped, or what it had done by then.
+When an invocation ends before its run does, the host ends the run as far as the system allows. That
+is so when it was cancelled, when a limit passed, and when a line could not be read or its `output`
+failed (US77-077). Waiting for the tool to end by itself is not enough. How it is ended, and how long
+that takes, is open. Effects may have happened, and no outcome says that the tool has stopped.
 
 **US77-032 [convention]** An invocation ends in exactly one of these outcomes:
 
@@ -446,11 +449,12 @@ No outcome says that the tool has stopped, or what it had done by then.
 | Unsuccessful, `openbindings.usage.noStatus` | The run started, or may have started, and no exit status is known |
 | Unsuccessful, `openbindings.usage.status` | The run ended with an exit status that is not an answer |
 | Unsuccessful, `openbindings.usage.output` | The run gave output that could not be turned into a value |
-| Cancelled | The invocation was stopped before its outcome was known |
+| Cancelled | The caller stopped the invocation before its outcome was known (US77-031) |
 
 The three identifiers name these endings, so that a caller can tell them apart. The exit status is
 part of an output value only where `output` or `failure` puts it there. What a report says beside the
-outcome is not settled here.
+outcome is not settled here, except that it adds no value of a variable the tool was given, whoever
+supplied it. What the tool itself printed can hold one.
 
 **US77-033 [convention]** With `jsonl`, values can come before any outcome except *refused* and
 *context required*. No outcome takes them back. An invocation that fails or is cancelled after it
@@ -792,7 +796,7 @@ sometimes get bad input. In the JSON text, white space, the order of members and
 number are free. `text` and `json` are the words Usage has for the framing of an output.
 
 **US77-067 [convention]** With no `stdin` value the tool has no input. Reading then ends at once,
-and what it reads from is never a terminal. That is not the same as an empty input, and the tool can
+and its standard input is never a terminal. That is not the same as an empty input, and the tool can
 tell them apart: `rg` searches the folder in the first case and its input in the second. The empty
 text gives an empty input.
 
@@ -855,8 +859,8 @@ fails for a line does the same. No later line gives a value, and values already 
 becomes of the run is US77-031's.
 
 **US77-078 [limit]** A line longer than the host's bound cannot be read. This bounds one line, not the
-output: a long run is no fault. A host that ends the run for its length or time cancels it
-(US77-031).
+output: a long run is no fault. A host that ends the run for its length or time does so
+under US77-031.
 
 **US77-079 [convention]** A slow caller loses no value and changes no order.
 
@@ -882,11 +886,11 @@ decides:
 
 An expression that fails in line 2 or 4 ends the invocation with `openbindings.usage.output`.
 
-**US77-082 [convention]** With `jsonl`, the lines come before the exit status. Every line that has
-ended gives what US77-076 says, whatever the exit status. Only where the host stops waiting for the
-output to be complete (US77-069) can one be missing, and never one that ended before the tool did.
-The first line that cannot be read decides the outcome (US77-077). Without one, the first entry of
-this list that applies decides:
+**US77-082 [convention]** With `jsonl`, the lines come before the exit status. Unless the invocation
+has ended before (US77-031, US77-077), every line that has ended gives what US77-076 says, whatever
+the exit status. Only where the host stops waiting for the output to be complete (US77-069) can one
+be missing, and never one that ended before the tool did. The first line that cannot be read decides
+the outcome (US77-077). Without one, the first entry of this list that applies decides:
 
 1. No exit status is known: `openbindings.usage.noStatus`.
 2. A status that is neither 0 nor in a `failure` array: `openbindings.usage.status`.
