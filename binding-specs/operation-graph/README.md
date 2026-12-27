@@ -16,6 +16,11 @@ Two documents, with two purposes:
 
 How much runs at once, what is held in memory, limits, credentials and consent are the host's.
 
+A graph can be the supplier of a node in another graph. Then its call is a call like any other: the
+outer graph does not steer, check or report what happens in it. One rule looks further on purpose: a
+graph that is within itself is refused (OG-020). Until the second open question is decided, OG-023
+does so too, and an inner graph has to know that a graph asked for it (OG-019).
+
 ## Publication completeness
 
 | [PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness) item | Where the candidate answers it |
@@ -33,34 +38,49 @@ and limits are §13, security considerations §15.
 
 ## Open before publication
 
-One question is not decided: when a node is called more than once.
-[§14](openbindings.operation-graph.md#14-open-question) has the answer that the text works with
-for now, and the rules that depend on it. In the rules, a sentence that rests on it ends with
-*(open 1)*. The candidate is not ready to publish before it is decided.
+Two questions are not decided: when a node is called more than once, and what a graph takes and
+gives when it is the supplier of a node.
+[§14](openbindings.operation-graph.md#14-open-questions) has the answers that the text works with
+for now, and the rules that depend on them. In the rules, a sentence that rests on one of them has
+the mark *(open 1)* or *(open 2)*. The candidate is not ready to publish before they are decided.
 
 ## Cases
 
 [cases](cases/README.md) and [cases-2](cases-2/README.md) are plain JSON that any runner can
 execute, and informative. The second folder is newer, and
 eight of its cases take the place of those with the same name in the first. In both, `open: [1]` says
-that an expected result rests on the undecided question. This repository has no runner for them. Its
+that an expected result rests on the first open question. Results that rest on the second have no mark. This repository has no runner for them. Its
 check `scripts/verify-operation-graph-cases.mjs` only compares their graphs with the schema in the text.
 
 ### What a case tests
 
-A case tests the kind, unless it is named here. Another order of calls, another size of a queue or
-another form of a report is no reason to fail one. A runner that refuses a run before its first call,
-and says so, has not failed it either (OG-006). It has not shown that it can carry it out.
+A case tests the kind, unless the case or the run has `"tests": "pattern"`. Such a run shows
+[the execution pattern](execution-pattern.md), or a host that works like it. A runner that works in
+another way can give another result there. It is right if that result keeps the rules: a limit or
+too little room ends the run or declines it, and never looks like success. In a marked run, a call
+that OG-029 or OG-031 forbids, or a success with values missing, is still a mistake.
 
-| Runs | What they test |
+Another order of calls, another size of a queue or another form of a report is no reason to fail any
+case. A runner that refuses a run before its first call, and says so, has not failed it either
+(OG-006). It has not shown that it can carry it out.
+
+| What is marked | What it shows |
 | --- | --- |
-| In [places.json](cases-2/places.json): `one-place-and-two-branches` with one place, `one-place-and-a-longer-branch`, `one-place-and-two-that-read-the-caller` with the whole input there, `two-places-and-a-graph-that-has-stopped`, `one-place-and-three-levels`, `two-places-and-nothing-known`. In [repaired.json](cases-2/repaired.json) and [stop.json](cases/stop.json): the row of calls in `one-call-after-another`, `one-place-and-two-graphs-in-a-row`, `one-place-and-a-value-around-the-approver` with the whole input there, `one-place-and-nothing-known`. In [waiting.json](cases-2/waiting.json): `a-log-that-delivers`, `a-log-that-is-silent-at-first` | That a host with so few calls does not refuse. This is [the pattern's way of counting](execution-pattern.md#5-few-calls-at-the-same-time). How a run ends once it has begun is the kind's |
-| `openAtMost` in any case | That the host keeps to its own number |
-| In [waiting.json](cases-2/waiting.json): `a-graph-in-another-document`, the sign-ins in the run with both chosen | That the coordinator [keeps the documents apart](execution-pattern.md#1-who-does-what). Which supplier each graph has is the kind's |
+| All of [places.json](cases-2/places.json). In [repaired.json](cases-2/repaired.json) and [stop.json](cases/stop.json), the runs with `callsAtOnce` | How few calls at the same time are enough, and that the host sees it before the first call ([how to count](execution-pattern.md#5-few-calls-at-the-same-time)) |
+| In [waiting.json](cases-2/waiting.json): the marked runs with `waitLimit`. All of [readers.json](cases-2/readers.json) | That a host limits what waits, and not a run that delivers ([waiting](execution-pattern.md#4-slow-readers-and-waiting)) |
+| `more-than-the-host-holds` in [stop.json](cases/stop.json) | That a host with little room lets the giver wait |
+| `too-many-levels` in [nesting.json](cases/nesting.json) | How levels are counted, and which node is named |
+| `choice-for-an-inner-node` in [suppliers.json](cases/suppliers.json) | How a host lets somebody choose for a node in an inner graph |
 
-No case tests the frames of the pattern. These cases test the kind, and need a runner that carries
-out the graph within itself. The interfaces cannot say what they ask for, which is a gentle stop or
-a report after a cancelling: `cancel-reaches-a-graph-within`, `cancel-reaches-a-payment-within`,
-`cancel-after-two-payments`, `within-ends-well-after-a-stop`, `within-that-began-nothing`,
-`check-fails-while-payEach-pays` and `a-graph-within-is-at-work-when-the-outer-one-stops`. That is why [the
-pattern](execution-pattern.md#1-who-does-what) lets the coordinator carry out graphs within itself.
+Some members show the pattern in every case: the words of `cause` in a report, `askedAgain`, `named`
+and `openAtMost`. A runner without them leaves them out of the comparison.
+
+If only one binding of an operation can be used and `choices` names none, the host counts it as
+chosen (OG-017).
+
+No case tests the frames of the pattern. A runner can carry out an inner graph itself or have it
+carried out by another program. Three cases need an inner run that
+knows that a graph asked for it, which the project's interfaces cannot say (OG-019):
+`not-known-in-a-graph-within`, `not-known-within-behind-a-feed-that-fails` and
+`within-that-began-nothing`. A runner that cannot tell it refuses them before the first call. Every
+other case can be played with both.
