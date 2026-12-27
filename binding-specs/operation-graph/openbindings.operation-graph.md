@@ -1,8 +1,8 @@
 # `openbindings.operation-graph` kind
 
-**Status: unpublished candidate.** Fifth draft, 24 December 2026, last changed on 26 December. This document defines the candidate kind `openbindings.operation-graph@1`. It changes in place until it is published, and until then the identifier names nothing that an implementation may claim. Implementations use private kind strings of their own. It replaces two earlier candidates of the same name, which had steps with expressions.
+**Status: unpublished candidate.** Sixth draft, 27 December 2026. This document defines the candidate kind `openbindings.operation-graph@1`. It changes in place until it is published, and until then the identifier names nothing that an implementation may claim. Implementations use private kind strings of their own. It replaces two earlier candidates of the same name, which had steps with expressions.
 
-**One question is undecided:** when a node is called more than once. This text takes a working answer to it, so that a runner can be built. A sentence that depends on it ends with *(open 1)*. The rest is in [§14](#14-open-question).
+**Two questions are undecided:** when a node is called more than once, and what a graph takes and gives when it is the supplier of a node. This text takes a working answer to each, so that graphs can be carried out. A sentence that depends on one of them has the mark *(open 1)* or *(open 2)*. The rest is in [§14](#14-open-questions).
 
 A graph carries out one operation by connecting other operations of the same document.
 
@@ -21,7 +21,7 @@ This document says what a graph means: what every author and every caller can re
 - [11. What the host decides](#11-what-the-host-decides)
 - [12. What may differ between two runs](#12-what-may-differ-between-two-runs)
 - [13. Exclusions and limits](#13-exclusions-and-limits)
-- [14. Open question](#14-open-question)
+- [14. Open questions](#14-open-questions)
 - [15. Security considerations (informative)](#15-security-considerations-informative)
 - [16. Carrying out a graph (informative)](#16-carrying-out-a-graph-informative)
 
@@ -45,7 +45,7 @@ This document says what a graph means: what every author and every caller can re
 | `[exclusion]` | Not accepted, with the reason |
 | `[limit]` | Accepted, with what is not covered |
 
-Rules from OG-051 on were added later. They stand where they belong, not at the end.
+Rules from OG-051 on were added later. They stand where they belong, not at the end. A number that is no longer a rule stays, with one line that says where its content is. No number is used twice.
 
 **OG-005 [convention]** These words are used in one sense only:
 
@@ -55,18 +55,19 @@ Rules from OG-051 on were added later. They stand where they belong, not at the 
 | **Node** | A named place in a graph where one operation is called. Two nodes can name the same operation |
 | **Edge** | A connection that carries values from one output to one input |
 | **Supplier** | The binding through which a node's operation is called. It has a source, and the source's kind says what the binding means |
-| **Call** | One invocation of a node's supplier, or the two of OG-033 that count as one. It takes input values until its input closes, gives output values, and ends once |
+| **Call** | One invocation of a node's supplier, or several attempts that count as one (OG-033). It takes input values until its input closes, gives output values, and ends once |
 | **Run** | One carrying out of a graph |
-| **Caller** | Whoever asked for the run. For a graph inside another graph, that is the outer run |
-| **Runner** | The software that carries out runs under this document. It can also be a program that a compiler made from one graph. The same rules hold for it |
-| **Host** | The environment and the policy that a runner works for: which suppliers, credentials, limits and permissions there are |
+| **Caller** | Whoever asked for the run. For an inner graph, that is the run of the outer one |
+| **Inner graph** | A graph that is the supplier of a node in another graph, the outer one (OG-019) |
+| **Implementation** | Whatever carries out runs under this document. It can also be a program that a compiler made from one graph |
+| **Host** | The environment and the policy that an implementation works for: which suppliers, credentials, limits and permissions there are |
 | **Value** | One JSON value. An object or an array is one value, also `[]`. `null` is a value |
 | **Input closes** | The caller has given its last value and says so. Whoever hands over all values at once says it by that. An input that breaks off has not closed |
 | **Cancel** | To ask a supplier to end a call before its time, in the way that its kind has for that. If the kind has none, the call goes on. In both cases it counts as `mayHaveActed`, unless its end is known in time and says otherwise (OG-035, OG-053) |
-| **Report** | What a run that did not end in success tells its caller beyond the ending (OG-036). It has no fixed form |
+| **Report** | What a run that did not end in success tells its caller beyond the ending (OG-036, OG-043). Its words and its form are open |
 | **Fed by** | A node is fed by the node or the caller from which an edge leads to it |
 
-**OG-006 [convention]** A runner conforms when every run that it does not refuse makes the calls and has the ending that this document states. A runner MAY refuse any run before its first call (cause `host`, OG-037). This document does not say what must be supported.
+**OG-006 [convention]** A run can be declined before its first call, for whatever reason. It then ends *refused* or *context required* (OG-034), and nothing was done. If it is not declined, its calls, its values and its ending are those that this document states. What has to be supported is not stated here.
 
 ## 3. Authorities
 
@@ -140,11 +141,9 @@ Three things to notice. The graph holds no condition: the rule is in the operati
 
 ## 5. Source data
 
-**OG-008 [convention]** A source of this kind has no `data`. No artifact is involved. A binding whose source has `data`, whatever is in it, cannot be run (cause `graph`).
+**OG-008 [convention]** A source of this kind has no `data`. No artifact is involved. If the source has `data`, whatever is in it, the run is refused.
 
-**OG-009 [convention]** A graph is read together with the `operations`, `bindings`, `sources` and `dependencies` of its document. An entry that is a native reference counts as the entry it leads to (OpenBindings §7.6). If the runner needs an entry whose reference leads nowhere, the run is refused (cause `graph`). If the runner cannot get what the reference leads to, it is refused too (cause `host`). If the host chose no binding for an operation, the runner needs every binding of the document. Otherwise nobody knows whether only one of them fits (OG-017).
-
-Note: this has a price. One binding that cannot be read, even of an operation that no graph uses, refuses every graph of the document in which the host has left the choice of a binding open.
+**OG-009 [convention]** A graph is read together with the `operations`, `bindings`, `sources` and `dependencies` of its document. An entry that is a native reference counts as the entry it leads to (OpenBindings §7.6). A graph needs the operations and dependencies that its nodes name, and the suppliers of its nodes with their sources. If a reference in one of these leads nowhere, or what it leads to cannot be had, the run is refused. An entry that the graph does not need changes nothing, except as OG-017 says for a binding that cannot be read.
 
 ## 6. Binding data
 
@@ -224,72 +223,89 @@ In the object, a member whose name begins with `x-` is ignored, and no other mem
 
 Note: it follows that an input value always has somewhere to go. An operation that needs no value is written behind `$input`, or behind the node it should wait for. If its kind says that the binding uses no input, whatever reaches it counts as taken (OG-052).
 
-**OG-056 [convention]** A node needs no edge that leads from it, and a graph needs no edge to `$output`. Then the output values of the node go nowhere, or the graph gives no value. **A runner never leaves out a call because nothing uses its output.** The call can have an effect. It begins like any other, the run waits for its end, and if it goes wrong, the run stops (OG-033, OG-034).
+**OG-056 [convention]** A node needs no edge that leads from it, and a graph needs no edge to `$output`. Then the output values of the node go nowhere, or the graph gives no value. **No call is left out because nothing uses its output.** The call can have an effect. It begins like any other, the run waits for its end, and if it goes wrong, the run stops (OG-033, OG-034).
 
 Note: an edge from `$input` to `$output` is allowed too. It hands the caller's values back.
 
 ## 7. Before the first call
 
-**OG-016 [convention]** A run uses the documents and the choices that the host has when the run begins. For the graphs within, the beginning of the outer run counts. If anything in OG-008 to OG-023, or in the form of the context (OG-042), is wrong in the graph or in any graph within it, the run is refused and **no call is made**, also none that would have been harmless. A graph is *within* another if it is the supplier of one of its nodes, or is within such a graph. So before the first call of each run, the runner knows that nothing of this is wrong in them, at any level. If several things are wrong, any one of them can be the one reported.
+**OG-016 [convention]** The run is refused and **no call is made**, also none that would have been harmless, if one of these holds:
+
+- The source or the graph breaks a rule of §5 or §6, or something that the graph needs cannot be had (OG-009).
+- A node has no supplier (OG-017).
+- A graph is within itself (OG-020), or several values can come to a binding that takes one (OG-023).
+- Context that the caller gives for the run does not have the form of OG-042.
+
+If several of them hold, the caller can be told any one.
+
+What is wrong in an inner graph is not wrong in this one. It shows when the inner graph is called, because then its own run is refused. If it is known before the first call, OG-024 says what follows.
 
 ### 7.1 Suppliers
 
-**OG-017 [configuration point]** Every node has exactly one supplier.
+**OG-017 [configuration point]** Every node has exactly one supplier, and the host chooses it.
 
-- **For an operation:** the binding that the host chose for this node or for this operation. If the two differ, the choice for the node counts. A choice for an operation holds for every node of the same document, also in graphs within. A choice for a node can also be for one in a graph within. If the host chose none, and the runner can act on the kind of exactly one of the operation's bindings, it is that one. If it can act on none, or on several without a choice, there is no supplier (cause `supplier`). Then `preference`, `deprecated` and the order of the bindings do not choose. A host's own policy may follow them, and that is a choice of the host. If the host chose something that is not a binding of this operation, or that the runner cannot act on, there is no supplier either. No other binding is taken in its place. The graph itself cannot name a binding.
-- **For a dependency:** the binding that the host chose for that dependency, in this document or in another one. Whether that binding carries out the operation that is meant, under whatever key, is for the host to judge. If the dependency has `kinds`, the kind of the binding's source is one of them. If the host chose none, or one that the runner cannot act on, there is no supplier, also when the operation has bindings of its own.
+- **For an operation,** it is a binding of that operation in this document.
+- **For a dependency,** it is the binding that the host chose for that dependency, in this document or in another one. If the dependency has `kinds`, the kind of the binding's source is one of them. Whether the binding carries out the operation that is meant, under whatever key, is for the host to judge. The operation's own bindings do not stand in for it. All nodes that name one dependency have the same supplier.
 
-All nodes that name one dependency have the same supplier. A node that names an operation is never given the supplier of a dependency.
+A graph cannot name a binding. `preference`, `deprecated` and the order of the bindings do not choose by themselves. A host's policy may follow them, and that is a choice of the host. If only one of an operation's bindings can be used, it counts as chosen, unless the host asks for a choice. A binding *can be used* if the implementation supports the kind of its source. A missing sign-in, a consent that was not given or a service that does not answer does not take it off this count. If a binding of the document cannot be read, and it is not known that it belongs to another operation, nothing counts as chosen by itself. If several can be used and nobody chose, there is no supplier. There is none either if what was chosen is no binding of this operation, or cannot be used. No other binding is taken in its place.
 
-**OG-018 [convention]** These documents and suppliers are the ones that are called, in the whole run and at every level. If one of them is replaced in the meantime, the run goes on with the old one, or it makes no further call (cause `host`). It calls no other binding. Whoever asks for the graph again gets a run with what the host has by then (OG-016). For this rule a document is unchanged if it is equal as a JSON value.
+**OG-018 [convention]** A run has one graph, and one supplier for each of its nodes: those that the host has when the run begins. They stay the same to its end. With `each`, they are settled once, when the whole begins, and hold for all its runs. If one of them is replaced in the meantime, the run goes on with the old one, or it stops. No node gets another supplier on the way. Whoever asks for the graph again gets a run with what the host has by then.
 
-**OG-054 [limit]** The program or the service behind a binding can change while the documents stay the same. OG-018 does not cover that.
+**OG-054 [limit]** The program or the service behind a binding can change while the documents stay the same. OG-018 does not cover that. It does not cover the suppliers inside an inner graph either. They are settled when the run of that graph begins, unless the host has fixed them before.
 
 ### 7.2 Graphs within graphs
 
-**OG-019 [convention]** A supplier can itself be a binding of this kind. Its run follows every rule of this document on its own. For the outer run it is a call like any other. In a call, a binding of this kind takes several values, and gives several, whatever its nodes give. What reaches its `$output` therefore moves on as it comes (OG-031), also if the inner run fails later. What is held back inside it has not reached its `$output` yet. OG-023 looks inside instead.
+**OG-019 [convention]** A supplier can itself be a binding of this kind. For this graph, its call is a call like any other. The inner run follows this document on its own, and what happens in it is its own affair: this graph does not steer it, check it or answer for it.
 
-**OG-020 [convention]** A graph that is within itself is refused (cause `loop`). Two graphs are the same if they are the same binding of the same document that the host holds. An equal copy is another document. Its host can have chosen other suppliers for it.
+What a graph takes and gives as the supplier of a node is undecided *(open 2)*. For now, a binding of this kind takes several values in a call, and gives several, whatever its nodes give *(open 2)*. What reaches its `$output` therefore moves on as it comes (OG-031), also if the inner run fails later. What is held back inside it has not reached its `$output` yet. OG-023 looks inside instead *(open 2)*.
 
-**OG-021 [configuration point]** A host MAY limit how many graphs can be inside one another. The number is the host's own. The graph that was asked for counts as the first. If the documents show more levels than the host allows, the run is refused before the first call (cause `host`). The node that is reported is the one that leads too deep, in the graph where it stands.
+An inner run has to know that another graph asked for it, because OG-029 and OG-031 then hold more back *(open 2)*. If it cannot be told, and it is not known that this makes no difference, the outer run is declined before its first call *(open 2)*.
 
-**OG-022 [limit]** A supplier can lead back to the same graph in a way that no document shows, for example a program or a service that asks for the graph again. No runner can see such a circle beforehand. A host that makes such calls possible needs a limit of its own that ends it.
+Note: a binding should mean the same whoever calls it. The open question is there to remove this difference.
+
+**OG-020 [convention]** A graph is *within* another if it is the supplier of one of its nodes, or is within such a graph. **A graph that is within itself is refused, and so is one that has such a graph within it.** What counts is what the documents and the host's choices show when the run begins. Two graphs are the same if they are the same binding of the same document. An equal copy that the host holds apart is another document.
+
+Note: this rule follows graphs into graphs on purpose. Without it, a payment in the circle could be made once at each level, until some limit ends the run. That a filter might end the circle by itself makes no difference.
+
+**OG-021** No longer a rule. How many graphs can be inside one another is a limit of the host (OG-045). [The execution pattern](execution-pattern.md#2-before-the-first-call) shows one way to count them.
+
+**OG-022 [limit]** A supplier can lead back to the same graph in a way that neither the documents nor this host's choices show, for example through a program, a service or the choices of another host. Nobody can see such a circle beforehand.
 
 ### 7.3 Several values for a binding that takes one
 
-**OG-023 [convention]** A graph is refused (cause `several`) if an edge that can carry several values leads to a node whose binding takes at most one value in a call *(open 1)*. What a binding takes and gives is known as OG-051 says. A binding that uses no input takes any number of values here. An edge *can carry several values* in these cases:
+**OG-023 [convention]** The run is refused before its first call if an edge that can carry several values leads to a node whose binding takes at most one value in a call *(open 1)*. For now, that holds for this graph and for every graph within it *(open 2)*. What a binding takes and gives is known as OG-051 says. A binding that uses no input takes any number of values here. An edge *can carry several values* in these cases:
 
 | The edge comes from | It can carry several values if |
 | --- | --- |
-| `$input` | In the graph that was asked for: never. In a graph within, one that can carry several values leads to its node, and the inner graph does not have `each` |
+| `$input` | In the graph that was asked for: never. In a graph within, one that can carry several values leads to its node, and the inner graph does not have `each` *(open 2)* |
 | A node whose binding is known to give several values in a call that took at most one | Always |
 | A node whose binding gives at most one value for each value it takes | An edge that can carry several leads to that node |
-| A node whose supplier is a graph | An edge that can carry several leads to that graph's `$output`. If it has `each`, also if an edge that can carry several leads to the node |
+| A node whose supplier is a graph | An edge that can carry several leads to that graph's `$output`. If it has `each`, also if an edge that can carry several leads to the node *(open 2)* |
 | Any other node, also one of which it is not known | Never |
 
 Note: the rule finds graphs that cannot work, before anything has acted. It looks at one edge at a time. Two edges that each carry one value can still lead to one node, as they do to `pay` in §4. If two values then meet there, OG-030 applies.
 
-**OG-051 [configuration point]** A runner needs three facts about a binding: whether it takes at most one value in a call or several, whether it gives at most one, at most one for each value it takes, or several, and whether it uses its input at all. They come from what the binding's kind says about it, together with its source and its data. If the runner cannot read that, the host can supply them for the binding. Otherwise they are not known. A runner never guesses them from names, from the operation's schemas or from an earlier call.
+**OG-051 [configuration point]** Three facts about a binding matter here: whether it takes at most one value in a call or several, whether it gives at most one, at most one for each value it takes, or several, and whether it uses its input at all. They come from what the binding's kind says about it, together with its source and its data. If they cannot be read there, the host can supply them for the binding. Otherwise they are not known. They are never guessed from names, from the operation's schemas or from an earlier call. What they are for a graph is undecided *(open 2)*.
 
 A binding is known to give *several* values only if its kind says, with this source and this data, that this binding gives a series, for example the records of a stream. Nobody has to know how many there are, and it can turn out to be one or none. If one answer and a series are both possible, and only the answer decides, then it is **not known** what the binding gives. What the source's description declares decides here. That a supplier could also send something that is not declared does not make it unknown. The same holds for what it takes. Whether a call can still fail after a value need not be known.
 
-**Where it is not known what a binding takes or gives, the runner does not refuse the graph for that. It waits** (OG-029, OG-031). Before the first call it names to the host each such node, at every level, and the fact that is missing. It needs no answer to that.
+**Where it is not known what a binding takes or gives, the run is not refused for that. Values wait** (OG-029, OG-031).
 
-If a call gives a second value although its binding is known to give at most one, the run stops (cause `host`, with that node), and neither value moves on.
+If a call gives a second value although its binding is known to give at most one, the run stops, and neither value moves on.
 
-Note: waiting has a price. A live stream stands still at a binding about which nothing is known, and can look like a fault. That is why the node is named before the start. Whoever supplies the facts gets the live flow. A compiler can name the node when it makes the program.
+Note: waiting has a price. A live stream stands still at a binding about which nothing is known, and only a limit of the host ends the run. What waits also needs room. Whoever supplies the facts gets the live flow.
 
-Note for authors: what waits needs room. A node gives 300 values, and the host has room for ten. If it is not known what this node gives, or what the next one takes, the run fails there, after the nodes before it have acted. If it is known that both have to do with several values, they flow.
+Note: waiting does not replace every fact. If it is not known that a binding takes at most one value, several values are found only when the binding refuses the second, or not at all. OG-046 lists the differences.
 
-Note: waiting does not replace every fact. If it is not known that a binding takes at most one value, several values are found only when the binding refuses the second, or not at all. OG-046 lists the differences. A host for which that is not good enough supplies the facts, or refuses the run (OG-006).
+### 7.4 What is known to be missing
 
-### 7.4 What the host knows is missing
+**OG-024 [convention]** If it is known before the first call that a call of this graph will not be possible, no call is made. That is so for a sign-in or other context that is missing, for a consent that was not given, for a supplier that the host will not call, and for a limit or a lack of room that is certain to be reached. It makes no difference which kind of binding realizes the call, or whether the reason lies in an inner graph.
 
-**OG-024 [convention]** When nothing in OG-016 is wrong, the runner goes on: if it can learn before the first call that a call at any level will not be possible, it does not start the run. This holds for a missing credential (the run ends in *context required*, OG-034), for a consent that was not given, and for a supplier that the host will not call (both cause `host`). The missing credential is reported only if the runner knows of nothing else that stands in the way.
+The run ends in *context required* (OG-034) if context is missing and nothing else is known that stands in the way. Otherwise it is *refused*. What was not known beforehand stops the run when it shows.
 
-Note: without this, a graph could make a payment and only then find that the next node needs a sign-in. A runner cannot always learn it. Then the run stops at that node, and the report says what was done before.
+Note: without this, a graph could make a payment although it is known that the next node still needs a sign-in. How much is known depends on who looks and how. So one implementation can refuse a run that another begins (OG-046).
 
-Note: this has a price. Before the first call, nobody can know which nodes a run will reach. In §4, a refund of 50 never reaches the approver. If the sign-in for the approver is missing and the runner knows it, the refund is still not paid.
+Note: this has a price. Before the first call, nobody can know which nodes a run will reach. In §4, a refund of 50 never reaches the approver. If the sign-in for the approver is missing and that is known, the refund is still not paid.
 
 ## 8. A run
 
@@ -301,7 +317,7 @@ Note: this has a price. Before the first call, nobody can know which nodes a run
 
 Note: a filter that lets nothing through therefore stops everything that only it feeds. That is no failure.
 
-**OG-027 [convention]** With `each`, there is one run for each value that the caller gives, in the order in which they come *(open 1)*. In each run, `$input` carries that one value and then ends. A run begins when its value has come and the run before it has ended in success *(open 1)*. It does not wait for the caller's input to close *(open 1)*. If a run ends in any other way, no further run begins, and the whole stops for that cause. If the caller's input breaks off, the run that is at work goes on to its end, and then the whole ends with the cause `input` *(open 1)*. The calls of all runs count together, for the ending (OG-035) and for the report. If the caller gives no value, there is no run, and the whole ends in success without a value.
+**OG-027 [convention]** With `each`, there is one run for each value that the caller gives, in the order in which they come *(open 1)*. In each run, `$input` carries that one value and then ends. A run begins when its value has come and the run before it has ended in success *(open 1)*. It does not wait for the caller's input to close *(open 1)*. If a run ends in any other way, no further run begins, and the whole stops for the same reason. If the caller's input breaks off, the run that is at work goes on to its end, and then the whole stops for that (OG-038) *(open 1)*. The calls of all runs count together, for the ending (OG-035) and for the report. If the caller gives no value, there is no run, and the whole ends in success without a value.
 
 Note: this is how an author writes a second call. For one payment for each of several refunds, an operation `payEach` is bound to a graph with `each` that calls `pay`, and the outer graph calls `payEach`. A payment can then be made while the feed of refunds is still open, and stays made if the feed fails afterwards. An author who does not want that puts an operation in between that gives its values only after its input has closed.
 
@@ -316,81 +332,72 @@ Note: this is how an author writes a second call. For one payment for each of se
 
 An edge from a call that ended in any other way does not end. The run stops (OG-033).
 
-**OG-029 [convention]** When a call begins depends on what is known about the binding (OG-051):
+**OG-029 [convention]** How early a call can begin depends on what is known about the binding (OG-051):
 
-| The binding takes | The call begins | It gets |
+| The binding takes | The call begins not before | It gets |
 | --- | --- | --- |
-| At most one value | When every edge to the node has ended, and OG-026 says that it is called | The one value that came, or none. Then its input closes |
+| At most one value | Every edge to the node has ended, and OG-026 says that it is called | The one value that came, or none. Then its input closes |
 | Nothing: the kind says that the binding uses no input | The same | No value. Its input closes at once |
-| Several values | When the first value reaches the node. If only the caller feeds it, when the run begins | Each value as it comes. Its input closes when every edge to the node has ended |
-| It is not known | When every edge to the node has ended, and OG-026 says that it is called | What has come (OG-025) *(open 1)*. Then its input closes |
-| It is not known, and the caller's values come to the node *straight* | When the run begins | Each value as it comes. Its input closes when `$input` has ended |
+| Several values | The first value has reached the node. If only the caller feeds it, the run has begun | Each value as it comes. Its input closes when every edge to the node has ended |
+| It is not known | Every edge to the node has ended, and OG-026 says that it is called | What has come (OG-025) *(open 1)*. Then its input closes |
+| It is not known, and the caller's values come to the node *straight* | The run has begun | Each value as it comes. Its input closes when `$input` has ended |
 
-The caller's values come to a node **straight** if only `$input` leads to it, in the graph that was asked for. In a graph within, they do if only `$input` leads to it there, and they come straight to the node that this graph carries out.
+The caller's values come to a node **straight** if only `$input` leads to it, in the graph that was asked for. In a graph within, they do if only `$input` leads to it there, and they come straight to the node that this graph carries out *(open 2)*.
 
 So within one run, an operation starts on the word of a call that has not ended well only if two things are known: it takes several values, and that call gives several. A run of a graph with `each` can start on such a word too (OG-027) *(open 1)*.
 
-Note: the last row is what the caller would get by calling that operation directly. No other call stands before it. So a conversation with one operation also works through graphs that only pass it on.
+Note: the last row is what the caller would get by calling that operation directly. No other call stands before it. So a conversation with one operation also works through graphs that only pass it on *(open 2)*.
 
-**OG-052 [convention]** A value counts as *not taken* only if the runner knows that the call did not accept it, although its binding uses input. So these count as taken:
+**OG-052 [convention]** A value counts as *not taken* only if it is known that the call did not accept it, although its binding uses input. So these count as taken:
 
 - A value that the call accepted, also if the binding's own data, such as a transform, hands on only a part of it or nothing. That is what the author of the binding wanted.
 - Every value that reaches a node whose binding uses no input, however many there are.
 
-What a program or a service does with a value that the call accepted is not the runner's concern. A runner does not look into it and concludes nothing from it.
+What a program or a service does with a value that the call accepted does not count here, and nothing is concluded from it.
 
-**OG-030 [convention]** If a second value reaches a node whose binding is known to take at most one, and does use its input, the run stops (cause `several`). The node is not called *(open 1)*.
+**OG-030 [convention]** If a second value reaches a node whose binding is known to take at most one, and does use its input, the run stops. The node is not called *(open 1)*.
 
 **OG-031 [convention]** Values move like this:
 
 - Every edge from a node carries every value that the node's call gives. Every edge from `$input` carries every value that the caller gives.
 - If a binding is known to give several values in a call, each value moves on as it comes, and does not wait for the end of the call. That includes a binding that is known to take several and to give one for each.
 - In every other case, also if it is not known, a value is **held back**: it moves on when the call that gave it has ended in success. If the call ends in any other way, the value reaches no other node.
-- The caller does not wait for a missing fact. If it is not known what a binding gives, its value still moves as it comes along an edge that goes *straight* to the caller. That is an edge to `$output` in the graph that was asked for. In a graph within, it is an edge to `$output` if every edge from the node that this graph carries out goes straight to the caller. Along every other edge, the value is held back. Otherwise the outer graph could act on it.
+- The caller does not wait for a missing fact. If it is not known what a binding gives, its value still moves as it comes along an edge that goes *straight* to the caller. That is an edge to `$output` in the graph that was asked for. In a graph within, it is an edge to `$output` if every edge from the node that this graph carries out goes straight to the caller *(open 2)*. Along every other edge, the value is held back. Otherwise the outer graph could act on it *(open 2)*.
 - Values keep their order along an edge, those of a call and those of the caller. Values that come along different edges have no order among each other, even if one was given earlier.
-- A value arrives exactly as it was given: the same members, the same text, numbers of the same decimal value. A runner that cannot do that stops the run (cause `host`).
+- A value arrives exactly as it was given: the same members, the same text, numbers of the same decimal value. If that is not possible, the run stops.
 - What reaches `$output` goes to the caller as it comes. A value that the caller has got stays given, whatever happens later.
-- A runner, for example a compiled program, MAY hand over the values of the graph that was asked for only at the end, if three things hold. It is known before the first call that the run ends by itself. Nobody needs a value earlier: not the caller to give further input, and nobody else on whom a call in the run waits. And a run that does not end in success still hands over the values that had reached `$output` by then. **A live run never qualifies**, also if a limit would end it.
-- If the runner knows that a value on an edge was lost, the run does not end in success. A value that a node gives, and that no edge takes on, is not lost.
+- The values for the caller MAY also be handed over together at the end, if it is known before the first call that the run ends by itself, and nobody waits for one of them earlier. Those that had reached `$output` are handed over then too if the run does not end in success.
+- If it is known that a value on an edge was lost, the run does not end in success. A value that a node gives, and that no edge takes on, is not lost.
 
 Note: an operation that brings two branches together must be able to tell its values apart by what is in them.
 
-**OG-032 [convention]** Readers can be slow, and a host can be unable to have many calls open at the same time. How a runner arranges its calls and its waiting is its own matter. In every arrangement, these hold:
+**OG-032 [convention]** How calls, waiting and room are arranged is open. In every arrangement, these hold:
 
-- **Nothing is lost.** No value is dropped because a reader is slow or because a call has to wait. Lack of time or room never looks like a success with fewer values.
-- **A slow reader does not hold back the others.** A runner MAY wait for a slow reader, also for a slow caller, as long as the host's limits allow. Waiting on one edge does not hold back another edge, until the runner can hold no more values. Then it lets the giver wait, or stops the run (cause `host`). If the room is full of values that cannot move before that same giver has ended, because they are held back or wait in front of a node (OG-029), waiting does not help, and it stops the run. What waits in front of a node never keeps that node's own values from moving on. Otherwise each would wait for the other.
-- **What is still being given can be used.** A call that gets each value as it comes (OG-029) begins at the latest when a value waits for it whose giver is still open. A value that is held back (OG-031) does not wait for it yet. The caller is open until `$input` has ended (OG-028). As long as whoever gives the values to a graph with `each` is still open, the run at work can have at least one call open.
-- **Calls can begin later.** A runner MAY begin a call that waits until every edge to its node has ended later than OG-029 says. It MAY begin any other call later too, but only until a value waits for it whose giver is still open. So with little room, an operation that brings together two answers, neither of which is known to be several values, can wait until both calls before it are over. Lack of room is no reason to wait if the host could have this call open too, without taking the room of a call that may not wait.
-- **Lack of room is found before the first call.** A host that can have only so many calls open refuses the graph before the first call, unless the edges and the known facts (OG-051) show that this is enough. Once the run has begun, the runner does not bring about a lack of room by the order in which it begins the calls. If the room turns out to be too little all the same, it stops the run (cause `host`).
-- **No run waits for ever.** A run in which something waits is stopped at the latest when the host's time for that is up (cause `host`, OG-045). A host that can have only so many calls open sets such a time for every run. These things wait:
-  - a value for a reader or for room, and a call for room
-  - a value that is held back (OG-031), or that is in front of a node until every edge to it has ended (OG-029)
-  - a call whose input has closed, until its next value or its end. If its binding is known to give several values, it waits only until the first value has come, or until the runner can see that the supplier has begun its answer. For HTTP, that is when the status and the headers are there.
-- **A run that delivers may go on.** If nothing in it waits like this, no rule asks for an end, however long it lasts. That is so for a live log whose values are read, **also if it falls silent after it has begun**. Nobody can tell such a log from one that hangs. A host MAY limit such a run too, and then says so beforehand.
+- A value reaches every place to which its edges lead, or the run does not end in success. Lack of time or room never looks like a success with fewer values.
+- A value that is not held back (OG-031) can be used while whoever gave it is still at work, a call or the caller. It does not wait for the end of that. If an arrangement cannot do this, the run does not end in success.
 
-Any call can also wait for something else, such as a consent (OG-044).
-
-Note: a host that makes one call after another can run a row of operations that each begin when the one before is over, with an approval among them. Nothing has to be known about them for that. It cannot offer a feed whose values are used while it is still open, also not by a graph with `each`. [The execution pattern](execution-pattern.md#5-few-calls-at-the-same-time) shows one way to work out whether the room is enough.
-
-Note: a call that never ends, such as a live log, keeps its room, and so does one whose values nobody takes. What waits for that room waits until the host's time is up.
+Waiting can delay a run, and a limit of the host can end it. Neither changes a value or the order along an edge.
 
 ### 8.3 Calls that go wrong
 
-**OG-033 [convention]** The run **stops** when a call ends otherwise than in success, or for another cause in OG-037. After that:
+**OG-033 [convention]** The run **stops** when a call of this graph ends otherwise than in success, or when the run cannot go on for another reason that this document gives. From then on:
 
-- No further call begins, on any branch and at any level.
-- A graph within is not cancelled. It is told to stop, whether or not its input has closed: it begins nothing more, and these points hold for its own calls. If nothing was left to begin and all its calls end in success, the inner run has ended in success. Otherwise it ends *cancelled*, with its report.
-- Any other open call whose input has closed, or that takes no more input, SHOULD be left to end by itself. The rest of the open calls are cancelled.
-- The runner **never closes the input of an open call** to end it. For many operations, a closed input means: now act.
-- Nothing is repeated, not even if the supplier's author says that a repetition does no harm. No other supplier is tried. Two things are no repetition:
+- No further call of this graph begins, on any branch.
+- A call whose input has closed, or that takes no more input, SHOULD be left to end by itself (OG-053). Every other open call is cancelled.
+- **Stopping never closes the input of an open call.** For many operations, a closed input means: now act.
+- No call is made again, not even if the supplier's author says that a repetition does no harm, and no other supplier is called in its place. Two things are no repetition:
   - going on to wait for a call that is still open, for example after a restart of the host
-  - asking the same supplier once more, with another sign-in and the same values, after an invocation that gave no value and ended in *context required*. The host MAY do that only if the supplier's kind says that what was refused was not carried out, and permits a further invocation, and only under all conditions of that kind. It does it at most once for a call, and not after the run has stopped. A node whose supplier is a graph is never asked again as a whole, only a call in that graph. Otherwise the attempts would multiply with each level. The graph counts both invocations as one call, which ends as the second one does. If the run gives a report, it names the second invocation. In every other case nothing is asked twice.
+  - before the stop, a further attempt with another sign-in and the same values, after one that gave no value and ended in *context required*. This MAY be done only if the supplier's kind says that what was refused was not carried out, and permits a further invocation, and only under all conditions of that kind. Each attempt has a sign-in that this call has not used yet. If the supplier's kind names no number, there is one further attempt at most. For the graph, the attempts are one call, which ends as the last of them does.
 
-The run also stops if the runner learns that a value was not taken (cause `notTaken`): a value reaches a node after its call has ended or has said that it takes no more input, or the kind or the supplier says so. If that call ended in success, it still counts as `completed`. OG-052 says what counts as taken.
+What a called operation does within its call is its own affair, whatever binding realizes it. If a step must wait for the success of another, an edge has to say so.
 
-**OG-053 [configuration point]** After a stop, the run ends when its open calls have ended, but no later than after a time that the host sets. Calls that are still open then are cancelled and count as `mayHaveActed`. A value that has not reached the caller when the run stops, or that a call gives later, MAY still reach them. It begins nothing.
+The run also stops if it becomes known that a value was not taken: a value reaches a node after its call has ended or has said that it takes no more input, or the kind or the supplier says so. If that call ended in success, it still counts as `completed`. OG-052 says what counts as taken.
 
-Note: leaving calls to end has a price. A live log never ends, so only the host's time ends the run. A person who was asked for an approval is still asked, although the answer changes nothing any more. A short time is enough for a payment.
+Note: an inner graph is such an operation too. `check` runs beside `settleRefund`, a graph that pays and then notifies. `check` fails while the payment is at work. The run stops, and `settleRefund` still notifies, as it would behind an HTTP service. If its input were still open, it would be cancelled as a whole, also in the middle of the payment. Nothing is paid without the check if an edge leads from `check` to `settleRefund`.
+
+**OG-053 [configuration point]** After a stop, the run ends when its open calls have ended. A host can end it earlier. Calls that are still open then are cancelled and count as `mayHaveActed`. A value that has not reached the caller when the run stops, or that a call gives later, MAY still reach them. It begins nothing.
+
+Note: leaving calls to end has a price. A live log never ends, so only the host ends the run. An inner graph with a long list goes on with it. A person who was asked for an approval is still asked, although the answer changes nothing any more.
 
 ## 9. How a run ends
 
@@ -399,8 +406,8 @@ Note: leaving calls to end has a price. A live log never ends, so only the host'
 | Ending | When | What the caller can rely on |
 | --- | --- | --- |
 | **Success** | Every edge has ended and every call has ended in success, also calls whose values go nowhere | The caller has all values. There may be none |
-| **Refused** | The run stopped, and nothing was done (OG-035) | Nothing was done |
-| **Context required** | As *refused*, and the cause is a call that ended, or would end, in *context required* | Nothing was done. With the context that is described, a new run can go on |
+| **Refused** | The run was declined or stopped, and nothing was done (OG-035) | Nothing was done |
+| **Context required** | As *refused*, and the reason is a call that ended, or would end, in *context required* | Nothing was done. With the context that is described, a new run can go on |
 | **Failed** | The run stopped in any other case | Something was done or may have been done. The report says what is known |
 | **Cancelled** | The caller cancelled before the run had ended | Something may have been done. The report says what is known |
 
@@ -418,82 +425,58 @@ An output value that describes a problem, such as `{"approved": false}`, is a va
 
 **If anything was done, or may have been done, the run has failed.** That is so if any call that began counts as `completed` or `mayHaveActed`, on any branch and in any run of a graph with `each`, or if the caller got a value. What stopped the run, and which call ended last, makes no difference. Only a run that stopped without any of this is *refused* or *context required*. (A run that the caller cancelled is *cancelled*.)
 
-For an outer run, an inner run that is *refused* or *context required* counts as `noEffect`. One that was cancelled also counts as `noEffect` if the outer run knows that nothing was done in it: none of its calls counts as `completed` or `mayHaveActed`, and it gave no value. Every other one that did not end in success counts as `mayHaveActed`.
+**OG-036 [convention]** The caller of a run that ended *refused*, *failed* or *cancelled* can learn, besides the ending:
 
-**OG-036 [convention]** A run that ends *refused*, *failed* or *cancelled* gives a report. For a cancelled run, that holds where the report can still reach somebody. The report says:
+- what stopped the run, and at which node, if one was concerned. If it was a call: what that call ended with, unchanged
+- for each node that was called: whether its calls completed, had no effect or may have acted (OG-035)
+- with `each`: how many calls of all the runs count as each of these, and how many runs ended in success *(open 1)*.
 
-| What | When |
-| --- | --- |
-| Why the run ended | Always. It is one of the causes in OG-037 |
-| At which node | For `supplier`, `loop`, `several` and `call`. For `notTaken` and `host`, if a node is concerned |
-| That a supplier was asked a second time (OG-033) | If it was, with the node |
-| How the call ended that stopped the run | For `call`: refused, context required, or in another way (OG-035). With it, unchanged, what the call ended with: an identifier, data, a reason, a description of missing context |
-| What became of the calls | If a call began. For each node that was called: how many of its calls count as `completed`, as `noEffect` and as `mayHaveActed`. With `each`, the calls of all runs are counted *(open 1)* |
-| How many runs ended in success | If the graph has `each` and a run had begun *(open 1)* |
-| The same about a graph within, as far as the runner knows it | If that graph did not end in success, or if what is wrong was found in it before the first call |
+**Where it is not known whether something was done, that is said. It is never reported as nothing.** If something is left out, that is said too, and the ending is never left out. The words and the form are open.
 
-So a report says which node was concerned, however deep it is. If another runner carried out the graph within, its report is simply what that call ended with. The outer runner does not have to understand it.
+For a cancelled run, this holds where somebody can still be told.
 
-**This document fixes what a report says, and not its form.** The words for causes and counts stand for their meanings, and a runner can use others. A runner whose reports are meant for programs SHOULD document their form.
+What the run itself says holds no input value and no credential. What a call ended with was written by its supplier and can hold one. A host can withhold it.
 
-A report can leave something out, because it would be too long or because the host withholds it. Then it says that it is not complete. In a complete report, a node that is not named as called was not called. The ending is never left out.
+For example, stock was reserved, and then the answer of a payment was lost. The caller learns that the call of `pay` ended the run and failed, that the call of `reserve` completed, and that the call of `pay` may have acted.
 
-The runner puts no input value and no credential into a report. What a call ended with was written by its supplier and can hold one. A host can withhold it.
+**OG-037** No longer a rule. OG-036 says what the caller learns about the reason. [The execution pattern](execution-pattern.md#8-what-a-report-says) has a list of reasons, with a word for each.
 
-For example, stock was reserved, and then the answer of a payment was lost. The report says that the call of `pay` ended the run and failed, that one call of `reserve` is `completed`, and that one call of `pay` counts as `mayHaveActed`.
+**OG-038 [convention]** If the caller's input breaks off, the run stops. It never counts as closed. With `each`, the run at work first goes on to its end (OG-027) *(open 1)*.
 
-**OG-037 [convention]** The causes, each with the word that this document uses for it:
+**OG-039 [convention]** The caller can cancel at any time before the run has ended. Then no further call begins, and every open call is cancelled at once. This is not the stop of OG-033: no call is left to end by itself. Cancelling never closes an input either. The run ends when these calls have ended, or earlier if the host ends it (OG-053). Values that the caller has got stay given. If the run had already stopped, or all calls had ended in success, it MAY end as it would have without the cancelling. Whether a caller who goes away without a word has cancelled is for the host to decide.
 
-| Cause | The run ended because |
-| --- | --- |
-| `graph` | The document, the source or the graph is not valid (OG-008 to OG-015) |
-| `supplier` | A node has no supplier (OG-017) |
-| `loop` | A graph is within itself (OG-020). The node is the one through which it comes back |
-| `several` | Several values can come, or came, to a node whose binding takes at most one (OG-023, OG-030) *(open 1)* |
-| `call` | A call ended otherwise than in success |
-| `notTaken` | A value was not taken (OG-033) |
-| `input` | The caller's input broke off |
-| `cancelled` | The caller cancelled. For a graph within, also: the outer run stopped |
-| `host` | A limit, a policy or an inability of the host or the runner |
+Note: whoever cancels the call of an inner graph is the caller of its run. So its open calls are cancelled at once too.
 
-If several arise at about the same time, any one of them can be the first. Before the first call, OG-016 applies.
+**OG-055 [limit]** If whatever carries out the run is itself ended from outside, there is no ending and no report. Then anything may have been done, and the run is not repeated by itself.
 
-**OG-038 [convention]** If the caller's input breaks off, the run stops (cause `input`). It never counts as closed. With `each`, the run at work first goes on to its end (OG-027) *(open 1)*.
-
-**OG-039 [convention]** The caller can cancel at any time before the run has ended. Then no further call begins, and every open call is cancelled at once, at every level, also in graphs within. This is not the stop of OG-033: no call is left to end by itself. OG-053 says how long the run waits for them. A caller who goes away without a word has cancelled, unless the host keeps the run for them. Values that the caller has got stay given. If the run had already stopped, or all calls had ended in success, it MAY end as it would have without the cancelling.
-
-**OG-055 [limit]** If the runner itself is ended from outside, there is no ending and no report. Then anything may have been done. No host repeats the run by itself.
-
-**OG-040 [limit]** A run that ended is over. A new run starts from the beginning and makes all its calls again, also those that had completed. So if anything was done, or may have been done, no runner and no host repeats it by itself. The kind has no way to go on from the middle, and it undoes nothing.
+**OG-040 [limit]** A run that ended is over. A new run starts from the beginning and makes all its calls again, also those that had completed. So if anything was done, or may have been done, the run is not repeated by itself. Asking for a graph again is always a new run, and never a further attempt of the same call (OG-033). The kind has no way to go on from the middle, and it undoes nothing.
 
 ## 10. Context and consent
 
-**OG-041 [convention]** An edge grants nothing. That a node is connected gives its supplier no credential, no permission and no knowledge of the caller. Each call is an invocation of its own, with the context that the host or the caller gives for it. Context for one node reaches the call of that node and nothing else: no other node, no value, no report. This holds also for two nodes with the same supplier.
+**OG-041 [convention]** An edge grants nothing, and nothing in a graph is a consent. That a node is connected gives its supplier no credential, no permission and no knowledge of the caller. Each call is an invocation of its own, with the context that the host or the caller gives for it. Context for one node reaches the call of that node and nothing else: no other node, no value, no report. This holds also for two nodes with the same supplier.
 
-**OG-042 [configuration point]** The host supplies the context of each call, as for any call of that binding. A runner MAY also take it from the caller. If both have context for one call, the host decides which is used. Then the context of a run is an object with one member, `nodes`: an object whose member names are nodes, and whose values are the context for those calls. If the node's supplier is a graph, that value has the same form again. Any other form, also an object without `nodes`, and a name that is no node, is refused (cause `host`).
+**OG-042 [configuration point]** The host supplies the context of each call, as for any call of that binding. It MAY also be taken from the caller. If both have context for one call, the host decides which is used. Context from the caller is an object with one member, `nodes`: an object whose member names are nodes of this graph, and whose values are the context for those calls, each in the form that its supplier's kind gives. For an inner graph, that is this form again. Any other form, also an object without `nodes`, and a name that is no node, is refused. This run is refused only for its own form and names. What is given for an inner graph is judged by that graph's run. OG-024 holds if it is known before.
 
 ```json
 {"nodes": {"pay": {"token": "t-1"}}}
 ```
 
-**OG-043 [convention]** A run that ends in *context required* tells its caller two things. The first is the node whose call needs the context. If it is in a graph within, the nodes that lead to it are named too, from the outside in. The second is what the call said about the missing context, unchanged. A description that is too long can be shortened, and then says so. OG-042 says in which form a caller can give it.
+**OG-043 [convention]** A run that ends in *context required* tells its caller two things: the node whose call needs the context, and what that call said about it, unchanged. If the call was an inner graph, what it said names its own node in the same way. If something is left out, that is said (OG-036). OG-042 says in which form a caller can give the context.
 
-**OG-044 [convention]** If a host needs a consent before it makes a call, for example before it starts a program or calls a service for the first time, only whom the host asks can give it, or a policy that the host accepts for them. The graph, a node, an earlier call and the runner cannot. A runner that is asked for consent on the way hands the question on, and does not answer it. If the answer is no, the call does not begin, and the run stops (cause `host`, with that node). A consent for a graph covers the calls within it only if they were named when it was asked for.
-
-Note: an *approval* that is part of the work, such as `askApprover` in §4, is an ordinary operation. The rule above is about what the host itself allows.
+**OG-044** No longer a rule. Whether a call needs a consent, who can give it, how they are asked and what a consent covers is for the host to decide (OG-045). Nothing in a graph is a consent (OG-041). [The execution pattern](execution-pattern.md#2-before-the-first-call) shows one way to ask.
 
 ## 11. What the host decides
 
 **OG-045 [configuration point]** These are the host's. A document cannot ask for them, and none of them changes the calls, the values or the endings that this document states:
 
-| The host decides | Bounds |
+| The host decides | What holds for every choice |
 | --- | --- |
-| How a call reaches its supplier, and where the runner itself works | The supplier's kind sees the same interaction |
-| Which calls are open at the same time | OG-029 says the earliest moment. OG-032 says which of them can begin later, and what holds if the host cannot have enough of them open |
-| Limits: time, also after a stop (OG-053), size, number of calls, levels | A limit ends a run with the cause `host`. It never shortens or skips something and calls it success. OG-032 says when a host with few calls needs a limit of time, and that one for a run that delivers is said beforehand |
-| Suppliers, credentials, consent, who may call | §7.1, §10 |
-| What it stores, shows and logs | OG-041. A host SHOULD be able to say for a run that was cut off which calls had begun and how each counts (OG-035) |
-| Whether values are checked against the operations' schemas | A check can stop the run (cause `host`). It never changes a value |
+| How a call reaches its supplier, and where the run itself is carried out | The supplier's kind sees the same interaction |
+| Which calls are open at the same time, and what waits | OG-029 and OG-032 |
+| Limits: time, also after a stop, size, room, number of calls, how many graphs can be inside one another | A limit declines a run or stops it. It never shortens or skips something and calls it success |
+| Suppliers, credentials, consent, who may call, and whether a lost connection counts as cancelling | §7.1, §10, OG-039 |
+| What it stores, shows and logs | OG-041 |
+| Whether values are checked against the operations' schemas | A check can stop the run. It never changes a value |
 
 ## 12. What may differ between two runs
 
@@ -503,22 +486,23 @@ Note: an *approval* that is part of the work, such as `askApprover` in §4, is a
 | --- | --- |
 | Values from different edges reach one node, or `$output` | Their order |
 | One branch stops the run while another is at work | Whether calls on the other branch had begun, whether they are left to end, how they count, and whether their values still reach the caller. So also the ending: *refused* or *context required* if nothing else had begun, and otherwise *failed* (OG-035) |
-| Several causes at about the same time | Which one is reported |
-| A run does not end in success | The form of the report, and what it leaves out (OG-036) |
+| A call is cancelled, or cut off after a stop | How far the operation behind it had come, whatever binding realizes it. Whether its supplier still says that nothing was done. So also how the call counts, and the ending (OG-035) |
+| Several reasons to stop at about the same time | Which one is told |
+| A run does not end in success | The words and the form of the report, and what it leaves out (OG-036) |
 | A call that is known to give several values gives one, goes on, and then fails | Whether a call that takes several values had already acted on it. The same for a run of a graph with `each`: none, one or several payments *(open 1)*. Whether the caller still gets the value |
-| The caller cancels, or a host's limit is reached | How far the run had come |
+| The caller cancels, or a limit of the host is reached | How far the run had come |
 | A supplier ends in success without having taken a value, and does not say so | Whether that is noticed (OG-047) |
-| One runner knows what a binding takes and gives, and another cannot tell (OG-051) | **Whether and when something is done.** If a call is known to give several values, and it gives one and then fails, the next call can have acted on it. A runner that does not know holds the value back, and makes no such call. A live stream that flows for the first runner stands still for the second, until a limit ends the run. Whether several values for a one-value binding are found before the first call (cause `several`), or the binding refuses the second (cause `call`), or acts on the first and drops the others without a word. Whether a value for an operation that uses no input counts as not taken. Which nodes are named before the start |
+| For one implementation it is known what a binding takes and gives, and for another it is not (OG-051) | **Whether and when something is done.** If a call is known to give several values, and it gives one and then fails, the next call can have acted on it. If that is not known, the value is held back, and there is no such call. A live stream that flows in the first case stands still in the second, until a limit ends the run. Whether several values for a one-value binding are found before the first call, or the binding refuses the second, or acts on the first and drops the others without a word. Whether a value for an operation that uses no input counts as not taken |
 | The caller's input breaks off after a value that came straight to a node (OG-029) | If the binding is known to take at most one value or to use no input, its call has not begun, and nothing is done there, except in a graph with `each`: there the run at work goes on to its end (OG-027) *(open 1)*. In every other case the call can have acted on the value. **If it is not known what the binding takes, more can be done than if it is known** |
 | A call gives a value that goes straight to the caller (OG-031), and then does not end in success | If the binding is known to give at most one value, the caller does not get it. If that is not known, the caller gets it. So the ending can differ too: *refused* or *context required*, or *failed* (OG-035) |
-| A call ends in *context required*, and the supplier's kind permits a further invocation | Whether the host asks once more (OG-033), or the run stops there |
-| It is known that a run ends, and nobody needs a value earlier (OG-031) | Whether the caller gets the values as they come, or all at the end |
-| One runner knows before the first call what is missing, and another does not (OG-024) | Whether the run is refused, or runs as far as it comes. It can even succeed, if it never reaches the node that lacks something |
-| The runners can act on different kinds, have different numbers of calls open, or judge differently whether these are enough | Whether a node has a supplier, and which. Whether the graph is refused, or stopped on the way (OG-032) |
+| A call ends in *context required*, and the supplier's kind permits a further invocation | Whether there is a further attempt (OG-033), or the run stops there |
+| It is known that a run ends, and nobody waits for a value earlier (OG-031) | Whether the caller gets the values as they come, or all at the end |
+| Something is missing or wrong behind a node, and one implementation knows it before the first call and another does not (OG-024). For example, a sign-in is missing, or an inner graph is not valid | Whether the run is refused, or runs as far as it comes. It can even succeed, if it never reaches that node |
+| Two implementations can use different kinds, or have different room | Whether a node has a supplier, and which. Whether the run is declined, or stops on the way (OG-032) |
 
 ## 13. Exclusions and limits
 
-**OG-047 [limit]** A runner knows that a value was not taken only if something tells it. A supplier that takes the first of three values, ends in success and says nothing about the rest leaves a run that looks complete.
+**OG-047 [limit]** That a value was not taken is known only if something tells it. A supplier that takes the first of three values, ends in success and says nothing about the rest leaves a run that looks complete.
 
 **OG-048 [limit]** A completed call counts as something that was done (OG-035), also one that only read or changed a value. So a missing sign-in that shows up later makes the run *fail*, even if nothing but a filter was called before. The report then says what is missing.
 
@@ -531,26 +515,34 @@ Note: a feed gives invoices, and an operation that takes several values sends a 
 | Left out | Ground |
 | --- | --- |
 | Conditions, mappings, constants and results in the graph | They are operations, with a contract that can be read, tested and replaced |
-| A second call without the author's word | Three reports and three pages of one report look the same to a runner. Only an author knows that each value stands alone *(open 1)* |
+| A second call without the author's word | Three reports and three pages of one report look the same from outside. Only an author knows that each value stands alone *(open 1)* |
 | Paths that lead back to a node | Each call would wait for the other to end |
 | Going on after a failure, a second supplier, repeating, undoing | After a failure whose effect is not known, one more call can do the same thing twice |
 | Naming a binding of an operation | Which supplier is used is the host's choice. A document that needs two different ones declares two dependencies |
 | Labels on edges, several inputs or outputs for one node | An operation has one input and one output |
 | Time limits in the graph | One graph would give different results on different machines |
 
-## 14. Open question
+## 14. Open questions
 
 **Question 1. When is a node called more than once?** Working answer: only where the author writes `each`. Otherwise several values for a binding that takes one are refused.
 
-These rules depend on it: OG-010, OG-023, OG-025, OG-027, OG-029, OG-030, OG-032, OG-035, OG-036, OG-037, OG-038, OG-046, OG-049, OG-050. OG-032 and OG-035 only speak of graphs with `each`, so no sentence of theirs has a mark.
+These rules depend on it: OG-010, OG-023, OG-025, OG-027, OG-029, OG-030, OG-035, OG-036, OG-038, OG-046, OG-049, OG-050. OG-035 only speaks of graphs with `each`, so no sentence of it has a mark.
 
 The question has two more parts: the runs of `each` begin before the feed has ended, and go strictly one after another. The working answer refuses. Allowing more later breaks no graph that works. Letting the runs of `each` go at the same time would need a word from the author, because a graph can rely on their order.
+
+**Question 2. What does a graph take and give as the supplier of a node?** Working answer: several values, both ways. The rules on several values and on what comes or goes *straight* then look into inner graphs, and at who asked for a graph.
+
+These rules depend on it: OG-019, OG-023, OG-029, OG-031, OG-051. In nothing else does a graph behave differently because another graph called it, and the aim is that it never does.
 
 ## 15. Security considerations (informative)
 
 - **A graph is instructions from its author.** Whoever can change it can take the approval out. It protects against mistakes, not against its author. A host that must have a check makes it at the point where the effect happens.
 - **Silence is not a yes.** Guard an effect with an operation that gives a value only for a clear yes, as `keepApproved` does. An operation that gives a value unless it finds a no lets a missing answer through.
+- **An approval is not a consent.** `askApprover` in §4 is an ordinary operation and part of the work. What the host itself allows is another matter (OG-045).
+- **A yes to a graph can be a yes to everything behind it.** A graph can lead to programs and services that nobody named when the yes was given. A host that asks a person can name them, or say that it did not look.
 - **Look at what else leads to the effect.** One more edge to `pay` goes around the approval. Tools can list every path from `$input` to a node.
+- **A failure on one branch is no brake for another.** What is at work behind a node can go on after the run has stopped, also through all steps of an inner graph (OG-033). If an effect depends on a check, draw an edge from the check to it.
+- **A circle that nobody can see** (OG-022) ends only at a limit of the host. A host that makes such calls possible needs one.
 - **`each`, and a payment that takes several values as they come,** can act on a value before the call that gave it has failed (OG-046). Put an operation in between that gives its values only when its input has closed.
 - **Two branches into a graph with `each`** can pay twice, with success. If both filters let a refund of exactly 100 through, `pay` stops the run, but `payEach` makes two payments. Tools can point out where branches meet in front of an `each`.
 - **A binding that nobody knows about** makes the graph wait (OG-051). No node acts on its values before its call has ended well. But nobody can say beforehand whether it takes all values that it gets, and whether it acts on the first and leaves the rest.
@@ -559,10 +551,10 @@ The question has two more parts: the runs of `each` begin before the feed has en
 
 ## 16. Carrying out a graph (informative)
 
-Nothing in this document needs an invoker, a frame or an error code of the project. How a runner gives the endings of §9 and the report to its caller is its own matter: as frames, as a returned value, as an exception, or in a log that the caller can read. When the caller gets a value is not its own matter (OG-031).
+Nothing in this document needs an invoker, a frame or an error code of the project. How an implementation gives the endings of §9 and the report to its caller is its own matter: as frames, as a returned value, as an exception, or in a log that the caller can read. When the caller gets a value is not its own matter (OG-031).
 
-[The execution pattern](execution-pattern.md) is one voluntary way to carry out a graph and to offer it, through the Operation Invoker and Binding Invoker interfaces. It says which frame stands for which ending, and what these interfaces cannot say today: what a binding takes and gives, which values a supplier took, that a graph within is to stop gently, and what was done, if the caller cancelled by ending the exchange. That is why the pattern does not call a graph within through these interfaces. In this pattern, whoever carries out the outer graph carries out the inner one too, or refuses beforehand.
+[The execution pattern](execution-pattern.md) is one voluntary way to carry out a graph and to offer it, through the Operation Invoker and Binding Invoker interfaces. It says which frame stands for which ending, how calls can share little room, what a report can say, and what these interfaces cannot say today: what a binding takes and gives, which values a supplier took, and what was done, if the caller cancelled by ending the exchange.
 
-In this pattern, a graph that somebody offers as a service, with suppliers of their own, is offered through an ordinary kind, for example one for HTTP. For a graph that uses it, it is then an ordinary call and no graph within: after a stop it is left to end or cancelled like any other (OG-033).
+An inner graph can be called through these interfaces like any other binding. The same program can also carry out both graphs, and then it can look at more before the first call. The meaning is the same in both, if the inner run knows that a graph asked for it, or if that makes no difference (OG-019) *(open 2)*. These interfaces cannot say it.
 
 The cases in [cases/](cases/README.md) are informative. Where a case and this text differ, the text governs.
