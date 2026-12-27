@@ -176,8 +176,18 @@ matched exactly and opaquely (PB-01). It is not a version number with an
 ordering, and publishing `@2` does not upgrade `@1`: it mints a second
 identifier, so documents bound to the first and tools speaking the second no
 longer meet. **A revision therefore advances for exactly one reason — to break
-what a published revision got wrong.** Filling a gap additively changes no
-prior meaning, so it needs no new identifier; it needs the work finished.
+what a published revision got wrong.**
+
+> **This paragraph is not ratified.** It replaces the ratified sentence that
+> filling a gap additively needs no new identifier, which contradicted
+> [PB-03](PROJECT-POLICY.md#pb-03-published-meaning-and-revisions). As PB-03
+> stands, only a clarification that already follows from the published text
+> keeps the identifier. An addition needs a new one: whoever relied on a
+> required refusal, or on the accepted domain, gets another result once the
+> case is admitted. A gap that is to be filled under this identifier is filled
+> before publication. Whether PB-03 should allow some additions is an open
+> question, and so is how "exactly one reason" above agrees with it. The rule
+> holds until that is decided.
 
 It follows that _"a later revision may…"_ is not a disposition a specification
 may write down. Before publication every candidate is amendable in place, so a

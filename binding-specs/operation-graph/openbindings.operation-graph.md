@@ -2,7 +2,7 @@
 
 **Status: unpublished candidate.** Sixth draft, 27 December 2026. This document defines the candidate kind `openbindings.operation-graph@1`. It changes in place until it is published, and until then the identifier names nothing that an implementation may claim. Implementations use private kind strings of their own. It replaces two earlier candidates of the same name, which had steps with expressions.
 
-**Two questions are undecided:** when a node is called more than once, and what a graph takes and gives when it is the supplier of a node. This text takes a working answer to each, so that graphs can be carried out. A sentence that depends on one of them has the mark *(open 1)* or *(open 2)*. The rest is in [§14](#14-open-questions).
+**Three questions are undecided:** how the values that reach a node are grouped into calls, and so when it is called more than once; what a graph takes and gives when it is the supplier of a node; and what happens to an inner graph when the run around it stops. This text takes a working answer to each, so that graphs can be carried out. A sentence that depends on one of them has the mark *(open 1)*, *(open 2)* or *(open 3)*. The rest is in [§14](#14-open-questions), with the other reading of the third question. The working answer to the third is new in this draft and not approved.
 
 A graph carries out one operation by connecting other operations of the same document.
 
@@ -255,7 +255,7 @@ A graph cannot name a binding. `preference`, `deprecated` and the order of the b
 
 ### 7.2 Graphs within graphs
 
-**OG-019 [convention]** A supplier can itself be a binding of this kind. For this graph, its call is a call like any other. The inner run follows this document on its own, and what happens in it is its own affair: this graph does not steer it, check it or answer for it.
+**OG-019 [convention]** A supplier can itself be a binding of this kind. For this graph, its call is a call like any other. The inner run follows this document on its own, and what happens in it is its own affair: this graph does not steer it, check it or answer for it. Whether that also holds after a stop is undecided *(open 3)*.
 
 What a graph takes and gives as the supplier of a node is undecided *(open 2)*. For now, a binding of this kind takes several values in a call, and gives several, whatever its nodes give *(open 2)*. What reaches its `$output` therefore moves on as it comes (OG-031), also if the inner run fails later. What is held back inside it has not reached its `$output` yet. OG-023 looks inside instead *(open 2)*.
 
@@ -391,13 +391,15 @@ Waiting can delay a run, and a limit of the host can end it. Neither changes a v
 
 What a called operation does within its call is its own affair, whatever binding realizes it. If a step must wait for the success of another, an edge has to say so.
 
+**That these points treat an inner graph like any other call is a working answer and not approved** *(open 3)*. The other reading: an inner graph is told to stop too, whether or not its input has closed. It then begins no further call, and these points hold for its own open calls ([question 3](#14-open-questions)).
+
 The run also stops if it becomes known that a value was not taken: a value reaches a node after its call has ended or has said that it takes no more input, or the kind or the supplier says so. If that call ended in success, it still counts as `completed`. OG-052 says what counts as taken.
 
-Note: an inner graph is such an operation too. `check` runs beside `settleRefund`, a graph that pays and then notifies. `check` fails while the payment is at work. The run stops, and `settleRefund` still notifies, as it would behind an HTTP service. If its input were still open, it would be cancelled as a whole, also in the middle of the payment. Nothing is paid without the check if an edge leads from `check` to `settleRefund`.
+Note: under the working answer, an inner graph is such an operation too *(open 3)*. `check` runs beside `settleRefund`, a graph that pays and then notifies. `check` fails while the payment is at work. The run stops, and `settleRefund` still notifies, as it would behind an HTTP service. If its input were still open, it would be cancelled as a whole, also in the middle of the payment. Nothing is paid without the check if an edge leads from `check` to `settleRefund`.
 
 **OG-053 [configuration point]** After a stop, the run ends when its open calls have ended. A host can end it earlier. Calls that are still open then are cancelled and count as `mayHaveActed`. A value that has not reached the caller when the run stops, or that a call gives later, MAY still reach them. It begins nothing.
 
-Note: leaving calls to end has a price. A live log never ends, so only the host ends the run. An inner graph with a long list goes on with it. A person who was asked for an approval is still asked, although the answer changes nothing any more.
+Note: leaving calls to end has a price. A live log never ends, so only the host ends the run. An inner graph with a long list goes on with it *(open 3)*. A person who was asked for an approval is still asked, although the answer changes nothing any more.
 
 ## 9. How a run ends
 
@@ -524,15 +526,21 @@ Note: a feed gives invoices, and an operation that takes several values sends a 
 
 ## 14. Open questions
 
-**Question 1. When is a node called more than once?** Working answer: only where the author writes `each`. Otherwise several values for a binding that takes one are refused.
+**Question 1. How are the values that reach a node grouped into calls, and so when is it called more than once?** Working answer: only where the author writes `each`, with one value in each run. Otherwise all values of a run go into one call, and several values for a binding that takes one are refused.
 
 These rules depend on it: OG-010, OG-023, OG-025, OG-027, OG-029, OG-030, OG-035, OG-036, OG-038, OG-046, OG-049, OG-050. OG-035 only speaks of graphs with `each`, so no sentence of it has a mark.
 
-The question has two more parts: the runs of `each` begin before the feed has ended, and go strictly one after another. The working answer refuses. Allowing more later breaks no graph that works. Letting the runs of `each` go at the same time would need a word from the author, because a graph can rely on their order.
+The question has two more parts: the runs of `each` begin before the feed has ended, and go strictly one after another. The working answer refuses. Allowing more breaks no graph that works. Once this kind is published, it still needs another identifier ([PB-03](../PROJECT-POLICY.md#pb-03-published-meaning-and-revisions)), because a refusal is part of what was published. Whether PB-03 should allow some additions is itself an open question, and the rule holds until that is decided. Letting the runs of `each` go at the same time would need a word from the author, because a graph can rely on their order.
 
 **Question 2. What does a graph take and give as the supplier of a node?** Working answer: several values, both ways. The rules on several values and on what comes or goes *straight* then look into inner graphs, and at who asked for a graph.
 
 These rules depend on it: OG-019, OG-023, OG-029, OG-031, OG-051. In nothing else does a graph behave differently because another graph called it, and the aim is that it never does.
+
+**Question 3. What happens to an inner graph when the run around it stops?** Working answer: what happens to any other call. If its input has closed, it SHOULD be left to end with all its steps, and otherwise it is cancelled as a whole.
+
+The other reading is the one that this text had up to commit `f95291b8`: an inner graph is told to stop, whether or not its input has closed, begins no further call, and leaves its own open calls to end or cancels them by the points of OG-033. Until this question is decided, that reading is the one in force, and `ob` follows it.
+
+These rules depend on it: OG-019, OG-033, OG-053.
 
 ## 15. Security considerations (informative)
 
@@ -541,7 +549,7 @@ These rules depend on it: OG-019, OG-023, OG-029, OG-031, OG-051. In nothing els
 - **An approval is not a consent.** `askApprover` in §4 is an ordinary operation and part of the work. What the host itself allows is another matter (OG-045).
 - **A yes to a graph can be a yes to everything behind it.** A graph can lead to programs and services that nobody named when the yes was given. A host that asks a person can name them, or say that it did not look.
 - **Look at what else leads to the effect.** One more edge to `pay` goes around the approval. Tools can list every path from `$input` to a node.
-- **A failure on one branch is no brake for another.** What is at work behind a node can go on after the run has stopped, also through all steps of an inner graph (OG-033). If an effect depends on a check, draw an edge from the check to it.
+- **A failure on one branch is no brake for another.** What is at work behind a node can go on after the run has stopped, also through all steps of an inner graph (OG-033) *(open 3)*. If an effect depends on a check, draw an edge from the check to it.
 - **A circle that nobody can see** (OG-022) ends only at a limit of the host. A host that makes such calls possible needs one.
 - **`each`, and a payment that takes several values as they come,** can act on a value before the call that gave it has failed (OG-046). Put an operation in between that gives its values only when its input has closed.
 - **Two branches into a graph with `each`** can pay twice, with success. If both filters let a refund of exactly 100 through, `pay` stops the run, but `payEach` makes two payments. Tools can point out where branches meet in front of an `each`.

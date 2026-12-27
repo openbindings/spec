@@ -36,7 +36,7 @@ The first way works only if the inner coordinator learns that a graph asked for 
 
 If neither is known, use the second way, or refuse before the first call. Otherwise a payment in the outer graph can be made on the word of a check in the inner one that then fails.
 
-In the second way, the two runs stay apart. When the outer run stops, the inner one does not hear of it, unless its call is cancelled. A graph in another document keeps the suppliers, the dependencies and the stored context that the host has for that document, and its steps never get those of the outer graph. If the coordinator cannot keep them apart, it refuses the run before the first call.
+In the second way, the two runs stay apart. When the outer run stops, the inner one does not hear of it, unless its call is cancelled. That follows the working answer to [question 3](openbindings.operation-graph.md#14-open-questions), which is open. A graph in another document keeps the suppliers, the dependencies and the stored context that the host has for that document, and its steps never get those of the outer graph. If the coordinator cannot keep them apart, it refuses the run before the first call.
 
 Two things are to be done in either way: find a graph that is within itself (OG-020), and find several values for a binding that takes one, for as long as [question 2](openbindings.operation-graph.md#14-open-questions) is open (OG-023). Both need a look at the inner graphs, and nothing more than a look.
 
@@ -130,7 +130,7 @@ A more careful host can count higher, and then refuses more. One that counts low
 
 ## 6. Stopping and cancelling
 
-When a run stops (OG-033):
+When a run stops (OG-033). What steps 3 and 4 say about an inner graph follows the working answer to [question 3](openbindings.operation-graph.md#14-open-questions), which is open:
 
 1. Begin nothing more in this graph.
 2. Send no `close` that would not have come anyway.
