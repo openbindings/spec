@@ -526,11 +526,11 @@ Note: a feed gives invoices, and an operation that takes several values sends a 
 
 ## 14. Open questions
 
-**Question 1. When is a node called more than once?** Working answer: only where the author writes `each`, with one value in each run. Otherwise all values of a run go into one call, and several values for a binding that takes one are refused.
+**Question 1. How are the values that reach a node grouped into calls, and so when is it called more than once?** Working answer: only where the author writes `each`, with one value in each run. Otherwise all values of a run go into one call, and several values for a binding that takes one are refused.
 
 These rules depend on it: OG-010, OG-023, OG-025, OG-027, OG-029, OG-030, OG-035, OG-036, OG-038, OG-046, OG-049, OG-050. OG-035 only speaks of graphs with `each`, so no sentence of it has a mark.
 
-The question has two more parts: the runs of `each` begin before the feed has ended, and go strictly one after another. The working answer refuses. Allowing more breaks no graph that works. Once this kind is published, it still needs another identifier ([PB-03](../PROJECT-POLICY.md#pb-03-published-meaning-and-revisions)), because a refusal is part of what was published. Letting the runs of `each` go at the same time would need a word from the author, because a graph can rely on their order.
+The question has two more parts: the runs of `each` begin before the feed has ended, and go strictly one after another. The working answer refuses. Allowing more breaks no graph that works. Once this kind is published, it still needs another identifier ([PB-03](../PROJECT-POLICY.md#pb-03-published-meaning-and-revisions)), because a refusal is part of what was published. Whether PB-03 should allow some additions is itself an open question, and the rule holds until that is decided. Letting the runs of `each` go at the same time would need a word from the author, because a graph can rely on their order.
 
 **Question 2. What does a graph take and give as the supplier of a node?** Working answer: several values, both ways. The rules on several values and on what comes or goes *straight* then look into inner graphs, and at who asked for a graph.
 
@@ -538,7 +538,7 @@ These rules depend on it: OG-019, OG-023, OG-029, OG-031, OG-051. In nothing els
 
 **Question 3. What happens to an inner graph when the run around it stops?** Working answer: what happens to any other call. If its input has closed, it SHOULD be left to end with all its steps, and otherwise it is cancelled as a whole.
 
-The other reading is the one that this text had up to commit `f95291b8`: an inner graph is told to stop, whether or not its input has closed, begins no further call, and leaves its own open calls to end or cancels them by the points of OG-033.
+The other reading is the one that this text had up to commit `f95291b8`: an inner graph is told to stop, whether or not its input has closed, begins no further call, and leaves its own open calls to end or cancels them by the points of OG-033. Until this question is decided, that reading is the one in force, and `ob` follows it.
 
 These rules depend on it: OG-019, OG-033, OG-053.
 
