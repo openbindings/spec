@@ -22,12 +22,19 @@ Use it if you want calls and graphs to be offered and used in the same way acros
 | A binding invoker for each kind | Carries out one call, and says how it ended |
 | The host | Chooses suppliers. Gives context and consent. Sets limits. Decides what is stored and shown |
 
-**An inner graph is a call like any other.** There are two ways to make it, and the graph means the same in both:
+**An inner graph is a call like any other.** There are two ways to make it:
 
 | Way | What it gives |
 | --- | --- |
 | Call it through a binding invoker for the graph kind | The outer coordinator needs to know nothing about graphs within graphs. The inner one can run in another program or on another computer, with sign-ins that only that one has |
 | The coordinator carries out the inner graph itself, as a run of its own | It can look at the inner steps before the first call, keep the choices for them, and count the open calls of both graphs together |
+
+The first way works only if the inner coordinator learns that a graph asked for it, or if that makes no difference. The kind holds more values back in an inner graph, for as long as [question 2](openbindings.operation-graph.md#14-open-questions) is open (OG-019). These interfaces cannot say who asked. It makes no difference in two cases:
+
+- The inner coordinator knows the facts (OG-051) about every binding in the inner graph that only the caller feeds, or that leads to `$output`. The same holds for every graph within that one.
+- The caller's values come straight to the node of the inner graph, and its values go straight to the caller (OG-029, OG-031).
+
+If neither is known, use the second way, or refuse before the first call. Otherwise a payment in the outer graph can be made on the word of a check in the inner one that then fails.
 
 In the second way, the two runs stay apart. When the outer run stops, the inner one does not hear of it, unless its call is cancelled. A graph in another document keeps the suppliers, the dependencies and the stored context that the host has for that document, and its steps never get those of the outer graph. If the coordinator cannot keep them apart, it refuses the run before the first call.
 
@@ -38,7 +45,7 @@ Two things are to be done in either way: find a graph that is within itself (OG-
 The kind asks for a result: no call is made if something is wrong with this graph, its suppliers or its context (OG-016), or if it is known that one of its calls will not be possible (OG-024). It asks this of what the host has when the run begins, so do it for every run, or make sure that nothing has changed since. One order that gives this result:
 
 1. Read the graph and check its form and its edges.
-2. For each node, ask the host for its choice. Without one, take the operation's bindings and ask which kinds can be used, for example with `listKinds` of the Kind Descriptor interface. Stop unless exactly one is left (OG-017).
+2. For each node, ask the host for its choice. Without one, take the operation's bindings and ask which kinds can be used, for example with `listKinds` of the Kind Descriptor interface. Stop unless exactly one is left (OG-017). A missing sign-in takes none of them away. Stop too if a binding of the document cannot be read and may belong to this operation.
 3. If the supplier is a graph, look at its nodes in the same way. Remember the way down. A graph that is on its own way down is a circle (OG-020). Stop at the host's limit of levels. The graph that was asked for counts as the first, and the node to name is the one that leads too deep.
 4. Note what is known about each binding (OG-051): from its kind, or from the host. Then look for edges that can carry several values to a binding that takes one (OG-023).
 5. Tell the host which nodes have a binding about which something is not known, and what. Values wait there, and a live stream can stand still and look like a fault. The host need not answer. A compiler can say it when it makes the program.
@@ -70,7 +77,7 @@ An operation that is known to take one value gets `open`, one `input` and `close
 
 Keep the values of an `output` frame back until `complete`, unless the binding is known to give several (OG-031). An `error` frame, or an exchange that breaks off, drops them. If it is not known, hand on at once what goes straight to the caller.
 
-If an exchange ended with `CONTEXT_REQUIRED`, the host can let the coordinator open another one with the same binding, the same values and another sign-in, under the conditions of the binding's kind (OG-033). An invoker does not do that inside one exchange. Do it once for a call and no more, because a service can lock an account after several refused sign-ins. For the graph, both exchanges are one call. An inner graph is not opened again as a whole (OG-040). Otherwise the attempts would multiply with each level.
+If an exchange ended with `CONTEXT_REQUIRED`, the host can let the coordinator open another one with the same binding, the same values and a sign-in that this call has not used yet, under the conditions of the binding's kind (OG-033). An invoker does not do that inside one exchange. Do it once for a call and no more, also if the kind would permit more, because a service can lock an account after several refused sign-ins. For the graph, both exchanges are one call. An inner graph is not opened again as a whole (OG-040). Otherwise the attempts would multiply with each level.
 
 A call that ends with `ERR_REFUSED`, `CONTEXT_REQUIRED`, `ERR_OPERATION_NOT_FOUND`, `ERR_BINDING_NOT_FOUND` or `ERR_BINDING_SELECTION_REQUIRED` counts as `noEffect`. Every other error counts as `mayHaveActed`, and so does an exchange that breaks off (OG-035). All of the five but `CONTEXT_REQUIRED` are refused calls. What the call ended with (OG-036) is the error's data, and its code unless that is `ERR_REFUSED` or `CONTEXT_REQUIRED`.
 
@@ -94,7 +101,7 @@ A run in which nothing waits like this can go on, however long it lasts. That is
 
 ## 5. Few calls at the same time
 
-A host that can have only so many calls open does well to know before the first call whether that is enough. Otherwise a payment can be made, and then the next call has no place. The kind allows both: to decline the run (OG-006), or to begin and then stop (OG-032). This pattern declines.
+A host that can have only so many calls open does well to know before the first call whether that is enough. Otherwise a payment can be made, and then the next call has no place. The kind does not ask a host to work this out. If the host knows it, it declines (OG-024). Otherwise it can begin, and then stops (OG-032). This pattern works it out.
 
 One way to work it out is to count *places*. A call takes one from its beginning until it has ended, also while it is being cancelled.
 
@@ -184,6 +191,7 @@ A report can leave something out, because it would be too long or because the ho
 | What the kind speaks of | Here |
 | --- | --- |
 | What a binding takes and gives, and whether it uses its input (OG-051) | No frame and no answer says it. Without a word from the host, the coordinator does not know, and waits (OG-029, OG-031) |
+| That the caller of a run is a graph (OG-019, OG-029, OG-031) | No frame says it. [Section 1](#1-who-does-what) says when that matters |
 | Which values a supplier took (OG-047) | Only that it takes no more |
 | What was done, for a caller who cancelled (OG-036) | Whoever ends the exchange gets nothing more. So a coordinator that cancels an inner graph through these interfaces does not learn what that graph had done, and counts the call as `mayHaveActed` |
 

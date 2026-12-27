@@ -475,7 +475,7 @@
   },
   {
    "id": "a-live-log-beside-a-value-that-is-held-back",
-   "about": "The caller reads a log that goes on without end. Beside it, `check` has given a value and does not end. The kind does not say how many it can give, so the value is held back, and `file` waits for it. The host's limit for waiting ends the run, although the log still delivers.",
+   "about": "The caller reads a log that goes on without end. Beside it, `check` has given a value and does not end. The kind does not say how many it can give, so the value is held back, and `file` waits for it. The host's limit for waiting ends the run, although the log still delivers. That limit is the pattern's. That `file` is never called is the kind's (OG-031).",
    "rules": ["OG-031", "OG-032", "OG-045"],
    "tests": "pattern",
    "documents": {
@@ -890,7 +890,7 @@
   },
   {
    "id": "another-sign-in-is-refused-too",
-   "about": "The service refuses every sign-in. The kind of `pay` permits one further invocation. So the host may ask once more, and never a third time, although nothing was carried out.",
+   "about": "The service refuses every sign-in. The kind of `pay` permits a further invocation and names no number. So the host may ask once more, and never a third time, although nothing was carried out.",
    "rules": ["OG-033", "OG-035"],
    "documents": {
     "main": {

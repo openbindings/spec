@@ -567,7 +567,7 @@
   },
   {
    "id": "more-than-the-host-holds",
-   "about": "The feed gives far more values than the host can hold. Two operations take them, each at its own speed. All arrive, and nothing comes to a standstill.",
+   "about": "The feed gives far more values than the host can hold. Two operations take them, each at its own speed. All arrive, and nothing comes to a standstill. That the host lets the feed wait, and does not stop the run, is the pattern's. That a success has all 300 values is the kind's (OG-032).",
    "rules": ["OG-032"],
    "tests": "pattern",
    "documents": {

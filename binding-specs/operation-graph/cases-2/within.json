@@ -739,6 +739,62 @@
      ]
     }
    ]
+  },
+  {
+   "id": "a-wrong-name-in-the-context-within",
+   "about": "The caller gives context for `order`, a graph within, and names a node there that does not exist. The outer run is not refused for that name itself. If the mistake is known before the first call, nothing is called. Otherwise it shows when `order` is called, and the fee has been taken.",
+   "rules": ["OG-016", "OG-024", "OG-042"],
+   "documents": {
+    "main": {
+     "openbindings": "0.2.0",
+     "name": "Case",
+     "operations": {"main": {}, "fee": {}, "order": {}, "pay": {}},
+     "sources": {"graphs": {"kind": "openbindings.operation-graph@1"}, "remote": {"kind": "example.remote@1"}},
+     "bindings": {
+      "main": {
+       "operation": "main",
+       "source": "graphs",
+       "data": {"nodes": {"fee": "fee", "order": "order"}, "edges": [["$input", "fee"], ["fee", "order"], ["order", "$output"]]}
+      },
+      "order": {"operation": "order", "source": "graphs", "data": {"nodes": {"pay": "pay"}, "edges": [["$input", "pay"], ["pay", "$output"]]}},
+      "fee": {"operation": "fee", "source": "remote", "data": "fee"},
+      "pay": {"operation": "pay", "source": "remote", "data": "pay"}
+     }
+    }
+   },
+   "suppliers": {
+    "fee": {"takes": "one", "gives": "one", "acts": "close", "answers": [{"give": ["r1"]}], "effect": true},
+    "pay": {"takes": "one", "gives": "one", "acts": "close", "answers": [{"give": ["paid"]}], "effect": true}
+   },
+   "runs": [
+    {
+     "run": {"document": "main", "binding": "main"},
+     "context": {"nodes": {"order": {"nodes": {"paay": {"token": "t-1"}}}}},
+     "input": ["x"],
+     "expect": [
+      {
+       "end": "refused",
+       "outputs": [],
+       "calls": {},
+       "effects": {},
+       "report": {"cause": "call", "node": "order", "outcome": "refused", "data": {"cause": "host"}}
+      },
+      {
+       "end": "failed",
+       "outputs": [],
+       "calls": {"fee": [["x"]]},
+       "effects": {"fee": 1},
+       "report": {
+        "cause": "call",
+        "node": "order",
+        "outcome": "refused",
+        "data": {"cause": "host"},
+        "calls": {"fee": {"completed": 1}, "order": {"noEffect": 1}}
+       }
+      }
+     ]
+    }
+   ]
   }
  ]
 }

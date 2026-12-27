@@ -1,6 +1,6 @@
 # More cases for operation graphs
 
-25 December 2026, last changed on 27 December, for the [sixth draft of the rules](../openbindings.operation-graph.md). 74 cases with 109 runs. They come after the [first ones](../cases/README.md). Where a case and the text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
+25 December 2026, last changed on 27 December, for the [sixth draft of the rules](../openbindings.operation-graph.md). 78 cases with 114 runs. They come after the [first ones](../cases/README.md). Where a case and the text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
 
 | File | About |
 | --- | --- |
@@ -11,7 +11,7 @@
 | [unused.json](unused.json) | Answers that nobody uses, a graph that gives its caller nothing, a binding that leaves something out |
 | [waiting.json](waiting.json) | Values that are held back because a fact is missing, what a limit of time may end, a second invocation after a refused sign-in, a graph in another document, a graph within that is at work when the outer one stops |
 | [within.json](within.json) | A graph as the supplier of a node: it is a call like any other, and what happens in it is its own affair. A graph that is within itself |
-| [before.json](before.json) | What is found before the first call, facts about a binding, large numbers |
+| [before.json](before.json) | What is found before the first call, facts about a binding, large numbers, what counts as chosen, a supplier that is replaced between two runs of `each` |
 
 [CHANGES.md](CHANGES.md) says what is new and why. What follows is the whole format. New members are marked. `open: [1]` says that the expected result depends on the first open question (section 14 of the text).
 
@@ -42,7 +42,7 @@
 | `pauseMs` | **New.** Milliseconds before each value that it gives, and before its end |
 | `showsBeginning` | **New.** `true`: as soon as its input has closed, the runner can see that the script has begun its answer, before any value ([the pattern](../execution-pattern.md#4-slow-readers-and-waiting)). A runner that has no way to see such a thing leaves the run out. Absent: it cannot be seen |
 | `refusesSignIn` | **New.** The service behind this script refuses the sign-in of so many invocations, one after the other, and carries nothing out for them. Whoever plays the case has another sign-in ready for each. A runner whose host never asks a supplier twice still plays these cases |
-| `permitsAnother` | **New.** `true`: the kind says that what was refused was not carried out, and permits one further invocation for a call, not more. The refused invocation ends in *context required*. Absent: a condition of the kind for that is not met, and the invocation fails |
+| `permitsAnother` | **New.** `true`: the kind says that what was refused was not carried out, and permits a further invocation, and it names no number. So there is one at most (OG-033). The refused invocation ends in *context required*. Absent: a condition of the kind for that is not met, and the invocation fails |
 | `lingers` | **New.** Milliseconds for which the call stays open after it was cancelled. Then it ends, and says nothing about effects |
 
 An answer:
@@ -130,4 +130,4 @@ If the call was itself a graph, its own report is in `data`. It has the form of 
 - Those in [waiting.json](waiting.json) were played by a second small simulation, in random orders and with time counted in steps. Each fault that was put into it on purpose was noticed by at least one case.
 - That a runner documents a limit for a run that delivers has no case. Neither has a live answer that falls silent for ever: no rule ends such a run.
 - What a host does if it loses places while a run is at work has no case. A host that counts its own places never gets there.
-- 15 of the 20 runs in [within.json](within.json) were played by a third simulation, in random orders. The other five were only read: `cancel-ends-every-step-within`, `a-sign-in-known-to-be-missing-within`, `another-sign-in-within-after-an-outer-stop` and `supplier-replaced-within-before-it-begins`.
+- 15 of the 21 runs in [within.json](within.json) were played by a third simulation, in random orders. The other six were only read: `cancel-ends-every-step-within`, `a-sign-in-known-to-be-missing-within`, `another-sign-in-within-after-an-outer-stop`, `supplier-replaced-within-before-it-begins` and `a-wrong-name-in-the-context-within`.

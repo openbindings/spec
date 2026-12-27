@@ -143,7 +143,7 @@ Three things to notice. The graph holds no condition: the rule is in the operati
 
 **OG-008 [convention]** A source of this kind has no `data`. No artifact is involved. If the source has `data`, whatever is in it, the run is refused.
 
-**OG-009 [convention]** A graph is read together with the `operations`, `bindings`, `sources` and `dependencies` of its document. An entry that is a native reference counts as the entry it leads to (OpenBindings §7.6). A graph needs the operations and dependencies that its nodes name, and the suppliers of its nodes with their sources. If a reference in one of these leads nowhere, or what it leads to cannot be had, the run is refused. An entry that the graph does not need changes nothing.
+**OG-009 [convention]** A graph is read together with the `operations`, `bindings`, `sources` and `dependencies` of its document. An entry that is a native reference counts as the entry it leads to (OpenBindings §7.6). A graph needs the operations and dependencies that its nodes name, and the suppliers of its nodes with their sources. If a reference in one of these leads nowhere, or what it leads to cannot be had, the run is refused. An entry that the graph does not need changes nothing, except as OG-017 says for a binding that cannot be read.
 
 ## 6. Binding data
 
@@ -247,9 +247,9 @@ What is wrong in an inner graph is not wrong in this one. It shows when the inne
 - **For an operation,** it is a binding of that operation in this document.
 - **For a dependency,** it is the binding that the host chose for that dependency, in this document or in another one. If the dependency has `kinds`, the kind of the binding's source is one of them. Whether the binding carries out the operation that is meant, under whatever key, is for the host to judge. The operation's own bindings do not stand in for it. All nodes that name one dependency have the same supplier.
 
-A graph cannot name a binding. `preference`, `deprecated` and the order of the bindings do not choose by themselves. A host's policy may follow them, and that is a choice of the host. If only one of an operation's bindings can be used, it counts as chosen, unless the host asks for a choice. If several can be used and nobody chose, there is no supplier. There is none either if what was chosen is no binding of this operation, or cannot be used. No other binding is taken in its place.
+A graph cannot name a binding. `preference`, `deprecated` and the order of the bindings do not choose by themselves. A host's policy may follow them, and that is a choice of the host. If only one of an operation's bindings can be used, it counts as chosen, unless the host asks for a choice. A binding *can be used* if the implementation supports the kind of its source. A missing sign-in, a consent that was not given or a service that does not answer does not take it off this count. If a binding of the document cannot be read, and it is not known that it belongs to another operation, nothing counts as chosen by itself. If several can be used and nobody chose, there is no supplier. There is none either if what was chosen is no binding of this operation, or cannot be used. No other binding is taken in its place.
 
-**OG-018 [convention]** A run has one graph, and one supplier for each of its nodes: those that the host has when the run begins. They stay the same to its end. If one of them is replaced in the meantime, the run goes on with the old one, or it stops. No node gets another supplier on the way. Whoever asks for the graph again gets a run with what the host has by then.
+**OG-018 [convention]** A run has one graph, and one supplier for each of its nodes: those that the host has when the run begins. They stay the same to its end. With `each`, they are settled once, when the whole begins, and hold for all its runs. If one of them is replaced in the meantime, the run goes on with the old one, or it stops. No node gets another supplier on the way. Whoever asks for the graph again gets a run with what the host has by then.
 
 **OG-054 [limit]** The program or the service behind a binding can change while the documents stay the same. OG-018 does not cover that. It does not cover the suppliers inside an inner graph either. They are settled when the run of that graph begins, unless the host has fixed them before.
 
@@ -259,13 +259,17 @@ A graph cannot name a binding. `preference`, `deprecated` and the order of the b
 
 What a graph takes and gives as the supplier of a node is undecided *(open 2)*. For now, a binding of this kind takes several values in a call, and gives several, whatever its nodes give *(open 2)*. What reaches its `$output` therefore moves on as it comes (OG-031), also if the inner run fails later. What is held back inside it has not reached its `$output` yet. OG-023 looks inside instead *(open 2)*.
 
-**OG-020 [convention]** A graph is *within* another if it is the supplier of one of its nodes, or is within such a graph. **A graph that is within itself is refused, and so is one that has such a graph within it.** What counts is what the documents and the host's choices show when the run begins. Two graphs are the same if they are the same binding of the same document.
+An inner run has to know that another graph asked for it, because OG-029 and OG-031 then hold more back *(open 2)*. If it cannot be told, and it is not known that this makes no difference, the outer run is declined before its first call *(open 2)*.
+
+Note: a binding should mean the same whoever calls it. The open question is there to remove this difference.
+
+**OG-020 [convention]** A graph is *within* another if it is the supplier of one of its nodes, or is within such a graph. **A graph that is within itself is refused, and so is one that has such a graph within it.** What counts is what the documents and the host's choices show when the run begins. Two graphs are the same if they are the same binding of the same document. An equal copy that the host holds apart is another document.
 
 Note: this rule follows graphs into graphs on purpose. Without it, a payment in the circle could be made once at each level, until some limit ends the run. That a filter might end the circle by itself makes no difference.
 
 **OG-021** No longer a rule. How many graphs can be inside one another is a limit of the host (OG-045). [The execution pattern](execution-pattern.md#2-before-the-first-call) shows one way to count them.
 
-**OG-022 [limit]** A supplier can lead back to the same graph in a way that no document shows, for example a program or a service that asks for the graph again. Nobody can see such a circle beforehand.
+**OG-022 [limit]** A supplier can lead back to the same graph in a way that neither the documents nor this host's choices show, for example through a program, a service or the choices of another host. Nobody can see such a circle beforehand.
 
 ### 7.3 Several values for a binding that takes one
 
@@ -295,7 +299,7 @@ Note: waiting does not replace every fact. If it is not known that a binding tak
 
 ### 7.4 What is known to be missing
 
-**OG-024 [convention]** If it is known before the first call that a call of this graph will not be possible, no call is made. That is so for a sign-in or other context that is missing, for a consent that was not given, and for a supplier that the host will not call. It makes no difference which kind of binding realizes the call, or whether the reason lies in an inner graph.
+**OG-024 [convention]** If it is known before the first call that a call of this graph will not be possible, no call is made. That is so for a sign-in or other context that is missing, for a consent that was not given, for a supplier that the host will not call, and for a limit or a lack of room that is certain to be reached. It makes no difference which kind of binding realizes the call, or whether the reason lies in an inner graph.
 
 The run ends in *context required* (OG-034) if context is missing and nothing else is known that stands in the way. Otherwise it is *refused*. What was not known beforehand stops the run when it shows.
 
@@ -383,7 +387,7 @@ Waiting can delay a run, and a limit of the host can end it. Neither changes a v
 - **Stopping never closes the input of an open call.** For many operations, a closed input means: now act.
 - No call is made again, not even if the supplier's author says that a repetition does no harm, and no other supplier is called in its place. Two things are no repetition:
   - going on to wait for a call that is still open, for example after a restart of the host
-  - before the stop, a further attempt with another sign-in and the same values, after one that gave no value and ended in *context required*. This MAY be done only if the supplier's kind says that what was refused was not carried out, and permits a further invocation, and only under all conditions of that kind. For the graph, the attempts are one call, which ends as the last of them does.
+  - before the stop, a further attempt with another sign-in and the same values, after one that gave no value and ended in *context required*. This MAY be done only if the supplier's kind says that what was refused was not carried out, and permits a further invocation, and only under all conditions of that kind. Each attempt has a sign-in that this call has not used yet. If the supplier's kind names no number, there is one further attempt at most. For the graph, the attempts are one call, which ends as the last of them does.
 
 What a called operation does within its call is its own affair, whatever binding realizes it. If a step must wait for the success of another, an edge has to say so.
 
@@ -439,7 +443,7 @@ For example, stock was reserved, and then the answer of a payment was lost. The 
 
 **OG-038 [convention]** If the caller's input breaks off, the run stops. It never counts as closed. With `each`, the run at work first goes on to its end (OG-027) *(open 1)*.
 
-**OG-039 [convention]** The caller can cancel at any time before the run has ended. Then no further call begins, and every open call is cancelled at once. This is not the stop of OG-033: no call is left to end by itself. OG-053 says what a call counts as that is still open at the end. Values that the caller has got stay given. If the run had already stopped, or all calls had ended in success, it MAY end as it would have without the cancelling. Whether a caller who goes away without a word has cancelled is for the host to decide.
+**OG-039 [convention]** The caller can cancel at any time before the run has ended. Then no further call begins, and every open call is cancelled at once. This is not the stop of OG-033: no call is left to end by itself. Cancelling never closes an input either. The run ends when these calls have ended, or earlier if the host ends it (OG-053). Values that the caller has got stay given. If the run had already stopped, or all calls had ended in success, it MAY end as it would have without the cancelling. Whether a caller who goes away without a word has cancelled is for the host to decide.
 
 Note: whoever cancels the call of an inner graph is the caller of its run. So its open calls are cancelled at once too.
 
@@ -451,7 +455,7 @@ Note: whoever cancels the call of an inner graph is the caller of its run. So it
 
 **OG-041 [convention]** An edge grants nothing, and nothing in a graph is a consent. That a node is connected gives its supplier no credential, no permission and no knowledge of the caller. Each call is an invocation of its own, with the context that the host or the caller gives for it. Context for one node reaches the call of that node and nothing else: no other node, no value, no report. This holds also for two nodes with the same supplier.
 
-**OG-042 [configuration point]** The host supplies the context of each call, as for any call of that binding. It MAY also be taken from the caller. If both have context for one call, the host decides which is used. Context from the caller is an object with one member, `nodes`: an object whose member names are nodes of this graph, and whose values are the context for those calls, each in the form that its supplier's kind gives. For an inner graph, that is this form again. Any other form, also an object without `nodes`, and a name that is no node, is refused.
+**OG-042 [configuration point]** The host supplies the context of each call, as for any call of that binding. It MAY also be taken from the caller. If both have context for one call, the host decides which is used. Context from the caller is an object with one member, `nodes`: an object whose member names are nodes of this graph, and whose values are the context for those calls, each in the form that its supplier's kind gives. For an inner graph, that is this form again. Any other form, also an object without `nodes`, and a name that is no node, is refused. This run is refused only for its own form and names. What is given for an inner graph is judged by that graph's run. OG-024 holds if it is known before.
 
 ```json
 {"nodes": {"pay": {"token": "t-1"}}}
@@ -528,7 +532,7 @@ The question has two more parts: the runs of `each` begin before the feed has en
 
 **Question 2. What does a graph take and give as the supplier of a node?** Working answer: several values, both ways. The rules on several values and on what comes or goes *straight* then look into inner graphs, and at who asked for a graph.
 
-These rules depend on it: OG-019, OG-023, OG-029, OG-031, OG-051. In nothing else does a graph behave differently because another graph called it.
+These rules depend on it: OG-019, OG-023, OG-029, OG-031, OG-051. In nothing else does a graph behave differently because another graph called it, and the aim is that it never does.
 
 ## 15. Security considerations (informative)
 
@@ -538,7 +542,7 @@ These rules depend on it: OG-019, OG-023, OG-029, OG-031, OG-051. In nothing els
 - **A yes to a graph can be a yes to everything behind it.** A graph can lead to programs and services that nobody named when the yes was given. A host that asks a person can name them, or say that it did not look.
 - **Look at what else leads to the effect.** One more edge to `pay` goes around the approval. Tools can list every path from `$input` to a node.
 - **A failure on one branch is no brake for another.** What is at work behind a node can go on after the run has stopped, also through all steps of an inner graph (OG-033). If an effect depends on a check, draw an edge from the check to it.
-- **A circle that no document shows** (OG-022) ends only at a limit of the host. A host that makes such calls possible needs one.
+- **A circle that nobody can see** (OG-022) ends only at a limit of the host. A host that makes such calls possible needs one.
 - **`each`, and a payment that takes several values as they come,** can act on a value before the call that gave it has failed (OG-046). Put an operation in between that gives its values only when its input has closed.
 - **Two branches into a graph with `each`** can pay twice, with success. If both filters let a refund of exactly 100 through, `pay` stops the run, but `payEach` makes two payments. Tools can point out where branches meet in front of an `each`.
 - **A binding that nobody knows about** makes the graph wait (OG-051). No node acts on its values before its call has ended well. But nobody can say beforehand whether it takes all values that it gets, and whether it acts on the first and leaves the rest.
@@ -551,6 +555,6 @@ Nothing in this document needs an invoker, a frame or an error code of the proje
 
 [The execution pattern](execution-pattern.md) is one voluntary way to carry out a graph and to offer it, through the Operation Invoker and Binding Invoker interfaces. It says which frame stands for which ending, how calls can share little room, what a report can say, and what these interfaces cannot say today: what a binding takes and gives, which values a supplier took, and what was done, if the caller cancelled by ending the exchange.
 
-An inner graph can be called through these interfaces like any other binding. The same program can also carry out both graphs, and then it can look at more before the first call. The meaning is the same.
+An inner graph can be called through these interfaces like any other binding. The same program can also carry out both graphs, and then it can look at more before the first call. The meaning is the same in both, if the inner run knows that a graph asked for it, or if that makes no difference (OG-019) *(open 2)*. These interfaces cannot say it.
 
 The cases in [cases/](cases/README.md) are informative. Where a case and this text differ, the text governs.

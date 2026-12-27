@@ -18,7 +18,8 @@ How much runs at once, what is held in memory, limits, credentials and consent a
 
 A graph can be the supplier of a node in another graph. Then its call is a call like any other: the
 outer graph does not steer, check or report what happens in it. One rule looks further on purpose: a
-graph that is within itself is refused (OG-020).
+graph that is within itself is refused (OG-020). Until the second open question is decided, OG-023
+does so too, and an inner graph has to know that a graph asked for it (OG-019).
 
 ## Publication completeness
 
@@ -56,7 +57,8 @@ check `scripts/verify-operation-graph-cases.mjs` only compares their graphs with
 A case tests the kind, unless the case or the run has `"tests": "pattern"`. Such a run shows
 [the execution pattern](execution-pattern.md), or a host that works like it. A runner that works in
 another way can give another result there. It is right if that result keeps the rules: a limit or
-too little room ends the run or declines it, and never looks like success.
+too little room ends the run or declines it, and never looks like success. In a marked run, a call
+that OG-029 or OG-031 forbids, or a success with values missing, is still a mistake.
 
 Another order of calls, another size of a queue or another form of a report is no reason to fail any
 case. A runner that refuses a run before its first call, and says so, has not failed it either
@@ -77,4 +79,8 @@ If only one binding of an operation can be used and `choices` names none, the ho
 chosen (OG-017).
 
 No case tests the frames of the pattern. A runner can carry out an inner graph itself or have it
-carried out by another program. Every case can be played with both.
+carried out by another program. Three cases need an inner run that
+knows that a graph asked for it, which the project's interfaces cannot say (OG-019):
+`not-known-in-a-graph-within`, `not-known-within-behind-a-feed-that-fails` and
+`within-that-began-nothing`. A runner that cannot tell it refuses them before the first call. Every
+other case can be played with both.

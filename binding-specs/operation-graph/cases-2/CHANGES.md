@@ -142,7 +142,7 @@ results.
 | `cancel-reaches-a-payment-within` in [stopping.json](stopping.json) | OG-036 | The same |
 | `cancel-after-two-payments` in [each.json](../cases/each.json) | OG-036 | The same. Two results are left of four, because the others differed only in that part |
 
-New are the cases in [within.json](within.json). None of them rests on an open question.
+New are the cases in [within.json](within.json). None of them rests on the first open question.
 
 | Case | Rules | What it shows |
 | --- | --- | --- |
@@ -155,11 +155,20 @@ New are the cases in [within.json](within.json). None of them rests on an open q
 | `a-circle-that-the-host-chose` | OG-016, OG-020 | A graph pays and then calls its dependency `next`. If the host chose the same graph for it, the graph is within itself. It is refused, and nothing is paid. With another choice there is no circle. |
 | `another-sign-in-within-after-an-outer-stop` | OG-019, OG-033, OG-035, OG-040 | `check` fails, and `order` is left to end. Within `order`, the service then refuses the sign-in. That run has not stopped, so its host may ask once more. The outer run does not ask again for `order`. |
 | `supplier-replaced-within-before-it-begins` | OG-018, OG-019, OG-054 | While `reserve` works, the host gets another way to pay. `pay` is in a graph within that has not begun. The outer graph says nothing about its suppliers. They are settled when its run begins, unless the host has fixed them before. So the payment goes either way, and it is made once. |
+| `a-wrong-name-in-the-context-within` | OG-016, OG-024, OG-042 | The caller gives context for `order`, a graph within, and names a node there that does not exist. The outer run is not refused for that name itself. If the mistake is known before the first call, nothing is called. Otherwise it shows when `order` is called, and the fee has been taken. |
+
+Three more are in [before.json](before.json). The last one rests on the first open question.
+
+| Case | Rules | What it shows |
+| --- | --- | --- |
+| `a-missing-sign-in-chooses-nothing` | OG-016, OG-017 | There are two ways to pay, and nobody chose. The host knows that the sign-in for the first is missing. That does not make the second the chosen one: both kinds are supported, so there is no supplier. If the host chose the second, it pays. |
+| `a-binding-that-cannot-be-read-chooses-nothing` | OG-009, OG-016, OG-017 | The reference of one binding leads nowhere. Nobody knows which operation it belongs to. So the one other way to pay does not count as chosen, and nothing is paid. |
+| `supplier-replaced-between-two-payments` | OG-018, OG-027 | The first payment is at work when the host gets another way to pay. The suppliers were settled when the whole began. So the second payment goes the old way too, or the whole stops. It never goes the new way. |
 
 | New in the format | Why it is needed |
 | --- | --- |
 | `tests` on a case or a run | Says that it shows [the execution pattern](../execution-pattern.md) or a host, and not the kind. No case was taken away for that |
 
 `within` is gone from the notation for reports, because the kind no longer asks for it. `permitsAnother`
-now says that the kind permits *one* further invocation. The text itself sets no number. Some cases
-name other rules than before, because OG-021, OG-037 and OG-044 are no longer rules.
+now says that the kind names no number. Then there is one further attempt at most (OG-033). Four
+marked cases say which part of their result is the kind's all the same. Some cases name other rules than before, because OG-021, OG-037 and OG-044 are no longer rules.
