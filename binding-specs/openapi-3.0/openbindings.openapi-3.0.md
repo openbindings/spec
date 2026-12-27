@@ -37,10 +37,11 @@ OAS 3.0.4, like OAS 3.1.2, does not model content as a sequence of items. So a r
 one record or event at a time only where the binding says so with `responseRecords: true`
 (OA31-137), never because of its media type. Each item is then the value itself (OA31-141).
 
-**OA30-004 [convention]** Every normative paragraph of this document carries a rule
-identifier `OA30-NNN` and one of the provenance labels of OA31-004, and §5 lists them with
-the OAS 3.0.4 sections they rest on. The overview (§3), §4.7 and examples add no
-requirement. The [delta corpus](conformance/README.md) beside this document is
+**OA30-004 [convention]** Every requirement of this document stands in a rule: the text from
+an identifier `OA30-NNN` to the next identifier or heading. Each rule carries one of the
+provenance labels of OA31-004, and §5 lists them with the OAS 3.0.4 sections they rest on.
+The overview (§3) and §4.7 add no requirement, and neither do the reasons, evidence and
+examples a rule gives. The [delta corpus](conformance/README.md) beside this document is
 informative: it holds vectors for each difference and for a few ordinary calls, tagged
 with OA30 and OA31 rules, and where it and this text differ, the text governs.
 
@@ -231,21 +232,20 @@ OA31-078 does for a member without a property schema. A `type` array is not an a
 `type`: OAS 3.0.4 does not support one (§4.7.24.1), so in `multipart/form-data` it
 takes no row and the value does not decide (OA30-017).
 
-**OA30-017 [pin]** In place of OA31-079's reading, a member's property schema is
-its entry in the `properties` of the Media Type Object's `schema`, and both, like `items`,
-are OAS 3.0.4 Schema Objects (§4.7.24): a Reference Object in place of one is followed
-(OA30-010) and the members beside its `$ref` are ignored; `type` is a string naming one
-type (§4.7.24.1); and `nullable` admits `null` without changing the type (§4.7.24.2).
-Schema Objects have no dialect to choose, so `jsonSchemaDialect` and `$schema` carry no
-meaning. OA31-059 reads declared shapes under its own rule. For media selection
-and binary carriage, a property or item schema's `type` and `format`
-(OA30-016, OA30-019, OA30-020, OA30-026) are those the schema states and those
-the entries of its `allOf` state, each entry read in the same way, a Reference Object
-among them followed as above, and each schema read once. Types that differ are
-intersected, `integer` lying within `number`. An array's items are read from the
-`items` of the schemas so read, taken together as `allOf` entries. For a media-branch
-member without a `contentType`, types with no value in common, or a `string` whose
-formats select different rows of OA30-016's table, give no default, and the member
+**OA30-017 [pin]** In place of OA31-079's reading, a member's property schema is its entry in
+the `properties` of the Media Type Object's `schema`, and both, like `items`, are OAS 3.0.4
+Schema Objects (§4.7.24): a Reference Object in place of one is followed (OA30-010) and the
+members beside its `$ref` are ignored; `type` is a string naming one type (§4.7.24.1); and
+`nullable` admits `null` without changing the type (§4.7.24.2). Schema Objects have no dialect
+to choose, so `jsonSchemaDialect` and `$schema` carry no meaning. OA31-059 reads declared
+shapes under its own rule. For media selection and binary carriage, a property or item
+schema's `type` and `format` (OA30-016, OA30-019, OA30-020, OA30-026) are those the schema
+states and those the entries of its `allOf` state, each entry read in the same way, a
+Reference Object among them followed as above. A schema that leads back to itself adds
+nothing. Types that differ are intersected, `integer` lying within `number`. An array's items
+are read from the `items` of the schemas so read, taken together as `allOf` entries. For a
+media-branch member without a `contentType`, types with no value in common, or a `string`
+whose formats select different rows of OA30-016's table, give no default, and the member
 cannot be sent.
 
 OAS 3.0.4 keeps JSON Schema's `allOf` (§4.7.24, §4.7.24.1), whose entries are
@@ -393,9 +393,9 @@ The two texts read alike in these matters, so the incorporated rules apply uncha
 
 ## 5. Rules
 
-Each rule is the paragraph carrying its identifier. This table gives every rule in order,
-the OAS 3.0.4 sections it rests on, and the incorporated rules it changes; the rules from
-OA30-007 on are the differences.
+Each rule is the text from its identifier to the next identifier or heading (OA30-004). This
+table gives every rule in order, the OAS 3.0.4 sections it rests on, and the incorporated
+rules it changes; the rules from OA30-007 on are the differences.
 
 | Rule | Label | OAS 3.0.4 | Incorporated rules |
 | --- | --- | --- | --- |

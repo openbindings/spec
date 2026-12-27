@@ -596,6 +596,16 @@ covers any meaning it gives the document, not only the meaning of fields, which
   happens in it is its own affair, but a graph within itself is refused. How
   calls, waiting and room are arranged is open, and an informative page
   describes one way.
+  The OpenAPI and Usage 7.7 candidates state results that a caller or the called
+  service or program can notice, and leave the way to them open. Advice for
+  tools stands on pages of its own beside the OpenAPI 3.1, OpenAPI 3.2 and Usage
+  candidates. Under OpenAPI 3.1, how many redirects are followed is the host's
+  bound. The other OpenAPI candidates pin an earlier 3.1 text and keep 20. The
+  Usage candidate says that a run ended by a signal has no exit status, that no
+  input is never a terminal, and that a program file is asked for only when
+  nothing else prevents the call. A limit of the host refuses the call before the
+  start and leaves no known exit status after it. The folder and the environment
+  that nobody supplies are the host's choice, usually its own.
   The three OpenAPI 3.x candidates refuse an unquoted, untagged YAML `<<` key
   and identify its line, path and two remedies. The shared multipart rule refuses
   a form declaring a charset other than UTF-8 or US-ASCII in `_charset_`, or

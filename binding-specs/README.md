@@ -120,10 +120,9 @@ operation value merely so the observation remains visible.
 Generation soundness is distinct from generation strategy. A family can
 require an emitted correspondence to preserve the meaning it claims without
 requiring generation, a particular contract shape, complete source coverage,
-or a reporting interface. The distinction appears in the OpenAPI 2.0 candidate's
-[pull section](openapi-2.0/openbindings.openapi-2.0.md#410-pull) and in the
-[project interface section](openapi-3.1/openbindings.openapi-3.1.md#14-realization-through-the-projects-interfaces-informative)
-of OpenAPI 3.1, which 3.0 and 3.2 incorporate. Selection and presentation are free.
+or a reporting interface. The distinction appears in the
+[page on realization](openapi-3.1/realization.md) beside the OpenAPI 3.1 candidate, which
+is advice and no part of the kind. Selection and presentation are free.
 Faithful correspondence and applicable OpenBindings duties still govern claims a generator makes.
 
 The distinction is between **using** a native fact and **exposing** its native

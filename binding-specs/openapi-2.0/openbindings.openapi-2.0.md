@@ -33,13 +33,14 @@ the two meet. OA20-001 and OA20-002 replace OA31-001 and OA31-002. In incorporat
 `openbindings.openapi-3.1@1` reads `openbindings.openapi-2.0@1`, and a bare section number
 such as "§9.4" names a section of the 3.1 document. The 3.1 document's overview (§4), its
 security considerations (§13) and its realization through the project's interfaces (§14)
-hold no rules. Its §13 reads for this kind as well. Its §14 describes one project
-realization and is no part of this kind.
+hold no rules. Its §13 reads for this kind as well. Its §14 concerns one project
+realization, wherever that is described, and is no part of this kind.
 
-**OA20-004 [convention]** Every normative paragraph of this document carries a rule
-identifier `OA20-NNN` and one of the provenance labels of OA31-004, and §5 lists them with
-the OAS 2.0 sections they rest on. The overview (§3), §4.11 and examples add no
-requirement. The [delta corpus](conformance/README.md) beside this document is
+**OA20-004 [convention]** Every requirement of this document stands in a rule: the text from
+an identifier `OA20-NNN` to the next identifier or heading. Each rule carries one of the
+provenance labels of OA31-004, and §5 lists them with the OAS 2.0 sections they rest on. The
+overview (§3) and §4.11 add no requirement, and neither do the reasons, evidence and examples
+a rule gives. The [delta corpus](conformance/README.md) beside this document is
 informative. It holds vectors for each difference and for a few ordinary calls, tagged
 with OA20 and OA31 rules, and where it and this text differ, the text governs.
 
@@ -930,17 +931,13 @@ follows OA31-119.
 ### 4.9 Interaction
 
 **OA20-044 [convention]** OA31-037 to OA31-039 hold as the 3.1 document states them, with the
-HTTP provisions they rest on, which are the same for every OpenAPI line. The operation's
-request is sent once, and may be sent again only where OA31-038 and OA31-039 permit: a
-request whose method is idempotent (RFC 9110 §9.2.2) and that received no response, or one
-the protocol shows was not processed (RFC 9113 §8.7). Those rules permit a resend and never
-require one, so an implementation that never resends conforms. This kind adds no retry of
-its own: a final response, an exchange failure and a refusal are never answered by sending
-again (OA31-133). A followed redirect is a new
-request of the same invocation (OA31-114), not a resend. An invocation that ends in context
-required, or completes unsuccessfully, is not resumed. Whether to invoke again is the
-caller's choice, and an invocation supplying the context an earlier one required is formed
-afresh from its own input value (OA31-125, OA31-131).
+HTTP provisions they rest on, which are the same for every OpenAPI line. The repeats OA31-038
+and OA31-039 permit are never required. This kind adds no retry of its own (OA31-133): a final
+response, an exchange failure and a refusal are never answered by sending again. A followed
+redirect is a new request of the same invocation (OA31-114), not a repeat. An invocation that
+ends in context required, or completes unsuccessfully, is not resumed. Whether to invoke again
+is the caller's choice, and an invocation supplying the context an earlier one required is
+formed afresh from its own input value (OA31-125, OA31-131).
 
 ### 4.10 Exclusions and limits
 
@@ -1011,9 +1008,10 @@ The incorporated rules apply unchanged in these matters.
 
 ## 5. Rules
 
-Each rule is the paragraph carrying its identifier. This table gives every rule in order,
-the OAS 2.0 sections it rests on, and the incorporated rules it changes. The rules from
-OA20-007 on are the differences. OA20-045 is a retired identifier and names no rule.
+Each rule is the text from its identifier to the next identifier or heading (OA20-004). This
+table gives every rule in order, the OAS 2.0 sections it rests on, and the incorporated rules
+it changes. The rules from OA20-007 on are the differences. OA20-045 is a retired identifier
+and names no rule.
 
 | Rule | Label | OAS 2.0 | Incorporated rules |
 | --- | --- | --- | --- |

@@ -36,12 +36,13 @@ OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
 `openbindings.openapi-3.1@1` reads `openbindings.openapi-3.2@1`, and a bare section number
 such as "§9.4" names a section of the 3.1 document.
 
-**OA32-004 [convention]** Every normative paragraph of this document carries an
-`OA32-NNN` identifier and one of OA31-004's provenance labels. The overview, §4.7,
-§4.10 and examples are informative. So are the [delta corpus](conformance/README.md), which
+**OA32-004 [convention]** Every requirement of this document stands in a rule: the text from an
+`OA32-NNN` identifier to the next identifier or heading. Each rule carries one of OA31-004's
+provenance labels. The overview, §4.7, §4.10 and §14 add no requirement, and neither do the
+reasons, evidence and examples a rule gives. The [delta corpus](conformance/README.md), which
 tags vectors with rules from both documents, and the companion
-[sequence value examples](conformance/sequence-values.md). Where either and this text
-differ, the text governs.
+[sequence value examples](conformance/sequence-values.md) are informative. Where either and this
+text differ, the text governs.
 
 **OA32-005 [convention]** Each authority is incorporated at one edition as OA31-008 sets
 out, and "OAS §x" in this document cites OAS 3.2.1.
@@ -124,20 +125,21 @@ recommendation (OAS §3.1 and [RFC 9512](https://www.rfc-editor.org/rfc/rfc9512)
 does not impose OA31-012's tag restriction. Keep that restriction and its
 JSON-value, key and representation gates as kind pins.
 
-**OA32-009 [pin]** An OpenAPI Object at a document root has the reference identity its
-`$self` gives (OAS §4.1.1). Its retrieval URI is the final URI after redirects or the
-address of its supplied reading under OA31-011 or OA31-016. With `document` alone, the
-embedded document has no retrieval URI. Give it a private, hierarchical base URI unique to
-the document and drawn from nowhere else, with a path ending in `/` (RFC 3986 §5.1.4).
-Resolve a relative `$self` against the retrieval URI when there is one, otherwise against
-that private base ([OAS §4.1.2.2.1](https://spec.openapis.org/oas/v3.2.1.html#establishing-the-base-uri),
-[RFC 3986 §5.1](https://www.rfc-editor.org/rfc/rfc3986.html#section-5.1)). Use the absolute URI
-without its fragment as the description base. Register the full identity and use that base
-to locate the root for references to other fragments. Without `$self`, use the retrieval URI
-if there is one. For an embedded document without either, the private base serves its Schema
-Objects. A malformed `$self` supplies neither a base nor an absolute identity. A URI derived
-from the private base can identify only a target within that document. Neither the private
-base nor such a URI is ever dereferenced. Empty and fragment-only references can still
+**OA32-009 [pin]** An OpenAPI Object at a document root has the reference identity its `$self`
+gives (OAS §4.1.1). Its retrieval URI is the final URI after redirects or the address of its
+supplied reading under OA31-011 or OA31-016. With `document` alone, the embedded document has
+no retrieval URI, and names in it that rest on no other base belong to it alone. They compose
+as under a hierarchical base with a path ending in `/` that no other document has (RFC 3986
+§5.1.4), called the private base here. A relative `$self` resolves against the retrieval URI
+when there is one, otherwise against that private base ([OAS
+§4.1.2.2.1](https://spec.openapis.org/oas/v3.2.1.html#establishing-the-base-uri), [RFC 3986
+§5.1](https://www.rfc-editor.org/rfc/rfc3986.html#section-5.1)). The absolute URI so obtained,
+without its fragment, is the description base. The full URI names the root, and the
+description base locates it for references to other fragments. Without `$self`, the
+description base is the retrieval URI if there is one. For an embedded document without
+either, the private base serves its Schema Objects. A malformed `$self` supplies neither a
+base nor an absolute identity. A name under the private base can identify only a target within
+that document, and nothing is retrieved for it. Empty and fragment-only references can still
 resolve locally under OA31-020. Userinfo in a valid identity or base does not prevent local
 lookup. Other dereferencing follows OA31-020 and the acquisition policy of §5.3. In a Schema
 Object, use OA31-019 with this description base when no enclosing `$id` applies.
@@ -328,43 +330,39 @@ where OA31-059 reads declared shapes. In the last two keywords `true`, `false` a
 nothing, so a member with nothing else takes OA31-078's default for no property schema. The
 losing reading takes them as schemas without `type`, whose default is
 `application/octet-stream` (OAS §4.15.1.1). A request cannot be sent when a supplied member's
-schemas depend on a pattern that cannot be evaluated. For an array member,
-inspect its applicable property schemas through `$ref` and `allOf`. For each such schema
-take the schema at the item's index in `prefixItems`, or that schema's `items` if the
-index is beyond `prefixItems` or there is no `prefixItems`. Apply this before inspecting
-the selected item schemas through `$ref` and `allOf`. Use OA32-009 for bases and
-OAS §4.24.7 for dialect. Keep OA31-079's resource, declaration and interpretation
-rules for this inspection, with OA32-005 supplying the default OAS dialect.
-An explicit OAS 3.1 dialect also retains its own meaning. A `$schema` outside a
-resource root (JSON Schema Core §8.1.1) makes the form unusable.
-Read a schema at the same base and dialect only once per search, reusing its reading
-where it is reached again and skipping it where it is reached again while still being
-read. Intersect applicable `type` constraints for the same value, counting `integer`
-within `number`. A schema without `type` gives no type constraint. In reading a member's
-or item's type, also inspect each `anyOf` and `oneOf` in the schemas so read, as
-OAS §4.24.4.2 permits, reading each entry by this rule. Such a keyword admits the types
-at least one entry admits, an entry giving no type constraint or `true` admitting every
-type and `false` none, and that union is one more `type` constraint. The keyword is
-unambiguous only when every entry gives a type constraint. Otherwise, as with
-OAS §4.24.4.2's `anyOf: [{"type": "number"}, {"maximum": 100}]`, it is ambiguous and
-gives no type constraint, `contentEncoding` or item schema. An unambiguous keyword's
-entries supply their `contentEncoding`, and for an array member the item schemas they
-hold, taken as above. Only entries admitting an array supply item schemas, which are
-read together as the entries of an `anyOf`, and the keyword supplies none when one of
-those entries supplies none. An empty intersection cannot be sent. When the
-allowed types imply different defaults, use the type the supplied JSON value selects.
-If different defaults remain possible, refuse. For an array member, apply OA31-078's
-media defaults to the schema for the selected item instead of using its array row
-for the whole property. Under OA31-078, distinguish a schema that admits every type
-after this inspection from an absent property schema. OA32-030 gives the default for
-a nested array item.
-Apply OA31-084 and OA31-085 to any applicable `contentEncoding`.
-Unrelated members and unused schemas do not cause refusal. The explicit style
-branch selects its encoding without a media default or a `type` intersection.
-For styled multipart parts use the schema selection only to apply OA31-084. This is
-inspection for serialization within OA31-056's limits on schema validation and coercion.
-The kind validates no value, so it holds no validated data to inspect in place of the
-schemas, and OAS §4.24.4.2 has it inspect the schemas.
+schemas depend on a pattern that cannot be evaluated. For an array member, inspect its
+applicable property schemas through `$ref` and `allOf`. For each such schema take the schema
+at the item's index in `prefixItems`, or that schema's `items` if the index is beyond
+`prefixItems` or there is no `prefixItems`. Apply this before inspecting the selected item
+schemas through `$ref` and `allOf`. Use OA32-009 for bases and OAS §4.24.7 for dialect. Keep
+OA31-079's resource, declaration and interpretation rules for this inspection, with OA32-005
+supplying the default OAS dialect. An explicit OAS 3.1 dialect also retains its own meaning. A
+`$schema` outside a resource root (JSON Schema Core §8.1.1) makes the form unusable. A schema
+has the same reading wherever a search reaches it at the same base and dialect, and a return
+to a schema from within itself is skipped. Intersect applicable `type` constraints for the
+same value, counting `integer` within `number`. A schema without `type` gives no type
+constraint. In reading a member's or item's type, also inspect each `anyOf` and `oneOf` in the
+schemas so read, as OAS §4.24.4.2 permits, reading each entry by this rule. Such a keyword
+admits the types at least one entry admits, an entry giving no type constraint or `true`
+admitting every type and `false` none, and that union is one more `type` constraint. The
+keyword is unambiguous only when every entry gives a type constraint. Otherwise, as with OAS
+§4.24.4.2's `anyOf: [{"type": "number"}, {"maximum": 100}]`, it is ambiguous and gives no type
+constraint, `contentEncoding` or item schema. An unambiguous keyword's entries supply their
+`contentEncoding`, and for an array member the item schemas they hold, taken as above. Only
+entries admitting an array supply item schemas, which are read together as the entries of an
+`anyOf`, and the keyword supplies none when one of those entries supplies none. An empty
+intersection cannot be sent. When the allowed types imply different defaults, use the type the
+supplied JSON value selects. If different defaults remain possible, the invocation is refused.
+For an array member, apply OA31-078's media defaults to the schema for the selected item
+instead of using its array row for the whole property. Under OA31-078, distinguish a schema
+that admits every type after this inspection from an absent property schema. OA32-030 gives
+the default for a nested array item. Apply OA31-084 and OA31-085 to any applicable
+`contentEncoding`. Unrelated members and unused schemas do not cause refusal. The explicit
+style branch selects its encoding without a media default or a `type` intersection. For styled
+multipart parts use the schema selection only to apply OA31-084. This is inspection for
+serialization within OA31-056's limits on schema validation and coercion. The kind validates
+no value, so it holds no validated data to inspect in place of the schemas, and OAS §4.24.4.2
+has it inspect the schemas.
 
 So FastAPI's login form field
 `anyOf: [{"type": "string", "pattern": "^password$"}, {"type": "null"}]` admits a string
@@ -566,8 +564,8 @@ send credentials. Acquisition follows §5.3 of the 3.1 document. Credentials rem
 bound to the request's destination origin (OA31-128).
 
 **OA32-033 [convention]** If a scheme in the effective security declaration needs
-a base it lacks or its reference is ambiguous, refuse before
-sending. If the only obstacle to resolving schemes is the unavailability
+a base it lacks or its reference is ambiguous, the invocation is
+refused. If the only obstacle to resolving schemes is the unavailability
 of one or more external resources, and only such resources make some alternative unusable
 (OA31-098), apply the following rules instead of automatic
 election. These rules do not excuse malformed declarations or waive other
@@ -581,7 +579,7 @@ dependencies of the target.
 - When context elects no alternative this way and some alternative that can be elected covers
   the parameters (OA31-098), context is required, and OA31-130's choices are exactly the
   alternatives that do both. When some can be elected and none of them covers the parameters,
-  the request cannot be sent. When none can be elected, refuse before sending.
+  the request cannot be sent. When none can be elected, the invocation is refused.
 - Apply the usual checks to the elected alternative. Never substitute another.
   Check the form of credentials for resolved schemes under OA31-127 even if
   unelected. A required parameter takes its value as OA31-055 and OA31-098 say.
@@ -695,12 +693,11 @@ A response in a form type is carried whole in the same way, without its fields. 
 Discriminator, `defaultMapping` included, selects no schema, since the kind validates no value
 (OA31-056) and OA32-020 reads every alternative.
 
-**OA32-028 [pin]** In OA31-023 and OA31-105, a Response Object without
-`description` is usable if its declaration otherwise allows it (OAS §4.17.1).
-Resolve Response Object references to discover their `content` keys. Build `Accept`
-under OA31-105 and OA32-021. Do not resolve Media Type Object references
-just to collect those keys. A broken media value leaves the key available for this
-purpose. Decoding still uses the received representation under OA31-118, OA31-121 and
+**OA32-028 [pin]** In OA31-023 and OA31-105, a Response Object without `description` is usable
+if its declaration otherwise allows it (OAS §4.17.1). Resolve Response Object references to
+discover their `content` keys. Build `Accept` under OA31-105 and OA32-021. The keys count as
+written, whatever their values lead to, so a broken media value leaves its key available for
+this purpose. Decoding still uses the received representation under OA31-118, OA31-121 and
 OA32-021.
 
 **OA32-029 [incorporated]** A named `multipart/form-data` Media Type Object
@@ -854,8 +851,8 @@ status other than 204 is 200.
 | `application/json` content `null`, `[]` or `[1,2]` | One, that value | That value | `{"b":null}`, `{"b":[]}` or `{"b":[1,2]}` | `200` |
 
 Timing. A record's view is available once OA32-021 ends the record. Its value is given
-without waiting for later records or for the end of the content, where the transport delivers
-content as it arrives. A transport that gives only the complete content still
+without waiting for later records or for the end of the content, as far as the transport
+delivers it. A transport that gives only the complete content still
 yields one view per record, each mapped on its own. The count is a property of each
 received response. The description, its declared media and this kind fix no number of
 values, promise nothing about when the server sends records or the transport delivers
@@ -886,20 +883,16 @@ gives no value.
   exchange failure (OA31-117), and a
   record not yet ended under OA32-021 gives no value.
 
-Every value emitted before the failure stands, and a failure never removes or alters
-one. When the transport hands over the received part of a cut-off body, as it arrives, at
-the end or both, each record that ended in it is mapped as above, in order and once, up to
-the first failure. If none fails, the invocation then completes as an exchange failure.
-The first failure in content order decides the outcome, ahead of step 1 of OA31-117. So a bad
-record before the cut completes with `openbindings.openapi.response`, whether the transport
-hands over the content in pieces or whole. A record can fail this way only once it has
-ended. What the cut leaves unended gives neither a value nor a failure of its own.
-A host that ends the exchange itself, at a deadline for example, may stop mapping there, and
-no record after that point gives a value. The kind requires no value for a record whose
-octets the transport withheld or rejected, and demands no delivery after cancellation or
-without downstream capacity.
-The kind identifier carries no record, count or position (OA31-040). A sequence that
-never ends keeps the invocation open, and its emitted values stand (OA31-133).
+Every value emitted before the failure stands. The first failure in content order ends the
+invocation, ahead of step 1 of OA31-117, and no value follows it. Every record that ended in
+the content the transport handed over, before a break or with it, is taken, in order, up to
+that failure. So a bad record among them completes with `openbindings.openapi.response`. How
+much the transport hands over is not fixed. A record that had not ended at the break gives
+neither a value nor a failure of its own. A host that ends the exchange itself, at a
+deadline for example, can end the values there. No value is owed after cancellation, or to a
+caller that takes no more. The kind identifier carries no record, count or position
+(OA31-040). A sequence that never ends keeps the invocation open, and its emitted values
+stand (OA31-133).
 
 No implicit replay. OA31-038 and OA31-039 permit a repeat only of a request to which no
 response was received. A sequence response, its late failure or its cancellation is
@@ -907,21 +900,21 @@ never the occasion to resend the request, send another, resume, or emit a value 
 The kind does not deduplicate or paginate (OA31-133). Host bounds (OA31-112) remain a
 separate policy and enter no value, and nothing a host is told does (OA31-040).
 
-**OA32-035 [convention]** A configured `input` applies once per logical input value,
-never per response record or output value. A sequence response, or the values it has
-given, never causes `input` to be evaluated again.
+**OA32-035 [convention]** One input value, or none, gives one request, apart from the
+repeats and redirects OA31-037 names. A sequence response, or the values it has given, never
+gives another.
 
 Separately, OA31-041's construction without an input value is unchanged. An absent
 `input` gives `{}`, a member map supplies only its constant slots, and a string sees `$`
 undefined, an undefined result giving `{}`. OA31-037's request limits are unchanged too.
-There is at most one input value, a second one is refused before sending, the request is
+There is at most one input value, a second one refuses the invocation, the request is
 formed once input closes, and request content is written whole from that value, all
 records of a sequence included (OA32-041). No input value streams into request content,
 and this kind defines no upload of several values. Records that arise only while the
 request is being sent are therefore outside it.
 
-OA31-037 says when the sending of request content may end before all of it is sent. For that,
-each value of OA32-034 or OA32-039 is an output value.
+OA31-037 says what holds when an answer comes before all of the request content is sent. For
+that, each value of OA32-034 or OA32-039 is an output value.
 
 **OA32-036 [convention]** Three contracts stay distinct. For a sequential Media Type
 Object, `schema` constrains the complete content as one array of all its items, and
@@ -1016,8 +1009,8 @@ OAS leave these points open for this correspondence, and the kind decides them:
 
 An implementation that cannot hold an exact `retry` value of an event object completes
 with `openbindings.openapi.response` when that event would be mapped, the alternative
-OA31-122 permits for numbers. A value in a block that gives no event object is never
-held.
+OA31-122 permits for numbers. A value in a block that gives no event object
+causes no failure.
 
 **OA32-039 [convention]** For a final 2xx with `text/event-stream` content, OA32-034
 applies with each event object of OA32-038 in place of a record, in dispatch order. Each
@@ -1081,7 +1074,8 @@ cites §4.14.4 unless it names another section.
 
 ## 5. Rules
 
-Each row names one rule, its provenance, its OAS 3.2.1 grounds and the rules of the
+Each rule is the text from its identifier to the next identifier or heading (OA32-004). Each
+row names one rule, its provenance, its OAS 3.2.1 grounds and the rules of the
 3.1 document it incorporates, replaces, changes or applies. A blank ground denotes
 a convention of OpenBindings or of the kind.
 
@@ -1133,50 +1127,5 @@ a convention of OpenBindings or of the kind.
 
 ## 14. Realization through the project's interfaces (informative)
 
-When every effective server is unusable for a grammar defect (OA32-025), the challenge
-asks for `server.baseUrl`.
-
-Pull keeps a member that no form can carry under OA32-030 in the offered
-operation, discloses that a supplied value cannot be sent and writes no
-`arrayFormat` entry for it.
-
-When OA32-033 requires a choice, a host can also say which scheme it left out and why, such
-as a document it could not retrieve.
-
-A host can supply `{"security":["auth.key"]}` in the context for this binding,
-with a credential for the destination origin, as in Q32-163. It can do this
-without exposing the service's security scheme to the application. The operation
-and its input are the same when the host elects anonymous access in Q32-164.
-
-For a 2xx declaring a JSON sequence key, any output schema pull writes describes each
-emitted value under OA32-036, and pull discloses the constraints of `schema` that bind
-only the complete sequence. Whether it writes such a schema, and how, is its own. Where the same response also declares a non-sequence key, such as
-`application/json`, pull says that each received response's media decides whether
-it gives one value or one per record. It infers no operation cardinality from either.
-
-For a 2xx declaring `text/event-stream`, the same holds with the event object of OA32-038 as
-the item. An `itemSchema` there describes the event object, which is the emitted value when
-there is no `output`. Pull discloses that `data` arrives as a string even where the declaration
-gives it a `contentMediaType` or `contentSchema`, names `$json(data)` for events whose text is
-JSON (OA31-143), and discloses that `id` and `retry` drive no reconnection (OA32-040).
-
-For XML content, and for a response in a form type, pull describes a string and says that the
-declared structure is not applied (OA32-027).
-
-For a multipart body with unnamed parts, pull describes an array whose items are what
-`prefixItems`, `items` and `itemSchema` describe (OA32-042). It offers the headers their entries declare through `partHeaders` (OA32-043). For a request body in a sequence format, pull describes an array whose items are what
-`itemSchema` and the `items` of `schema` describe (OA32-041).
-
-Where the host's HTTP stack supports it, the request and the response have independent
-lifetimes, and an implementation keeps the progress of input and of the response apart. The
-response, and with it OA32-034's values, can begin before the request content has been
-completely sent, and can continue after it (OA32-035). A completed write, a status or an
-emitted value does not by itself show that the server read or consumed every octet of the
-request content, though a response may explicitly acknowledge facts of the application.
-Emitting a value establishes nothing about whether the caller consumed it.
-
-In the binding invoker's realization, OA32-034's values are output values delivered
-in record order, and OA32-039's in dispatch order. A later `openbindings.openapi.response` error,
-`ERR_EXECUTION_FAILED` or `ERR_CANCELLED` follows them without retracting them, and
-carries no record or count. The project interfaces define how values are delivered
-and consumed, and this kind asserts nothing about consumption.
+Advice for tools, and what differs here in the realization the 3.1 kind describes, stand on
+[a page of their own](realization.md). They add no requirement.

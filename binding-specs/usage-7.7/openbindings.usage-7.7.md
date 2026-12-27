@@ -25,8 +25,9 @@ it (US77-010).
 
 ## 2. Conventions
 
-**US77-003 [convention]** Every normative paragraph carries a rule identifier and one of six
-provenance labels; §15 lists them in order:
+**US77-003 [convention]** Every requirement stands in a rule: the text from a rule identifier to
+the next identifier or heading. Each rule carries one of six provenance labels; §15 lists them in
+order:
 
 | Label | Meaning |
 | --- | --- |
@@ -37,8 +38,8 @@ provenance labels; §15 lists them in order:
 | `[exclusion]` | Outside the accepted domain, with the reason ([PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness)). |
 | `[limit]` | Admitted, with what is not covered. |
 
-The status line, the overview (§4), §13, §14, examples, and paragraphs that explain the rule
-before them carry no label and add no requirement. The corpus in
+The status line, the overview (§4), §13 and §14 add no requirement, and neither do the reasons,
+evidence and examples a rule gives. The corpus in
 [`conformance/`](conformance/README.md) is informative: where it and this text differ, the text
 governs.
 
@@ -55,6 +56,8 @@ governs.
   way that keeps to them is allowed.
 - **Started**: a run has started once the tool may have seen any part of what it is given.
 - **Caller**: the party requesting this invocation and receiving its outcome.
+- **Host**: the environment that performs an implementation's external effects and holds its policy,
+  such as limits, which programs may run and where they are found. Here, it makes the runs.
 - **Invocation**: one act on a binding, ending in exactly one outcome (§7).
 - **Context**: binding context (OpenBindings §3), supplied for this invocation apart from
   operation input. §11 defines the members this kind reads.
@@ -62,7 +65,7 @@ governs.
 - **Refused**: the invocation completes unsuccessfully and the run did not start.
 - **Context required**: the run did not start, and the outcome describes context with which a
   later invocation can proceed.
-- **Cancelled**: the invocation was stopped before its outcome was known.
+- **Cancelled**: the caller stopped the invocation before its outcome was known.
 - **An answer**: a run whose exit status the binding counts as one (§10.3).
 - **Not valid**: said of source or binding data, or of a file, that §5 or §6.1 does not allow.
   **Unusable**: said of a binding that does not fit the file, or that depends on a word the
@@ -255,9 +258,10 @@ by KDL's own rule, except where Usage refuses them.
 
 ### 5.4 Nothing in the file is run or opened
 
-**US77-013 [convention]** A command embedded in the file (`mount run`, `choices run`, `complete
-run` and the like) is never run. No other file is ever opened: not for `include`, and not for
-`schema file=`, whose content this kind does not use.
+**US77-013 [convention]** Commands written in the file (`mount run`, `choices run`, `complete run`
+and the like) are no part of what a binding means. Neither reading a source under this kind nor an
+invocation runs one. Nothing an invocation does depends on another file: not on one that `include`
+names (US77-010), and not on one that `schema file=` names, whose content this kind does not use.
 
 ## 6. Binding data and the command
 
@@ -407,24 +411,33 @@ unusable, because it could contradict them.
 
 ## 7. Interaction
 
-**US77-027 [convention]** One invocation is one run of the tool, with at most one input value. The
-words are formed once the input is complete, from that value or from none. A second value cannot
-be sent.
+**US77-027 [convention]** An invocation takes at most one input value, and a second cannot be sent.
+The run does not start before the caller has completed its input.
 
-**US77-028 [convention]** The run starts once, after every check of this document that needs no
-output. It is never started again, whatever happened. OpenBindings' `idempotent` is not read.
+**US77-028 [convention]** An invocation makes at most one run, whatever happens in it.
+OpenBindings' `idempotent` does not allow a second. If anything in this document refuses the
+invocation, the tool has seen nothing.
 
-**US77-029 [convention]** The tool receives exactly the words §9 forms, each one whole. Nothing on
-the way may interpret, split, join or change them. An implementation that cannot guarantee this
-for a tool refuses to run it.
+**US77-029 [convention]** The tool receives exactly the words §9 forms: as the tool reads them, the
+same number, in the same order, each with its whole text. An invocation for which this is not
+certain is refused.
 
 **US77-030 [convention]** With `text` and `json`, an invocation gives at most one output value,
 after the tool has ended and its output is complete (US77-069). With `jsonl` it gives any number
-of values, in the order of their lines, each as soon as its line has ended (§10.2).
+of values, in the order of their lines, each without waiting for a later line or the end of the run
+(§10.2).
 
-**US77-031 [convention]** An invocation can be cancelled at any time. It ends as cancelled and
-gives no value after that. The implementation stops the tool as far as it can. Once the run has
-started, its effects may have happened.
+**US77-031 [convention]** An invocation can be cancelled by its caller at any time, also by taking no
+more values or by a time limit the caller set. It ends as *cancelled*, also when the tool was
+stopped for that reason, and gives no value after that. A limit of the host that passes before the
+run has started refuses the invocation. A run that a limit of the host ended has no known exit
+status, whatever number the stopped tool leaves (US77-081, US77-082). After the tool has ended,
+US77-069 holds.
+
+When an invocation ends before its run does, the host ends the run as far as the system allows. That
+is so when it was cancelled, when a limit passed, and when a line could not be read or its `output`
+failed (US77-077). Waiting for the tool to end by itself is not enough. How it is ended, and how long
+that takes, is open. Effects may have happened, and no outcome says that the tool has stopped.
 
 **US77-032 [convention]** An invocation ends in exactly one of these outcomes:
 
@@ -432,23 +445,25 @@ started, its effects may have happened.
 | --- | --- |
 | Success | `text` and `json`: with one value, or with none when `output` gives none. `jsonl`: with the values given, which can be none |
 | Refused | The run did not start. This includes a tool that could not be started |
-| Context required | The run did not start, because the implementation has no tool for `bin` (US77-083). A later invocation can proceed when context holds `program` |
-| Unsuccessful, `openbindings.usage.noStatus` | The run started, and no exit status is known. If an implementation cannot tell whether the run started, this is the outcome, and not a refusal |
+| Context required | The run did not start, because no tool for `bin` is known (US77-083). A later invocation can proceed when context holds `program` |
+| Unsuccessful, `openbindings.usage.noStatus` | The run started, or may have started, and no exit status is known |
 | Unsuccessful, `openbindings.usage.status` | The run ended with an exit status that is not an answer |
 | Unsuccessful, `openbindings.usage.output` | The run gave output that could not be turned into a value |
-| Cancelled | The invocation was stopped before its outcome was known |
+| Cancelled | The caller stopped the invocation before its outcome was known (US77-031) |
 
-The three identifiers are opaque codes and carry no data. An outcome carries only its output
-values. An exit status reaches the caller only through `output` or `failure`.
+The three identifiers name these endings, so that a caller can tell them apart. The exit status is
+part of an output value only where `output` or `failure` puts it there. What a report says beside the
+outcome is not settled here, except that it adds no value of a variable the tool was given, whoever
+supplied it. What the tool itself printed can hold one.
 
 **US77-033 [convention]** With `jsonl`, values can come before any outcome except *refused* and
 *context required*. No outcome takes them back. An invocation that fails or is cancelled after it
 gave values says by its outcome that there may be more that never came.
 
-**US77-034 [convention]** When several conditions apply, the first in this order decides: the
-file, the binding, the input, the context, the implementation. So a defect of the binding or the
-input is reported before anyone is asked for a program file. Within context, a member in the wrong
-form comes before one that is missing.
+**US77-034 [convention]** *Context required* is the outcome only when context is all that is known to
+be missing: nothing in the file, the binding, the input or the context already given refuses the
+invocation, and nothing else is known that would refuse it once the context is there. Otherwise the
+invocation is *refused*. So nobody is asked for a program file in vain.
 
 ## 8. Value adaptation
 
@@ -579,16 +594,17 @@ applies decides:
    the flag out might not turn it off, so `false` cannot be sent.
 4. Otherwise nothing is sent. Without the flag, it is off.
 
-**US77-048 [convention]** Declared defaults are never sent. Values are not checked against
-`choices`, `validate`, `conflicts`, `requires`, `group`, `var_min`, the `var_max` of a flag and
-other conditional rules. The tool applies its defaults and makes these checks, and says so in its
-own words. `arg_required_else_help` is one of these too: without a word after the command's name,
-the tool is asked for its short help (`reference/cmd.md`), and its exit status decides as always.
+**US77-048 [convention]** Declared defaults are never sent. A value that breaks `choices`,
+`validate`, `conflicts`, `requires`, `group`, `var_min`, the `var_max` of a flag or another
+conditional rule can be sent all the same. The tool applies its defaults and these rules, and
+answers in its own words. `arg_required_else_help` is one of these too: without a word after the
+command's name, the tool is asked for its short help (`reference/cmd.md`), and its exit status
+decides as always.
 
 **US77-049 [convention]** An invocation cannot be sent when a flag or argument is not given, the
 command itself declares it `required` without a condition or, for an argument, writes it in `<...>`
 (`reference/arg.md`) and does not set `required=#false`, and the file gives it no `default`, no
-environment variable and no `config` property. This is not checked when the invocation gives a flag
+environment variable and no `config` property. This does not apply when the invocation gives a flag
 that is `exclusive`, or that has an `action` other than `set`, such as a help flag, because such a
 flag stands alone. No page shows an argument in `<...>` with `required=#false`. In Usage's library
 the property then wins, and the argument is optional.
@@ -620,7 +636,8 @@ result is success with no value. With `jsonl` it applies to each line (US77-076)
 
 **US77-054 [pin]** The exit status is the number that a program starting this tool on the same
 system would see: 0 to 255 on Unix, and an unsigned 32-bit number on Windows. A tool whose own
-code returns 256 on Unix has therefore ended with status 0. This holds in `failure` and in
+code returns 256 on Unix has therefore ended with status 0. On Unix, a run ended by a signal has no
+exit status, whatever number a shell would show for it. This holds in `failure` and in
 `$status`.
 
 ### 8.5 Expressions
@@ -670,7 +687,8 @@ flags go first. That is also the order POSIX asks for (Utility Syntax Guideline 
 
 A tool whose file sets `multicall` reads the name it is run under as a word too, but skips the
 file's `name` and `bin`, not counting a path and a trailing `.exe` (`argv.md`, Multicall). Such a
-tool is run under one of those two names. An implementation that would give it another refuses.
+tool is run under one of those two names. If it would run under any other name, the invocation is
+refused.
 
 ### 9.2 Flags
 
@@ -777,9 +795,10 @@ text `abc` and the JSON string `"abc"` could not be told apart, and a tool that 
 sometimes get bad input. In the JSON text, white space, the order of members and the spelling of a
 number are free. `text` and `json` are the words Usage has for the framing of an output.
 
-**US77-067 [convention]** With no `stdin` value the tool has no input. That is not the same as an
-empty input, and the tool can tell them apart: `rg` searches the folder in the first case and its
-input in the second. The empty text gives an empty input.
+**US77-067 [convention]** With no `stdin` value the tool has no input. Reading then ends at once,
+and its standard input is never a terminal. That is not the same as an empty input, and the tool can
+tell them apart: `rg` searches the folder in the first case and its input in the second. The empty
+text gives an empty input.
 
 **US77-068 [convention]** A tool may end, or close its input, without reading all of it. That is
 not an error and changes nothing about the result.
@@ -789,9 +808,9 @@ not an error and changes nothing about the result.
 ### 10.1 `text` and `json`
 
 **US77-069 [convention]** The output is *complete* when nothing can be added to it any more. The
-end of the tool is not enough: something it started may still be able to write. How long an
-implementation waits is its own choice. If it stops waiting, the output cannot be read. It never
-treats the part it has as the whole.
+end of the tool is not enough: something it started may still be able to write. How long to wait is
+the host's choice. If it stops waiting, the output cannot be read. The part received until then is
+never taken for the whole.
 
 **US77-070 [pin]** With `text` or `json`, complete output becomes one value:
 
@@ -800,7 +819,7 @@ treats the part it has as the whole.
 | `text` | A string: all of the output, exactly, line ends included. A leading byte order mark is not part of it. Empty output is the empty string | Bytes that are not UTF-8 |
 | `json` | The value of one JSON text. The last of two equal member names counts. Numbers are exact. A leading byte order mark is ignored | Anything else, empty output and an escape for half a surrogate pair included. Also a number that the implementation cannot hold exactly |
 
-Output larger than the implementation can hold cannot be read either.
+Output larger than the host's bound cannot be read either.
 
 `reference/output.md` calls `text` "Unstructured text" and `json` "One JSON document, read to end
 of stream", and leaves the rest open. The readings of JSON are those of OA31-122. The losing
@@ -817,7 +836,7 @@ never part of a value and never changes an outcome.
 incrementally" (`reference/output.md`).
 
 **US77-073 [convention]** Each line gives at most one output value. The values keep the order of
-the lines, and each is given as soon as its line has ended, while the tool runs.
+the lines, and each is given without waiting for a later line or the end of the run.
 
 **US77-074 [pin]** Only LF ends a line. A CR before it is JSON white space, as are spaces and tabs
 around the value. A line of nothing but JSON white space gives no value. A byte order mark at the
@@ -835,15 +854,15 @@ this value as `$`. Without `output`, it is the output value. An undefined result
 that line, and the next line is read.
 
 **US77-077 [convention]** A line that cannot be read ends the invocation with
-`openbindings.usage.output`, and the tool is stopped. What cannot be read is what US77-070 says for
-`json`. An `output` that fails for a line does the same. Later lines are not read, and values
-already given stand.
+`openbindings.usage.output`. What cannot be read is what US77-070 says for `json`. An `output` that
+fails for a line does the same. No later line gives a value, and values already given stand. What
+becomes of the run is US77-031's.
 
-**US77-078 [limit]** A line longer than the implementation can hold cannot be read. The output as
-a whole has no such limit.
+**US77-078 [limit]** A line longer than the host's bound cannot be read. This bounds one line, not the
+output: a long run is no fault. A host that ends the run for its length or time does so
+under US77-031.
 
-**US77-079 [convention]** A slow caller loses no value and changes no order. When the caller stops,
-cancels, or its deadline passes, the tool is stopped, also between two lines.
+**US77-079 [convention]** A slow caller loses no value and changes no order.
 
 ### 10.3 The exit status decides
 
@@ -867,11 +886,11 @@ decides:
 
 An expression that fails in line 2 or 4 ends the invocation with `openbindings.usage.output`.
 
-**US77-082 [convention]** With `jsonl`, the lines come before the exit status. When the tool has
-ended, its output is read until it is complete (US77-069) or the implementation stops waiting for
-that. Whatever the exit status, every line that has ended is read in its turn, and none that ended
-before the tool did is left out. If one of them cannot be read, that has decided (US77-077).
-Otherwise the first line of this list that applies decides:
+**US77-082 [convention]** With `jsonl`, the lines come before the exit status. Unless the invocation
+has ended before (US77-031, US77-077), every line that has ended gives what US77-076 says, whatever
+the exit status. Only where the host stops waiting for the output to be complete (US77-069) can one
+be missing, and never one that ended before the tool did. The first line that cannot be read decides
+the outcome (US77-077). Without one, the first entry of this list that applies decides:
 
 1. No exit status is known: `openbindings.usage.noStatus`.
 2. A status that is neither 0 nor in a `failure` array: `openbindings.usage.status`.
@@ -887,10 +906,11 @@ with a listed status the values that were given are the answer, and none is adde
 ### 11.1 The tool and its surroundings
 
 **US77-083 [convention]** Which tool `bin` means where the run is made is binding context. It is
-never part of the source, the binding or the operation's input. The implementation may be that
-tool, may find it, for example on a search path, or may be given it as `program`. If it has no tool
-for `bin`, the outcome is *context required* when a program file would help, and a refusal
-(US77-005) when it would not. An equal name does not prove that it is the same tool.
+never part of the source, the binding or the operation's input. How it is found is the host's
+choice: the implementation can be that tool, can find it, for example on a search path, or can be
+given it as `program`. If no tool for `bin` is known, the outcome is *context required* when a
+program file would help (US77-034), and a refusal (US77-005) when it would not. An equal name does
+not prove that it is the same tool.
 
 **US77-084 [configuration point]** The caller can supply these members of context for an
 invocation:
@@ -898,11 +918,11 @@ invocation:
 | Member | Form | Means | When nobody supplies it |
 | --- | --- | --- | --- |
 | `program` | Text, an absolute path | The program file that is the tool | US77-083 |
-| `folder` | Text, an absolute path | The folder in which the tool resolves relative paths | The implementation's own current folder |
-| `environment` | An object: variable name to text | The variables the tool sees, and no others | The implementation's own environment |
+| `folder` | Text, an absolute path | The folder in which the tool resolves relative paths | The host's choice, usually its own current folder |
+| `environment` | An object: variable name to text | The variables the tool sees, and no others | The host's choice, usually its own environment |
 
-Any other member carries no meaning under this kind. An implementation that will not use a member
-of the table that it was given refuses.
+Any other member carries no meaning under this kind. A member of the table that is supplied is used,
+or the invocation is refused. A caller that depends on a folder or a variable supplies it.
 
 **US77-085 [convention]** A member of US77-084 that does not have the form in the table cannot
 be sent. Neither can text in one that holds a zero byte or an unpaired surrogate, or a variable
@@ -1030,81 +1050,46 @@ of §12.1.
 Treat files, binding data, input values and what a tool prints as hostile. The rules cited carry
 the force.
 
-- **Acting on a binding runs a program.** A file and a binding say which name and which words. An
-  implementation decides whether to run a tool at all (US77-005), and which file on the computer the
-  name means (US77-083). A name alone shows neither who wrote the program nor that it is the one the
-  file describes. When to ask a person is the implementation's choice.
-- **Nothing in a file runs by being read.** No `mount`, `complete` or `choices` command runs and no
-  other file is opened (US77-013).
+- **Acting on a binding runs a program.** A file and a binding say which name and which words. The
+  host decides whether to run a tool at all (US77-005), and which file on the computer the name means
+  (US77-083). A name alone shows neither who wrote the program nor that it is the one the file
+  describes. When to ask a person is the host's choice.
+- **Nothing in a file runs by being read.** No `mount`, `complete` or `choices` command runs, and
+  nothing depends on another file (US77-013).
 - **Nothing interprets the words** (US77-029). A shell between the implementation and the tool would
   turn a value into commands. Some systems start programs, scripts among them, through an
-  interpreter that joins and splits words again, and an implementation that cannot rule that out
-  refuses.
+  interpreter that joins and splits words again, and where that cannot be ruled out the invocation is
+  refused.
 - **A value stays a value.** A text that starts with a dash is attached or stands after `--`
   (US77-059, US77-061), and a call in which a text would be read as an option or a command is
   refused (US77-064). This rests on the file: a tool that reads its words in another way than its file
   says can still take a value for an option.
 - **Words are visible.** Other users of the computer can often read them, and logs keep them.
   Standard input and the environment are less exposed (US77-088).
-- **The environment travels.** Unless context supplies `environment`, the tool sees the
-  implementation's own variables, credentials among them. A `folder` or an `environment` from a
-  party that is not trusted can change which files and settings a tool reads.
+- **The environment travels.** Unless context supplies `environment`, the tool sees what the host
+  gives it. That is usually all of the host's own variables, credentials among them (US77-084). A
+  `folder` or an `environment` from a party that is not trusted can change which files and settings
+  a tool reads.
 - **Values can name files.** An argument such as a path reaches whatever the tool may reach. The file
   does not say which values are paths.
 - **Outcomes are only as trustworthy as the binding.** `failure` can count a failed run as an answer.
   What a tool prints, on standard error too, is its own words, shown as text and never followed as
   instructions.
-- **Unbounded output.** A tool decides how much it prints and for how long. An implementation bounds
-  what it holds (US77-070, US77-078), and a caller cancels what it no longer wants. Files and
+- **Unbounded output.** A tool decides how much it prints and for how long. A host bounds what it
+  holds (US77-070, US77-078), and a caller cancels what it no longer wants. Files and
   expressions can exhaust memory or time, and an implementation can stop at its own bound.
 - **A failure can have acted.** Every outcome but *refused* and *context required* leaves open what
   the tool did, so repeating such an invocation can repeat an effect.
 
 ## 14. Realization (informative)
 
-One realization through the project's interface drafts and through processes follows. The meaning
-above stands for any other.
-
-**Starting a process.** An implementation that makes a run by starting a process:
-
-- passes the words as a list, with no shell between;
-- gives the program its own name as `bin` or as the path in `program`, never as the target of a
-  symbolic link, because some tools read that name. With `multicall`, the name is always `bin`;
-- uses the null device for "no input", and an input that has already ended for an empty one;
-- takes the output as complete when every process that holds it has closed it;
-- reads JSON Lines no faster than the caller takes the values, so that the tool waits and no output
-  piles up;
-- finds no exit status after a signal. On Windows, a stopped program ends with a status.
-
-**Binding invocation.** In the binding invoker's realization, a refusal is `ERR_REFUSED`, asserting
-no observable effect of the operation, and context required is `CONTEXT_REQUIRED` with the context
-document's challenge, `{message, schema}`, whose schema asks for `program`. The three identifiers of
-§7 are the error's code, with no data. Cancellation is `ERR_CANCELLED`. Exit statuses, standard error
-and refusal classes reach no error frame. They are for logging, tracing and tooling.
-
-**Notices.** An implementation may tell the author of a binding which declared members its map does
-not use (US77-038), and may show standard error to its user. Neither changes a result.
-
-**Refusal classes.** The project's tools and the corpus tell refusals apart by class: the class of
-the condition that US77-034 places first. Reporting one is optional.
-
-| Class | Name | The refusal comes from |
-| --- | --- | --- |
-| Not valid | `notValid` | Source or binding data that is not valid, or a file that fails *Form*, *Edition* or *Program* (US77-010) |
-| Unusable | `unusable` | A binding that does not fit the file, or a word of the file that Usage does not have (US77-011) |
-| Excluded | `excluded` | Something that the table of US77-089 or the first table of US77-090 leaves out, whatever rule meets it, except a later edition |
-| Cannot be sent | `cannotBeSent` | The input value, or what `input` made of it, a flag above that has a word Usage does not have included (US77-011). A member of context in the wrong form (US77-085) |
-| Not supported | `notSupported` | The implementation's own decision or limit (US77-005), or a tool that could not be started |
-
-**Source check.** In the kind descriptor's realization, `checkSource` returns a valid entry unchanged
-and rejects data that is not valid (§5.1) or whose file fails US77-010, deriving no description. The
-schemas of §5.1 and §6.1 are the descriptor's `sourceData` and `bindingData`, a necessary condition;
-the rules beside them state the further ones.
+Advice for tools, and one realization through processes and the project's interface drafts, stand on
+[a page of their own](realization.md). They add no requirement.
 
 ## 15. Rules
 
-Each rule is the paragraph carrying its identifier; this list gives every rule in order with its
-label.
+Each rule is the text from its identifier to the next identifier or heading (US77-003); this list
+gives every rule in order with its label.
 
 - §1 Status and identifier: US77-001 to 002 convention.
 - §2 Conventions: US77-003 to 005 convention.

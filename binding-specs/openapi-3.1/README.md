@@ -17,9 +17,9 @@ requirements.
 | 7. Value correspondence, success, failure and runtime choices | §8, §9, §10, §11 |
 
 Value adaptation, the JSONata evaluation boundary among it, is §8. Exclusions and limits
-are §12 and security considerations §13. §14 describes, informatively, how the kind is
-realized through the project's binding invoker and kind descriptor, and which targets a
-source offers. §15 lists every rule with its label. The informative
+are §12 and security considerations §13. A [page of its own](realization.md) describes,
+informatively, how the kind is realized through the project's binding invoker and kind
+descriptor, and which targets a source offers. §15 lists every rule with its label. The informative
 [conformance corpus](conformance/README.md) sits beside the document.
 
 ## Wildcard request bodies
@@ -56,4 +56,5 @@ Key order and codec support decide nothing. `media` may name a concrete type und
 key, such as `application/merge-patch+json` under `*/*`. A request that omits an optional
 body needs no `media` and sends no `Content-Type`, also where the sole key is malformed. A
 recorded `media` that no declared key matches is refused when content is sent, and no other
-key replaces it. Pull keeps it as written on refresh and reports the change (§14).
+key replaces it. Pull keeps it as written on refresh and reports the change
+([Targets offered](realization.md#targets-offered)).

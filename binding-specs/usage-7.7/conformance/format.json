@@ -19,14 +19,14 @@
     "input": "The input value. Absent means that there is none.",
     "secondInput": "A second input value.",
     "context": "Binding context. <dir> at the start of a path stands for a folder the runner chooses. On Windows a runner puts a drive before an absolute path.",
-    "implementation": "What the implementation is like. Absent: it finds the tool and runs it. program null: it has no tool for bin. takesProgram false: a program file would not help. isTheTool: it is itself the tool, and has no program file. doesNotUse: members of context that it will not use. refuses: it does not run this tool, and this is why. longestLine: the longest line, in bytes, that it can hold.",
+    "implementation": "What the implementation is like. Absent: it finds the tool and runs it, and the host makes no choice of its own about the folder or the environment (US77-084). program null: it has no tool for bin. takesProgram false: a program file would not help. isTheTool: it is itself the tool, and has no program file. doesNotUse: members of context that it will not use. refuses: it does not run this tool, and this is why. longestLine: the longest line, in bytes, that it can hold.",
     "caller": "stopsAfter: how many output values the caller takes before it stops.",
     "run": "What the tool does. status: its exit status, 0 when absent. signal: a signal ended it. unknown: nobody can tell whether it started or how it ended. start: it could not be started, and this is why. windowsStatus: a 32-bit exit status on Windows. stdout is text and stdoutHex is bytes. stdoutOnTerminal: what it would print to a terminal. ended false: something it started can still write to the output. readsStdin false: it never reads its input.",
     "parsersDiffer": "Where one of Usage's own parsers reads the words in another way, and why.",
     "expect": "What must happen, below."
   },
   "expect": {
-    "refused": "The run did not start. The value is the refusal class (section 14 of the document).",
+    "refused": "The run did not start. The value is the refusal class (realization.md beside the document). Where several mistakes meet, it is the class that page's order places first.",
     "contextRequired": "The run did not start, and context is asked for this member.",
     "words": "The exact words the tool is given, without its own name.",
     "stdin": "The exact text on standard input. null is no input.",
