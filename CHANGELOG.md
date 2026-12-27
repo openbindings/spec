@@ -599,9 +599,8 @@ covers any meaning it gives the document, not only the meaning of fields, which
   The OpenAPI and Usage 7.7 candidates state results that a caller or the called
   service or program can notice, and leave the way to them open. Advice for
   tools stands on pages of its own beside the OpenAPI 3.1, OpenAPI 3.2 and Usage
-  candidates. Under OpenAPI 3.1, how many redirects are followed is the host's
-  bound. The other OpenAPI candidates pin an earlier 3.1 text and keep 20. The
-  Usage candidate says that a run ended by a signal has no exit status, that no
+  candidates. How many redirects are followed is the host's bound under all four
+  OpenAPI candidates. The Usage candidate says that a run ended by a signal has no exit status, that no
   input is never a terminal, and that a program file is asked for only when
   nothing else prevents the call. A limit of the host refuses the call before the
   start and leaves no known exit status after it. The folder and the environment
