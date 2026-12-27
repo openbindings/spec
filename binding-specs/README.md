@@ -176,8 +176,13 @@ matched exactly and opaquely (PB-01). It is not a version number with an
 ordering, and publishing `@2` does not upgrade `@1`: it mints a second
 identifier, so documents bound to the first and tools speaking the second no
 longer meet. **A revision therefore advances for exactly one reason — to break
-what a published revision got wrong.** Filling a gap additively changes no
-prior meaning, so it needs no new identifier; it needs the work finished.
+what a published revision got wrong.** Only a clarification that already
+follows from the published text keeps the identifier. An addition is a break
+too: whoever relied on a required refusal, or on the accepted domain, gets
+another result once the case is admitted, so
+[PB-03](PROJECT-POLICY.md#pb-03-published-meaning-and-revisions) asks for a new
+identifier. A gap that is to be filled under this identifier is filled before
+publication.
 
 It follows that _"a later revision may…"_ is not a disposition a specification
 may write down. Before publication every candidate is amendable in place, so a

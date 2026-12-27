@@ -130,7 +130,7 @@ A more careful host can count higher, and then refuses more. One that counts low
 
 ## 6. Stopping and cancelling
 
-When a run stops (OG-033):
+When a run stops (OG-033). What steps 3 and 4 say about an inner graph follows the working answer to [question 3](openbindings.operation-graph.md#14-open-questions), which is open:
 
 1. Begin nothing more in this graph.
 2. Send no `close` that would not have come anyway.

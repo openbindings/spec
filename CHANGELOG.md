@@ -587,9 +587,10 @@ covers any meaning it gives the document, not only the meaning of fields, which
   document at a pinned revision, and so are the Usage 7.7 and operation graph
   candidates; the others are not yet revised to the kind model. The operation
   graph candidate was written anew: a node names an operation, an edge carries
-  values, and the graph holds no expressions, schemas or conditions. Two of its
-  questions are still open and marked in its text: when a node is called more
-  than once, and what a graph takes and gives as the supplier of a node. It says
+  values, and the graph holds no expressions, schemas or conditions. Three of its
+  questions are still open and marked in its text: how the values that reach a
+  node are grouped into calls, what a graph takes and gives as the supplier of a
+  node, and what happens to an inner graph when the run around it stops. It says
   what a failed run tells its caller, and fixes no form. Where nobody knows what
   a supplier takes or gives, its values wait until its call has ended well. A
   graph that supplies a node is called like any other operation, and what

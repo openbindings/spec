@@ -19,7 +19,8 @@ How much runs at once, what is held in memory, limits, credentials and consent a
 A graph can be the supplier of a node in another graph. Then its call is a call like any other: the
 outer graph does not steer, check or report what happens in it. One rule looks further on purpose: a
 graph that is within itself is refused (OG-020). Until the second open question is decided, OG-023
-does so too, and an inner graph has to know that a graph asked for it (OG-019).
+does so too, and an inner graph has to know that a graph asked for it (OG-019). Whether an inner
+graph is also told to stop when the outer run stops is the third (OG-033).
 
 ## Publication completeness
 
@@ -38,18 +39,19 @@ and limits are §13, security considerations §15.
 
 ## Open before publication
 
-Two questions are not decided: when a node is called more than once, and what a graph takes and
-gives when it is the supplier of a node.
+Three questions are not decided: how the values that reach a node are grouped into calls, and so
+when it is called more than once; what a graph takes and gives when it is the supplier of a node;
+and what happens to an inner graph when the run around it stops.
 [§14](openbindings.operation-graph.md#14-open-questions) has the answers that the text works with
 for now, and the rules that depend on them. In the rules, a sentence that rests on one of them has
-the mark *(open 1)* or *(open 2)*. The candidate is not ready to publish before they are decided.
+the mark *(open 1)*, *(open 2)* or *(open 3)*. The candidate is not ready to publish before they are decided.
 
 ## Cases
 
 [cases](cases/README.md) and [cases-2](cases-2/README.md) are plain JSON that any runner can
 execute, and informative. The second folder is newer, and
 eight of its cases take the place of those with the same name in the first. In both, `open: [1]` says
-that an expected result rests on the first open question. Results that rest on the second have no mark. This repository has no runner for them. Its
+that an expected result rests on the first open question. Results that rest on the second or the third have no mark. This repository has no runner for them. Its
 check `scripts/verify-operation-graph-cases.mjs` only compares their graphs with the schema in the text.
 
 ### What a case tests
