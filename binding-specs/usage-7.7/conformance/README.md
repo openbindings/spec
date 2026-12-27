@@ -31,21 +31,20 @@ library refuses a whole file in which one command has two default outputs, so th
 
 ## Rules no case covers
 
-82 of 93 rules have a case. These have none:
+83 of 93 rules have a case. These have none:
 
 | Rules | Why |
 | --- | --- |
 | US77-001, US77-002, US77-003, US77-006, US77-008 | Conventions of the document and its authorities, which no call shows |
 | US77-028 | That a run is started once and never again shows only with a real run, by a tool that counts its starts |
 | US77-029 | What a way of making a run does to the words shows only with a real run, by a tool that records them |
-| US77-031 | A cancelled call needs time to pass, which a case does not describe |
 | US77-086 | What a tool takes from its environment is the tool's own behaviour |
 | US77-088 | A rule for authors. Nothing is refused for it |
 | US77-093 | Limits with no behaviour of their own |
 
-Some rules have a part that no case shows. A slow caller, a deadline and a caller that leaves between
-two lines need time to pass (US77-079). A tool that is its own implementation and returns 256,
-which is exit status 0 on Unix, needs a real run (US77-054). Standard error is not among the
+Some rules have a part that no case shows. A slow caller (US77-079), a time limit and a caller that
+leaves between two lines (US77-031) need time to pass. A tool that is its own implementation and
+returns 256, which is exit status 0 on Unix, needs a real run (US77-054). Standard error is not among the
 members of a case (US77-071).
 
 ## Rule to cases
@@ -82,7 +81,7 @@ members of a case (US77-071).
 | US77-028 | convention | None |
 | US77-029 | convention | None |
 | US77-030 | convention | lines |
-| US77-031 | convention | None |
+| US77-031 | convention | lines-output-fails, lines-not-json, lines-not-text, lines-too-long, lines-caller-stops |
 | US77-032 | convention | program-unknown, never-starts, no-status-unknown |
 | US77-033 | convention | lines-output-fails, lines-not-json, lines-failure-late |
 | US77-034 | convention | unknown-in-flag, unknown-in-flag-above-given, order-context-form-first, order-binding-before-input, order-input-before-implementation, order-input-before-context |

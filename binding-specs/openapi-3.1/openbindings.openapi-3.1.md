@@ -27,8 +27,9 @@ OPTIONAL are interpreted as described in BCP 14
 [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) only when they appear in all
 capitals.
 
-**OA31-004 [convention]** Every normative paragraph carries a rule identifier and one of six
-provenance labels; §15 lists them in order:
+**OA31-004 [convention]** Every requirement stands in a rule: the text from a rule identifier to
+the next identifier or heading. Each rule carries one of six provenance labels; §15 lists them in
+order:
 
 | Label | Meaning |
 | --- | --- |
@@ -39,8 +40,8 @@ provenance labels; §15 lists them in order:
 | `[exclusion]` | Outside the accepted domain, with the reason ([PB-02](../PROJECT-POLICY.md#pb-02-publication-completeness)). |
 | `[limit]` | Admitted, with what is not covered. |
 
-The status line, the overview (§4), §13, §14, examples, and paragraphs that explain the
-rule before them carry no label and add no requirement. The corpus in
+The status line, the overview (§4), §13 and §14 add no requirement, and neither do the reasons,
+evidence and examples a rule gives. The corpus in
 [`conformance/`](conformance/README.md) is informative: where it and this text differ,
 the text governs. Examples name the vectors that carry them.
 
@@ -315,8 +316,8 @@ the server is relative with no `http` or `https` base, or a `location`-only sour
 servers sit at another origin than `location` (§11.4). It needs `security` when it holds a
 credential and more than one usable alternative needs credentials, or when it holds only some
 of the credentials of a login that is optional (§9.6). It holds `credentials` under the
-destination's canonical origin (§11.3). §9.2 lists the checks in the
-order that decides outcomes.
+destination's canonical origin (§11.3). §9.2 says when a call that lacks context is
+refused instead.
 
 ## 5. Source data
 
@@ -356,16 +357,16 @@ passes the load gates of §5.2:
 }
 ```
 
-**OA31-011 [pin]** With `document` alone, the entry document is embedded and has no retrieval
-URI. For the identifiers and references of its Schema Objects (OA31-019), its base is a URI
-unique to it and drawn from nowhere else (RFC 3986 §5.1.4), as OpenBindings §7.2 gives an OBI
-its base. That URI is hierarchical, with a path ending in `/`, so a relative `$id` such as
-`pet.json` gets an identifier no other document shares, and a `$ref` to `pet.json` in the
-document resolves to it. The URI is never dereferenced, so a reference resolving against it to
-no schema of the document cannot be resolved, and it is no base for an OpenAPI reference or a
-server URL (OA31-020, OA31-090). With `location` alone, it is what dereferencing `location`
-obtains (§5.3). With both, `document` is the entry document, `location` its retrieval URI and
-base (RFC 3986 §5.1.3), never dereferenced to obtain the entry document.
+**OA31-011 [pin]** With `document` alone, the entry document is embedded and has no retrieval URI.
+The identifiers and references of its Schema Objects (OA31-019) then belong to this document
+alone, as OpenBindings §7.2 has it for an OBI. A relative `$id` such as `pet.json` gives an
+identifier no other document shares, and a `$ref` to `pet.json` in the document resolves to it.
+Relative ones compose as under a hierarchical base whose path ends in `/` (RFC 3986 §5.1.4, §5.2).
+A reference that stays among these names and leads to no schema of the document cannot be
+resolved, and nothing is retrieved for it. This gives no base to an OpenAPI reference or a server
+URL (OA31-020, OA31-090). With `location` alone, it is what dereferencing `location` obtains
+(§5.3). With both, `document` is the entry document, `location` its retrieval URI and base (RFC
+3986 §5.1.3), never dereferenced to obtain the entry document.
 
 ### 5.2 Load gates
 
@@ -404,12 +405,12 @@ representation is the content of a complete final `200` response, codings remove
 obtain it. A stored response counts as obtained
 only when RFC 9111 §4 allows reusing it.
 
-**OA31-015 [pin]** A retrieval request carries only the fields its HTTP version requires,
-`Accept-Encoding` as OA31-106 sends it, a `User-Agent` of the host's and, where the host's
-HTTP stack adds one, `Accept: */*` (OA31-105): never a credential, a cookie, another
-`Accept` or a caller-supplied field. It follows redirects as §9.8 does. A credential in
-context is held for the API's origin (§11.2). Sent with a retrieval, it could leave that
-origin for whoever hosts the description.
+**OA31-015 [pin]** The description, and every document it refers to, is what its address gives to a
+request that states no preference and carries no credential, no cookie and no value of the
+invocation. `Accept: */*` (OA31-105) and an `Accept-Encoding` under OA31-106 state none. Redirects
+are followed as in §9.8. A credential in context belongs to the API's origin (§11.2) and never goes
+with a retrieval, because the description can be hosted by somebody else. A host that can read a
+protected description supplies it under OA31-016.
 
 **OA31-016 [configuration point]** The caller may supply, through the host, a representation for
 a URI in place of dereferencing it: it is a reading of that URI, with that URI as its
@@ -804,16 +805,17 @@ so the request carries no content and no `Content-Type`, with or without `media`
 | Input cardinality and timing | At most one input value. The request is formed once input closes, from that value or none; a second value refuses the invocation before anything is sent |
 | Requests and repeats | One request of the operation and the redirects it follows (§9.8), repeated only as the next two rules permit |
 | Output cardinality and ordering | At most one value, from the complete final response, only on success. Under `responseRecords`, at most one for each record or event, in order (§10.5) |
-| Sending and an early response | Where the protocol and the host's HTTP stack support it, an early final 2xx or a first output value does not by itself end the sending of request content (RFC 9110 §7.5). An implementation may stop sending after any other final response, on cancellation, or when the server closes the connection, or says that it will, or resets the stream (RFC 9112 §9.5, RFC 9113 §8.1). Without that support, whether the rest of the request content is sent once a final response has begun is the host's (OA31-112). A complete final response is decided by OA31-117 also when not all of the content was sent |
+| Sending and an early response | A complete final response is decided by OA31-117 also when not all of the request content was sent. Whether the rest is still sent once a final response has begun is the host's (OA31-112). The service can still want it (RFC 9110 §7.5), or can have closed the connection or reset the stream (RFC 9112 §9.5, RFC 9113 §8.1) |
 | Completion | Exactly one of the outcomes below |
 | Partial output and late failure | None: no value is emitted before the outcome is known. Under `responseRecords`, values can precede a failure, and stand (OA31-141) |
 | Cancellation | At any point; a sent request's effects may have happened |
 
-**OA31-038 [pin]** The implementation sends the operation's request once, and sends it again
-only when its method is idempotent (RFC 9110 §9.2.2) and no response to it was received, or as
-the next rule permits. OpenBindings §5.3's binding member `idempotent` is not read. The losing
-reading treats `idempotent: true` as RFC 9110 §9.2.2's "means to know", letting a claim repeat
-a request the server may have applied.
+**OA31-038 [pin]** An invocation asks the service once. A repeat of the operation's request
+belongs to it only when the method is idempotent (RFC 9110 §9.2.2) and no response to the request
+was received, or as the next rule permits. Such a repeat is allowed and never required.
+OpenBindings §5.3's binding member `idempotent` is not read. The losing reading treats
+`idempotent: true` as RFC 9110 §9.2.2's "means to know", letting a claim repeat a request the
+server may have applied.
 
 **OA31-039 [incorporated]** A request the protocol shows was not processed may be resent, whatever
 its method: one reset with HTTP/2's `REFUSED_STREAM`, or on a stream above a `GOAWAY`
@@ -1008,14 +1010,12 @@ OBI patterns, which changes `\p{..}` and astral matching; and the main grammar (
 alone, under which `\u+041`, which Annex B reads as one or more `u` followed by `041`, is
 not a pattern.
 
-**OA31-052 [convention]** An evaluation ends in the result this document states or fails; it
-never ends in a different result. An implementation fails an evaluation that exceeds a bound
-it keeps or whose stated result it cannot give. A failed evaluation refuses the invocation
-for a string `input` and completes with `openbindings.openapi.response` for `output` and
-`failure`; an implementation that knows before sending that it will fail an evaluation
-refuses then (OA31-006). The bounds are the implementation's; this kind sets none. The
-release's own limits, such as the largest range it builds (`D2014`), are its behaviour under
-OA31-047, not bounds of the implementation.
+**OA31-052 [convention]** An evaluation gives the result this document states or fails; it never
+gives a different result. One that exceeds a bound of the implementation, or whose stated result
+the implementation cannot give, fails. A failed evaluation refuses the invocation for a string
+`input` and completes with `openbindings.openapi.response` for `output` and `failure`. The bounds
+are the implementation's; this kind sets none. The release's own limits, such as the largest range
+it builds (`D2014`), are its behaviour under OA31-047, not bounds of the implementation.
 
 ## 9. The HTTP request
 
@@ -1062,22 +1062,10 @@ nothing, and nothing is coerced. The value's own JSON type selects its serializa
 
 ### 9.2 Outcome precedence
 
-**OA31-057 [convention]** When several conditions that end an invocation before sending hold, the
-earliest in this list decides between refused and context required, so a defect of the
-binding or of the closed input is reported before any missing context. The list ranks
-conditions and schedules nothing: checks can run in any order that reaches the same outcome.
-A refusal OA31-006 permits may come at any point:
-
-1. Source and binding data are valid, the target resolves, and the checks that need no
-   supplied value pass (§5, §6, OA31-059, §9.7).
-2. The native request is formed (§8) and checked (§9.1).
-3. Supplied values are checked, media chosen, and parameters and content serialized
-   (§6.3, §9.3, §9.4).
-4. A server is elected and the target URL built (§9.5).
-5. A security alternative is elected, its credential fields checked and its credentials
-   placed (§9.6). A parameter that takes a credential as its value joins the request here, and
-   a required one that no value or credential supplies is refused here.
-6. The fields of §9.7 are set and the request is sent; redirects follow §9.8.
+**OA31-057 [convention]** An invocation ends in context required only when nothing in the source,
+the binding data or the input already prevents the request. Otherwise it is refused. So nobody is
+asked for a login for a call that could not be sent anyway. These conditions may be found in any
+order, and a refusal OA31-006 permits may come at any point.
 
 ### 9.3 Parameters
 
@@ -1111,7 +1099,7 @@ undefined. An object or array that says nothing about its members or items,
 or a field with no declared type, needs none but may have one. A field whose
 declared shapes the style fully defines takes none. A missing required entry,
 an entry where none is allowed, or a form unable to carry a declared shape
-makes the binding unusable before any call.
+makes the binding unusable, whatever the input holds.
 
 An entry applies only where the style leaves serialization undefined. Names
 continue from the style. For a field `n`, an exploded `form` member `a` starts
@@ -1388,20 +1376,18 @@ default, otherwise the OAS dialect. Follow the OAS dialect rules also for separa
 documents. A reference selects the target in its own schema environment. The
 description's edition still governs form serialization (OA31-078).
 
-The inspection above applies to JSON Schema Draft 2020-12 and the OAS 3.1 dialect,
-and to explicitly selected OAS 3.2 dialects dated
+The inspection above applies to JSON Schema Draft 2020-12 and the OAS 3.1 dialect, and to
+explicitly selected OAS 3.2 dialects dated
 [2025-09-17](https://spec.openapis.org/oas/3.2/dialect/2025-09-17) or
-[2026-02-26](https://spec.openapis.org/oas/3.2/dialect/2026-02-26)
-([September vocabulary meta-schema](https://spec.openapis.org/oas/3.2/meta/2025-09-17),
-[February vocabulary meta-schema](https://spec.openapis.org/oas/3.2/meta/2026-02-26)).
-An explicit selection can come from either declaration. Another dialect can be used
-where its semantics determine the facts this inspection needs, including reference
-resolution and the meanings of the keywords inspected. Do not infer those meanings
-from spelling alone or substitute the default for an explicit declaration.
-An implementation that cannot interpret the effective dialect for a needed fact
-refuses before sending (OA31-006). This does not establish a defect in the
-description. A malformed declaration or a misplaced `$schema` makes
-only the dependent form unusable (OA31-023).
+[2026-02-26](https://spec.openapis.org/oas/3.2/dialect/2026-02-26) ([September vocabulary
+meta-schema](https://spec.openapis.org/oas/3.2/meta/2025-09-17), [February vocabulary
+meta-schema](https://spec.openapis.org/oas/3.2/meta/2026-02-26)). An explicit selection can come
+from either declaration. Another dialect can be used where its semantics determine the facts this
+inspection needs, including reference resolution and the meanings of the keywords inspected. The
+declared dialect gives these keywords their meaning, and no other reading does: neither their
+spelling nor the default stands in for an explicit declaration. Where that meaning is not known to
+an implementation, OA31-006 lets it refuse, and the description has no defect for that. A
+malformed declaration or a misplaced `$schema` makes only the dependent form unusable (OA31-023).
 
 So `anyOf: [{"type": "string", "pattern": "^password$"}, {"type": "null"}]`, FastAPI's login
 form field, is `text/plain`, as `"type": ["string", "null"]` is, while `{}` and a schema
@@ -1696,7 +1682,7 @@ same field are one group: bearer (HTTP bearer, OAuth 2 or OpenID Connect), basic
 or an API key with the same location and name. Header names compare ignoring ASCII
 case. A credential under any name of the group satisfies it. Send its field once.
 If values held for a group of the elected alternative differ, the request cannot
-be sent. A report of the conflict never shows the values.
+be sent. No report of the conflict, to the caller or to anybody else, discloses a value.
 
 An effective parameter with the location and name of an API key of the effective
 security is the same field, and the description lets either supply it:
@@ -1810,13 +1796,11 @@ only alternative whose credentials are held.
 | `mutualTLS` | None: a value under its name cannot be sent | A client certificate the host presents for the destination origin. Only an explicit `security` election satisfies it |
 
 **OA31-102 [pin]** RFC 6750 §5.3 requires TLS "or equivalent transport security" for a bearer
-token. A bearer token goes only to an `https` origin or a loopback host: `localhost`, an
-IPv4 address in `127.0.0.0/8` or `::1`. Loopback traffic does not leave the host, and W3C
-Secure Contexts counts these origins potentially trustworthy; the losing reading, TLS
-alone, refuses them. To a loopback host over `http` it goes only on a connection made directly
-to a loopback address, with no proxy carrying the request, since only then does the token stay
-on the host; when the route is not known to be such, the alternative is unusable for the
-request. Whether a proxy is used stays the host's choice (OA31-112).
+token. A bearer token travels to an `https` origin, or it goes to a loopback host (`localhost`, an
+IPv4 address in `127.0.0.0/8` or `::1`) and does not leave the computer. W3C Secure Contexts counts
+these origins potentially trustworthy; the losing reading, TLS alone, refuses them. Through a
+proxy, or where it is not certain that the token stays on the computer, the alternative is unusable
+for the request. Whether a proxy is used stays the host's choice (OA31-112).
 
 **OA31-103 [pin]** No credential the host holds outside context is used, for a request or a
 retrieval: no stored cookie, no cached authentication, and no client certificate except
@@ -1883,8 +1867,9 @@ responses declare content keys and none is a media range, omit `Accept` or send
 `*/*`, whatever `default` and the error responses declare. Read the reply by its
 own `Content-Type` (OA31-118 to OA31-121).
 
-**OA31-106 [pin]** `Accept-Encoding` names only the content codings the implementation removes, or
-`identity`. Without it, RFC 9110 §12.5.3 makes "any content coding" acceptable.
+**OA31-106 [pin]** `Accept-Encoding` asks only for content codings that can be removed from the
+answer (OA31-120), or for `identity`. Without the field, RFC 9110 §12.5.3 makes "any content
+coding" acceptable.
 
 **OA31-107 [pin]** Neither the kind nor the host adds a representation-selecting or conditional
 field of its own, such as `Accept-Language`, an `If-` field, `Range` or `Prefer`, nor a
@@ -1914,9 +1899,9 @@ identity (RFC 9110 §4.3.4).
 `User-Agent`, is sent as supplied.
 
 **OA31-112 [convention]** The rest is host policy, no part of a binding's meaning: other
-`User-Agent` text, timeouts, size and depth bounds, address-range and resolved-address
-checks at every hop, trust anchors, proxies, HTTP version and connection reuse. OA31-117 says
-how an invocation ends when a response passes a size or depth bound.
+`User-Agent` text, timeouts, size and depth bounds, how many redirects are followed, address-range
+and resolved-address checks at every hop, trust anchors, proxies, HTTP version and connection
+reuse. OA31-117 says how an invocation ends when a response passes a size or depth bound.
 
 ### 9.8 Redirects
 
@@ -1931,7 +1916,7 @@ converged:
 | A `Location` that is not a URI-reference, or resolves to a URL that cannot be sent (OA31-093) | Not followed: the final response |
 | A redirect from `https` to `http` | Not followed: the final response |
 | A `Location` at an origin other than the destination origin whose query repeats a query API key of the effective security that an earlier request carried | Not followed: the final response |
-| A 21st redirect, or one past a lower ceiling the implementation keeps | Exchange failure |
+| A redirect past the host's bound (OA31-112) | Exchange failure |
 | A next request the host's destination policy refuses | Exchange failure |
 | 301 or 302 after `POST` | Followed as `GET` |
 | 303 after any method but `GET` or `HEAD` | Followed as `GET` |
@@ -2029,13 +2014,13 @@ A `charset` on a JSON type carries no information. RFC 8259 §11 defines none fo
 not at all. The losing reading refuses a good answer from a server that leaves out a label its
 description wrote.
 
-An implementation can stop taking in content at a size it bounds, counted before or after
-content codings are removed (OA31-112). Where item 5 or 6 reads that content, it has no
-complete final response, and the outcome is an exchange failure (OA31-141 for records and
-events). Items 2 to 4 and a redirect that is followed read no content, so the bound changes
-nothing there: an unmapped 503 of any size completes with `openbindings.openapi.status`.
-Content taken in whole that passes another bound, such as nesting depth or a number of values,
-cannot be read.
+A value comes only from content that was received whole. For records and events this holds for each
+item (OA31-141). Where item 5 or 6 reads content that a bound of the host cut short (OA31-112),
+there is no complete final response, and the outcome is an exchange failure. Content received whole
+that another bound of the host keeps from being read, such as one on nesting depth or on the number
+of values, cannot be read. Items 2 to 4 and a redirect that is followed read no content, so no
+bound on it changes them: an unmapped 503 of any size completes with
+`openbindings.openapi.status`.
 
 A response that only the connection's close delimits counts as complete (RFC 9112 §8), so a cut
 in it is truncation only when the connection reports an error.
@@ -2121,21 +2106,21 @@ never reaches `failure`, when both of these hold:
 - the target's effective security has an alternative, usable at the destination origin,
   that covers the parameters, needs no `mutualTLS` and has a credential group that neither
   the native request nor the Paths key supplies (OA31-098); and
-- the 401 answers the invocation's first request, with no redirect followed, and either
-  its method is safe (RFC 9110 §9.2.1: `GET`, `HEAD`, `OPTIONS`, `TRACE`), so whatever was
-  resent requested no effect, or the implementation can establish that no earlier
-  transmission of it may have been processed: none was sent, or the protocol showed it
-  unprocessed (OA31-039). For a method that is not safe, a host that may resend without
-  reporting whether it did leaves this unestablished.
+- the 401 answers the invocation's first request, with no redirect followed, and it is certain
+  that the request had no effect: its method is safe (RFC 9110 §9.2.1: `GET`, `HEAD`, `OPTIONS`,
+  `TRACE`), or no earlier transmission of it may have been processed, because none was sent or the
+  protocol showed it unprocessed (OA31-039).
 
-**OA31-125 [pin]** The context this requires describes only the security election and credentials
-for the destination origin, and nothing from the response (no content, no
-`WWW-Authenticate` parameters, no realm) or derived from a credential the request carried.
-It calls for one credential per group, under any name of the group (OA31-130). It keeps
-the server election and supersedes the security election, even an explicit
-`security: []`. RFC 9110 §15.5.2 says such a request "has not been applied"; with no
-redirect and no earlier transmission that requested or may have had an effect, a further
-invocation cannot repeat one.
+Without that certainty, as when a resend can have gone unreported, the 401 is an ordinary status.
+
+**OA31-125 [pin]** The context this requires is the security election and credentials for the
+destination origin. Nothing of the response is disclosed with it (no content, no
+`WWW-Authenticate` parameters, no realm), and nothing derived from a credential the request
+carried. So no text of the service stands beside a request for a secret. It calls for one
+credential per group, under any name of the group (OA31-130). It keeps the server election and
+supersedes the security election, even an explicit `security: []`. RFC 9110 §15.5.2 says such a
+request "has not been applied"; with no redirect and no earlier transmission that requested or may
+have had an effect, a further invocation cannot repeat one.
 
 ### 10.5 Records and events
 
@@ -2224,23 +2209,19 @@ Each view gives at most one output value: an `output` with an undefined result g
 that item, and later items still apply. Content with no items gives no view and no value. No
 value holds two items, and none is reordered, repeated or withheld as a duplicate.
 
-- **Timing.** An item is available once its record or event has ended. Its value is given
-  without waiting for more content, where the transport delivers content as it arrives.
+- **Timing.** An item's value is given once the item has ended, without waiting for more content,
+  as far as the transport delivers it.
 - **Completion.** Success follows the last value when the content is complete.
-- **Late failure.** An item or content coding that cannot be read, or an `output` that fails,
-  completes with `openbindings.openapi.response`. A transport failure or truncation is an
-  exchange failure, and so is content past a size bound, one on a single item included. Values
-  already given stand, and no value follows.
-- **Cut-off content.** When the transport hands over the received part of a cut-off body, as it
-  arrives, at the end or both, each item that ended in it is mapped, in order and once, up to
-  the first failure. The first failure in content order decides the outcome. So a bad record
-  before the cut completes with `openbindings.openapi.response`, whether the transport hands
-  over the content in pieces or whole (S151). An item can fail this way only once it has ended.
-  What the cut leaves unended gives neither a value nor a failure of its own (S153). If none
-  fails, the invocation then completes as an exchange failure. A host that ends the exchange
-  itself, at a deadline for example, may stop mapping there, and no item after that point gives
-  a value. The kind requires no value for an item whose octets the transport withheld or
-  rejected, and demands no delivery after cancellation or without downstream capacity.
+- **Failure.** Values already given stand. The first failure in content order ends the invocation,
+  and no value follows it. An item or content coding that cannot be read, or an `output` that
+  fails, completes with `openbindings.openapi.response`. A break in the content is an exchange
+  failure, and so is content past a size bound, one on a single item included. So a bad record
+  before a break completes with `openbindings.openapi.response` (S151).
+- **Break.** An item that had not ended at the break gives neither a value nor a failure of its own
+  (S153). Items are taken in order, and none is passed over. How many of the items that ended
+  before a break are still taken depends on what the transport and the host have passed on by then,
+  and is not fixed. So a host that ends the exchange itself, at a deadline for example, can end the
+  values there.
 - **Repeats.** Nothing after the final response begins makes the implementation send again.
 
 **OA31-142 [limit]** An invocation reads one response. The kind does not reconnect when an event
@@ -2336,8 +2317,9 @@ credential (OA31-098). Where the elected alternative does not cover the paramete
 cannot be sent, also when a credential is missing too, since no credential would supply the
 parameter.
 
-**OA31-131 [convention]** A context that proceeds keeps the choices already made, such as
-`server`, except as §10.4 supersedes the security election.
+**OA31-131 [convention]** An invocation reads only the context given with it. So a context that
+proceeds also holds the choices already made, such as `server`, except as §10.4 supersedes the
+security election.
 
 ## 12. Exclusions and limits
 
@@ -2451,11 +2433,12 @@ to its caller. The rules cited carry the force.
 - **Outcomes are only as trustworthy as the binding**: `failure` can report a 500 as
   success. Response values, host diagnostics and pulled descriptions are the provider's
   words, shown as text and never followed as instructions.
-- **Diagnostics repeat what the responder chose to send** (§14). Content can echo the
-  request, a credential or a header parameter included, or expose a server's internals, so
-  hosts redact diagnostics before logging them or passing them on. After a redirect to
-  another origin the content is that origin's, and a 407's is a proxy's. `Retry-After` is a
-  request, not an obligation: a host bounds any wait it accepts.
+- **Diagnostics repeat what the responder chose to send** ([page on
+  realization](realization.md#response-diagnostics)). Content can echo the request, a credential
+  or a header parameter included, or expose a server's internals, so hosts redact diagnostics
+  before logging them or passing them on. After a redirect to another origin the content is that
+  origin's, and a 407's is a proxy's. `Retry-After` is a request, not an obligation: a host bounds
+  any wait it accepts.
 - **Endless responses.** Under `responseRecords`, a server decides how many values arrive and
   for how long. A host bounds the size of one item, and its caller cancels what it no longer
   wants.
@@ -2469,141 +2452,14 @@ to its caller. The rules cited carry the force.
 
 ## 14. Realization through the project's interfaces (informative)
 
-One realization through the project's interface drafts follows; the meaning above stands
-for any other invocation surface.
-
-**Targets offered.** A pull reads a source to list what it offers as operations and
-bindings: here, the targets of §6.2. An operation with callbacks is offered, its callbacks
-disclosed as not represented. For a target offered without an optional parameter under
-OA31-023, pull leaves that parameter out of the input. Its notice gives the parameter's
-name and location and cites OA31-023.
-A member map that pull writes takes every member the operation it writes declares. An author can
-keep a map that takes fewer (OA31-044). A tool may point out a declared member that no slot
-takes, since the omission can matter. That is an observation about the binding. It is no failed
-call and no condition of conformance.
-The rest of pull's projection is the implementation's. A puller writing natural inputs
-can gather a write operation's body with `"*"`.
-
-Pull leaves a required `Accept-Encoding` or `Content-Length` out of the input and says the
-request supplies it. For a parameter that is also an API key (OA31-098), pull offers an input
-member that is not required and says that the credential of the elected alternative supplies it
-when the caller does not. Where a required one can be left without a value by the election of
-another alternative, pull says that the caller then supplies it. Diagnostics treat its value as
-a credential whichever supplied it.
-
-Pull says when it reads a parameter's media range as `text/plain`, that a header parameter
-named `Cookie` goes first in the `Cookie` field, and which `Content-Encoding` values can be
-sent with content the kind writes.
-
-For equal templates, query or fragment components and encoded literals, pull names
-the keys and explains how it reads them. It leaves a query parameter supplied by a
-literal pair out of the input.
-
-For a field that needs an `arrayFormat` entry, or an eligible object or array that
-declares nothing about its members or items, pull writes `brackets`, or the first
-of `indices`, `repeat` and `comma` that can carry the declared shape where
-`brackets` cannot. It names the other forms. It writes no entry for a field with no
-declared type. It discloses the primitive `deepObject` reading, and with it the exploded
-reading when `explode` is absent or false. It also discloses the path, header and cookie
-shapes a style cannot write.
-
-Pull names each malformed request or response content key. For a sole malformed request key of
-a target other than `patch` it leaves the operation out and says that a binding's `media` must
-name the type. If the exact 2xx and `2XX` responses declare content keys and none is a media
-range, pull writes no output schema. When a form member needs a media choice, pull writes the first listed concrete type
-that can write it, if any, and says so.
-
-For a `post` or `put` where the kind's wildcard convention selects JSON, pull
-names the request range and the selected type and leaves `media` absent. Where the kind
-selects the one JSON key among several, pull names that key and the others and leaves
-`media` absent. A response media choice is a separate observation. Where a wildcard
-requires an explicit choice, pull explains which request representation the author needs to
-select. It never supplies an implicit JSON choice as a repair.
-
-Pull identifies a `patch` target whose request media OA31-033 leaves open,
-even when it withholds a binding pending a choice. It writes no
-`media` and selects no key by order or by what it can encode. Its notice names the declared
-keys, says that their formats can apply different edits and that `media` must name one
-before content can be sent, and cites OA31-033. The projected input takes no body schema
-from any one declared key, since the binding realizes none of them until `media` names one.
-Pull treats a target of another method the same way when it offers a patch document type
-beside another key.
-When pull refreshes a kept binding, it keeps `media` as written and leaves an absent
-`media` absent. If no declared key now matches `media`, the key that applies to it changes,
-or the target's keys now leave the format open, pull reports any recorded type, the
-keys now declared and where the change appears. If both descriptions are
-available it also reports a change in the implicit request type.
-It may propose an update for the author to
-accept. An invocation through the kept binding follows OA31-033 as the description now
-stands, so content under a `media` no key matches, or under a format left open, is refused,
-and no other key replaces the recorded one.
-
-For a form member that carries a file, pull can offer an optional input member for the file's
-name (OA31-136). Otherwise it says that the file goes as `blob` or without a name (OA31-082).
-
-When a 2xx response declares one of the types of OA31-137, pull says that the content is one
-value without `responseRecords`, and offers the member. It cannot tell whether the declared
-schema describes an item or the whole content, so the author settles the operation's `output`.
-For an event stream, it also names `$json(data)`, for events whose text is JSON (OA31-143).
-
-For a multipart field sent as encoded text, pull names the part and its
-`Content-Transfer-Encoding` header.
-
-**Binding invocation.** In the binding invoker's realization, a refusal is `ERR_REFUSED`,
-asserting no observable effect of the operation, and context required is `CONTEXT_REQUIRED`
-with the context document's challenge, `{message, schema}`, whose schema describes what §11.4
-says will proceed; its titles, branches and wording are the implementation's. When context is
-required and a usable alternative is not offered because it does not cover the parameters
-(OA31-098), the message can name each such parameter and say that a value in the input makes
-the other alternatives available. The kind identifiers are the error's code, with no data, and
-host diagnostics and refusal classes (below) reach no error frame. A refusal may carry an
-implementation's diagnostic, which holds no credential and no retrieved content. An exchange
-failure is `ERR_EXECUTION_FAILED`, claiming nothing about effects, and cancellation is
-`ERR_CANCELLED`. Whether an output value is checked against the operation's `output` schema is
-outside this kind.
-
-**Refusal diagnostics.** What an implementation tells an author about a refusal is its own,
-and no outcome depends on it. The project's tools aim to say what to change:
-
-| Refused under | What helps the author |
-| --- | --- |
-| OA31-012, a plain, untagged `<<` key | The key's line and path, and the advice to expand the merge |
-| OA31-033, content whose patch format is open | The declared keys, and that `media` must select one |
-| OA31-033, a `patch` binding's `media` that selects no key | `media` and the declared keys |
-| OA31-044, a member map | That the input is not an object |
-| OA31-059, a value an optional entry would carry | The `arrayFormat` line to add |
-| OA31-098, conflicting credentials | The schemes' names, never the values |
-| OA31-098, a required parameter that no elected alternative supplies | The parameter, the alternative elected if there is one, and that the input must supply the value |
-
-**Response diagnostics.** After a final response that gives no value, an implementation can
-give its host the final status, the `Retry-After` field value and the content, up to a bound
-of the host's choosing (OA31-112). The project's
-[abstraction-fidelity doctrine](../../ABSTRACTION-FIDELITY.md#unsuccessful-completion)
-leaves such native evidence to logging, tracing and tooling. A caller that must tell answers
-apart maps them with `failure` (§8.4).
-
-**Refusal classes.** The project's tools and the corpus tell refusals apart by class: the
-class of the condition OA31-057 places first and, within one step, of the condition the step
-names first. Reporting one is optional.
-
-| Class | Name | The refusal comes from |
-| --- | --- | --- |
-| Not valid | `notValid` | Source or binding data that is not valid, embedded source data failing a load gate included (OA31-012) |
-| Unusable | `unusable` | A source, the binding, the target or a declaration it depends on that is unusable, a retrieved source that is not obtained or fails a load gate included, or the lack of any usable security alternative (OA31-100) |
-| Excluded | `excluded` | A request needing what a row of OA31-132 names, whatever the rule applying the row calls it |
-| Cannot be sent | `cannotBeSent` | A condition of this invocation's request: a second input value (OA31-037), the native request, a supplied value, the context, an elected alternative that does not cover the parameters or, when none is elected and some are usable, no usable one that does (OA31-098, OA31-100), or a string `input` whose evaluation fails as this document states |
-| Not supported | `notSupported` | A refusal OA31-006 permits where no rule requires one: an unsupported dialect needed for form inspection (OA31-079), the host's policy and bounds (OA31-112), or an evaluation the implementation fails under OA31-052 |
-
-**Source check.** In the kind descriptor's realization, `checkSource` returns a valid
-entry unchanged and rejects data not valid under the kind (§5.1), deriving no description;
-fetching and embedding one is a tool's action, giving `{document, location}`. The schemas
-of §5.1 and §6.1 are the descriptor's `sourceData` and `bindingData`, a necessary
-condition; `checkSource` also checks the further conditions those sections state.
+Advice for tools, and one realization through the project's interface drafts, stand on
+[a page of their own](realization.md). They add no requirement.
 
 ## 15. Rules
 
-Each rule is the paragraph carrying its identifier; this list gives every rule in order
-with its label. OA31-099, OA31-134 and OA31-135 are retired identifiers and name no rule.
+Each rule is the text from its identifier to the next identifier or heading (OA31-004); this list
+gives every rule in order with its label. OA31-099, OA31-134 and OA31-135 are retired identifiers
+and name no rule.
 
 - §1 Status and identifier: OA31-001 to 002 convention.
 - §2 Conventions: OA31-003 incorporated; OA31-004 to 006 convention; OA31-007 incorporated.

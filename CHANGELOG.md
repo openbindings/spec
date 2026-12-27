@@ -592,6 +592,13 @@ covers any meaning it gives the document, not only the meaning of fields, which
   than once. It says what a failed run tells its caller, and fixes no form.
   Where nobody knows what a supplier takes or gives, its values wait until its
   call has ended well, and the runner names it before the start.
+  The OpenAPI and Usage 7.7 candidates state results that a caller or the called
+  service or program can notice, and leave the way to them open. Advice for
+  tools stands on pages of its own beside the OpenAPI 3.1, OpenAPI 3.2 and Usage
+  candidates. How many redirects are followed is the host's bound. The Usage
+  candidate says that a run ended by a signal has no exit status, that no input
+  is never a terminal, that a time limit cancels a call, and that a program file
+  is asked for only when nothing else prevents the call.
   The three OpenAPI 3.x candidates refuse an unquoted, untagged YAML `<<` key
   and identify its line, path and two remedies. The shared multipart rule refuses
   a form declaring a charset other than UTF-8 or US-ASCII in `_charset_`, or

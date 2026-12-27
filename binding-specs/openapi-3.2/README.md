@@ -21,7 +21,9 @@ The candidate's sections are unqualified in the table below.
 | 7. Value correspondence, success, failure and runtime choices | §4.3 to §4.6, §4.8, §4.9 and the 3.1 document's §8 to §11 |
 
 The 3.1 document's §12 applies as changed in §4.6. Its security considerations
-and project interface material also apply, subject to the stated differences.
+also apply, subject to the stated differences. Advice for tools and one realization through
+the project's interfaces stand on [a page of its own](realization.md), which adds to the
+[3.1 page](../openapi-3.1/realization.md).
 §5 lists the rules and their grounds, and §4.10 separates the OAS, HTML and kind
 grounds of the event stream rules. The [delta corpus](conformance/README.md)
 exercises the differences and several ordinary exchanges.

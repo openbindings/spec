@@ -17,9 +17,10 @@ candidate for `openbindings.usage-7.7@1`, a kind for command-line tools describe
 | 7. Value correspondence, success, failure and runtime choices | §8, §9, §10, §11 |
 
 Value adaptation, the JSONata evaluation boundary among it, is §8. Exclusions and limits are §12 and
-security considerations §13. §14 describes, informatively, how the kind is realized through
-processes and through the project's binding invoker and kind descriptor. §15 lists every rule with
-its label. The informative [conformance corpus](conformance/README.md) sits beside the document.
+security considerations §13. A [page of its own](realization.md) describes, informatively, how the
+kind is realized through processes and through the project's binding invoker and kind descriptor.
+§15 lists every rule with its label. The informative [conformance corpus](conformance/README.md)
+sits beside the document.
 
 ## Open before publication
 

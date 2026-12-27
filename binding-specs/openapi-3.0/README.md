@@ -22,10 +22,11 @@ below without a document name are the 3.0 candidate's; the others are the 3.1 do
 | 7. Value correspondence, success, failure and runtime choices | §4.2 to §4.5; the 3.1 document's §8 to §11 |
 
 Exclusions and limits are the 3.1 document's §12 as §4.6 changes them, and its security
-considerations (§13) and realization through the project's interfaces (§14) apply as
-written. §5 lists every rule of the candidate with its label, the OAS 3.0.4 sections it
-rests on and the incorporated rules it changes. The informative
-[delta corpus](conformance/README.md) sits beside the document.
+considerations (§13) apply as written. Advice for tools and one realization through the
+project's interfaces stand on [a page beside the 3.1
+document](../openapi-3.1/realization.md). §5 lists every rule of the candidate with its
+label, the OAS 3.0.4 sections it rests on and the incorporated rules it changes. The
+informative [delta corpus](conformance/README.md) sits beside the document.
 
 ## Wildcard request bodies
 
@@ -44,5 +45,5 @@ its patch format, and OAS 3.0.4 changes nothing here. Migrate `patch` bindings a
 target of another method also needs `media` when it offers a patch document type, such as
 `application/json-patch+json`, beside another key.
 A request that omits an optional body needs no `media` and sends no `Content-Type`. Pull
-keeps a recorded `media` as written on refresh and reports a change (the 3.1 document's
-§14).
+keeps a recorded `media` as written on refresh and reports a change
+([Targets offered](../openapi-3.1/realization.md#targets-offered)).
