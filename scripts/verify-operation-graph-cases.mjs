@@ -1,5 +1,6 @@
 // Checks the graphs in the operation graph cases against the schema that OG-014 states.
-// It reads the schema out of the text, so the two cannot drift apart. It runs no case.
+// It reads the schema out of the text, so the two cannot drift apart. It also checks that every
+// rule a case names is still a rule, and that `tests` has a known value. It runs no case.
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 
@@ -14,6 +15,8 @@ const notValid = new Set(["within-is-not-valid"]);
 
 const [, schema] = text.match(/\*\*OG-014 [^]*?```json\n([^]*?)```/);
 const fits = new Ajv().compile(JSON.parse(schema));
+
+const rules = new Set([...text.matchAll(/^\*\*(OG-\d{3}) \[/gm)].map(([, rule]) => rule));
 
 const problems = [];
 let graphs = 0;
@@ -31,6 +34,12 @@ for (const set of ["cases", "cases-2"]) {
       if (item.valid) check(`${set}/${name} ${item.id}`, item.data);
     }
     for (const item of file.cases ?? []) {
+      for (const rule of item.rules) {
+        if (!rules.has(rule)) problems.push(`${set}/${name} ${item.id}: ${rule} is no rule`);
+      }
+      for (const { tests } of [item, ...item.runs]) {
+        if (tests !== undefined && tests !== "pattern") problems.push(`${set}/${name} ${item.id}: tests is ${tests}`);
+      }
       const found = Object.values(item.documents).flatMap((document) =>
         Object.entries(document.bindings ?? {}).filter(([, { source }]) => document.sources[source]?.kind === kind));
       if (notValid.has(item.id)) {

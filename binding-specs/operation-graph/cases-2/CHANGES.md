@@ -1,6 +1,10 @@
 # What is new, and why
 
-25 and 26 December 2026. Compared with the [first cases](../cases/README.md).
+25 to 27 December 2026. Compared with the [first cases](../cases/README.md).
+
+The parts for 25 and 26 December name the rules as they were then. Since 27 December, OG-032 holds only
+two results. What it said about places, room and time is in [the execution pattern](../execution-pattern.md),
+and so are the naming of what is not known (`named`), the causes of a report and the counting of levels.
 
 ## Repaired cases
 
@@ -119,3 +123,43 @@ New are the cases in [waiting.json](waiting.json). None of them rests on the und
 | `showsBeginning` in a script | A call whose answer has begun does not wait for an answer (OG-032) |
 | `refusesSignIn` and `permitsAnother` in a script, `invocations` in a result, `askedAgain` in a report | OG-033 lets the host ask the same supplier once more only if its kind permits that, counts both as one call, and has the report name it |
 | `stored` in `host` | Two documents can have different sign-ins for the same service |
+
+## Changed on 27 December
+
+A graph that is the supplier of a node is now called like any other operation. The outer graph does
+not steer, check or report what happens in it (OG-019, OG-033). So nine older cases have other
+results.
+
+| Case | Rules | What changed |
+| --- | --- | --- |
+| `a-graph-within-is-at-work-when-the-outer-one-stops` in [waiting.json](waiting.json) | OG-019, OG-033 | `book` is called after the outer run has stopped, because `order` is left to end as a whole. Before, only the payment ended |
+| `check-fails-while-payEach-pays` in [stop.json](../cases/stop.json) | OG-019, OG-033 | The input of `payEach` is open, so the call is cancelled, with the payment in it. Before, the payment was left to end. This result rests on the first open question |
+| `within-is-not-valid` in [nesting.json](../cases/nesting.json), two runs | OG-016, OG-024 | A second result: the mistake shows when the graph within is called, and the payment before it was made |
+| `a-graph-in-another-document` in [waiting.json](waiting.json), first run | OG-016, OG-024 | A second result, for the same reason |
+| `within-that-began-nothing` in [stop.json](../cases/stop.json) | OG-035 | `order` was cancelled, so it may have acted. That it had no effect is still right if it says so. Before, only that was right |
+| `not-known-within-behind-a-feed-that-fails` in [waiting.json](waiting.json) | OG-035 | The same |
+| `cancel-reaches-a-graph-within` in [nesting.json](../cases/nesting.json), two runs | OG-036 | The report need not hold what the graph within says of itself. Calls and effects are the same |
+| `cancel-reaches-a-payment-within` in [stopping.json](stopping.json) | OG-036 | The same |
+| `cancel-after-two-payments` in [each.json](../cases/each.json) | OG-036 | The same. Two results are left of four, because the others differed only in that part |
+
+New are the cases in [within.json](within.json). None of them rests on an open question.
+
+| Case | Rules | What it shows |
+| --- | --- | --- |
+| `a-graph-or-a-service` | OG-019, OG-033, OG-034, OG-035 | `settleRefund` is a graph that pays and then notifies, or one service that does both. The outer graph gets the same from each: the same ending, the same values, the same count of its calls. If `check` fails while `settleRefund` works, the payment is made and the customer is notified, with the graph as with the service. An edge from `check` to `settle` would prevent both. |
+| `an-open-input-within` | OG-019, OG-033, OG-035, OG-039 | More refunds can come, so the input of `settleRefund` is open when `check` fails. The call is cancelled as a whole and at once, although the host would give it time. A graph is no exception, not even in the middle of a payment. |
+| `the-time-after-a-stop-ends-a-graph-within` | OG-033, OG-035, OG-053 | `check` fails, and `order` is left to end. It pays, and then waits for `notify`, which never ends. When the host's time after a stop is up, `order` is cancelled with everything in it. |
+| `cancel-ends-every-step-within` | OG-019, OG-039 | The caller cancels while `order` pays. That is no stop: the payment is cancelled at once, and `book`, the next step within, does not begin. |
+| `no-supplier-within` | OG-016, OG-017, OG-024, OG-046 | Nobody chose between the two ways to archive, which happens in a graph within. A host that knows it beforehand refuses, and nothing is paid. Otherwise it shows when `file` is called, after the payment. If `file` is never called, the run ends in success. |
+| `a-sign-in-known-to-be-missing-within` | OG-024, OG-034, OG-043 | The host knows before the first call that a sign-in is missing for the second step. Nothing is called, also not the fee before it. It makes no difference whether that step is a service, or a graph in which the last call needs the sign-in. |
+| `a-circle-that-the-host-chose` | OG-016, OG-020 | A graph pays and then calls its dependency `next`. If the host chose the same graph for it, the graph is within itself. It is refused, and nothing is paid. With another choice there is no circle. |
+| `another-sign-in-within-after-an-outer-stop` | OG-019, OG-033, OG-035, OG-040 | `check` fails, and `order` is left to end. Within `order`, the service then refuses the sign-in. That run has not stopped, so its host may ask once more. The outer run does not ask again for `order`. |
+| `supplier-replaced-within-before-it-begins` | OG-018, OG-019, OG-054 | While `reserve` works, the host gets another way to pay. `pay` is in a graph within that has not begun. The outer graph says nothing about its suppliers. They are settled when its run begins, unless the host has fixed them before. So the payment goes either way, and it is made once. |
+
+| New in the format | Why it is needed |
+| --- | --- |
+| `tests` on a case or a run | Says that it shows [the execution pattern](../execution-pattern.md) or a host, and not the kind. No case was taken away for that |
+
+`within` is gone from the notation for reports, because the kind no longer asks for it. `permitsAnother`
+now says that the kind permits *one* further invocation. The text itself sets no number. Some cases
+name other rules than before, because OG-021, OG-037 and OG-044 are no longer rules.

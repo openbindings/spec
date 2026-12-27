@@ -587,11 +587,15 @@ covers any meaning it gives the document, not only the meaning of fields, which
   document at a pinned revision, and so are the Usage 7.7 and operation graph
   candidates; the others are not yet revised to the kind model. The operation
   graph candidate was written anew: a node names an operation, an edge carries
-  values, and the graph holds no expressions, schemas or conditions. One of its
-  questions is still open and marked in its text: when a node is called more
-  than once. It says what a failed run tells its caller, and fixes no form.
-  Where nobody knows what a supplier takes or gives, its values wait until its
-  call has ended well, and the runner names it before the start.
+  values, and the graph holds no expressions, schemas or conditions. Two of its
+  questions are still open and marked in its text: when a node is called more
+  than once, and what a graph takes and gives as the supplier of a node. It says
+  what a failed run tells its caller, and fixes no form. Where nobody knows what
+  a supplier takes or gives, its values wait until its call has ended well. A
+  graph that supplies a node is called like any other operation, and what
+  happens in it is its own affair, but a graph within itself is refused. How
+  calls, waiting and room are arranged is open, and an informative page
+  describes one way.
   The three OpenAPI 3.x candidates refuse an unquoted, untagged YAML `<<` key
   and identify its line, path and two remedies. The shared multipart rule refuses
   a form declaring a charset other than UTF-8 or US-ASCII in `_charset_`, or

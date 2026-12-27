@@ -1,6 +1,6 @@
 # Cases for operation graphs
 
-24 December 2026, last changed on 26 December ([what changed](../cases-2/CHANGES.md#changed-on-26-december)), for the [fifth draft of the rules](../openbindings.operation-graph.md). Plain JSON that any runner can execute. The rules are in [the text](../openbindings.operation-graph.md). Where a case and that text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
+24 December 2026, last changed on 27 December ([what changed](../cases-2/CHANGES.md)), for the [sixth draft of the rules](../openbindings.operation-graph.md). Plain JSON that any runner can execute. The rules are in [the text](../openbindings.operation-graph.md). Where a case and that text differ, the text governs. Every supplier is scripted: nothing reaches a network, and no program is needed.
 
 | File | About |
 | --- | --- |
@@ -16,13 +16,14 @@
 | [stop.json](stop.json) | Calls that are at work when a run stops, a replaced supplier, a circle that no document shows, slow readers, a host that makes one call after another |
 | [data.json](data.json) | Binding data that is or is not a graph. Put each `data` into the `document` in place of the text there. A graph that is not valid is refused with the cause `graph` |
 
-`open: [1]` says that the expected result depends on the undecided question (section 14 of the text).
+`open: [1]` says that the expected result depends on the first open question (section 14 of the text).
 
 ## What a case holds
 
 | Member | Meaning |
 | --- | --- |
 | `id`, `about`, `rules` | The main rules it is about |
+| `tests` | On the case or on one run. `"pattern"`: the expected result shows [the execution pattern](../execution-pattern.md) or the settings of a host, and not the kind. [What a case tests](../README.md#what-a-case-tests) says how to judge such a run. Absent: the kind |
 | `documents` | One or more OpenBindings documents, by name. A graph's source has the kind `openbindings.operation-graph@1`. Put the private kind string of your runner in its place |
 | `suppliers` | The scripts. A binding of any other kind (`example.local@1`, `example.remote@1`) has the name of a script as its `data` |
 | `runs` | One or more runs. They do not depend on one another |
@@ -84,7 +85,7 @@ A script says nothing about effects when it is cancelled.
 | `maybeCalls` | These scripts can have been called or not. Do not compare their calls |
 | `callsAtMost`, `effectsAtMost` | The largest numbers allowed. `calls` and `effects` are then absent |
 | `cancelled` | The calls of these scripts were cancelled. A script that is still at work after the run has ended is a mistake |
-| `varies` | Leave these nodes out when you compare the report's `calls` and `within` |
+| `varies` | Leave these nodes out when you compare the report's `calls` |
 | `needs` | For `contextRequired`: the names of the nodes, from the outside in, and the description |
 | `gotContext` | For each script, the context that each of its calls got, `null` for none |
 
@@ -92,11 +93,11 @@ Compare JSON values, not text. One case holds a number that does not fit into a 
 
 ### How these cases write a report
 
-This is a notation, and no rule for runners. A report is an object with these members:
+This is a notation, and no rule for runners. The kind says what a caller can learn (OG-036): what stopped the run, at which node, what a call ended with, and what became of the calls. How that is written is open. A report is an object with these members:
 
 | Member | Present | Value |
 | --- | --- | --- |
-| `cause` | Always | A word from OG-037 |
+| `cause` | Always | A word for what stopped the run, from [the pattern](../execution-pattern.md#8-what-a-report-says). Translate the words of your runner into it |
 | `node` | For `supplier`, `loop`, `several`, `call`. For `notTaken` and `host`, if a node is concerned | The name of a node of this graph |
 | `outcome` | For `call` | `"refused"` or `"contextRequired"` as in OG-035. `"failed"`: every other end |
 | `identifier` | For `call`, if the call ended with one | That string, unchanged |
@@ -104,16 +105,15 @@ This is a notation, and no rule for runners. A report is an object with these me
 | `reason` | If the call has both | The reason, unchanged |
 | `needs` | For `call` with the outcome `contextRequired` | An object. `nodes` is a list: the node's name and, if its call was itself a graph, the names within, from the outside in. `description` is what the call said, unchanged |
 | `finishedRuns` | If the graph has `each` and a run had begun | How many runs ended in success |
-| `within` | If a graph within was open when this run stopped or was cancelled, and gave a report | An array of `{"node": ..., "report": ...}`, one for each such call, in any order. The report in `data` is not repeated |
 | `calls` | If a call began | An object. Its member names are the nodes that were called. Each value is an object with the words of OG-035 and how often each applies, without those that are 0. With `each`, it counts all runs |
 
-If the call was itself a graph, its own report is in `data`. If that graph ended in *context required*, it has no report, and `needs` names the inner node. What was wrong in a graph within, found before the first call, is written as if the inner graph had been called and had refused. `calls` is then absent, since none was made.
+If the call was itself a graph, its own report is in `data`. It has the form of whoever carried out that graph, and is translated in the same way. If that graph ended in *context required*, it has no report, and `needs` names the inner node. What was wrong in a graph within, found before the first call, is written as if the inner graph had been called and had refused. `calls` is then absent, since none was made.
 
 ## What these cases do not show
 
 - They were written by the author of the text, partly after proposals of the check, and played by a simulation of the same author. That finds slips, not mistakes of thought.
-- The cases are meant for a host that can have several calls open. One that makes one call after another refuses more of them (OG-032).
+- The cases are meant for a host that can have several calls open. One that makes one call after another can refuse more of them (OG-006, OG-032).
 - The three cases of `stop.json` that need a host or a clock (`supplier-replaced-during-the-run`, `circle-that-no-document-shows`, `slow-caller`) were played in the simulation only in a simple form: without a clock, and with a copy of the documents. The same holds for `time-is-up`, `caller-never-reads` and `more-than-the-host-holds`.
-- `payment-at-work-on-another-branch`, `not-over-in-time`, `check-fails-while-payEach-pays` and `within-ends-well-after-a-stop` show what a runner SHOULD do. One that cuts off the payment differs from them, and has to say why.
+- `payment-at-work-on-another-branch`, `not-over-in-time` and `within-ends-well-after-a-stop` show what a runner SHOULD do. One that cuts off the payment differs from them, and has to say why.
 - No case names OG-001 to OG-004, OG-006, OG-007, OG-014, OG-040, OG-049, OG-050, OG-054 and OG-055. They define words, or a case could only repeat the sentence.
 - A native reference into another document has no case, because the format of these cases has no addresses for documents.
