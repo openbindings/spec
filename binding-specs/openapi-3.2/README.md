@@ -38,7 +38,7 @@ Apply OA32-021 to determine the eligible keys before applying this convention.
 
 ## Migration: `PATCH`, `QUERY` and additional methods
 
-The candidate incorporates the 3.1 document at commit `d3624b4892df` (OA32-003). That
+The candidate incorporates the 3.1 document at commit `4224b8377609` (OA32-003). That
 revision carries OA31-033's rule for `patch` request media. OA31-033 treats a `patch` target's request media type as
 its patch format, as the [3.1 migration note](../openapi-3.1/README.md#migration-patch-request-media)
 describes. A request that omits an optional body needs no `media` and sends no
