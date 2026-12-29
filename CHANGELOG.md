@@ -64,6 +64,11 @@ and cite each OAS 3.2.1 section by number. OA30-008 and OA32-008 no longer requi
 refusal for a YAML merge key tells the author. Both texts take the 3.1 changes above with
 the new pin. No request, value, outcome or protection changes.
 
+Under the OpenAPI 3.1 kind, a query API key can have any name that a query parameter can have,
+and it is sent percent-encoded, as in `?access%5Bkey%5D=one`. Before, a name that is not an HTTP
+token made the login unusable, which OpenAPI does not ask for. Header and cookie API keys still
+need a token (OA31-098).
+
 How a host signs in from a description's OAuth flows, and how it stores and renews the
 credential, is no longer part of the OpenAPI 3.1 kind. What an implementation tells its host
 about a response or a refusal is now advice. Neither enters a value or changes an outcome.
