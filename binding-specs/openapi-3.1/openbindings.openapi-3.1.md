@@ -1722,12 +1722,17 @@ An alternative is unusable when:
   certificate for that origin;
 - it needs a bearer token at a destination, or over a route, the transport rule below
   excludes;
-- an API key's name is not a token, or a header API key's name is forbidden by
-  OA31-108, names a field the kind owns, or is `Content-Encoding`, `Content-Language` or
+- a header API key's name is not a token (RFC 9110 §5.1), is forbidden by OA31-108, names
+  a field the kind owns, or is `Content-Encoding`, `Content-Language` or
   `Content-Location`, which a method change removes (OA31-114);
+- a cookie API key's name is not a token (RFC 6265 §4.1.1);
 - two of its schemes would place different credential forms in the same field;
 - one of its query API keys has the decoded name of a literal pair in the Paths key that
   supplies no parameter (OA31-091).
+
+A query API key can have any name that a query parameter can have. OAS §4.8.27.1 says only
+that it is "The name of the header, query or cookie parameter to be used", and OA31-064
+encodes it.
 
 **OA31-100 [configuration point]** The alternative is elected at the destination origin in this
 order. Steps 2 to 4 elect only an alternative that covers the parameters (OA31-098):
