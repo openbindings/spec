@@ -11544,7 +11544,7 @@
       "application/json"
      ]
     ],
-    "bodyHex": "5b5b5b315d5d5d"
+    "bodyHex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b315d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d"
    }
   ],
   "expected": {
@@ -11553,7 +11553,7 @@
    "valuesJson": []
   },
   "host": {
-   "maxResponseDepth": 2
+   "maxResponseDepth": 16
   }
  },
  {
@@ -11630,7 +11630,7 @@
       "application/json"
      ]
     ],
-    "bodyHex": "5b5b5b315d5d5d"
+    "bodyHex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b315d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d"
    }
   ],
   "expected": {
@@ -11641,7 +11641,7 @@
    ]
   },
   "host": {
-   "maxResponseDepth": 2
+   "maxResponseDepth": 16
   }
  },
  {
