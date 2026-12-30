@@ -656,7 +656,8 @@ empty when this document is published. By then each case is admitted, or the pro
 gives a reason for it:
 
 - the parts of a `multipart/mixed` response as one array in order, which OAS §4.14.3.1
-  requires (OA32-021);
+  requires (OA32-021). A response in another `multipart/*` type with unnamed parts, such as
+  `multipart/byteranges`, is read whole under OA31-121 until then;
 - `application/x-www-form-urlencoded` content in an ordinary parameter (OA31-063). In a path,
   header or cookie its text meets no query delimiters. In a query it could be encoded again,
   as OA32-030 does for a form inside a form. The whole-query form in OA32-014 is supported;

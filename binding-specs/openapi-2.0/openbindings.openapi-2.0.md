@@ -893,7 +893,7 @@ depend on which other codes the description happens to declare.
 an empty list included, else the entry document's (OAS §6.4.7.1). In place of the media
 ranges OA31-105 reads from Response Objects, `Accept` lists the effective produces
 entries, written and ordered as OA31-105 writes ranges. With `responseMedia`, it lists that
-type, and when `failure` is an array, the effective produces entries as well. A
+type, and when `failure` lists a status, the effective produces entries as well. A
 `responseMedia` must match an effective produces entry under OA31-105's comparison, else
 the binding is unusable. With no effective produces entry that is a media range, `Accept`
 is omitted or is `*/*`. OA31-105's other provisions hold.

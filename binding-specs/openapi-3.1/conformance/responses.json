@@ -15848,5 +15848,111 @@
    }
   },
   "expectedRequestsSent": 1
+ },
+ {
+  "id": "S169",
+  "case": "A 206 with several ranges is one Base64 string, and output adds the Content-Type that holds the boundary",
+  "rules": [
+   "OA31-045",
+   "OA31-117",
+   "OA31-121",
+   "OA31-123",
+   "OA31-133"
+  ],
+  "obi": {
+   "openbindings": "0.2.0",
+   "operations": {
+    "call": {
+     "input": true,
+     "output": true
+    }
+   },
+   "sources": {
+    "api": {
+     "kind": "openbindings.openapi-3.1@1",
+     "data": {
+      "document": {
+       "openapi": "3.1.2",
+       "info": {
+        "title": "Fixture",
+        "version": "1"
+       },
+       "servers": [
+        {
+         "url": "https://api.example"
+        }
+       ],
+       "paths": {
+        "/items": {
+         "get": {
+          "parameters": [
+           {
+            "name": "Range",
+            "in": "header",
+            "schema": {
+             "type": "string"
+            }
+           }
+          ],
+          "responses": {
+           "206": {
+            "description": "The ranges asked for",
+            "content": {
+             "multipart/byteranges": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "bindings": {
+    "call.api": {
+     "operation": "call",
+     "source": "api",
+     "data": {
+      "path": "/items",
+      "method": "get",
+      "output": {
+       "body": "content",
+       "header": {
+        "content-type": "type"
+       }
+      }
+     }
+    }
+   }
+  },
+  "inputEvents": [
+   {
+    "valueJson": "{\"header\":{\"Range\":\"bytes=0-1,4-5\"}}"
+   },
+   {
+    "close": true
+   }
+  ],
+  "context": {},
+  "responses": [
+   {
+    "status": 206,
+    "headers": [
+     [
+      "Content-Type",
+      "multipart/byteranges; boundary=SEP"
+     ]
+    ],
+    "bodyHex": "2d2d5345500d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d52616e67653a20627974657320302d312f360d0a0d0a61620d0a2d2d5345500d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a436f6e74656e742d52616e67653a20627974657320342d352f360d0a0d0a65660d0a2d2d5345502d2d0d0a"
+   }
+  ],
+  "expected": {
+   "outcome": "success",
+   "code": null,
+   "valuesJson": [
+    "{\"content\":\"LS1TRVANCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbg0KQ29udGVudC1SYW5nZTogYnl0ZXMgMC0xLzYNCg0KYWINCi0tU0VQDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW4NCkNvbnRlbnQtUmFuZ2U6IGJ5dGVzIDQtNS82DQoNCmVmDQotLVNFUC0tDQo=\",\"type\":\"multipart/byteranges; boundary=SEP\"}"
+   ]
+  }
  }
 ]

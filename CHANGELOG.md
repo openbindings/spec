@@ -69,6 +69,11 @@ and it is sent percent-encoded, as in `?access%5Bkey%5D=one`. Before, a name tha
 token made the login unusable, which OpenAPI does not ask for. Header and cookie API keys still
 need a token (OA31-098).
 
+The OpenAPI 3.1 text says how a caller can take a `multipart/*` response apart, whose string
+holds the delimiters as well (OA31-133), and the 3.2 text says that types such as
+`multipart/byteranges` are read whole (OA32-026). No value changes. Under the OpenAPI 2.0 kind,
+an empty `failure` list adds nothing to `Accept`, since it names no status (OA20-041).
+
 How a host signs in from a description's OAuth flows, and how it stores and renews the
 credential, is no longer part of the OpenAPI 3.1 kind. What an implementation tells its host
 about a response or a refusal is now advice. Neither enters a value or changes an outcome.

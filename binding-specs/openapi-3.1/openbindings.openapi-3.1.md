@@ -2364,7 +2364,10 @@ gives a reason for it, before this document is published:
   content or `output` can still fail. An error an API reports in a 2xx body is a value, which
   `output` can shape.
 - Media neither JSON nor text and without `charset` are Base64 strings. They
-  keep every octet, and a string `output` can decode them.
+  keep every octet, and a string `output` can decode them. Under a `multipart/*` type the
+  string also holds the delimiters and part headers. Their `boundary` is in the response's
+  `Content-Type`, which an `output` can add, as in
+  `{"body": "content", "header": {"content-type": "type"}}`.
 - XML travels whole, as one string that holds the finished document. The kind does not apply the
   XML Object (OAS §4.8.26): a schema's `xml` and `properties` turn no member into an element or
   an attribute, and no element into a member, and an object cannot be sent as XML. The media type
