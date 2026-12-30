@@ -1,6 +1,6 @@
 {
   "section": "5.2",
-  "description": "A source's data is arbitrary JSON that this specification never reads as schemas (§5.2).",
+  "description": "A source's data is arbitrary JSON, and the source position establishes no schemas in it (§5.2).",
   "tests": [
     {
       "description": "This specification never reads schema-shaped values with invalid schema keywords in a source's data as schemas (§5.2, §7.2).",

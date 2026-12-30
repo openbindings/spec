@@ -92,7 +92,7 @@
       "valid": true
     },
     {
-      "description": "operation key with leading digit and dot grouping (2fa.verify, the spec's cited example)",
+      "description": "operation key with a leading digit and dot grouping",
       "document": {
         "openbindings": "0.2.0",
         "operations": {

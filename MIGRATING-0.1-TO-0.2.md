@@ -142,9 +142,14 @@ complete OpenAPI document as source data.
 
 ## Validation and implementation status
 
-First check the JSON text for invalid UTF-8, malformed JSON, duplicate member
+First read which version the text declares (§8.1). The checks below are for a
+text that declares the 0.2 line or declares no version. A member name repeated
+elsewhere does not stop a declaration, so `{"openbindings":"0.3.0","x":1,"x":2}`
+declares 0.3.0 and is outside them.
+
+Then check the JSON text for invalid UTF-8, malformed JSON, duplicate member
 names, a leading byte-order mark, and escapes that denote unpaired surrogates
-(OBI-01). Then run structural validation and the meta-schema, reference,
+(OBI-01). Next run structural validation and the meta-schema, reference,
 identity, and dynamic-anchor checks defined by OpenBindings, and check that
 each binding names a source (OBI-07). Check source and binding data separately,
 under the source's kind.
