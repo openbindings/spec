@@ -1862,17 +1862,18 @@ match, the binding is unusable. Request `media` describes the content sent, whil
 `responseMedia` is a range in `Accept` (RFC 9110 §12.5.1) that constrains only the
 parameters it names.
 
-Join the distinct ranges by `, ` without weights. When none is
-declared, `Accept` is omitted or is `*/*`: both accept any media type (RFC 9110 §12.5.1),
+Join the distinct ranges by `, ` without weights. When there is
+none, `Accept` is omitted or is `*/*`: both accept any media type (RFC 9110 §12.5.1),
 and HTTP stacks such as the Fetch Standard's add `*/*` to a request that has none. Each
 range is written one way: lowercase type, subtype and parameter names, a lowercase `charset`
 value, parameters in ascending order of name, each after `; `, and a value quoted, with `"`
 and `\` escaped, only when a token cannot hold it. Ranges written alike are one; they go in
 ascending order of that writing. A key that is not a media range contributes nothing.
-A range carrying `q` makes the target unusable. If the exact 2xx and `2XX`
-responses declare content keys and none is a media range, omit `Accept` or send
-`*/*`, whatever `default` and the error responses declare. Read the reply by its
-own `Content-Type` (OA31-118 to OA31-121).
+Neither does one with a `q` parameter, which `Accept` would read as a weight (RFC 9110
+§12.5.1), though it can still match a `responseMedia`. Without `responseMedia`, if the
+exact 2xx and `2XX` responses declare content keys and none is a media range without `q`,
+omit `Accept` or send `*/*`, whatever `default` and the error responses declare. Read the
+reply by its own `Content-Type` (OA31-118 to OA31-121).
 
 **OA31-106 [pin]** `Accept-Encoding` asks only for content codings that can be removed from the
 answer (OA31-120), or for `identity`. Without the field, RFC 9110 §12.5.3 makes "any content

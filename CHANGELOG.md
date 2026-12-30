@@ -74,6 +74,13 @@ holds the delimiters as well (OA31-133), and the 3.2 text says that types such a
 `multipart/byteranges` are read whole (OA32-026). No value changes. Under the OpenAPI 2.0 kind,
 an empty `failure` list adds nothing to `Accept`, since it names no status (OA20-041).
 
+Under the OpenAPI 3.1 kind, a response media key with a `q` parameter no longer makes an operation
+unusable. `Accept` leaves that key out and the call goes on (OA31-105). The 2.0, 3.0 and 3.2 texts
+name an earlier 3.1 text and do not have this change until they name the new one.
+
+Under the OpenAPI 3.2 kind, an object in cookie style supplies an API key of its parameter's name
+only when it writes a pair of that name, as exploded `form` objects already did (OA32-015).
+
 How a host signs in from a description's OAuth flows, and how it stores and renews the
 credential, is no longer part of the OpenAPI 3.1 kind. What an implementation tells its host
 about a response or a refusal is now advice. Neither enters a value or changes an outcome.

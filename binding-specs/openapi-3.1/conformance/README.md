@@ -6,7 +6,7 @@ document differ, the document governs, and the difference is a defect in one of 
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 581 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
+| [`requests.json`](requests.json) | 583 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
 | [`responses.json`](responses.json) | 169 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
@@ -147,7 +147,7 @@ response while request content is still being sent.
 | OA31-102 | pin | Q114 to Q117, Q156, Q204, Q207, Q310 |
 | OA31-103 | pin | Q223, Q224 |
 | OA31-104 | pin | Q175, Q211, Q212, Q351 to Q353, Q438, Q450 to Q454 |
-| OA31-105 | pin | Q049, Q166, Q184, Q188, Q193, Q234, Q239, Q240, Q267, Q331, Q332, Q335, Q336, Q345, Q346, Q357, Q358, Q388, Q408, Q409, S106, S107 |
+| OA31-105 | pin | Q049, Q166, Q184, Q188, Q193, Q234, Q239, Q240, Q267, Q331, Q332, Q335, Q336, Q345, Q346, Q357, Q358, Q388, Q408, Q409, Q582, Q583, S106, S107 |
 | OA31-106 | pin | Q001, Q212, Q438 |
 | OA31-107 | pin | Q223 |
 | OA31-108 | pin | Q025, Q124, Q210, Q274 |

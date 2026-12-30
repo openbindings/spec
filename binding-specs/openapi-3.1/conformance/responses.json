@@ -11558,7 +11558,7 @@
  },
  {
   "id": "S122",
-  "case": "Under a string failure, JSON nested past the depth bound presents $ undefined, and the constant mapping applies",
+  "case": "Under a string failure, JSON nested past the depth bound presents $ undefined, which $exists shows",
   "rules": [
    "OA31-046",
    "OA31-112",
@@ -11610,7 +11610,7 @@
      "data": {
       "path": "/items",
       "method": "get",
-      "failure": "$status = 404 ? {'found': false}"
+      "failure": "{'read': $exists($), 'status': $status}"
      }
     }
    }
@@ -11637,7 +11637,7 @@
    "outcome": "success",
    "code": null,
    "valuesJson": [
-    "{\"found\":false}"
+    "{\"read\":false,\"status\":404}"
    ]
   },
   "host": {

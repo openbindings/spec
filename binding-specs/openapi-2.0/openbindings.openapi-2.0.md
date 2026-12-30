@@ -895,8 +895,8 @@ ranges OA31-105 reads from Response Objects, `Accept` lists the effective produc
 entries, written and ordered as OA31-105 writes ranges. With `responseMedia`, it lists that
 type, and when `failure` lists a status, the effective produces entries as well. A
 `responseMedia` must match an effective produces entry under OA31-105's comparison, else
-the binding is unusable. With no effective produces entry that is a media range, `Accept`
-is omitted or is `*/*`. OA31-105's other provisions hold.
+the binding is unusable. Without `responseMedia` and with no effective produces entry to
+list, `Accept` is omitted or is `*/*`. OA31-105's other provisions hold.
 
 **OA20-042 [pin]** OAS §6.4.12 lets a Response Object's `schema` have the root type `file`,
 which declares "the response as being a file" (§6.3). When the Response Object a status
