@@ -278,7 +278,9 @@ declaration is defective (OA31-023). Each emitted name must also be a token
 §4.12.2.2's explicit ban on `explode: false` over the primitive example in §4.12.6.
 `form` keeps OA31-072's one-pair limit and percent-encoding. For `style: cookie`,
 `explode` defaults to true. Expand a scalar as one pair, an array as repeated pairs
-under the declared name, or an object as pairs under its member names. Pass raw
+under the declared name, or an object as pairs under its member names. Such an
+object supplies an API key of the parameter's name only when it has a defined member
+of that name, as OA31-098 says of an exploded `form` object. Pass raw
 values without percent-encoding, decoding or automatic escaping (OAS §4.12.2.2
 and Appendix D.1). Omit undefined values under OA31-061 in both styles, including
 raw null, in preference to the `color=` undefined example. Use OA31-062 for object
@@ -656,7 +658,9 @@ empty when this document is published. By then each case is admitted, or the pro
 gives a reason for it:
 
 - the parts of a `multipart/mixed` response as one array in order, which OAS §4.14.3.1
-  requires (OA32-021);
+  requires (OA32-021). A response in another `multipart/*` type with unnamed parts, such as
+  `multipart/byteranges`, is read whole under OA31-121 until then. That section may ask for
+  an array there too, which is settled with this case;
 - `application/x-www-form-urlencoded` content in an ordinary parameter (OA31-063). In a path,
   header or cookie its text meets no query delimiters. In a query it could be encoded again,
   as OA32-030 does for a form inside a form. The whole-query form in OA32-014 is supported;

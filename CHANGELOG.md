@@ -69,6 +69,18 @@ and it is sent percent-encoded, as in `?access%5Bkey%5D=one`. Before, a name tha
 token made the login unusable, which OpenAPI does not ask for. Header and cookie API keys still
 need a token (OA31-098).
 
+The OpenAPI 3.1 text says how a caller can take a `multipart/*` response apart, whose string
+holds the delimiters as well (OA31-133), and the 3.2 text says that types such as
+`multipart/byteranges` are read whole (OA32-026). No value changes. Under the OpenAPI 2.0 kind,
+an empty `failure` list adds nothing to `Accept`, since it names no status (OA20-041).
+
+Under the OpenAPI 3.1 kind, a response media key with a `q` parameter no longer makes an operation
+unusable. `Accept` leaves that key out and the call goes on (OA31-105). The 2.0, 3.0 and 3.2 texts
+name an earlier 3.1 text and do not have this change until they name the new one.
+
+Under the OpenAPI 3.2 kind, an object in cookie style supplies an API key of its parameter's name
+only when it writes a pair of that name, as exploded `form` objects already did (OA32-015).
+
 How a host signs in from a description's OAuth flows, and how it stores and renews the
 credential, is no longer part of the OpenAPI 3.1 kind. What an implementation tells its host
 about a response or a refusal is now advice. Neither enters a value or changes an outcome.
@@ -231,14 +243,14 @@ source's kind being a non-empty string is structural under OBI-02. The
 specification still reads no data and makes no claim about what data refers to
 (invariant 4), and nothing in `sources` or in binding data is one of the
 document's schemas (§7). Of the preceding revision, described below, the typed
-`schemas` map and the removal of §7.6 stand; its binding-owned kinds and
-`resources` do not. The core corpus, examples, and the focused draft checks
+`schemas` map and the removal of the shared-value lookup (§7.6 at that time)
+stand; its binding-owned kinds and `resources` do not. The core corpus, examples, and the focused draft checks
 follow. [SOURCE-MODEL-DRAFT.md](SOURCE-MODEL-DRAFT.md) records the decisions
 and migration status. §3 identifies the model's core nouns in one line each,
 with the definitions in their sections, gains a Schema entry, and defines in
-full only the three terms no other section defines: caller-facing, field, and
-absolute URI. A review pass then made explicit that an alias is never an
-operation reference (§5.1), that a `$schema` violates no rule by where it sits
+full only the terms no other section defines: caller-facing, invocation, binding
+context, field, and absolute URI. A review pass then made explicit that an alias
+is never an operation reference (§5.1), that a `$schema` violates no rule by where it sits
 in a contained schema, though OBI-09 still constrains its value (§5.5), that the
 latest release of a line governs every document declaring it (§8.1), that
 source and binding data travel with the document (§9), and that the
@@ -263,7 +275,7 @@ happens to a text declaring a version no published text governs (§10), gave
 OBI-07 its absent-`sources` case, restated OBI-13's relative-`$id` condition
 as a predicate, noted the fragment-identifier departure from RFC 6839 (§11),
 and moved §1's scope sentence out of §1.1. A fourth pass defined "resolves
-into" at its first use (§7.2), said that OBI-12's second sentence does not
+into" (§7.2), said that OBI-12's second sentence does not
 assess a reference within a resource whose `$id` OBI-13 leaves out of its
 comparison, stated once that every pattern a rule reads is read with Unicode
 semantics (§10), named what idempotency's "same input" leaves aside (§5.3),
@@ -274,7 +286,8 @@ governs is not assessed, where they had said that line's text governs it; said
 that a plain name declared more than once in the document resource identifies
 nothing (§7.3), so a reference to it violates OBI-12 as well as OBI-13;
 narrowed §5.5's note on copied schemas to `$id`s that resolve to the same URI,
-since a relative `$id` under two enclosing bases does not collide; and
+since a relative `$id` under two enclosing bases collides only where both
+resolve it to the same URI; and
 corrected §11, which said the fragment syntax departs from RFC 6839 §3.1,
 though §3.1 leaves to the specific type what `+json` does not define. It also
 said that idempotency's "same input" means equal JSON values as JSON Schema
@@ -334,8 +347,8 @@ binding declares its realization (§§3, 6). The fields keep their names, `kind`
 stays required, and what absent content means stays the kind's to define. The
 specification makes no claim about what content may refer to, or how. Content
 is read in its document and refers to shared resources as its kind defines
-(§§5.2, 6). Shared-value references and their lookup (§7.6) are removed. Lookup
-was one of §8.1's guarantees for kinds, so its removal is breaking; §8.1 keeps
+(§§5.2, 6). Shared-value references and their lookup (§7.6 at that time) are
+removed. Lookup was one of §8.1's guarantees for kinds, so its removal is breaking; §8.1 keeps
 storage in the `resources` map. A kind that used the form defines its own
 references, citing RFC 6901 for JSON Pointer. The core corpus drops
 `scenarios/7.6-shared-values.json` and the `lookup-shared-value` scenario action.

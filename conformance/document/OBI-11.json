@@ -360,7 +360,7 @@
       "valid": true
     },
     {
-      "description": "a relative $dynamicRef at an OBI position would resolve against the retrieval URI",
+      "description": "a relative $dynamicRef in the document resource is neither an absolute URI nor a same-document reference",
       "document": {
         "openbindings": "0.2.0",
         "operations": {
@@ -391,7 +391,7 @@
       "valid": true
     },
     {
-      "description": "a relative $id at an OBI position would resolve against the location the document was obtained from",
+      "description": "a relative $id at an OBI position is not an absolute URI",
       "document": {
         "openbindings": "0.2.0",
         "schemas": {

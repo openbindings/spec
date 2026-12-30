@@ -136,8 +136,8 @@ A proven violation always makes the assessment invalid.
 The [OpenBindings conformance corpus](conformance/README.md) includes checks
 for the binding's source reference (OBI-07), source data,
 contained schema references and OBI-14. No SDK qualification result is asserted
-for this baseline. The OpenAPI 3.0, 3.1 and 3.2 kind candidates use this model;
-the other family candidates still require migration. The focused draft checks
+for this baseline. The OpenAPI 2.0, 3.0, 3.1 and 3.2, Usage 7.7 and operation graph
+kind candidates use this model; the other family candidates still require migration. The focused draft checks
 remain a design aid. See
 [the draft status](SOURCE-MODEL-DRAFT.md) for implementation boundaries.
 

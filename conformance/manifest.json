@@ -9,12 +9,12 @@
     "files": 28,
     "fixtureFiles": 20,
     "scenarioFiles": 8,
-    "tests": 486,
-    "scenarios": 176,
-    "positives": 195,
-    "negatives": 281,
+    "tests": 499,
+    "scenarios": 178,
+    "positives": 196,
+    "negatives": 293,
     "undetermined": 10,
-    "nativeAssessments": 112,
+    "nativeAssessments": 115,
     "nativeScenarios": 12,
     "rulesCoveredDocument": 16,
     "sectionsCited": [
@@ -35,9 +35,9 @@
     "check-examples": 8,
     "compare-bindings": 12,
     "identify-operation": 23,
-    "validate-document": 14,
+    "validate-document": 16,
     "validate-operation-values": 97,
-    "validity fixture": 486
+    "validity fixture": 499
   },
   "files": [
     {
@@ -52,9 +52,9 @@
       "path": "document/OBI-02.json",
       "rule": "OBI-02",
       "section": "10",
-      "tests": 84,
+      "tests": 85,
       "positives": 15,
-      "negatives": 69
+      "negatives": 70
     },
     {
       "path": "document/OBI-03.json",
@@ -68,9 +68,9 @@
       "path": "document/OBI-04.json",
       "rule": "OBI-04",
       "section": "10",
-      "tests": 34,
+      "tests": 40,
       "positives": 31,
-      "negatives": 3
+      "negatives": 9
     },
     {
       "path": "document/OBI-05.json",
@@ -100,9 +100,9 @@
       "path": "document/OBI-08.json",
       "rule": "OBI-08",
       "section": "10",
-      "tests": 8,
+      "tests": 9,
       "positives": 4,
-      "negatives": 4
+      "negatives": 5
     },
     {
       "path": "document/OBI-09.json",
@@ -116,9 +116,9 @@
       "path": "document/OBI-10.json",
       "rule": "OBI-10",
       "section": "10",
-      "tests": 28,
+      "tests": 29,
       "positives": 13,
-      "negatives": 15
+      "negatives": 16
     },
     {
       "path": "document/OBI-11.json",
@@ -140,9 +140,9 @@
       "path": "document/OBI-13.json",
       "rule": "OBI-13",
       "section": "10",
-      "tests": 19,
+      "tests": 20,
       "positives": 9,
-      "negatives": 10
+      "negatives": 11
     },
     {
       "path": "document/OBI-14.json",
@@ -175,10 +175,10 @@
     {
       "path": "document/section-10.json",
       "section": "10",
-      "tests": 68,
-      "positives": 18,
-      "negatives": 43,
-      "nativeAssessments": 68,
+      "tests": 71,
+      "positives": 19,
+      "negatives": 45,
+      "nativeAssessments": 71,
       "undetermined": 7
     },
     {
@@ -208,9 +208,9 @@
       "path": "scenarios/10-conformance.json",
       "section": "10",
       "format": "openbindings.document-scenarios@4",
-      "scenarios": 9,
+      "scenarios": 11,
       "actions": {
-        "validate-document": 9
+        "validate-document": 11
       }
     },
     {

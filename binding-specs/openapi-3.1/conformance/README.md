@@ -6,8 +6,8 @@ document differ, the document governs, and the difference is a defect in one of 
 
 | File | Holds |
 | --- | --- |
-| [`requests.json`](requests.json) | 581 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
-| [`responses.json`](responses.json) | 168 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
+| [`requests.json`](requests.json) | 583 request vectors: a complete OBI, input events, context and any scripted responses, with the exact operation requests sent (method, target URL, header lines, content octets) or the outcome when nothing is sent |
+| [`responses.json`](responses.json) | 169 response vectors: a complete invocation and scripted responses, with the output values, outcome and code |
 | [`format.json`](format.json) | How to run the vectors and compare results |
 
 A request vector whose `inputEvents` hold no close event gives no outcome, since the document
@@ -88,7 +88,7 @@ response while request content is still being sent.
 | OA31-042 | convention | Q033, Q193 |
 | OA31-043 | convention | Q039 to Q041, Q142, Q193, Q236 to Q241, Q384, Q473, Q488 to Q490, Q509, Q511, Q513, Q516, S076 to S079, S090 to S092, S094, S095 |
 | OA31-044 | convention | Q040, Q041, Q236, Q237, Q384, Q473, Q481, Q509 to Q517 |
-| OA31-045 | convention | S001, S031 to S035, S037, S038, S064, S066, S068, S082 to S088, S097, S099, S110 to S112, S125, S137, S138, S152, S156 |
+| OA31-045 | convention | S001, S031 to S035, S037, S038, S064, S066, S068, S082 to S088, S097, S099, S110 to S112, S125, S137, S138, S152, S156, S169 |
 | OA31-046 | convention | Q336, S027 to S030, S036, S039 to S044, S047 to S053, S063, S065, S069, S070, S074, S076 to S081, S089 to S091, S094 to S096, S098, S104, S113, S114, S120, S122, S124, S141 |
 | OA31-047 | pin | Q225, Q327, Q329, Q528 to Q539, S156, S158, S160 |
 | OA31-048 | convention | Q042 to Q045, Q047, Q140, Q168, Q169, Q186, Q225, Q275, Q528 to Q539, S031 to S035, S037, S038, S064, S066, S068, S082, S083, S156, S158, S164 |
@@ -147,7 +147,7 @@ response while request content is still being sent.
 | OA31-102 | pin | Q114 to Q117, Q156, Q204, Q207, Q310 |
 | OA31-103 | pin | Q223, Q224 |
 | OA31-104 | pin | Q175, Q211, Q212, Q351 to Q353, Q438, Q450 to Q454 |
-| OA31-105 | pin | Q049, Q166, Q184, Q188, Q193, Q234, Q239, Q240, Q267, Q331, Q332, Q335, Q336, Q345, Q346, Q357, Q358, Q388, Q408, Q409, S106, S107 |
+| OA31-105 | pin | Q049, Q166, Q184, Q188, Q193, Q234, Q239, Q240, Q267, Q331, Q332, Q335, Q336, Q345, Q346, Q357, Q358, Q388, Q408, Q409, Q582, Q583, S106, S107 |
 | OA31-106 | pin | Q001, Q212, Q438 |
 | OA31-107 | pin | Q223 |
 | OA31-108 | pin | Q025, Q124, Q210, Q274 |
@@ -159,13 +159,13 @@ response while request content is still being sent.
 | OA31-114 | pin | Q128 to Q134, Q136, Q137, Q273, Q454, Q478 to Q480, S054 |
 | OA31-115 | pin | Q130, Q133 to Q135, Q137, Q154, Q170, Q182, Q183, Q208, Q209, Q311, Q454, Q478 to Q480 |
 | OA31-116 | convention | Q055, Q057, Q065 to Q067, Q074, Q168, Q179, Q193, Q194, Q220, Q238, Q242, Q263, Q275, Q284, Q301 to Q303, Q352, Q438, Q470 |
-| OA31-117 | convention | S001 to S106, S110 to S124, S136, S143 to S148, S151 to S154, S165 to S167 |
+| OA31-117 | convention | S001 to S106, S110 to S124, S136, S143 to S148, S151 to S154, S165 to S167, S169 |
 | OA31-118 | convention | Q388, S025, S107, S140 |
 | OA31-119 | pin | S020 to S024, S032, S062, S073, S079, S088, S103, S110 to S112 |
 | OA31-120 | pin | S019, S061, S062, S068 |
-| OA31-121 | pin | S001, S002, S005 to S010, S014 to S018, S025, S054, S072, S075, S077, S090, S092, S093, S099, S102, S104, S105, S107, S110 to S112, S141 to S145, S165 to S167 |
+| OA31-121 | pin | S001, S002, S005 to S010, S014 to S018, S025, S054, S072, S075, S077, S090, S092, S093, S099, S102, S104, S105, S107, S110 to S112, S141 to S145, S165 to S167, S169 |
 | OA31-122 | pin | S003, S004, S011 to S013, S076, S094 |
-| OA31-123 | pin | S030, S032, S038, S047 to S053, S064, S066, S068 to S070, S080 to S085, S087, S089, S095, S097, S122, S138 |
+| OA31-123 | pin | S030, S032, S038, S047 to S053, S064, S066, S068 to S070, S080 to S085, S087, S089, S095, S097, S122, S138, S169 |
 | OA31-124 | pin | S039 to S043, S045, S046, S063, S074, S096, S098, S108, S109, S113, S114, S124, S168 |
 | OA31-125 | pin | S039, S040, S074, S098, S109, S113, S114, S124, S168 |
 | OA31-126 | convention | Q035, Q280, Q572 |
@@ -175,7 +175,7 @@ response while request content is still being sent.
 | OA31-130 | convention | Q084, Q085, Q088, Q097, Q098, Q101, Q102, Q106, Q110, Q117, Q124, Q156, Q164, Q171, Q189, Q197, Q205, Q207, Q211, Q221, Q254, Q270, Q272, Q279, Q310, Q379, Q416, Q418, Q420, Q428, Q433, Q483, Q504, Q506, Q518, Q521, Q522, Q526, Q527, Q543, Q545 to Q547, Q557, Q562, Q563, Q567, Q570, S039, S040, S074, S098, S109, S113, S114, S124, S168 |
 | OA31-131 | convention | Q106, Q110, Q197 |
 | OA31-132 | exclusion | Q054, Q071 |
-| OA31-133 | limit | Q540 to Q542, S105, S165 to S167 |
+| OA31-133 | limit | Q540 to Q542, S105, S165 to S167, S169 |
 | OA31-136 | convention | Q488 to Q493, Q498 to Q501 |
 | OA31-137 | configuration point | S125 to S127, S131, S134, S140 to S142, S154, S155 |
 | OA31-138 | pin | S126 to S132, S136, S147 to S151, S153, S155 |
