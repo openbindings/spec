@@ -505,9 +505,6 @@
       "assessment": "invalid",
       "violates": [
         "OBI-16"
-      ],
-      "notViolated": [
-        "OBI-15"
       ]
     },
     {

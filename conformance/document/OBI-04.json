@@ -458,6 +458,112 @@
         }
       },
       "valid": true
+    },
+    {
+      "description": "empty string alias",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "aliases": [
+              ""
+            ]
+          }
+        }
+      },
+      "valid": false,
+      "violates": [
+        "OBI-04"
+      ]
+    },
+    {
+      "description": "empty string example key",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "examples": {
+              "": {}
+            }
+          }
+        }
+      },
+      "valid": false,
+      "violates": [
+        "OBI-04"
+      ]
+    },
+    {
+      "description": "empty string source key",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "sources": {
+          "": {
+            "kind": "example.echo@1"
+          }
+        }
+      },
+      "valid": false,
+      "violates": [
+        "OBI-04"
+      ]
+    },
+    {
+      "description": "empty string binding key",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {}
+        },
+        "sources": {
+          "s": {
+            "kind": "example.echo@1"
+          }
+        },
+        "bindings": {
+          "": {
+            "operation": "a",
+            "source": "s"
+          }
+        }
+      },
+      "valid": false,
+      "violates": [
+        "OBI-04"
+      ]
+    },
+    {
+      "description": "empty string dependency key",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {}
+        },
+        "dependencies": {
+          "": {
+            "operation": "a"
+          }
+        }
+      },
+      "valid": false,
+      "violates": [
+        "OBI-04"
+      ]
+    },
+    {
+      "description": "empty string schema key",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "schemas": {
+          "": true
+        }
+      },
+      "valid": false,
+      "violates": [
+        "OBI-04"
+      ]
     }
   ]
 }

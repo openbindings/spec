@@ -343,7 +343,7 @@
           "uri": "https://example.test/a",
           "document": {
             "examples": {
-              "bad/key": {}
+              "bad key": {}
             }
           }
         }
@@ -1859,6 +1859,86 @@
       "notViolated": [
         "OBI-07"
       ]
+    },
+    {
+      "description": "The carrier inventory includes an unselected operation input that is no schema at all.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "run": {
+            "$ref": "https://example.test/a#/operations/email"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "openbindings": "0.2.0",
+            "operations": {
+              "email": {},
+              "unused": {
+                "input": null
+              }
+            }
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-10"
+      ]
+    },
+    {
+      "description": "A number in an adopted dependency equals no operation key, not even one spelled with its digits.",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "1": {}
+        },
+        "dependencies": {
+          "d": {
+            "$ref": "https://example.test/a"
+          }
+        }
+      },
+      "nativeResources": [
+        {
+          "uri": "https://example.test/a",
+          "document": {
+            "operation": 1
+          }
+        }
+      ],
+      "assessment": "invalid",
+      "violates": [
+        "OBI-02",
+        "OBI-08"
+      ]
+    },
+    {
+      "description": "An operation selected inside source data has an environment of its own, so its schemas may point at one another there (§7).",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "a": {
+            "$ref": "#/sources/s/data"
+          }
+        },
+        "sources": {
+          "s": {
+            "kind": "example.echo@1",
+            "data": {
+              "input": {
+                "$ref": "#/sources/s/data/output"
+              },
+              "output": true
+            }
+          }
+        }
+      },
+      "nativeResources": [],
+      "assessment": "valid"
     }
   ]
 }

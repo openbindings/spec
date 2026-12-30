@@ -452,6 +452,31 @@
       "violates": [
         "OBI-13"
       ]
+    },
+    {
+      "description": "one relative $id under two enclosing bases collides where both resolve it to the same URI",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "schemas": {
+          "A": {
+            "$id": "https://e.test/a",
+            "items": {
+              "$id": "t"
+            }
+          },
+          "B": {
+            "$id": "https://e.test/b",
+            "items": {
+              "$id": "t"
+            }
+          }
+        }
+      },
+      "valid": false,
+      "violates": [
+        "OBI-13"
+      ]
     }
   ]
 }

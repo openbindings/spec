@@ -571,6 +571,25 @@
       "violates": [
         "OBI-10"
       ]
+    },
+    {
+      "description": "an $id with a nonempty fragment fails the meta-schemas, although it is an absolute URI as OBI-11 requires",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {},
+        "schemas": {
+          "A": {
+            "$id": "urn:example:x#a"
+          }
+        }
+      },
+      "valid": false,
+      "violates": [
+        "OBI-10"
+      ],
+      "notViolated": [
+        "OBI-11"
+      ]
     }
   ]
 }

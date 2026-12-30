@@ -91,6 +91,7 @@ function example(document, name) {
   assert.deepEqual(inventory.documentDynamicAnchors, [], `${name}: no $dynamicAnchor in the document resource`);
   assert.equal(entriesValid(document, inventory), true, `${name}: meta-schema validity`);
   for (const [key, binding] of Object.entries(document.bindings ?? {})) {
+    if (Object.hasOwn(binding, "$ref")) continue; // its source is on the supplied object (§7.6)
     assert.ok(Object.hasOwn(document.sources ?? {}, binding.source), `${name}: binding ${key} names a source (OBI-07)`);
   }
   checked++;
