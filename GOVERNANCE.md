@@ -90,7 +90,7 @@ required before a final 0.2 release are recorded in [`IPR.md`](IPR.md).
 ## Sponsorship
 
 Infrastructure and hosting are currently sponsored by
-[Endpin](https://endpin.io). Sponsorship grants no specification vote or
+[Endpin](https://endpin.co). Sponsorship grants no specification vote or
 special publication right.
 
 ## Trademarks
