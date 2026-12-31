@@ -951,10 +951,11 @@
   },
   {
     "id": "S32-009",
-    "case": "A complete multipart/mixed; boundary=B final response is unreadable",
+    "case": "A complete multipart/mixed 200 response gives the decoded text part",
     "rules": [
       "OA32-021",
       "OA32-026",
+      "OA32-034",
       "OA31-037",
       "OA31-117",
       "OA31-121"
@@ -1020,10 +1021,13 @@
         "bodyHex": "2d2d420d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a6f6e650d0a2d2d422d2d0d0a"
       }
     ],
+    "expectedRequestsSent": 1,
     "expected": {
-      "outcome": "unsuccessful",
-      "code": "openbindings.openapi.response",
-      "valuesJson": []
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "\"one\""
+      ]
     }
   },
   {
@@ -7515,6 +7519,488 @@
     "expected": {
       "outcome": "unsuccessful",
       "code": "openbindings.openapi.response",
+      "valuesJson": []
+    }
+  },
+  {
+    "id": "S32-088",
+    "case": "Two identical array parts give two values in order without flattening",
+    "rules": [
+      "OA32-021",
+      "OA32-026",
+      "OA32-034",
+      "OA31-037",
+      "OA31-117",
+      "OA31-121"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "multipart/mixed; boundary=B"
+          ]
+        ],
+        "bodyHex": "2d2d420d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a5b393030373139393235343734303939335d0d0a2d2d420d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a5b393030373139393235343734303939335d0d0a2d2d422d2d0d0a"
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "[9007199254740993]",
+        "[9007199254740993]"
+      ]
+    }
+  },
+  {
+    "id": "S32-089",
+    "case": "An incomplete second part at the cut leaves only the first value",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-037",
+      "OA31-038",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "multipart/mixed; boundary=B"
+          ]
+        ],
+        "bodyHex": "2d2d420d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a5b393030373139393235343734303939335d0d0a2d2d420d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a6e756c6c0d0a2d2d422d",
+        "complete": false
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "exchangeFailure",
+      "code": "ERR_EXECUTION_FAILED",
+      "valuesJson": [
+        "[9007199254740993]"
+      ]
+    }
+  },
+  {
+    "id": "S32-090",
+    "case": "A completed MIME close preserves the last part even when the HTTP exchange fails",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-037",
+      "OA31-038",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "multipart/mixed; boundary=B"
+          ]
+        ],
+        "bodyHex": "2d2d420d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a5b393030373139393235343734303939335d0d0a2d2d422d2d0d0a",
+        "complete": false
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "exchangeFailure",
+      "code": "ERR_EXECUTION_FAILED",
+      "valuesJson": [
+        "[9007199254740993]"
+      ]
+    }
+  },
+  {
+    "id": "S32-091",
+    "case": "A framed second part containing malformed JSON fails after the first value",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "multipart/mixed; boundary=B"
+          ]
+        ],
+        "bodyHex": "2d2d420d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a5b393030373139393235343734303939335d0d0a2d2d420d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a7b0d0a2d2d422d2d0d0a"
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "unsuccessful",
+      "code": "openbindings.openapi.response",
+      "valuesJson": [
+        "[9007199254740993]"
+      ]
+    }
+  },
+  {
+    "id": "S32-092",
+    "case": "A closing delimiter without final CRLF ends the part at clean end of content",
+    "rules": [
+      "OA32-021",
+      "OA32-026",
+      "OA32-034",
+      "OA31-037",
+      "OA31-117",
+      "OA31-121"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "multipart/mixed; boundary=B"
+          ]
+        ],
+        "bodyHex": "2d2d420d0a436f6e74656e742d5472616e736665722d456e636f64696e673a20626173653634202877697265290d0a0d0a59513d3d0d0a2d2d422d2d"
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "success",
+      "code": null,
+      "valuesJson": [
+        "\"a\""
+      ]
+    }
+  },
+  {
+    "id": "S32-093",
+    "case": "A closing delimiter without final CRLF does not end the part when the exchange is cut",
+    "rules": [
+      "OA32-021",
+      "OA32-034",
+      "OA31-037",
+      "OA31-038",
+      "OA31-117"
+    ],
+    "obi": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "call": {
+          "input": true,
+          "output": true
+        }
+      },
+      "sources": {
+        "api": {
+          "kind": "openbindings.openapi-3.2@1",
+          "data": {
+            "document": {
+              "openapi": "3.2.1",
+              "info": {
+                "title": "Items",
+                "version": "1"
+              },
+              "servers": [
+                {
+                  "url": "https://api.example"
+                }
+              ],
+              "paths": {
+                "/items": {
+                  "get": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "bindings": {
+        "call.api": {
+          "operation": "call",
+          "source": "api",
+          "data": {
+            "path": "/items",
+            "method": "get"
+          }
+        }
+      }
+    },
+    "inputEvents": [
+      {
+        "close": true
+      }
+    ],
+    "context": {},
+    "responses": [
+      {
+        "status": 200,
+        "headers": [
+          [
+            "Content-Type",
+            "multipart/mixed; boundary=B"
+          ]
+        ],
+        "bodyHex": "2d2d420d0a436f6e74656e742d5472616e736665722d456e636f64696e673a20626173653634202877697265290d0a0d0a59513d3d0d0a2d2d422d2d",
+        "complete": false
+      }
+    ],
+    "expectedRequestsSent": 1,
+    "expected": {
+      "outcome": "exchangeFailure",
+      "code": "ERR_EXECUTION_FAILED",
       "valuesJson": []
     }
   }

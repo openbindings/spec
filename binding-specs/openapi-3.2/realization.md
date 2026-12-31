@@ -48,7 +48,11 @@ JSON (OA31-143), and discloses that `id` and `retry` drive no reconnection (OA32
 For XML content, and for a response in a form type, pull describes a string and says that the
 declared structure is not applied (OA32-027).
 
-For a multipart body with unnamed parts, pull describes an array whose items are what
+For a 2xx declaring `multipart/mixed`, the item is the decoded part. Describe a
+projection explicitly. An operation output schema applies to each emitted value.
+Preserve part metadata separately from the outer response.
+
+For a multipart request body with unnamed parts, pull describes an array whose items are what
 `prefixItems`, `items` and `itemSchema` describe (OA32-042). It offers the headers their entries
 declare through `partHeaders` (OA32-043). For a request body in a sequence format, pull describes
 an array whose items are what
@@ -65,7 +69,7 @@ request content, though a response may explicitly acknowledge facts of the appli
 Emitting a value establishes nothing about whether the caller consumed it.
 
 In the binding invoker's realization, OA32-034's values are output values delivered
-in record order, and OA32-039's in dispatch order. A later `openbindings.openapi.response` error,
+in record or part order, and OA32-039's in dispatch order. A later `openbindings.openapi.response` error,
 `ERR_EXECUTION_FAILED` or `ERR_CANCELLED` follows them without retracting them, and
 carries no record or count. The project interfaces define how values are delivered
 and consumed, and this kind asserts nothing about consumption.

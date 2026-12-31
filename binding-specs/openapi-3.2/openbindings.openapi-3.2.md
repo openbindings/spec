@@ -28,8 +28,8 @@ repository, the revision whose bytes have SHA-256
 to OA31-136 and OA31-143, with the definitions, tables and schemas they contain, are rules of this
 kind, except where a rule of this document states a difference. That rule governs where
 the two meet. OA31-137 to OA31-142 are not rules of this kind and
-`responseRecords` is not a member of its binding data, since OA32-034 to OA32-040 give a value
-per record or event. In OA31-048 and OA31-143, the event object of OA31-140 is the one of
+`responseRecords` is not a member of its binding data, since OA32-034 to OA32-040 give at most one value
+per record, mixed part or event. In OA31-048 and OA31-143, the event object of OA31-140 is the one of
 OA32-038, and OA32-034 says in place of OA31-141 how a failed evaluation ends the invocation.
 OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
 "this kind" and "this document" mean this kind and this document, the identifier
@@ -66,6 +66,7 @@ incorporated rules. OA31-008's table applies with these changes.
 | OpenAPI Specification | [3.2.1](https://spec.openapis.org/oas/v3.2.1.html), in place of 3.1.2 | The description |
 | JSON Schema | Draft 2020-12 as in OA31-008, and by default the OAS [3.2 dialect dated 2026-02-26](https://spec.openapis.org/oas/3.2/dialect/2026-02-26) with its [base vocabulary meta-schema](https://spec.openapis.org/oas/3.2/meta/2026-02-26). Explicit selection of [2025-09-17](https://spec.openapis.org/oas/3.2/dialect/2025-09-17) retains its [corresponding vocabulary meta-schema](https://spec.openapis.org/oas/3.2/meta/2025-09-17) | Data schemas, Schema Object references and form property schemas. The OAS document schemas are informative (OAS §4). |
 | URL Standard | The frozen edition OA31-008 names | Target URLs and hosts, and form-urlencoded serialization under OAS §4.15.3 and Appendix E.4 |
+| MIME response parts | RFC 2045 as in OA31-008, also its field syntax and comments (§1), §§5.1–5.2, 6.1–6.4, 6.7 and 6.8 | The media type and transfer decoding of parts under OA32-034 |
 | HTTP QUERY | [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html), through OAS §4.9.1 | The QUERY method |
 | HTML 2.0 forms | The edition OA31-008 names as historical background | Appendix E.4.1 describes its use in earlier OAS editions (OA32-018). |
 | HTML Standard, server-sent events | The `source` file of `whatwg/html` at commit `24c5e48bf66ea61bc199ec6338c81258275ba9c6`, a fixed revision rather than the living text. This candidate cites the sections "Parsing an event stream" and "Interpreting an event stream" by title | `text/event-stream` content, through OAS §4.14.4 (OA32-037) |
@@ -108,14 +109,14 @@ exchange with an OpenAPI 3.2 description. The new targets use `method: "query"` 
 in a JSON sequence format, an event stream or a multipart type with unnamed parts is one
 array of its items. The source's `location`
 still says where a document was obtained. A `$self` can give that document a different
-identity and reference base. Except for a final 2xx in a JSON sequence format or an
-event stream, the invocation still yields at most one value, after the complete final
-response, as in the 3.1 document's §7. For such a 2xx, `output` sees each record
-or dispatched event itself, never the whole sequence, in order, each as framing ends
-its record or the stream dispatches its event, and gives at most one value for each. An
-event is an object of the fields its own block supplied, its `data` a string (§4.9).
+identity and reference base. Except for a final 2xx in a JSON sequence format,
+`multipart/mixed` or an event stream, the invocation still yields at most one value
+after the complete final response, as in the 3.1 document's §7. For such a 2xx,
+`output` sees each complete record, decoded part or dispatched event in order as
+it becomes available, and gives at most one value for each. An event is an object
+of the fields its own block supplied, its `data` a string (§4.9).
 Values already emitted stand if the response later fails (§4.8). A non-2xx that
-`failure` reads sees the complete sequence or event stream as one ordered array, `[]` for
+`failure` reads sees the complete JSON sequence or event stream as one ordered array, `[]` for
 no records or events, and the kind never reconnects.
 
 ## 4. Differences
@@ -443,6 +444,16 @@ In a non-2xx such a record leaves the whole content unread. In a final 2xx,
 OA32-034 governs the values of records framed before it. Framing never depends
 on the description. Neither `schema` nor `itemSchema` changes how the response
 is read (OA31-118), and OA32-036 keeps their contracts apart.
+
+For final 2xx content under OA31-119 and OA31-120 of media essence `multipart/mixed`,
+frame the parts in order using the received boundary (RFC 2046 §§5.1.1 and 5.1.3).
+The CRLF introducing a delimiter belongs to it. A next or closing delimiter
+line, including any transport padding, ends the preceding part as soon as the
+line's final CRLF arrives. A closing delimiter without that final CRLF ends
+the part only at the clean end of the content. A cut is no such end. The preamble and epilogue
+give no parts. Malformed framing, including complete content without a closing
+delimiter, cannot be read. OA32-034 governs delivery and late failure.
+
 OA32-037 to OA32-039 read `text/event-stream` content. Other representations in the
 sequential-media exclusion are unreadable under OA31-117, even if undeclared.
 Other received types follow OA31-118 and OA31-121, with no framing inferred from
@@ -650,7 +661,7 @@ media. Where none apply, ignore them all (OAS §4.14.5).
 
 | Excluded | Applied by | Reopened by |
 | --- | --- | --- |
-| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-041 admits request and parameter content in all of these but `multipart/mixed`, and OA32-042 admits that in a request. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content, and give a final 2xx at most one value per dispatched event. | OA32-021, OA32-035, OA32-039, OA31-063, OA31-073 and OA31-121 | For mixed multipart bodies in responses, define framing and the correspondence of parts to values, and say whether OA32-034's cardinality, completion, cancellation and late-failure contract applies. |
+| Complete or streamed content of the media essences `application/jsonl`, `application/x-ndjson`, `application/json-seq`, any subtype ending in `+json-seq`, `text/event-stream` or `multipart/mixed`. Compare ASCII case-insensitively, ignoring parameters. OA32-041 admits request and parameter content in all of these but `multipart/mixed`, and OA32-042 admits that in a request. OA32-021 admits final response content in the JSON-based sequence formats listed there, and OA32-034 gives a final 2xx at most one value per record. OA32-037 to OA32-039 admit `text/event-stream` content, and give a final 2xx at most one value per dispatched event. OA32-021 and OA32-034 admit `multipart/mixed` content in a final 2xx, with at most one value per complete part. | OA32-021, OA32-034, OA32-035, OA32-039, OA31-063, OA31-073 and OA31-121 | For mixed multipart content that `failure` reads, settle its correspondence to the failure view. |
 | Tunnels (`CONNECT`) and protocol switching. The connection then carries another protocol, which neither the description nor binding data can state in HTTP's terms (RFC 9110 §§7.8 and 9.3.6). | OA32-013 and OA31-117 | A tunnel or upgrade interaction contract |
 | Nested `multipart/*` content in a URL-encoded member, which has no place to name a boundary. Nesting below the first level, which OAS §4.15.2 leaves optional. | OA32-019 and OA32-030 | OAS defining multipart content in a URL-encoded field. A demonstrated need for deeper nesting. |
 | Ordinary parameters whose `content` is `multipart/form-data`. No parameter has a field to name a multipart boundary. | OA31-063 | OAS defining multipart content in a parameter |
@@ -664,8 +675,9 @@ them out. OAS settles how to carry them out, or binding data could state it. Thi
 empty when this document is published. By then each case is admitted, or the project's policy
 gives a reason for it:
 
-- the parts of a `multipart/mixed` response as one array in order, which OAS §4.14.3.1
-  requires (OA32-021);
+- the mapping of `multipart/mixed` content to the view of a non-2xx response that
+  `failure` reads. OAS §4.14.5.2 models the parts as an ordered array. OA32-034
+  defines progressive delivery only for final 2xx content;
 - `application/x-www-form-urlencoded` content in an ordinary parameter (OA31-063). In a path,
   header or cookie its text meets no query delimiters. In a query it could be encoded again,
   as OA32-030 does for a form inside a form. The whole-query form in OA32-014 is supported;
@@ -829,8 +841,29 @@ The losing reading puts each record in an array of one, because OAS §4.14.3.1 m
 content as one array. That array holds the content's items. How many values a response gives
 says nothing about the shape of one of them.
 Records are never merged into one view or value, and never split, reordered or
-deduplicated. Zero records give no view. Every other final 2xx, apart from
-event-stream content under OA32-039, gives exactly one view under OA31-123, its `$`
+deduplicated. Zero records give no view.
+
+For final 2xx `multipart/mixed` content, apply this rule and OA32-035 and OA32-036
+with each complete MIME part in place of a record. OAS §§4.14.3.1 and 4.14.5.2
+model an ordered array of parts. Mapping each part as it ends is this kind's
+convention. Read the part's MIME fields and undo its `Content-Transfer-Encoding`
+according to RFC 2045 (§§5 and 6, OA32-005). An octet-stream interpretation
+under §6.4 cannot turn undecoded wire bytes into a decoded value. For JSON,
+text and ordinary binary parts, read the resulting body by its own media
+type under OA31-121 and OA31-122. An absent part `Content-Type` defaults to
+`text/plain; charset=us-ascii` (RFC 2046 §§4.1.2 and 5.1.1). An explicit
+`text/plain` without a charset still follows OA31-121. The decoded value
+itself is `$`. Keep the part's metadata separate. It neither wraps the value nor
+changes `$status` or `$headers`, which describe the outer response. A part whose
+body is an array stays one item. A part that cannot be read fails like an unreadable
+record. A nested multipart body occupies one outer position (OAS §§4.15.2 and
+4.15.4.10). It does not dispatch additional outer parts. The interpretation of
+its inner items remains open in this draft. The closing delimiter ends the last
+part under OA32-021. Success still requires completion
+of the HTTP exchange.
+
+Every other final 2xx, apart from event-stream content under OA32-039, gives
+exactly one view under OA31-123, its `$`
 undefined without content. Non-2xx responses keep OA31-046 and
 OA31-117 unchanged. A string `failure` is evaluated once, and an array `failure` gives
 at most one value, both over the complete content as OA32-021 reads it.
@@ -932,8 +965,11 @@ operation's output contract constrains each value OA32-034 emits for a final 2xx
 Unmapped, that value is the item itself, which `itemSchema` describes. `schema` as written is
 not the per-value contract. Applied to each value, it would impose sequence-wide
 constraints, so that `type: array` would reject every item that is no array. With
-`output` configured, the per-value contract is that of the mapping's results. For a non-2xx that `failure` reads, `$` is the complete
-content as one array, which `schema` describes as written.
+`output` configured, the per-value contract is that of the mapping's results. For a non-2xx
+whose JSON sequence or event stream `failure` can read under OA32-021 or
+OA32-039, `$` is the complete array, which `schema` describes as written.
+Non-2xx `multipart/mixed` content remains unreadable under OA32-026.
+OA31-117 governs the failure view in that case.
 
 Constraints that `schema` places on a 2xx sequence as a whole, such as `minItems`,
 `maxItems`, `uniqueItems`, `contains` and position-dependent `prefixItems`, do not in
@@ -1094,7 +1130,7 @@ a convention of OpenBindings or of the kind.
 | OA32-002 | convention | §2.1 | Replaces OA31-002 |
 | OA32-003 | convention | | Incorporates OA31-003 to OA31-136 and OA31-143. Changes the supplied-value condition in OA31-044 and OA31-055 |
 | OA32-004 | convention | | Extends OA31-004 |
-| OA32-005 | convention | §4, §4.9.1, §4.15.3, §4.24.1, §4.24.7, Appendix E.4 | Changes OA31-008 and OA31-009 |
+| OA32-005 | convention | §4, §4.9.1, §4.15.3, §4.24.1, §4.24.7, Appendix E.4, RFC 2045 §§1, 5 and 6 | Changes OA31-008 and OA31-009 |
 | OA32-006 | convention | As its table gives | Redirects incorporated OAS citations |
 | OA32-007 | convention | §4.1.1 | Changes OA31-010 |
 | OA32-008 | pin | §2.1, §3.1 | Changes OA31-012 and replaces OA31-013 |
@@ -1110,7 +1146,7 @@ a convention of OpenBindings or of the kind.
 | OA32-018 | incorporated | §4.12.4, §4.15.3, Appendix E.4 | Changes OA31-063 and OA31-081 |
 | OA32-019 | incorporated | §4.14.5.1, §4.15.1.2 | Changes OA31-076 to OA31-080 |
 | OA32-020 | pin | §4.15.1.1, §4.24.1, §4.24.4.2, §4.24.7 | Changes OA31-078 and OA31-079. Applies OA31-056, OA31-059, OA31-084 and OA31-085. |
-| OA32-021 | pin | §4.9.1, §4.13.1, §4.14.3, §4.14.5, §4.17.1 | Changes OA31-023, OA31-033, OA31-105 and OA31-121. Applies OA31-046, OA31-117 to OA31-120 and OA31-122, and OA32-037 to OA32-039. |
+| OA32-021 | pin | §4.9.1, §4.13.1, §4.14.3, §4.14.5, §4.17.1, RFC 2046 §§5.1.1 and 5.1.3 | Changes OA31-023, OA31-033, OA31-105 and OA31-121. Applies OA31-046, OA31-117 to OA31-120 and OA31-122, OA32-034 and OA32-037 to OA32-039. |
 | OA32-022 | pin | §4.1.2.2, §4.1.2.3, §4.30, §6.3, Appendix G.3 | Changes OA31-022. Applies OA31-020, OA31-126 and OA31-128. |
 | OA32-023 | pin | §4.27.1 | Changes OA31-100, OA31-124, OA31-125 and OA31-130 |
 | OA32-024 | convention | §4.8.2 | Changes OA31-027 and OA31-091. Applies OA31-023. |
@@ -1123,7 +1159,7 @@ a convention of OpenBindings or of the kind.
 | OA32-031 | pin | §§4.12.2.2, 4.12.3, 4.12.6, 4.14.5.1 and 4.15.1.2 | Changes OA31-058, OA31-059, OA31-061, OA31-070, OA31-076 and OA31-077. Applies OA31-023. |
 | OA32-032 | incorporated | §§4.21.2 and 4.21.3 | Limits OA31-063, OA31-071 and OA31-073. Applies OA31-023, OA31-121 and OA31-123. |
 | OA32-033 | convention | §4.30 and §6.3 | Changes OA31-023, OA31-097, OA31-100, OA31-124, OA31-125 and OA31-130. Applies OA31-055, OA31-098, OA31-127 and OA31-128. |
-| OA32-034 | convention | §4.14.3.1 and §4.14.3.1.1 | Changes OA31-006, OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx responses. Applies OA31-038, OA31-039, OA31-046, OA31-052, OA31-112, OA31-118 to OA31-122 and OA31-133. |
+| OA32-034 | convention | §§4.14.3.1, 4.14.3.1.1, 4.14.5.2, 4.15.2 and 4.15.4.10, RFC 2045 as in OA32-005, RFC 2046 §§4.1.2 and 5.1.1 | Changes OA31-006, OA31-037, OA31-040, OA31-045, OA31-117 and OA31-123 for final 2xx responses. Applies OA31-038, OA31-039, OA31-046, OA31-052, OA31-112, OA31-118 to OA31-122 and OA31-133. |
 | OA32-035 | convention | | Applies OA31-037, OA31-041 to OA31-044, OA32-034, OA32-039 and OA32-041 |
 | OA32-036 | convention | §§4.14.1, 4.14.3.1 and 4.14.3.1.1 | Applies OA31-118 |
 | OA32-037 | incorporated | §4.14.4, with the HTML and Encoding Standards | Changes OA31-121 for this media. Applies OA31-118 to OA31-120. |
