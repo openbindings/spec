@@ -107,12 +107,11 @@ OpenBindings is a community-driven project. Sponsorship helps fund development, 
 <table>
   <tr>
     <td align="center" width="200">
-      <a href="https://endpin.io">
+      <a href="https://endpin.co">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="sponsors/endpin-dark.svg">
-          <img src="sponsors/endpin.svg" alt="Endpin" height="32">
-        </picture><br>
-        <strong>Endpin</strong>
+          <img src="sponsors/endpin.svg" alt="Endpin" width="128">
+        </picture>
       </a>
     </td>
   </tr>

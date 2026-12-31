@@ -25,7 +25,7 @@ The goal is to keep the OpenBindings specification vendor-neutral, implementable
 
 ## Sponsorship
 
-Infrastructure and hosting for the OpenBindings project are currently sponsored by [Endpin](https://endpin.io). The specification itself is governed independently under the editors model described above.
+Infrastructure and hosting for the OpenBindings project are currently sponsored by [Endpin](https://endpin.co). The specification itself is governed independently under the editors model described above.
 
 ## Trademarks (intent)
 
