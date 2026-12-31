@@ -2,7 +2,7 @@
 
 Test fixtures and scenarios for what an OpenBindings document means, keyed to the rules of `openbindings.md` §10 and to the sections whose text answers each case.
 
-The corpus is reference material, not part of the specification: the spec's prose is the sole source of meaning and conformance, where prose and corpus disagree the prose governs, and a rule without fixtures is no less binding. Being outside the specification, the corpus may speak of the software it exercises; what each case asserts is what a document means.
+The corpus is reference material, not part of the specification: the specification (`openbindings.md`, with `openbindings.schema.json` as OBI-02 applies it) is the sole source of meaning and conformance, where specification and corpus disagree the specification governs, and a rule without fixtures is no less binding. Being outside the specification, the corpus may speak of the software it exercises; what each case asserts is what a document means.
 
 A document given as a JSON value (`document`) stands for its serialization as UTF-8 JSON text with no byte-order mark, each number at its exact value. Inputs that a JSON value cannot carry use `documentText` (exact Unicode text) or `documentBase64` (exact bytes).
 
@@ -30,7 +30,7 @@ Each row names a rule of §10 or a section of `openbindings.md`, the files that 
 |---|---|---|
 | 5 | `document/section-5.json` | Author claims. Each document carries a claim a plausibility heuristic would doubt (an `idempotent` claim either way, examples outside their schemas, and realization, consumption, and correspondence claims a description seems to contradict); whether a claim is true is outside conformance, so each document conforms. The fixtures concern the document only: whether a claim holds against a realization, the software the OBI describes, or a published set of operations is outside any document fixture. |
 | 5.1 | `scenarios/5.1-names.json`, `scenarios/5.1-examples.json` | Which operation a string identifies: keys and aliases alike, exact strings only (case, white space, a trailing newline, prefixes, qualified segments), prototype-like names, `x-` keys, and the keys of other maps, which identify nothing; an operation's bindings are those whose `operation` holds its key, whatever their `deprecated`, `preference`, and `data`. What examples claim for each value: true, false, no claim where no schema is stated, undefined, and resting on a resource the document does not contain. |
-| 5.2 | `document/section-5.2.json` | A source's data is arbitrary JSON that the specification never reads as schemas. Schema-shaped values, dialects, IDs, duplicate anchors, dynamic anchors, malformed or dangling references and nested OBI documents in source data never enter the schema inventory or affect conformance. |
+| 5.2 | `document/section-5.2.json` | A source's data is arbitrary JSON, and the source position makes no schema of it. While no native reference selects them, schema-shaped values, dialects, IDs, duplicate anchors, dynamic anchors, malformed or dangling references and nested OBI documents in source data do not enter the schema inventory or affect conformance. |
 | 5.3 | `scenarios/5.3-preference.json` | What the author signals about two bindings. The higher `preference` is the stronger, up to both ends of the range. Equal values, an omitted value and bindings of different operations give no order. `deprecated` recommends migration only when it is `true`, and neither signal affects the other. Extensions named after the fields signal nothing. |
 | 5.5 | `scenarios/5.5-values.json` | Values against schemas under JSON Schema 2020-12: format annotations, ECMA-262 edition 11 patterns in Unicode mode, recursion, exact numbers, the eight default meta-schemas and contained identifiers that take precedence, supplied external schemas and dialects, no stated schema, and dependence on undefined or external results through applicators and annotations. Pointers into identified and nested relative resources preserve their bases. Malformed references within identified resources stay undefined. Former missing-target, ambiguous-name and document dynamic-anchor value scenarios now assert document nonconformance under OBI-12 or OBI-14. |
 | 6 | `scenarios/6-kinds.json` | Whether a binding meets a `kinds` constraint, compared with the kind of the binding's source: kinds are exact strings, with no case folding, trimming, Unicode normalization, URI or URN normalization, decomposition, or inferred order; URI-shaped kinds are names, not addresses; the kind is read from the source the binding names, never from another source or from an extension on the binding; `kinds` is an any-of constraint, and without it a dependency places no constraint on kind. |
@@ -48,7 +48,7 @@ Each row names a rule of §10 or a section of `openbindings.md`, the files that 
 | OBI-09 | `document/OBI-09.json` | Complete. Wrong `$schema` values at the top of a schema position, nested inside a schema that declares `$id`, and under the legacy `definitions` keyword are negatives; a `$schema` member in an example value or a source's data is data, and a 2020-12 `$schema` on a schema that declares no `$id` meets the rule. The near misses, the http scheme and a trailing slash, sit in nested schemas, where the derived schema does not express `$schema` and OBI-02 holds. |
 | OBI-10 | `document/OBI-10.json` | Complete. Meta-schema validity for every operation input and output and every `schemas` entry (boolean or object form, recursively through subschemas, inside schemas that declare `$id` as well). Unknown keywords, unparseable patterns, unresolvable references, and in-place recursion are positives: what such a schema gives a value is for JSON Schema and §5.5 to say, not a rule. The pinned 2020-12 meta-schemas make the rule decidable offline, and cases where the 2019-09 meta-schema differs (the array form of `items`, an `$anchor` beginning with an underscore) tell them apart. Count keywords take integers by exact value, so `minLength: 1.0` is valid and `minLength: 1.5` is not. |
 | OBI-11 | `document/OBI-11.json` | Complete. Relative `$ref`, `$dynamicRef`, and `$id` values at OBI positions (under `properties` and the legacy `definitions` keyword included) and strings that are not well-formed URI-references are negatives; same-document references, absolute URIs, everything inside a schema that declares `$id` (its own keywords other than `$id` included), and members named `$ref` or relative addresses inside source or binding data meet OBI-11. Document-resource dynamic anchors separately violate OBI-14. |
-| OBI-12 | `document/OBI-12.json` | Same-document pointers and plain names must identify inventoried schemas. Pointers may enter identified and nested resources while preserving bases. References into any contained resource, including initial dynamic resolution, must identify a schema: missing pointers, maps, undeclared or repeated names fail. Absolute and relative resource references use exact OBI-13 identity; host-case and percent-encoding variants stay external. Source data and binding data never supply schemas or anchors, and a pointer into either identifies no schema. Malformed references within identified resources stay undefined. Document dynamic-anchor declarations separately violate OBI-14. |
+| OBI-12 | `document/OBI-12.json` | Same-document pointers and plain names must identify inventoried schemas. Pointers may enter identified and nested resources while preserving bases. References into any contained resource, including initial dynamic resolution, must identify a schema: missing pointers, maps, undeclared or repeated names fail. Absolute and relative resource references use exact OBI-13 identity; host-case and percent-encoding variants stay external. In the consumer's own schema environment, source data and binding data supply no schemas or anchors, and a pointer into either identifies no schema; an operation that a native reference selects there has an environment of its own (§7). Malformed references within identified resources stay undefined. Document dynamic-anchor declarations separately violate OBI-14. |
 | OBI-13 | `document/OBI-13.json` | Duplicate plain names in the document resource and duplicate comparable IDs, including empty fragments, dot segments and nested relative IDs. Exact host case and percent-encoding stay distinct. Malformed or uncompared IDs do not collide. Duplicate anchors in an identified resource do not violate OBI-13 and, without a reference to that name, do not violate OBI-12. Objects at schema positions count even if meta-schema-invalid. |
 | OBI-14 | `document/OBI-14.json` | Document-resource dynamic anchors violate the rule in unused schemas entries and operation schemas, including malformed member values. Identified resources are permitted. Data under const, enum and unknown keywords, in extensions, binding data and source data is outside the schema inventory. |
 | OBI-15 | `document/OBI-15.json` | Closed native objects, extensions, malformed references, URI forms, UTF-8 and pointer syntax. |
@@ -82,6 +82,7 @@ conformance/
   scenarios/                    (scenarios, one file per section and topic)
     5.1-names.json
     5.1-examples.json
+    5.3-preference.json
     5.5-values.json
     6-kinds.json
     7-native.json
@@ -103,7 +104,7 @@ node scripts/verify-corpus.mjs
 node scripts/test-verify-corpus.mjs
 ```
 
-The verifier also compares the manifest inventory to the case files and follows native selections offline. It checks evidence coverage, physical pointers, cycles, structural definitions, alias collisions and consumer relationships. It leaves schema environments, schema evaluation and the remaining conformance judgments to the cases and runners. Passing these consistency checks supplies no implementation result.
+The verifier also compares the manifest inventory to the case files and follows native selections offline. It checks evidence coverage, physical pointers, cycles, structural definitions, alias collisions and consumer relationships. It reads numbers as binary64, so a case that turns on a digit binary64 drops belongs in `documentText` without `nativeResources`. It leaves schema environments, schema evaluation and the remaining conformance judgments to the cases and runners. Passing these consistency checks supplies no implementation result.
 
 ## Fixture file format
 
@@ -111,9 +112,9 @@ Each fixture file cites either one rule of §10 or one section. A rule file is n
 
 ```json
 {
-  "rule": "OBI-NN",
+  "rule": "OBI-03",
   "section": "10",
-  "description": "The rule's text in section 10.",
+  "description": "Has an openbindings field whose value is a valid Semantic Versioning 2.0.0 string.",
   "tests": [
     {
       "description": "specific scenario this test exercises",
@@ -122,9 +123,9 @@ Each fixture file cites either one rule of §10 or one section. A rule file is n
     },
     {
       "description": "specific violation",
-      "document": { "openbindings": "0.2.0", "operations": {} },
+      "document": { "openbindings": "0.2", "operations": {} },
       "valid": false,
-      "violates": ["OBI-NN"]
+      "violates": ["OBI-03"]
     }
   ]
 }
