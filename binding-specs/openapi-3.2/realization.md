@@ -6,6 +6,13 @@ requirement. What a binding means stands in the [kind's document](openbindings.o
 and the rules it incorporates, and where the two differ, that document governs. Rule numbers
 are those of the two documents.
 
+## Member maps
+
+Apply OA32-003 to whole-query slots and part-header slots, too.
+For example, `"partHeaders": {"/0": "headers"}` reads the input member `headers`
+even if the body is constant. With `"partHeaders": {"/0": {"const": {"X-Kind": "a"}}}`
+the header object is fixed. Neither its pointer nor its header values select input members.
+
 ## Context
 
 When every effective server is unusable for a grammar defect (OA32-025), the challenge

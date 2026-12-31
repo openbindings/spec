@@ -11,6 +11,7 @@ document's. The 3.0, 3.1 and 3.2 kinds share this page, and 3.2 adds
 - [Binding invocation](#binding-invocation)
 - [Refusal diagnostics](#refusal-diagnostics)
 - [Response diagnostics](#response-diagnostics)
+- [Checking member reads](#checking-member-reads)
 - [Refusal classes](#refusal-classes)
 - [Source check](#source-check)
 
@@ -118,7 +119,7 @@ and no outcome depends on it. The project's tools aim to say what to change:
 | OA31-012, a plain, untagged `<<` key | The key's line and path, and the advice to expand the merge |
 | OA31-033, content whose patch format is open | The declared keys, and that `media` must select one |
 | OA31-033, a `patch` binding's `media` that selects no key | `media` and the declared keys |
-| OA31-044, a member map | That the input is not an object |
+| OA31-044, a map reading members | Which slot reads members and why the supplied value must be an object |
 | OA31-059, a value an optional entry would carry | The `arrayFormat` line to add |
 | OA31-098, conflicting credentials | The schemes' names, never the values |
 | OA31-098, a required parameter that no elected alternative supplies | The parameter, the alternative elected if there is one, and that the input must supply the value |
@@ -131,6 +132,15 @@ of the host's choosing (OA31-112). The project's
 [abstraction-fidelity doctrine](../../ABSTRACTION-FIDELITY.md#unsuccessful-completion)
 leaves such native evidence to logging, tracing and tooling. A caller that must tell answers
 apart maps them with `failure` (§8.4).
+
+## Checking member reads
+
+An empty map or one with only
+constants can send the same request for `true` and `false`. Neither value is a grant.
+If the operation depends on the difference, make that check explicit. An optional
+member selector or a rest slot still needs an object when a value arrives. An omitted
+mapping and a JSONata expression keep their own rules (OA31-041). Check the same
+conditions on a direct call and when another operation delivers the value.
 
 ## Refusal classes
 

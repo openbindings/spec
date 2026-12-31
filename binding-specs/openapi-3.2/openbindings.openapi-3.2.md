@@ -36,6 +36,15 @@ OA32-001 and OA32-002 replace OA31-001 and OA31-002. In incorporated text,
 `openbindings.openapi-3.1@1` reads `openbindings.openapi-3.2@1`, and a bare section number
 such as "§9.4" names a section of the 3.1 document.
 
+In OA31-044 and the corresponding row of OA31-055, require a supplied input value
+to be an object only when the map declares a member read. A string naming a member
+or a rest slot counts, even alongside constants or for an optional lookup that finds
+nothing. This includes a `body` rest slot and strings naming members in
+`querystring` (OA32-014) or `partHeaders` (OA32-043). A string inside a `const` value
+names no member.
+An empty map or one with only constants ignores any otherwise admissible value.
+With no input value the incorporated rules are unchanged.
+
 **OA32-004 [convention]** Every requirement of this document stands in a rule: the text from an
 `OA32-NNN` identifier to the next identifier or heading. Each rule carries one of OA31-004's
 provenance labels. The overview, §4.7, §4.10 and §14 add no requirement, and neither do the
@@ -1083,7 +1092,7 @@ a convention of OpenBindings or of the kind.
 | --- | --- | --- | --- |
 | OA32-001 | convention | | Replaces OA31-001 |
 | OA32-002 | convention | §2.1 | Replaces OA31-002 |
-| OA32-003 | convention | | Incorporates OA31-003 to OA31-136 and OA31-143 |
+| OA32-003 | convention | | Incorporates OA31-003 to OA31-136 and OA31-143. Changes the supplied-value condition in OA31-044 and OA31-055 |
 | OA32-004 | convention | | Extends OA31-004 |
 | OA32-005 | convention | §4, §4.9.1, §4.15.3, §4.24.1, §4.24.7, Appendix E.4 | Changes OA31-008 and OA31-009 |
 | OA32-006 | convention | As its table gives | Redirects incorporated OAS citations |

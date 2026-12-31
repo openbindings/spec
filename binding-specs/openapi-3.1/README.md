@@ -22,6 +22,14 @@ informatively, how the kind is realized through the project's binding invoker an
 descriptor, and which targets a source offers. §15 lists every rule with its label. The informative
 [conformance corpus](conformance/README.md) sits beside the document.
 
+## Member maps
+
+Review bindings that drop their last member lookup. With `"input": {}` or only
+constant slots, a supplied `false`, `null` or array can now trigger a fixed request.
+A map that ignores its input cannot check an acknowledgment. An omitted `input`
+still uses the caller's value as the native request. The string `"{}"` still runs
+as JSONata. See [§8.3](openbindings.openapi-3.1.md#83-the-member-map).
+
 ## Wildcard request bodies
 
 Review `POST` and `PUT` bindings with no `media` under a sole `*/*` or

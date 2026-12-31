@@ -36,6 +36,14 @@ security considerations (§13) and its realization through the project's interfa
 hold no rules. Its §13 reads for this kind as well. Its §14 concerns one project
 realization, wherever that is described, and is no part of this kind.
 
+In OA31-044 and the corresponding row of OA31-055, require a supplied input value
+to be an object only when the map declares a member read. A string naming a member
+or a rest slot counts, even alongside constants or for an optional lookup that finds
+nothing. OA20-019 defines the rest slot, including `"formData": "*"`. A string
+inside a `const` value names no member.
+An empty map or one with only constants ignores any otherwise admissible value.
+With no input value the incorporated rules are unchanged.
+
 **OA20-004 [convention]** Every requirement of this document stands in a rule: the text from
 an identifier `OA20-NNN` to the next identifier or heading. Each rule carries one of the
 provenance labels of OA31-004, and §5 lists them with the OAS 2.0 sections they rest on. The
@@ -1010,14 +1018,14 @@ The incorporated rules apply unchanged in these matters.
 
 Each rule is the text from its identifier to the next identifier or heading (OA20-004). This
 table gives every rule in order, the OAS 2.0 sections it rests on, and the incorporated rules
-it changes. The rules from OA20-007 on are the differences. OA20-045 is a retired identifier
+it changes. OA20-003 also changes the input convention. OA20-045 is a retired identifier
 and names no rule.
 
 | Rule | Label | OAS 2.0 | Incorporated rules |
 | --- | --- | --- | --- |
 | OA20-001 | convention | | Replaces OA31-001 |
 | OA20-002 | convention | §6.4.1.1 | Replaces OA31-002 |
-| OA20-003 | convention | | Incorporates OA31-003 to OA31-143 |
+| OA20-003 | convention | | Incorporates OA31-003 to OA31-143. Changes the supplied-value condition in OA31-044 and OA31-055 |
 | OA20-004 | convention | | Extends OA31-004 |
 | OA20-005 | convention | §6.1, §6.4.17 | Changes OA31-008 and OA31-009 |
 | OA20-006 | convention | As its table gives | Renumbers OAS citations |
