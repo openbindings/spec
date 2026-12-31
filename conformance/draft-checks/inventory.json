@@ -735,5 +735,40 @@
     "unresolved": [],
     "documentDynamicAnchors": [],
     "metaValid": true
+  },
+  {
+    "name": "one schema declaring a name with both anchors declares it twice, so the name identifies nothing",
+    "document": {
+      "openbindings": "0.2.0",
+      "operations": {
+        "f": {
+          "input": {
+            "$ref": "#node"
+          }
+        }
+      },
+      "schemas": {
+        "Node": {
+          "$anchor": "node",
+          "$dynamicAnchor": "node",
+          "type": "object"
+        }
+      }
+    },
+    "entries": [
+      "/operations/f/input",
+      "/schemas/Node"
+    ],
+    "schemas": [
+      "/operations/f/input",
+      "/schemas/Node"
+    ],
+    "unresolved": [
+      "/operations/f/input#$ref"
+    ],
+    "documentDynamicAnchors": [
+      "/schemas/Node"
+    ],
+    "metaValid": true
   }
 ]

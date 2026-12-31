@@ -94,7 +94,7 @@ export function schemaInventory(document) {
       else {
         let name;
         try { name = decodeURIComponent(reference.slice(1)); } catch { name = ""; }
-        identified = name !== "" && !name.startsWith("/") && new Set(anchors.get(name) ?? []).size === 1;
+        identified = name !== "" && !name.startsWith("/") && anchors.get(name)?.length === 1;
       }
       if (!identified) unresolved.push(`${path}#${keyword}`);
     }

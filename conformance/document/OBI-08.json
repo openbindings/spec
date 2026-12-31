@@ -158,6 +158,25 @@
       "violates": [
         "OBI-08"
       ]
+    },
+    {
+      "description": "a number equals no operation key, not even one spelled with its digits",
+      "document": {
+        "openbindings": "0.2.0",
+        "operations": {
+          "1": {}
+        },
+        "dependencies": {
+          "d": {
+            "operation": 1
+          }
+        }
+      },
+      "valid": false,
+      "violates": [
+        "OBI-02",
+        "OBI-08"
+      ]
     }
   ]
 }

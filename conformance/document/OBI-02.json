@@ -1779,6 +1779,14 @@
         }
       },
       "valid": true
+    },
+    {
+      "description": "a preference with a fractional part is no integer, however small the part (§5.3)",
+      "documentText": "{\"openbindings\":\"0.2.0\",\"operations\":{\"a\":{}},\"sources\":{\"s\":{\"kind\":\"example.echo@1\"}},\"bindings\":{\"b\":{\"operation\":\"a\",\"source\":\"s\",\"preference\":1.0000000000000001}}}",
+      "valid": false,
+      "violates": [
+        "OBI-02"
+      ]
     }
   ]
 }

@@ -155,6 +155,31 @@
       "expected": {
         "outcome": "not-assessed"
       }
+    },
+    {
+      "id": "CONFORMANCE-10",
+      "description": "A prerelease is outside its line and identified by its full version (section 8.1). No published text governs 0.2.0-unpublished.1, so this specification does not assess the text (section 10).",
+      "action": "validate-document",
+      "given": {
+        "document": {
+          "openbindings": "0.2.0-unpublished.1",
+          "operations": {}
+        }
+      },
+      "expected": {
+        "outcome": "not-assessed"
+      }
+    },
+    {
+      "id": "CONFORMANCE-11",
+      "description": "A repeated member name other than openbindings does not stop a declaration (section 8.1), so the text declares 0.3.0 and is not assessed (section 10).",
+      "action": "validate-document",
+      "given": {
+        "documentText": "{\"openbindings\":\"0.3.0\",\"x\":1,\"x\":2,\"operations\":{}}"
+      },
+      "expected": {
+        "outcome": "not-assessed"
+      }
     }
   ]
 }
