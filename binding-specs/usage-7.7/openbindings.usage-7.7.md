@@ -230,8 +230,10 @@ it fails *Form*; the text inside the comments, taken out, can pass.
 ### 5.3 Words the edition does not have
 
 **US77-011 [pin]** A node or property that Usage 7.7.0 does not have, or does not allow where it
-stands, can change what a command line means. It has an owner, and refuses only what it can affect.
-The innermost row that fits decides:
+stands, can change what a command line means. So can one with a value that the pages do not allow for
+it, such as `framing="ndjson"`, `double_dash="last"` or the text `"yes"` for `count`. It has an
+owner, and refuses only what it can affect. What US77-010 checks stays with that rule. For the rest,
+the innermost row that fits decides:
 
 | Where it is | What is refused |
 | --- | --- |
@@ -241,13 +243,13 @@ The innermost row that fits decides:
 | Anywhere else in a `cmd` | A binding to that command, or to a command below it, is unusable |
 | In `config` | Nothing by itself. It counts as a setting for every flag in US77-024, US77-047 and US77-049, because it may be one |
 | Anywhere else at the top level | Every binding to the source is unusable, since nothing says what the word reaches |
-| In a node that US77-092 lists, such as `choices`, `complete`, `example` or `view`, or in an `exit_code` | Nothing |
+| In a node that US77-092 lists, such as `choices`, `complete`, `example` or `view`, in the value of a property that it lists, such as `effect`, or in an `exit_code` | Nothing |
 
 A word in a `flagset` counts as if it stood in each command that uses the set.
 
-The losing reading ignores every word it does not know. In Usage such a word can change how the
-*other* words of a command line are read, and a file need not say which edition it was written
-for.
+The losing reading ignores every word and value it does not know. In Usage such a word can change
+how the *other* words of a command line are read, and a file need not say which edition it was
+written for.
 
 **US77-012 [pin]** A node that states one fact, such as `bin`, `multicall`, `select`, `overrides`
 or `default`, can stand twice in one place, or beside a property of the same name, and so can two
@@ -342,8 +344,8 @@ object for `output` fail this schema, and are excluded by name (US77-090).
 
 **US77-015 [convention]** `command` names the command by the names from the top down, as in
 `config add`. The array `["config", "add"]` means the same, and is the way to name a command whose
-own name holds a space. Absent, `command` means the tool's top-level command. An alias does not name
-a command.
+own name holds a space. Absent, `command` means the tool's top-level command. In `command` an alias
+does not name a command. In the words of a call it does (US77-061).
 
 **US77-016 [convention]** A binding is unusable when its command is not in the file, or is
 declared twice at the same level.
@@ -389,7 +391,8 @@ for:
 3. The output is the default: nothing is sent.
 4. Otherwise the file does not say how to ask for it, and the binding is unusable.
 
-A `select` counts only if it names a flag of the command itself or a `global` flag above it. If the
+A `select` counts only if it names a flag of the command itself or a `global` flag above it. Usage's
+library takes a spelling, with or without its dashes, or the label of US77-040 for that. If the
 flag of line 1 takes a value, or the flag of line 2 takes none, the binding is unusable. The two
 uses of `select` are Usage's (`reference/output.md`, Selecting an output). The rest is not on the
 page.
@@ -434,10 +437,11 @@ run has started refuses the invocation. A run that a limit of the host ended has
 status, whatever number the stopped tool leaves (US77-081, US77-082). After the tool has ended,
 US77-069 holds.
 
-When an invocation ends before its run does, the host ends the run as far as the system allows. That
-is so when it was cancelled, when a limit passed, and when a line could not be read or its `output`
-failed (US77-077). Waiting for the tool to end by itself is not enough. How it is ended, and how long
-that takes, is open. Effects may have happened, and no outcome says that the tool has stopped.
+When an invocation is cancelled or a limit passes before its run has ended, the host ends the run as
+far as the system allows. Waiting for the tool to end by itself is not enough. How it is ended, and
+how long that takes, is open. When a line could not be read or its `output` failed (US77-077), the
+invocation has ended, and what happens to the run is the host's to decide: it can end it or let it go
+on. In every case effects may have happened, and no outcome says that the tool has stopped.
 
 **US77-032 [convention]** An invocation ends in exactly one of these outcomes:
 
@@ -485,7 +489,7 @@ them apart lets a flag and an argument share a name.
 one of three forms:
 
 - **Absent.** The operation's input value is the native input. With no input value, it is `{}`.
-- **A map** (US77-037).
+- **A map.** The places of the map supply the native input (US77-037 and US77-038).
 - **A string.** The result of the JSONata expression (§8.5). An undefined result is `{}`.
 
 **US77-037 [convention]** A map has the shape of the native input. Each place, which is an entry of
@@ -496,16 +500,24 @@ one of three forms:
 | A string | The top-level member of the input value with that name; nothing when it is absent; `null` when it is `null` |
 | `{"const": <value>}` | That JSON value, as if supplied |
 
-One member can supply several places. An input value that is not an object cannot be sent. With no
-input value, only constants supply values. A map evaluates nothing, so it is no second transform
-language beside JSONata ([PB-04](../PROJECT-POLICY.md#pb-04-transform-language)). No place takes
-the rest of the input: `"*"` is an ordinary member name in `flags` and `args`, and is excluded for
+One member can supply several places. If any place names a member, a supplied input value must
+be an object. This holds even when that place is optional, when the named member is absent and
+when other places hold constants. With no input value, only constants supply values.
+
+A map evaluates nothing ([PB-04](../PROJECT-POLICY.md#pb-04-transform-language)). No place takes
+the rest of the input. `"*"` is an ordinary member name in `flags` and `args`, and is excluded for
 `stdin` (US77-090).
 
 **US77-038 [convention]** A map may use a part of the input value. A member that it does not name is
 no part of the native input, whatever its value. It makes neither the binding unusable nor the
 invocation one that cannot be sent, and nothing forwards it. The kind reads the binding data and
 the supplied value here, never the operation's input schema.
+
+A binding uses no input exactly when its `input` is a map in which every place holds a constant,
+including an empty map. Such a map ignores any otherwise admissible value, including `false`,
+`null` and arrays. The same constants apply with or without a value. The checks on the native
+input and the limit of one input value (US77-027) still apply. An absent `input` and an expression
+take the whole input value.
 
 **US77-039 [convention]** A place for a flag or argument that the command does not have makes the
 binding unusable, whether or not a value comes for it.
@@ -551,13 +563,19 @@ it, the top level included. A nearer declaration replaces a `global` flag of the
 (`argv.md`, Flag scope). The arguments of a command are its own.
 
 Every `use` is resolved first, as `reference/flagset.md` says: the flags of the set stand where the
-`use` stands, except one that shares a spelling with a flag that the command itself declares. What
-that page calls an error, such as a `use` that names no set, refuses what an unknown word at the
+`use` stands, except one that shares a spelling with a flag that the command itself declares, or with
+one that a set has already put there. The sets are taken in the order in which they are named. A set
+that uses others is put together in the same way.
+
+What that page calls an error, such as a `use` that names no set, refuses what an unknown word at the
 top level does (US77-011).
 
-**US77-044 [convention]** A flag above that is not `global` can share a name with a nearer flag.
-The name then has two meanings, and a value for it cannot be sent. Neither can a value for a name
-that one command declares twice. Binding data has no way to say which one is meant (US77-090).
+**US77-044 [convention]** A flag above that is not `global` can share a name with a nearer flag. The
+name then means the nearest one, the only flag of that name that a word after the command's own name
+can mean (`argv.md`, Flag scope). In `mise env --shell bash` that is the `--shell` of `env`, not the
+one of `mise` itself. Binding data has no name for the flag farther above, and none that tells apart
+two flags or two arguments that one command declares under one name. A value for either cannot be
+sent (US77-090).
 
 ### 8.3 What a value sends
 
@@ -567,21 +585,39 @@ that one command declares twice. Binding data has no way to say which one is mea
 | --- | --- | --- |
 | A flag without a value | `true` | The flag |
 | | `false` | US77-047 |
+| A flag without a value, but with `count` | A whole number from 0 up | The flag that many times |
 | A flag with one value | Text | The flag with that text |
 | The same, repeatable (`var`, or an ellipsis after the spelling) | Text, or an array of texts | The flag once per text, in order |
 | An argument | Text | One word |
 | An argument that takes several (`...`, `var`, or several names) | Text, or an array of texts | One word per text, in order |
 
 A member that is absent adds nothing, and neither does an empty array for a repeatable flag or for
-an argument that takes several. Any other value cannot be sent: `null`, a number, an object, `true`
-or `false` for a flag that takes a value, an array where one value is allowed.
+an argument that takes several. Any other value cannot be sent: `null`, a number for anything but
+`count`, an object, `true` or `false` for a flag that takes a value, an array where one value is
+allowed.
+
+With `count` the tool uses "# of times flag was used" (`reference/flag.md`), and a line has no other
+way to say that number. The value is therefore the number itself, read exactly: `2.0` is 2, and
+`1.5`, `-1` and `true` cannot be sent. How many words it asks for is settled before any is formed. A
+number of words that the implementation cannot give to a run cannot be sent.
+
+A `var` beside `count` changes nothing here. Either lets a flag be given more than once (`argv.md`,
+Long flags), and Usage's library counts the flag with and without `var` (`lib/src/parse.rs`). A
+`var_min` or `var_max` is then a bound on that number, which the tool checks itself (US77-048).
+
+A flag with a long spelling whose value is optional (`value_optional`,
+`default_missing`) takes the same explicit texts as any other flag with one value.
+An empty text sends a value too
+(US77-059). A member that is absent omits the flag. There is as yet no form for giving
+the flag without a value (US77-090).
 
 Usage values are text (`argv.md`, The conformance corpus), so the spelling of a number is the
 binding author's choice, as in `$string(limit)`.
 
 **US77-046 [convention]** A flag or argument is *given* when its value sends at least one word.
-`false` and an empty array can send none, and then it is not given. A flag that §6.3 sets is given
-too.
+`false`, `0` for a flag with `count` and an empty array can send none, and then it is not given. After
+`0`, as after an absent member, a default or an environment variable can still set the flag. A flag
+that §6.3 sets is given too.
 
 **US77-047 [pin]** `false` means that the flag is off when the tool runs. The first line that
 applies decides:
@@ -602,16 +638,23 @@ command's name, the tool is asked for its short help (`reference/cmd.md`), and i
 decides as always.
 
 **US77-049 [convention]** An invocation cannot be sent when a flag or argument is not given, the
-command itself declares it `required` without a condition or, for an argument, writes it in `<...>`
-(`reference/arg.md`) and does not set `required=#false`, and the file gives it no `default`, no
+command itself declares it `required` or, for an argument, writes it in `<...>` (`reference/arg.md`)
+and does not set `required=#false`, and the file gives it no `default`, no `default_if`, no
 environment variable and no `config` property. This does not apply when the invocation gives a flag
 that is `exclusive`, or that has an `action` other than `set`, such as a help flag, because such a
-flag stands alone. No page shows an argument in `<...>` with `required=#false`. In Usage's library
-the property then wins, and the argument is optional.
+flag stands alone. Nor does it apply to a flag when the invocation gives another one that
+`overrides` it, or that it `overrides` (US77-050). Usage's library does not ask for a flag that is
+overridden (`lib/src/parse.rs`, `test_flag_override_suppresses_required_check`). No page shows an
+argument in `<...>` with `required=#false`. In Usage's library the property then wins, and the
+argument is optional. A condition beside either, such as `required_unless`, waives nothing: Usage's
+library requires what is `required` or what a condition asks for.
 
-**US77-050 [convention]** Two flags cannot be sent together when one `overrides` the other.
-Usage lets the last one win (`reference/flag.md`), and the members of an object have no order. The
-caller would not see that a value was dropped (US77-090).
+**US77-050 [convention]** Two flags cannot be sent together when one `overrides` the other, and a
+repeatable flag that `overrides` itself cannot be sent with more than one value, nor one with
+`count` with a number above 1. `overrides` names a flag by a spelling. The pages show no more, but
+Usage's library also takes the name it gives the flag: the label before the spellings (US77-040), or
+else the flag's name. Usage lets the last one win (`reference/flag.md`), and the members of an
+object have no order. The caller would not see that a value was dropped (US77-090).
 
 **US77-051 [convention]** Words go to the tool as UTF-8, or as the system's own Unicode form on
 Windows. A word that holds a zero byte cannot be sent, however the words are delivered: a command
@@ -678,9 +721,17 @@ them:
 2. The `global` flags given that the named command or a command above it declares, nearest command
    first.
 3. `--`, where §9.3 says so.
-4. The arguments, in the order the file declares them.
+4. The arguments, in the order the file declares them. A list is full when it has as many values as
+   its `var_max`. After the last value of a list that is not full goes its `value_terminator`, if it
+   has one and a later argument is given, unless a separator can go there (§9.3). A list
+   that would keep that separator as data needs its terminator first.
 
 Flags of one command keep the order of the file.
+
+The `value_terminator` "ends that argument without binding the terminator token"
+(`reference/arg.md`). `argv.md` says that an argument after a list without `var_max` can never be
+filled. That holds for a list that no word ends. After a full list the word would be a value of the
+next argument, and after the last argument given there is nothing to end.
 
 Usage lets flags and arguments mix. Many tools stop reading options at the first plain word, so
 flags go first. That is also the order POSIX asks for (Utility Syntax Guideline 9).
@@ -692,37 +743,64 @@ refused.
 
 ### 9.2 Flags
 
-**US77-059 [pin]** A flag is written with its first long spelling, else its first short one. Its
-value is written in one of two ways. The first row that fits decides:
+**US77-059 [pin]** A flag is written with its first long spelling, else its first short one. One
+with `count` is that word again for each time, as in `--verbose --verbose`. A value is written in
+one of two ways. The first row that fits decides:
 
 | When | Long flag | Short flag only |
 | --- | --- | --- |
+| The flag declares `value_optional` or `default_missing` | `--name=value` | Excluded (US77-090) |
 | The flag declares `require_equals` | `--name=value` | `-n=value` |
 | The value starts with `-`, is longer than one character, and the flag does not declare `allow_hyphen_values` | `--name=value` | `-nvalue` |
 | Otherwise | `--name` `value` | `-n` `value` |
 
-Usage gives both ways the same meaning, and accepts only the attached one in most cases of the
-first two rows (`argv.md`, Long flags and Short flags). It would also take `--offset -1` as two
+Attaching an optional value avoids confusing it with a following argument
+(`reference/flag.md`, `value_optional` and `default_missing`). This document chooses
+`=` so that even an empty value has its own spelling. For the other flags Usage accepts
+only the attached form with `require_equals` and for some leading dashes
+(`argv.md`, Long flags and Short flags). It would also take `--offset -1` as two
 words, and for a short flag it takes `-n=value` and `-nvalue` alike. The choices among those are
 this document's: tools exist that refuse `--name=value`, and a tool that needs it declares
 `require_equals`.
 
+Usage's library 7.7.0 differs from the page when a value that starts with `-` follows a short letter
+directly: it reads `-C-w` as the value `--w`, and `-C-help` as a call for its help. This document
+follows the page (US77-007), so a tool built on that library gets another value than the caller gave.
+With `require_equals` the word is `-C=-w`. The library accepts that spelling in ordinary mode.
+The distinction matters to tools too. For example, Git 2.48.1 reads `git grep -F -e-force`
+as a search for `-force` and `git grep -F -e=-force` as a search for `=-force`. Inserting
+`=` unconditionally to accommodate the library would change that search.
+
+In strict mode (`unknown_flags "error"`), usage-lib 7.7.0 can reject `-c=value`
+as an unknown flag beginning with `-=`. Its generated parser accepts the attached
+value. Dropping the separator can enable a sibling flag in the library. For
+example, with `-f --force` and `-c [word]`, it can read `-cforce` as enabling
+`force` and giving `c` the text `orce`. A receiver error does not authorize a retry.
+
 ### 9.3 The separator
 
-**US77-060 [incorporated]** When an argument with `double_dash="required"` is given, `--`
-goes just before the first such argument. Everything after the `--` is routed to it, past earlier
-arguments (`reference/arg.md`, Double-Dash Behavior).
+**US77-060 [incorporated]** `--` leads to the first argument that the command declares with
+`double_dash="required"`, given or not, past earlier arguments (`reference/arg.md`, Double-Dash
+Behavior). When that argument is given, `--` goes just before it. Everything after the `--` is routed
+to it, and once it is full to the arguments after it. When it is not given, a later argument that is
+declared so cannot be sent, because its value would land in the first (US77-064).
+
+When the argument taking the next word declares `double_dash="preserve"`, it keeps a
+literal `--` as a value. That word does not lead to a `required` argument
+(`reference/arg.md`, Double-Dash Behavior). A list still taking words counts as the
+argument taking the next word.
 
 **US77-061 [pin]** Otherwise, when an argument would be misread, `--` goes before the first
 argument. These would be misread:
 
-- a text that starts with `-` and is longer than one character;
+- a text that starts with `-` and is longer than one character, except a literal `--` that
+  its argument keeps as a value (US77-060);
 - a text that starts with a `sigil` that this command or one above it declares
   (`reference/sigils.md`, Matching);
 - a first argument that names one of the command's own commands, by name or alias, or is `help`
   when the command has commands of its own, even if the file switches the help command off;
 - when the command sets `subcommand_precedence_over_arg`, any argument that names one of its
-  commands, since such a word ends a list of values (`reference/cmd.md`);
+  commands, by name or alias, since such a word ends a list of values (`reference/cmd.md`);
 - a text that contains the `delimiter` of its argument, when this command or one above it sets
   `dont_delimit_trailing_values`. Such a text stays whole after `--` (`reference/cmd.md`).
 
@@ -733,13 +811,17 @@ own parsers follow that. The losing reading refuses the text.
 **US77-062 [pin]** A text that comes after a value of a `double_dash="automatic"` argument
 is not misread. Such an argument turns option reading off once it has a value (`argv.md`, The `--`
 separator), so `run npx --help` needs no `--`. Two texts are the exception, because both of Usage's
-parsers do something else there than the pages say. The text `--` is by the page a value, and they
-drop it. A text for a later argument that is not `automatic`, and that contains that argument's
+parsers do something else there than the pages say. After an automatic argument,
+the page treats `--` as data. Both parsers keep it for a later preserving list,
+as in `x --` with an automatic first argument and a preserving tail. Otherwise
+they drop it unless its receiver keeps it (US77-060).
+A text for a later argument that is not `automatic`, and that contains that argument's
 `delimiter`, stays whole under `dont_delimit_trailing_values` by the page (`reference/cmd.md`), and
 they split it. With `--` before the first argument, the pages and both parsers keep either one
 whole.
 
-**US77-063 [pin]** `--` is written at most once, and in every other case it is not sent. By
+**US77-063 [pin]** The separator `--` is written at most once. In every other case no separator
+is sent. This does not count a literal `--` given as data, even several times. By
 Usage's grammar a `--` that protects nothing changes no value. Some tools treat it as more than a
 separator: `git checkout topic` leaves local edits to a file named `topic` alone, and `git checkout
 -- topic` throws them away. The losing reading leaves the choice open, so two implementations could
@@ -753,6 +835,10 @@ names, must bind each value to the flag or argument it was given for, and must b
 If they would not, the invocation cannot be sent. For example:
 
 - a flag whose spelling means a different flag in that place;
+- a switch whose word to send is its `negate` and one of its other spellings too, since Usage's
+  parsers do not agree whether that word turns it on or off;
+- two flags of one label (US77-040), or one whose label is the name of the other without a label,
+  since Usage's library keeps the value of only one of them;
 - a flag of a command above that is not `global`, when that command sets
   `args_conflicts_with_subcommands`, because the next command name is then rejected;
 - a text equal to the `value_terminator` of its argument, which would end the list;
@@ -760,21 +846,30 @@ If they would not, the invocation cannot be sent. For example:
   after `--` (`reference/cmd.md`);
 - a text that contains the `delimiter` of its flag or argument, which would be read as several
   values, unless `dont_delimit_trailing_values` keeps it whole (US77-061);
-- an argument given while an earlier one is not, unless `--` jumps to it (US77-060);
+- an argument given while an earlier one is not, unless `--` jumps to it (US77-060). An argument with
+  a `sigil` does not count as an earlier one, since it takes no place in the order
+  (`reference/sigils.md`);
+- an argument that needs the `--` of US77-060 or US77-061, when the argument that takes the next word there
+  declares `double_dash="preserve"`. The `--` would be a value of that one (`reference/arg.md`);
 - an argument after one that takes every remaining word, unless `--` jumps to it. An argument with
   `var_max` leaves room when it is given exactly that many. Several names count as a `var_max` of
-  their number (`reference/arg.md`);
+  their number (`reference/arg.md`). A `value_terminator` leaves room too (US77-058). A preserved
+  literal `--` does not by itself disable a later terminator. A terminator cannot end the list after
+  the separator or after a value of an `automatic` argument, where `argv.md` makes every word a value and
+  Usage's parsers differ. Nor does it where the word itself would be misread (US77-061) or is the
+  `restart_token`;
 - more texts than an argument's `var_max`;
 - a text that needs `--` before it, when the command declares a later argument with
   `double_dash="required"`, whether or not that one is given. The `--` would send the text there.
-  This includes the text `--` after an `automatic` argument: without a protecting `--` both of
+  This includes `--` after an `automatic` argument unless its own argument keeps it: without a protecting `--` both of
   Usage's parsers drop it, and with one it goes to the `required` argument.
 
 **US77-065 [convention]** Two cases that US77-064 does not need refused cannot be sent either:
 
-- A text that starts with `-` counts as one that would be misread wherever US77-062 does not
-  say otherwise. By default Usage reads an option it does not know as a plain value, but many tools
-  do not. So such a text is refused where no `--` can protect it (US77-090).
+- A text that starts with `-` and is longer than one character counts as one that would be misread
+  except for literal data under US77-060 and the cases of US77-062. By default Usage reads an option it does not know as a
+  plain value, but many tools do not. So such a text is refused where no `--` can protect it
+  (US77-090).
 - A `double_dash="required"` argument when an `automatic` one before it is given. The pages can be
   read both ways: the `--` is then a value (`argv.md`), or everything after it goes to the
   `required` argument (`reference/arg.md`). Both of Usage's parsers do the second. The words are the
@@ -802,6 +897,9 @@ text gives an empty input.
 
 **US77-068 [convention]** A tool may end, or close its input, without reading all of it. That is
 not an error and changes nothing about the result.
+
+Note: if the host itself is ended from outside, the tool can see that as the end of its input, and
+take the part it has read for the whole.
 
 ## 10. Reading a result
 
@@ -867,10 +965,11 @@ under US77-031.
 ### 10.3 The exit status decides
 
 **US77-080 [convention]** Exit status 0 is an answer. Any other status is an answer only if the
-binding says so in `failure`. What the tool printed never makes a status an answer, and neither do
-the `exit_code` nodes of the file: their words are prose and do not say which statuses are answers.
-An exit status alone never shows that nothing was done: Usage gives no status that meaning, so a run
-that has started may have had effects, whatever its status.
+binding says so in `failure`. Unless `failure` is an expression that uses it, what the tool printed
+never makes a status an answer, and neither do the `exit_code` nodes of the file: their words are
+prose and do not say which statuses are answers. An exit status alone never shows that nothing was
+done: Usage gives no status that meaning, so a run that has started may have had effects, whatever
+its status.
 
 **US77-081 [convention]** With `text` or `json`, once the run has started, the first line that applies
 decides:
@@ -919,7 +1018,7 @@ invocation:
 | --- | --- | --- | --- |
 | `program` | Text, an absolute path | The program file that is the tool | US77-083 |
 | `folder` | Text, an absolute path | The folder in which the tool resolves relative paths | The host's choice, usually its own current folder |
-| `environment` | An object: variable name to text | The variables the tool sees, and no others | The host's choice, usually its own environment |
+| `environment` | An object: variable name to text | The variables the tool sees, and no others | The host's choice |
 
 Any other member carries no meaning under this kind. A member of the table that is supplied is used,
 or the invocation is refused. A caller that depends on a folder or a variable supplies it.
@@ -932,7 +1031,8 @@ name that is empty or holds `=`.
 environment. What the words say comes first ("command line, then environment, then default",
 `argv.md`, Values not from argv).
 
-**US77-087 [convention]** This kind adds, changes and removes no variable.
+**US77-087 [convention]** This kind adds, changes and removes no variable. When the caller omits
+`environment`, the host chooses the environment. An empty object supplies an empty environment.
 
 ### 11.2 Secrets
 
@@ -949,19 +1049,24 @@ refused for it.
 
 ### 12.1 What is left out
 
-**US77-089 [exclusion]** These are outside the accepted domain, each for the reason given:
+**US77-089 [exclusion]** These are outside the current draft. The first row sets the edition boundary. The second requires further work.
 
 | Excluded | Refused when | Reason |
 | --- | --- | --- |
 | Files for an edition after 7.7.0 | US77-010, as not valid | This kind accepts one edition line, and a later line has a kind of its own |
-| `mount` | The command declares it, or is below one that does. At the top level, only the top-level command itself | No binding data could state what commands there are: only a program that the file names can say, when it is run while the file is read. Leaving it out also protects the caller from that run |
+| `mount` | The command declares it, or is below one that does. At the top level, only the top-level command itself | This draft lacks a way to supply the mounted commands. This is a coverage gap. US77-013 forbids running the declaration while reading the file |
 
 Commands that the file declares beside a `mount` at the top level are matched without running it
 (`reference/cmd.md`, Mounting at the top level), so they can be named.
 
+In Usage 7.7.0 a parser can receive the outputs of mounts, keyed by the exact `run`
+declarations. With supplied outputs, a missing entry for a reached mount is an error.
+The parser does not fall back to a shell (`reference/cmd.md`, `Parser::with_mount_outputs`).
+
 **US77-090 [exclusion]** These are outside it too, but PB-02 allows no reason to leave them out. The
-Usage pages settle how to carry each out, or binding data could state it. Each is admitted, or the
-project's policy gives a reason for it, before this document is published:
+Usage pages settle how to carry each out, or binding data could state it. The two rows that begin
+with `count` differ: no Usage page says what it means there. Each is admitted, or the project's
+policy gives a reason for it, before this document is published:
 
 | Excluded | Refused when |
 | --- | --- |
@@ -971,13 +1076,13 @@ project's policy gives a reason for it, before this document is published:
 | `external_subcommand` | The command declares it, and one of its arguments has a value |
 | `default_subcommand` | The top-level command is the target. Any named command works |
 | `allow_missing_positional` | The command sets it, and the invocation gives an argument but leaves out a required one or one before it |
-| `count` | The flag has a value |
-| A repeatable flag without a value | The flag has a value |
-| `value_optional`, `default_missing` | The flag has a value |
+| `count` on a flag that takes a value, or that has a `negate` or an `action` other than `set` | The flag has a value |
+| `count` on a flag that a `select` names | The invocation would set it (US77-023, US77-024) |
+| A repeatable flag without a value and without `count` | The flag has a value |
+| `value_optional` or `default_missing` on a flag without a long spelling | The flag has a value |
 | A flag that takes several words at once, as in `<a> <b>` or `<a>...` | The flag has a value |
 | A flag with no spelling but its `negate` | The flag has a value |
 | `sigil` | The argument has a value |
-| `double_dash="preserve"` | The argument has a value |
 | `jsonl` as `stdinFraming` | It is in the binding |
 | `failure` as an expression, with an output read as `jsonl` | The binding has both |
 | A map for `output` | It is in the binding |
@@ -989,16 +1094,38 @@ These calls cannot be sent, and stand under the same condition:
 
 | Call | Rule |
 | --- | --- |
-| A value for a name that two flags, or two arguments of the command, share | US77-044 |
-| A `global` flag that a nearer flag hides by its name or its spelling, though Usage takes it before the command's name | US77-043, US77-064 |
-| Two flags together, when one `overrides` the other | US77-050 |
-| A text that starts with `-` and that Usage reads as a plain value, for an argument that stands before one with `double_dash="required"` | US77-065 |
+| A value for a name that one command declares for two flags or two arguments | US77-044 |
+| A flag above that a nearer flag hides by its name, or a `global` one that it hides by its spelling, though Usage takes it before the command's name | US77-043, US77-044, US77-064 |
+| Two flags together, when one `overrides` the other, or two values of a flag that `overrides` itself, or such a flag more than once by its `count` | US77-050 |
+| A text that starts with `-`, is longer than one character and is a plain value to Usage, for an argument that stands before one with `double_dash="required"` | US77-065 |
+| The same text in or before a list that its `value_terminator` has to end, or after such a list | US77-058, US77-061, US77-065 |
+| A `value_terminator` that starts with `-`, where it has to end a list | US77-058, US77-065 |
+| A text equal to the `value_terminator` of its list, though Usage takes it as a value where it comes first | US77-064 |
 
-These have no form in binding data, so nothing can ask for them: several input values, several
+These have no form in binding data, so nothing can ask for them: a flag given without its optional
+value (`value_optional`, `default_missing`), several input values, several
 invocations in one command line (`restart_token`), the name and words of an external command
 (`external_subcommand`), how to ask for an output when the file does not say (US77-023), input and
-output that are not text, and reading an output with another framing than the one the file states.
-They stand under the same condition.
+output that are not text, reading an output with another framing than the one the file states, and
+the help and version flags and the `help` command that a parser supplies without a declaration
+(`argv.md`, Short flags). They stand under the same condition. So does the demand of US77-010 that a
+file states `bin`, which no page makes.
+
+Before the separator the two parsers differ on `preserve`. Usage's library keeps the literal `--`
+only for a list, and stops reading options at that word. The parser in the generated programs
+keeps it for any argument declared that way, and can still read options after it. Whether a
+particular call can reach a tool faithfully matters here (US77-005, US77-064).
+After a separator both parsers keep a later `--` as data, including for a single value.
+For example, `-- --x --` can give the first argument `--x` and the second `--`.
+
+These points of the text are to be settled before then too:
+
+- which value it sees when two names in `environment` differ only in case, on a system where they are
+  one variable (US77-084);
+- that nothing is sent for an output when `format` is absent, except what US77-024 sends. US77-023
+  does not say so itself;
+- whether `external_subcommand` at the top level is for that command or for all, where `argv.md` and
+  `reference/cmd.md` differ.
 
 An expression for `failure` sees the whole output. With `jsonl` nobody holds the whole output any
 more, and its result would come on top of the values already given.
@@ -1016,7 +1143,7 @@ or how its result is read, and are not used:
 | --- | --- |
 | Rules that the tool checks itself (US77-048) | `choices` with `choice`, `strict` and `ignore_case`, `validate`, `validate_error`, `conflicts`, `requires`, `requires_if`, `required_if`, `required_if_eq`, `required_if_eq_all`, `required_unless`, `required_unless_all`, `group` with `multiple`, `var_min`, `var_max` of a flag, `arg_required_else_help`, `subcommand_negates_reqs`, `args_override_self`, `unknown_flags`, `unknown_env` with `prefix` and `allow` |
 | Reading that the words of §9 never rely on | `allow_negative_numbers`, `disable_help`, `disable_help_flag`, `disable_help_subcommand`, `disable_version_flag`, `builtin`, `default_subcommand_flags`, `default_subcommand_help`, `default_subcommand_on_empty`, `overrides_default` |
-| About the tool | `name`, `version`, `long_version`, `author`, `license`, `about`, `long_about`, `about_long`, `about_md`, `repository`, `source_code_link_template`, `usage`, `lang`, `effect`, `surface`, `available_if`, `renamed_to`, `deprecated`, `deprecated_warn_at`, `deprecated_remove_at`, `warning`, `note` |
+| About the tool | `name` (but see US77-058), `version`, `long_version`, `author`, `license`, `about`, `long_about`, `about_long`, `about_md`, `repository`, `source_code_link_template`, `usage`, `lang`, `effect`, `surface`, `available_if`, `renamed_to`, `deprecated`, `deprecated_warn_at`, `deprecated_remove_at`, `warning`, `note`, `env` as a node of a command or of the top level |
 | Help pages | `help`, `long_help`, `help_long`, `help_md`, `help_short`, `help_all`, `help_heading`, `help_template`, `heading`, `header`, `before_help`, `before_help_long`, `before_long_help`, `before_help_md`, `after_help`, `after_help_long`, `after_long_help`, `after_help_md`, `example`, `synopsis`, `logo`, `style`, `term_width`, `max_term_width`, `next_line_help`, `flatten_help`, `display_order`, `subcommand_help_heading`, `subcommand_value_name`, `hide` on anything but an output, `hide_default_value`, `hide_env`, `hide_env_values`, `hide_long_help`, `hide_possible_values`, `hide_short_help` |
 | Completion | `complete`, `run`, `descriptions`, `delegate`, `type` |
 | An output's content | `media_type`, `schema` |
@@ -1024,7 +1151,7 @@ or how its result is read, and are not used:
 | The rest of `config` | `source`, `file`, `format`, `findup`, `scope`, `merge`, `optional`, `since`, `parse`, `x`, `writes_to`, `data_type`, `default_note`, `doc_hint`, `set_hint`, and its value types |
 
 The words the rules use are `min_usage_version`, `bin`, `multicall`, `cmd`, `alias`, `flagset`,
-`use`, `flag`, `arg`, `global`, `var`, `var_max` of an argument, `value_names`, `negate`,
+`use`, `flag`, `arg`, `global`, `count`, `var`, `var_max` of an argument, `value_names`, `negate`,
 `bool_value`, `require_equals`, `allow_hyphen_values`, `delimiter`, `dont_delimit_trailing_values`,
 `value_terminator`, `restart_token`, `double_dash`, `exclusive`, `action` with any value but `set`,
 `overrides`, `required`, `default`, `default_if`, `env`, `env_fallback`, `deprecated_env`, `config`
@@ -1064,6 +1191,8 @@ the force.
   (US77-059, US77-061), and a call in which a text would be read as an option or a command is
   refused (US77-064). This rests on the file: a tool that reads its words in another way than its file
   says can still take a value for an option.
+- **A short number can ask for many words** (US77-045). An implementation that forms them first can
+  run out of memory.
 - **Words are visible.** Other users of the computer can often read them, and logs keep them.
   Standard input and the environment are less exposed (US77-088).
 - **The environment travels.** Unless context supplies `environment`, the tool sees what the host

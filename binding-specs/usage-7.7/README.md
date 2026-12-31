@@ -31,7 +31,8 @@ one later than publication would need another identifier
 ([PB-03](../PROJECT-POLICY.md#pb-03-published-meaning-and-revisions)). All of them are
 refused, so admitting one before publication changes the meaning of no binding that works.
 
-The most used of them is an optional value (`value_optional`, `default_missing`).
+A flag with a long spelling and an optional value accepts explicit text.
+Short-only optional values remain under separate review. Giving the flag without a value remains open.
 
 ## Relation to the OpenAPI kinds
 
