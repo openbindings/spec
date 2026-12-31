@@ -19,6 +19,11 @@
 
 ---
 
+## Choose a version
+
+- **Implementing the released format?** Use the [0.1.0 specification](versions/0.1.0/openbindings.md) and its [schema](versions/0.1.0/openbindings.schema.json).
+- **Following current development?** Read the [0.2 integration branch](https://github.com/openbindings/spec/tree/release/0.2). It uses a newer source and binding model than the earlier 0.2 draft on this branch. Both drafts carry the same version string. Keep the schema, examples and specification together at the same revision.
+
 ## What is OpenBindings?
 
 OpenBindings defines a standard way to describe **what a service does** — its operations and their input/output contracts — separately from **how you reach it** over any particular protocol.
@@ -40,6 +45,15 @@ A single OpenBindings Interface (OBI) can point at bindings in OpenAPI, AsyncAPI
 │    orderUpdates → AsyncAPI  SSE /events    │
 └────────────────────────────────────────────┘
 ```
+
+### Follow one operation
+
+In [the echo example on this branch](examples/minimal.obi.json), start with
+`operations.echo`. The input requires a string named `message`. Follow
+`bindings["echo.restApi"]` to the source named `restApi` and the reference
+to `POST /echo`. The API address illustrates the mapping. You can read the
+contract without contacting a server. The [multi-source example](examples/multi-source.obi.json)
+shows how a user service draws on public and administrative APIs.
 
 ### Core concepts
 
@@ -68,20 +82,23 @@ Conceptual guides, getting-started walkthroughs, and how-to tutorials live on **
 | [`openbindings.schema.json`](openbindings.schema.json) | JSON Schema for validating OBI documents |
 | [`binding-specs/`](binding-specs/) | Binding specifications published by the project (e.g., `openbindings.openapi@1`) |
 | [`examples/`](examples/) | Worked example OBI documents |
-| [`conformance/`](conformance/) | Conformance test corpus + reference runner |
+| [`conformance/`](conformance/) | Conformance corpus and historical runners |
 | [`versions/`](versions/) | Immutable released snapshots |
 
 The specification is self-contained and does not depend on any of the reference or tooling material above.
 
 ## Implementations
 
-The openbindings project publishes reference implementations. The spec privileges no implementation; third-party tools are free to build their own.
+The [reference SDK](https://github.com/openbindings/sdk) provides Rust and
+TypeScript APIs. The [CLI](https://github.com/openbindings/ob) works with
+interface documents from the terminal. Both are developing against the 0.2
+model. Check the specification revision each tool uses before trying a draft example.
 
-| Project | Description |
-| --- | --- |
-| [openbindings-go](https://github.com/openbindings/openbindings-go) | Go SDK to read, write, and invoke OBI documents (with per-format packages) |
-| [openbindings-ts](https://github.com/openbindings/openbindings-ts) | TypeScript SDK monorepo (core SDK + per-format packages) |
-| [ob](https://github.com/openbindings/ob) | The `ob` CLI: synthesize, invoke, and serve OBIs locally (`ob start`), with a built-in multi-protocol demo (`ob demo`) |
+The [Go SDK](https://github.com/openbindings/openbindings-go) and
+[original TypeScript SDK](https://github.com/openbindings/openbindings-ts)
+are archived. For the older `ob start` and `ob demo` commands, use the
+[0.1.0 CLI documentation](https://github.com/openbindings/ob/blob/v0.1.0/README.md).
+Independent implementations are welcome. The specification defines conformance.
 
 ## Status
 
@@ -100,14 +117,16 @@ OpenBindings is developed in the open. Contributions, feedback, and discussion a
 
 ## Sponsors
 
-OpenBindings is a community-driven project. Sponsorship helps fund development, infrastructure, and outreach.
+[Endpin](https://endpin.co/) created OpenBindings and continues to develop the
+specification and tools. OpenBindings has its own [governance](GOVERNANCE.md)
+and welcomes independent implementations.
 
 **Interested in sponsoring?** Reach out at [openbindings.com](https://openbindings.com) or open a [discussion](https://github.com/openbindings/spec/discussions).
 
 <table>
   <tr>
     <td align="center" width="200">
-      <a href="https://endpin.io">
+      <a href="https://endpin.co">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="sponsors/endpin-dark.svg">
           <img src="sponsors/endpin.svg" alt="Endpin" height="32">
