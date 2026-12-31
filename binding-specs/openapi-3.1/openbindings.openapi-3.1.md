@@ -853,7 +853,7 @@ protocol interaction. That correspondence need not preserve every part of the va
 - **Absent.** The input value is the native request; with no input value, the native
   request is `{}`.
 - **A member map.** An object naming where the value of each native input slot comes
-  from (§8.3).
+  from (§8.3). A supplied value must be an object if the map reads members.
 - **A string.** One JSONata expression, evaluated once over the input value alone (§8.5),
   with `$` undefined when there is no input value. An undefined result is `{}`.
 
@@ -880,10 +880,23 @@ defaults, nesting or computation), so it is no second transform language beside 
 One member can supply several slots. A `"*"` rest slot also takes every remaining
 member. Without one, a member that no slot names is no part of the native request, whatever its
 value. It makes neither the binding unusable nor the call one that cannot be sent, and it is
-never forwarded, even when it has the name of a declared parameter. A map takes members, so a supplied
-input that is not an object cannot be sent. That is no rule about using all of them. The losing
-reading takes such an input as one without members, as some expressions do, and sends a request
-that leaves the whole input out. With no input value, only constant slots supply values.
+never forwarded, even when it has the name of a declared parameter.
+
+Determine whether a map reads members from its slots, before looking at the input value.
+A string naming a member or a `"*"` rest slot reads members, even alongside constants and
+even when an optional lookup would find nothing. For such a map, a supplied input value
+that is not an object cannot be sent. Treating it as an object with no members could let a
+service default take the place of a caller's selection.
+
+A binding uses no input exactly when its `input` is a map with no such read. An empty map
+or one with only constant slots ignores any otherwise admissible value, including `null`,
+a scalar or an array. An empty group such as `"query": {}` has no slots. A string inside a
+constant names no member. Requiring an object even when there is nothing to read would
+prevent a Boolean from triggering the same fixed request that an object already can. An absent `input` and an expression still take the whole input value.
+
+With no input value, only constant slots supply values in any map. Ignoring a value
+changes neither when input closes nor how many values may arrive (OA31-037). The
+result must still be a native request (OA31-042).
 
 A member map is a restricted transformation. As in a string `input`, the binding's author
 decides which parts of the input take part. The kind reads the binding data and the supplied
@@ -1051,7 +1064,7 @@ These conditions side by side:
 | --- | --- | --- |
 | An unknown parameter | A slot naming a parameter the target does not declare in that location | A member naming no effective parameter in its location |
 | A query parameter fixed by the Paths key | A slot for that parameter | A supplied member for that parameter |
-| An input that is not an object, under a member map | Not checked: the input arrives with the call | The whole input (OA31-044) |
+| A supplied non-object under a member map that reads members | Not checked: the input arrives with the call | The whole input (OA31-044) |
 | Content for a target without a Request Body Object | A `body` slot | A `body` member |
 | A file name without a file part | A `filename` slot where the request media type is not `multipart/form-data` | A `filename` member OA31-136 does not admit |
 | Two equal header names | Two `header` slots | Two `header` members |

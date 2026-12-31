@@ -28,10 +28,13 @@ sits beside the document.
 ## Writing a binding
 
 - Name the operation by `path`, the Paths key exactly as written, and `method`.
-- Map input into `path`, `query`, `header`, `formData` and `body`. A `body` slot or a
-  `formData` slot can be `"*"`, which takes the members no other slot names. Without one,
-  the map leaves those members out and the call goes. Under `formData: "*"` each of them
-  must name a form field, so name the slots one by one when the input can hold more.
+- Map input into `path`, `query`, `header`, `formData`, `body` and `filename`.
+  A map reading a member needs an object when a value arrives. An empty map
+  or one with only constants ignores any otherwise admissible value (OA20-003).
+  Use `"body": "*"` or `"formData": "*"` to gather members no other slot names.
+  Both read members. In `"formData": {"label": "*"}`, the label slot reads only
+  the member named `*`. With `"formData": "*"` every remaining member must name
+  a form field. Name the slots individually to leave other members out.
 - In an `input` expression, write `$$` to place the whole input inside another object, as in
   `{"body": {"items": $$}}`. There `$` turns a list of one into its item (OA31-048).
 - Leave `media` out for an ordinary JSON body, also when `consumes` lists XML too, says
