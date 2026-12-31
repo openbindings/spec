@@ -39,8 +39,8 @@ such as "§9.4" names a section of the 3.1 document.
 In OA31-044 and the corresponding row of OA31-055, require a supplied input value
 to be an object only when the map declares a member read. A string naming a member
 or a rest slot counts, even alongside constants or for an optional lookup that finds
-nothing. This includes a `body` rest slot, a named `querystring` slot (OA32-014)
-and a slot for an unnamed part's headers (OA32-043). A string inside a `const` value
+nothing. This includes a `body` rest slot and strings naming members in
+`querystring` (OA32-014) or `partHeaders` (OA32-043). A string inside a `const` value
 names no member.
 An empty map or one with only constants ignores any otherwise admissible value.
 With no input value the incorporated rules are unchanged.
