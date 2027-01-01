@@ -1011,8 +1011,15 @@ with its Note 2), then without an exponent, negative zero as `0`. Operators, com
 included, act on binary64 values. A number cast to a string is written as the pinned release
 writes it. If the evaluation must carry an exact integer from the input value or a binding as
 binary64, including for a string cast, and binary64 cannot represent that integer exactly, the
-evaluation fails (OA31-052). A number written in the expression is the binary64 value the
-release reads from it.
+evaluation fails (OA31-052). A comparison over such an integer, which is `=`, `!=`, `<`, `<=`,
+`>`, `>=`, `in` or one that `$distinct` makes, fails only where the exact values would give
+another answer than the binary64 values. So `$ = $` is `true`, and `a = b` fails when the input
+holds 9007199254740993 as `a` and 9007199254740992 as `b`. An order-by and `$sort` without
+a function do not fail for such an integer: they compare binary64 values, leave integers that are
+equal there in the order in which they came unless a further term of the order-by decides, and
+keep each exact. A comparison in the function given to `$sort` is one of those above, and can
+fail. A filter that selects a position by such an integer may still fail. A number written in the
+expression is the binary64 value the release reads from it.
 
 **OA31-051 [pin]** The pinned release leaves the regular-expression dialect to its JavaScript
 host, so this document names one: a pattern is an ECMA-262 (11th edition) `RegExp` pattern with
