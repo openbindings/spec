@@ -13,8 +13,8 @@ maintains. They place no obligation on third-party kinds or implementations.
 **Sources revision in progress.** The current draft restores `sources`: each
 source carries `kind` and optional `data`, each binding names its source and
 carries optional `data`, and both are read under the source's kind. The OpenAPI
-2.0, 3.0, 3.1 and 3.2 candidates, the Usage 7.7 candidate and the operation graph
-candidate are written for that model, and the other candidates predate kinds. Each of those requires an explicit data-contract
+2.0, 3.0, 3.1 and 3.2 candidates, Usage 7.7, JSON Literal, standalone JSONata and the
+operation graph are written for that model, and the other candidates predate kinds. Each of those requires an explicit data-contract
 migration before claiming the current model.
 Their publication records and earlier evidence are unchanged; see
 [the draft status](../SOURCE-MODEL-DRAFT.md).
@@ -323,6 +323,8 @@ replaces a library that hides required facts or imposes conflicting policy.
 | openapi-3.0     | [openbindings.openapi-3.0.md](openapi-3.0/openbindings.openapi-3.0.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.0@1`     | Paths key and fixed HTTP method |
 | openapi-3.1     | [openbindings.openapi-3.1.md](openapi-3.1/openbindings.openapi-3.1.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.1@1`     | Paths key and fixed HTTP method |
 | openapi-3.2     | [openbindings.openapi-3.2.md](openapi-3.2/openbindings.openapi-3.2.md)             | **unreleased @1 candidate** | `openbindings.openapi-3.2@1`     | Paths key and fixed or additional HTTP method |
+| json-literal | [openbindings.json-literal.md](json-literal/openbindings.json-literal.md) | **unpublished candidate** | unassigned, private `local.json-literal.r1` | one fixed JSON value |
+| jsonata | [openbindings.jsonata.md](jsonata/openbindings.jsonata.md) | **unpublished candidate** | unassigned, private `local.jsonata.r1` | one expression evaluated after input ends |
 | mcp             | [openbindings.mcp.md](mcp/openbindings.mcp.md)                                     | **unreleased @1 candidate** | `openbindings.mcp@1`             | `tools/<name>` for a unique non-task-required tool declaring `outputSchema` |
 | grpc            | [openbindings.grpc.md](grpc/openbindings.grpc.md)                                  | **unreleased @1 candidate** | `openbindings.grpc@1`            | `<fully-qualified-service>/<method>` |
 | connect         | [openbindings.connect.md](connect/openbindings.connect.md)                         | **unreleased @1 candidate** | `openbindings.connect@1`         | `<fully-qualified-service>/<method>` |

@@ -1,0 +1,6 @@
+{
+  "openbindings": "0.2.0",
+  "operations": {"lineTotal": {}},
+  "sources": {"expressions": {"kind": "local.jsonata.r1"}},
+  "bindings": {"incomplete": {"operation": "lineTotal", "source": "expressions", "data": "quantity *"}}
+}

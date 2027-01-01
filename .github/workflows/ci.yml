@@ -166,7 +166,7 @@ jobs:
           rc=0
           while IFS= read -r file; do
             dir=$(dirname "$file")
-            grep -oP '\[(?:[^\]]*)\]\(\K[^)#][^)]*?\.(?:md|json|yaml|yml)' "$file" 2>/dev/null | while IFS= read -r target; do
+            grep -oP '\[(?:[^\]]*)\]\(\K[^)#]+\.(?:md|json|yaml|yml)(?=[#)])' "$file" 2>/dev/null | while IFS= read -r target; do
               case "$target" in http://*|https://*) continue;; esac
               target_file="${target%%#*}"
               resolved="$dir/$target_file"

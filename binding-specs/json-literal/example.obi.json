@@ -1,0 +1,8 @@
+{
+  "openbindings": "0.2.0",
+  "operations": {"hours": {}},
+  "sources": {"schedule": {"kind": "local.json-literal.r1"}},
+  "bindings": {
+    "fixed": {"operation": "hours", "source": "schedule", "data": ["09:00", "17:00"]}
+  }
+}
