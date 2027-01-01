@@ -421,10 +421,15 @@ is fixed by the binding. Omitted places supply nothing. For a variadic
 argument or repeated text flag, join its word lists in delivery order.
 For a counted flag, add the supplied counts. A zero count contributes no
 occurrence. Check the combined count, including self-override (US77-050).
-Preserve equal words and empty texts. Do not concatenate complete command
-lines. Apply §9 to the command as a whole, including its order, counts,
-separators and conflicts. Join text stdin as in US77-066. Two JSON texts cannot supply the single JSON
-text of US77-066. No contribution implies a further launch.
+Preserve equal words and empty texts. A flag or argument taking a single
+setting cannot receive two settings, even equal ones. Count supplied
+settings before forming words. For example, `false` sets a switch off even
+when it sends no word (US77-047). An omitted member sets nothing.
+
+Do not concatenate complete command lines. Apply §9 to the command as a whole,
+including word order, counts and separators. Leave the checks in US77-048 to
+the tool. Join text stdin as in US77-066. Two JSON texts cannot supply the
+single JSON text of US77-066. No contribution implies a further launch.
 
 Complete command formation and check the command before starting the
 tool. For a command whose formation requires the complete input, wait
