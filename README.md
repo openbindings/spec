@@ -12,25 +12,51 @@
 </p>
 
 <p align="center">
-  <a href="https://openbindings.com">Website</a> &middot;
-  <a href="openbindings.md">Read the spec</a>
+  <a href="openbindings.md">0.2 working draft</a> &middot;
+  <a href="versions/0.1.0/openbindings.md">0.1.0 release</a> &middot;
+  <a href="https://openbindings.com">Website</a>
 </p>
 
 ---
+
+OpenBindings is an open specification for describing **what software offers
+and what it needs from other software**. An OpenBindings interface document
+(OBI) records those capabilities and the ways to use them. Once someone
+maps an operation to an API, another application can reuse that mapping.
+
+## One service, two roles
+
+A reporting service can create a CSV file. When the file is ready, it needs
+somewhere to send it. One customer wants a copy in an archive. Another
+wants the file delivered to a dashboard.
+
+The [task export example](examples/dependencies.obi.json) captures
+what stays the same across those installations.
+
+| Question | How the current draft describes it |
+| --- | --- |
+| What can the service do? | The **operation** `exports.create` takes a format and returns an export ID. |
+| How can a caller start an export? | The **binding** `exports.create.http` points to `POST /exports` in the **source** `exportsApi`. |
+| What does the service need? | The **dependency** `completedExportDelivery` calls for an operation named `exports.deliver`. Its input includes the export ID and download URL. |
+
+The same delivery contract can serve both customers. Each installation can
+supply its own compatible provider. The specification describes the
+requirement and leaves the choice of provider to the software using the
+document.
+
+A source can carry an API description or point to one. Its **kind** tells
+a reader how to interpret the source and binding data. The example uses an illustrative OpenAPI kind. See the
+[walkthrough](openbindings.md#4-overview-informative) for how to
+reuse definitions across documents.
+
+## Draft status
 
 **Working draft · 0.2.0.** For the released format, read the
 [0.1.0 specification](versions/0.1.0/openbindings.md). To update an older
 document, use the [migration guide](MIGRATING-0.1-TO-0.2.md).
 Use this branch’s examples and schema together. Earlier drafts also say `0.2.0`.
 
-## What is OpenBindings?
-
-An OpenBindings interface document (OBI) lets a caller learn what a service
-offers before choosing how to reach it. An **operation** describes a capability.
-A **source** names what can carry it out. A **binding** connects the two.
-A **dependency** describes an operation the software needs from elsewhere.
-
-## Follow one operation
+## Read a minimal document
 
 In the [echo example](examples/minimal.obi.json), `operations.echo` describes
 a message and a reply. The binding `echo.restApi` points to the source
@@ -163,26 +189,19 @@ OpenBindings is developed in the open. Contributions, feedback, and discussion a
 - [Releasing](RELEASING.md)
 - [Editors](EDITORS.md)
 
-## Sponsors
+## Project stewardship
 
-[Endpin](https://endpin.co/) created OpenBindings and continues to develop the
-specification and tools. OpenBindings has its own [governance](GOVERNANCE.md)
-and welcomes independent implementations.
+<a href="https://endpin.co/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="sponsors/endpin-dark.svg">
+    <img src="sponsors/endpin.svg" alt="Endpin" width="152">
+  </picture>
+</a>
 
-**Interested in sponsoring?** Reach out at [openbindings.com](https://openbindings.com) or open a [discussion](https://github.com/openbindings/spec/discussions).
-
-<table>
-  <tr>
-    <td align="center" width="200">
-      <a href="https://endpin.co">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="sponsors/endpin-dark.svg">
-          <img src="sponsors/endpin.svg" alt="Endpin" width="128">
-        </picture>
-      </a>
-    </td>
-  </tr>
-</table>
+[Endpin](https://endpin.co/) created OpenBindings and maintains the
+specification, tools and infrastructure. OpenBindings has its own
+[governance](GOVERNANCE.md) and welcomes independent implementations.
+For sponsorship inquiries, [start a discussion](https://github.com/openbindings/spec/discussions).
 
 ## License
 
