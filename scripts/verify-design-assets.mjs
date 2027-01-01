@@ -1,43 +1,27 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
-// Canonical geometry from openbindings/design@cb7ea5, identity revision 1.
-const canonicalGeometryDigest = 'dcd721e3d7939ad49963c50fc12556dd969232863f4a6a74edb4efc114045bdd';
-
-function geometryDigest(source) {
-  const viewBox = source.match(/viewBox="([^"]+)"/)?.[1];
-  const paths = [...source.matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]);
-  return {
-    digest: createHash('sha256').update(JSON.stringify({ viewBox, paths })).digest('hex'),
-    pathCount: paths.length,
-  };
-}
+// Lift display export (above 32 px), identity revision 2.
+// https://github.com/openbindings/project/blob/1236a51f78ee5a236cca892eb0da31afdc4a5d54/design/assets/generated/openbindings-glyph.svg
+const displayDigest = '457c5c64d54a9c18ed6012bc61c3057273b9467dc5ee4ae49581185da5b8c5c4';
 
 for (const [path, color] of [
   ['icon.svg', 'black'],
   ['icon-dark.svg', 'white'],
 ]) {
   const source = await readFile(new URL(`../${path}`, import.meta.url), 'utf8');
-  const geometry = geometryDigest(source);
-
-  if (geometry.digest !== canonicalGeometryDigest || geometry.pathCount !== 5) {
-    throw new Error(`${path} must preserve OpenBindings Design identity revision 1 geometry`);
-  }
-
-  if (
-    !source.includes(`color="${color}"`) ||
-    !source.includes('fill="none"') ||
-    (source.match(/stroke="currentColor"/g) ?? []).length !== 5 ||
-    (source.match(/stroke-width="30"/g) ?? []).length !== 5
-  ) {
-    throw new Error(`${path} may set one contextual color but must preserve the canonical stroke`);
+  // Only the root color differs between the standalone GitHub images.
+  const normalized = source.replaceAll('\r\n', '\n');
+  const master = normalized.replace(`<svg color="${color}" `, '<svg ');
+  if (master === normalized || createHash('sha256').update(master).digest('hex') !== displayDigest) {
+    throw new Error(`${path} must match the Lift display export with color="${color}"`);
   }
 }
 
 const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
 for (const fragment of [
   'srcset="icon-dark.svg"',
-  '<img alt="OpenBindings" src="icon.svg" width="80">',
+  '<img alt="" src="icon.svg" width="80" height="80">',
   'One interface. Any binding.',
   'Describe what a service does separately from how you access it.',
 ]) {
@@ -52,4 +36,4 @@ for (const legacyTagline of ['one interface · limitless bindings', 'one interfa
   }
 }
 
-console.log('design assets: identity and verbal identity revision 1 current');
+console.log('design assets: Lift revision 2 and verbal identity revision 1 current');

@@ -1,4 +1,4 @@
-# Spec Snapshots
+# OpenBindings specification snapshots
 
 This directory contains **immutable, versioned snapshots** of the OpenBindings specification.
 
@@ -11,7 +11,7 @@ moment it is tagged, never before.
 To cut a release, see [`RELEASING.md`](../RELEASING.md) or run `scripts/release.sh <version>`.
 
 - `0.1.0/`
-  - Spec: `0.1.0/openbindings.md`
-  - Schema: `0.1.0/openbindings.schema.json`
-  - Editors: `0.1.0/editors.md`
-  - Conformance: `0.1.0/conformance/`
+  - Spec: [`0.1.0/openbindings.md`](0.1.0/openbindings.md)
+  - Schema: [`0.1.0/openbindings.schema.json`](0.1.0/openbindings.schema.json)
+  - Editors: [`0.1.0/editors.md`](0.1.0/editors.md)
+  - Conformance: [`0.1.0/conformance/`](0.1.0/conformance/)

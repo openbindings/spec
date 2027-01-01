@@ -1,21 +1,24 @@
-# Go reference runner
+# OpenBindings · historical Go conformance runner
 
-Reference Go harness for the OpenBindings conformance corpus. Walks fixture files in `../../../conformance/{document,tool}/`, runs each embedded document through the `openbindings-go` SDK, and reports per-rule and overall pass/fail.
-
-This is exemplar code for SDK authors writing harnesses in other languages. The pattern is the same in any language; only the SDK invocation differs.
+This harness replays document and tool fixtures using the archived
+[Go SDK](https://github.com/openbindings/openbindings-go). Use it to
+investigate historical behavior. Current SDK development lives in
+[openbindings/sdk](https://github.com/openbindings/sdk).
 
 ## Run
 
-```sh
-cd spec/conformance/runners/go
-go run .
-```
-
-Inside the `openbindings/` monorepo, the project's `go.work` may exclude this directory; if so, set `GOWORK=off`:
+The [module](go.mod) expects an `openbindings-go` checkout beside the
+`spec` checkout. Use the revision recorded in the
+[historical replay workflow](../../../.github/workflows/historical-compatibility.yml).
+With the sibling checkout in place, run from the specification repository root:
 
 ```sh
+cd conformance/runners/go
 GOWORK=off go run .
 ```
+
+The relative replacement still applies with `GOWORK=off`. A checkout of
+the specification alone cannot resolve it.
 
 Flags:
 
@@ -37,7 +40,3 @@ Flags:
 For each test case, the runner unmarshals the embedded `document` into the SDK's `Interface` type and calls `Validate()`. It treats "no parse error AND no validate error" as the SDK's *valid* verdict. The SDK's verdict is then compared against the fixture's `valid` field.
 
 The runner does NOT verify the fixture's `violates` set against the SDK's reported errors, because the Go SDK does not currently emit OBI-D-## rule identifiers in its error output. SDKs that do report rule IDs SHOULD additionally verify the SDK's report contains at least the listed `violates` rules (minimum-set semantics per the corpus README).
-
-## Local SDK pinning
-
-`go.mod` uses a `replace` directive pointing at `../../../../openbindings-go` (the sibling SDK in this monorepo). When extracting this runner outside the monorepo, replace that line with a versioned dependency on `github.com/openbindings/openbindings-go`.
