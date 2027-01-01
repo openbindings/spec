@@ -129,9 +129,8 @@ and welcomes independent implementations.
       <a href="https://endpin.co">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="sponsors/endpin-dark.svg">
-          <img src="sponsors/endpin.svg" alt="Endpin" height="32">
-        </picture><br>
-        <strong>Endpin</strong>
+          <img src="sponsors/endpin.svg" alt="Endpin" width="128">
+        </picture>
       </a>
     </td>
   </tr>
