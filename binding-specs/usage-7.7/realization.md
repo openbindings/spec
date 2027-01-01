@@ -49,7 +49,10 @@ starting the tool requires approval, declare the required input and check that c
 Check the places declared by the map before looking at the supplied value. A string in any place
 requires an object if a value comes, even for an optional flag. A string inside `{"const":"now"}`
 is fixed text. Keep input checks such as rejection of repeated member names, including inside
-an otherwise ignored value. A second input value still refuses the call before the program
+an otherwise ignored value. Suppose the command declares a variadic argument
+`file` and a member map reads `file` into that argument. Giving
+`{"file":["a","a"]}` and then `{"file":"b c"}` supplies three argument
+words to one command. If the command cannot take three words, no program
 starts (US77-027 and US77-028). Omitting `input` passes the native input through, and
 `"input": "{}"` evaluates an expression (US77-036).
 
