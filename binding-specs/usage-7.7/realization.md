@@ -7,7 +7,9 @@ where the two differ, that document governs. Rule numbers and sections (§) here
 
 - [Starting a process](#starting-a-process)
 - [Binding invocation](#binding-invocation)
+- [Updating existing maps](#updating-existing-maps)
 - [Notices](#notices)
+- [Before you start the tool](#before-you-start-the-tool)
 - [Refusal classes](#refusal-classes)
 - [Source check](#source-check)
 
@@ -23,6 +25,9 @@ An implementation that makes a run by starting a process:
 - takes the output as complete when every process that holds it has closed it;
 - reads JSON Lines no faster than the caller takes the values, so that the tool waits and no output
   piles up;
+- ends the program before it closes an input that is not fully written, unless the program has
+  closed that input itself (US77-068). Otherwise the program can take the part it has read for the
+  whole;
 - finds no exit status after a signal (US77-054). On Windows, a stopped program ends with a status.
 
 ## Binding invocation
@@ -33,10 +38,58 @@ document's challenge, `{message, schema}`, whose schema asks for `program`. The 
 §7 are the error's code, with no data. Cancellation is `ERR_CANCELLED`. Exit statuses, standard error
 and refusal classes reach no error frame. They are for logging, tracing and tooling.
 
+## Updating existing maps
+
+Earlier drafts required an object for every map. Review commands with `"input": {}` or only
+constants, especially when removing the last member name. A call with `false`, `null` or an array
+can now start the tool. For example, `{"stdin":{"const":"now"}}` writes the same three bytes for
+`true`, for `false` and for no value. Even the earlier check admitted `{"approved":false}`. If
+starting the tool requires approval, declare the required input and check that condition explicitly.
+
+Check the places declared by the map before looking at the supplied value. A string in any place
+requires an object if a value comes, even for an optional flag. A string inside `{"const":"now"}`
+is fixed text. Keep input checks such as rejection of repeated member names, including inside
+an otherwise ignored value. A second input value still refuses the call before the program
+starts (US77-027 and US77-028). Omitting `input` passes the native input through, and
+`"input": "{}"` evaluates an expression (US77-036).
+
 ## Notices
 
 An implementation may tell the author of a binding which declared members its map does
 not use (US77-038), and may show standard error to its user. Neither changes a result.
+
+## Before you start the tool
+
+A small implementation can miss a refusal without noticing it, because the tool starts all the
+same. These are the ones that are easy to miss. The list is not complete, and the rules named
+decide.
+
+- **Every value has the accepted type.** A flag with a value and an argument take text, or a list of
+  texts where the file allows several. A flag without a value takes `true` or `false`, and one with
+  `count` a whole number from 0 up. Anything else is refused, `null` included, and never turned into
+  text (US77-045).
+- **Every name is known.** A name in `flags` or `args` that the command does not have is refused,
+  not dropped (US77-035). An input member that a map does not name is different: it is left out,
+  and that is no reason to refuse (US77-038).
+- **Nothing required is missing,** except where US77-049 allows it, as when the file gives another
+  way to set it or an overriding flag is given.
+- **`false` really turns the flag off.** If leaving the flag out might not, and the file gives no
+  way to say it, the call is refused (US77-047).
+- **The binding alone chooses the output.** A value for a flag that selects one is refused
+  (US77-024).
+- **A value is not read as an option or a command.** A text that starts with `-` and is longer than
+  one character is attached to its flag, unless the flag takes it as a word of its own (US77-059).
+  An argument with `double_dash="required"` gets its `--` just before it (US77-060). When another
+  argument would be misread, `--` goes before the first argument, and where that cannot be, the call
+  is refused (US77-061, US77-062, US77-064, US77-065).
+- **Every value lands where it was given.** Refused are, among others, an argument given while an
+  earlier one is not, unless `--` leads to it; a text that holds the `delimiter` of its place, unless
+  the file keeps it whole; and more texts than an argument's `var_max` (US77-064).
+- **Flags that override each other are not sent together** (US77-050).
+- **No word holds a zero byte** (US77-051).
+- **What this kind leaves out is refused** when the call needs it (US77-091).
+- **The program is asked for last.** Context is required only when nothing else is known that would
+  refuse the call (US77-034).
 
 ## Refusal classes
 

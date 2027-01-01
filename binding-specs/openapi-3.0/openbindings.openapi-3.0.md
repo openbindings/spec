@@ -37,6 +37,14 @@ OAS 3.0.4, like OAS 3.1.2, does not model content as a sequence of items. So a r
 one record or event at a time only where the binding says so with `responseRecords: true`
 (OA31-137), never because of its media type. Each item is then the value itself (OA31-141).
 
+In OA31-044 and the corresponding row of OA31-055, require a supplied input value
+to be an object only when the map declares a member read. A string naming a member
+or a rest slot counts, even alongside constants or for an optional lookup that finds
+nothing. The `body` rest slot counts as a read. A string inside a `const` value names
+no member.
+An empty map or one with only constants ignores any otherwise admissible value.
+With no input value the incorporated rules are unchanged.
+
 **OA30-004 [convention]** Every requirement of this document stands in a rule: the text from
 an identifier `OA30-NNN` to the next identifier or heading. Each rule carries one of the
 provenance labels of OA31-004, and §5 lists them with the OAS 3.0.4 sections they rest on.
@@ -395,13 +403,13 @@ The two texts read alike in these matters, so the incorporated rules apply uncha
 
 Each rule is the text from its identifier to the next identifier or heading (OA30-004). This
 table gives every rule in order, the OAS 3.0.4 sections it rests on, and the incorporated
-rules it changes; the rules from OA30-007 on are the differences.
+rules it changes, including the input convention in OA30-003.
 
 | Rule | Label | OAS 3.0.4 | Incorporated rules |
 | --- | --- | --- | --- |
 | OA30-001 | convention | | Replaces OA31-001 |
 | OA30-002 | convention | §4.1 | Replaces OA31-002 |
-| OA30-003 | convention | | Incorporates OA31-003 to OA31-143 |
+| OA30-003 | convention | | Incorporates OA31-003 to OA31-143. Changes the supplied-value condition in OA31-044 and OA31-055 |
 | OA30-004 | convention | | Extends OA31-004 |
 | OA30-005 | convention | | Changes OA31-008 and OA31-009 |
 | OA30-006 | incorporated | As its table gives | Renumbers every OAS citation |

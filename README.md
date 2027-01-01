@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="icon-dark.svg">
-    <img alt="OpenBindings" src="icon.svg" width="80">
+    <img alt="" src="icon.svg" width="80" height="80">
   </picture>
 </p>
 
@@ -18,17 +18,27 @@
 
 ---
 
+**Working draft · 0.2.0.** For the released format, read the
+[0.1.0 specification](versions/0.1.0/openbindings.md). To update an older
+document, use the [migration guide](MIGRATING-0.1-TO-0.2.md).
+Use this branch’s examples and schema together. Earlier drafts also say `0.2.0`.
+
 ## What is OpenBindings?
 
-OpenBindings describes operations, their author-declared realizations,
-and named consumption points independently of protocols. Operations state what
-a component does. Sources name what realizes them, each read under its kind.
-Bindings relate an operation to a source. Dependencies state which operations
-the software described by the OBI consumes.
+An OpenBindings interface document (OBI) lets a caller learn what a service
+offers before choosing how to reach it. An **operation** describes a capability.
+A **source** names what can carry it out. A **binding** connects the two.
+A **dependency** describes an operation the software needs from elsewhere.
 
-An OBI can be as small as `openbindings`, `operations`, `bindings`, and
-`sources`. A document that only declares operations needs only `openbindings`
-and `operations`. A source's data can embed an artifact such as an API
+## Follow one operation
+
+In the [echo example](examples/minimal.obi.json), `operations.echo` describes
+a message and a reply. The binding `echo.restApi` points to the source
+`restApi`. The source’s kind explains how to interpret its data and the
+binding’s target. The example uses an illustrative address.
+
+A document that only declares operations needs just `openbindings` and
+`operations`. The following example adds `sources` and `bindings`. A source's data can embed an artifact such as an API
 description, address one or a running service, or be absent where its kind
 needs nothing beyond the source's name. An optional `schemas` map holds shared
 schemas.
@@ -136,8 +146,8 @@ A proven violation always makes the assessment invalid.
 The [OpenBindings conformance corpus](conformance/README.md) includes checks
 for the binding's source reference (OBI-07), source data,
 contained schema references and OBI-14. No SDK qualification result is asserted
-for this baseline. The OpenAPI 3.0, 3.1 and 3.2 kind candidates use this model;
-the other family candidates still require migration. The focused draft checks
+for this baseline. The OpenAPI 2.0, 3.0, 3.1 and 3.2, Usage 7.7 and operation graph
+kind candidates use this model; the other family candidates still require migration. The focused draft checks
 remain a design aid. See
 [the draft status](SOURCE-MODEL-DRAFT.md) for implementation boundaries.
 
@@ -155,7 +165,9 @@ OpenBindings is developed in the open. Contributions, feedback, and discussion a
 
 ## Sponsors
 
-OpenBindings is a community-driven project. Sponsorship helps fund development, infrastructure, and outreach.
+[Endpin](https://endpin.co/) created OpenBindings and continues to develop the
+specification and tools. OpenBindings has its own [governance](GOVERNANCE.md)
+and welcomes independent implementations.
 
 **Interested in sponsoring?** Reach out at [openbindings.com](https://openbindings.com) or open a [discussion](https://github.com/openbindings/spec/discussions).
 

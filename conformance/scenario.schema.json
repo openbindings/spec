@@ -297,7 +297,8 @@
                 "additionalProperties": false,
                 "properties": {
                   "uri": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^#\\s]*$"
                   },
                   "document": {}
                 }

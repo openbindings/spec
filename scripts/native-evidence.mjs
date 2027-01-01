@@ -131,7 +131,7 @@ function checkEvidence(input, report, checks) {
   }
   function links(records, field, targets, rule) {
     for (const record of Object.values(records)) {
-      if (own(record, field) && !own(targets, record[field])) violations.add(rule);
+      if (own(record, field) && !(typeof record[field] === "string" && own(targets, record[field]))) violations.add(rule);
       // Without the entry we cannot identify the particular failing rule.
       if (!record && !Object.keys(targets).length) impossible = true;
     }

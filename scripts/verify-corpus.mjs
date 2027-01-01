@@ -334,7 +334,7 @@ function verifyScenarios(file, relPath, ctx) {
         const uris = (g.resources || []).map((r) => r.uri);
         if (new Set(uris).size !== uris.length) err(`${label}: a resource URI repeats`);
         for (const u of uris) {
-          if (!/^[A-Za-z][A-Za-z0-9+.-]*:/.test(u) || u.replace(/#$/, "").includes("#")) err(`${label}: resource URI ${JSON.stringify(u)} is not absolute without a fragment`);
+          if (!/^[A-Za-z][A-Za-z0-9+.-]*:[^#\s]*$/.test(u)) err(`${label}: resource URI ${JSON.stringify(u)} is not absolute without a fragment`);
         }
         if (!own(operations, g.operation)) {
           err(`${label}: operation ${JSON.stringify(g.operation)} is not in the document`);

@@ -207,6 +207,19 @@
             "required": [
               "assessment"
             ]
+          },
+          "if": {
+            "properties": {
+              "valid": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "violates": false,
+              "notViolated": false
+            }
           }
         }
       }

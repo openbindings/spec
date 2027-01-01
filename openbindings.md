@@ -462,7 +462,7 @@ A binding object has these fields ([OBI-02](#10-conformance)):
 
 The operation's tags, deprecation, and examples are not part of the claim. Each binding claims to realize the operation on its own.
 
-**Idempotency.** `idempotent: true` is the consuming OBI author's claim ([§5](#5-document-model)) that repeating the operation through this binding produces no additional intended operation-level effects after the first application. The repetitions the claim covers use the same input, that is, equal JSON values (JSON Schema Core §4.2.2: objects compared member by member in any order, arrays item by item in order); whatever else the realization is given, such as a credential or a deadline, differs only in ways that do not affect the operation's intended effects. `idempotent: false` claims that some such repetition through it can produce additional intended effects, and absence claims neither. Bindings of one operation may differ: a binding whose realization deduplicates retried requests can claim `true` beside one that does not. The claim does not imply that authorization, billing, or audit effects repeat without consequence. The claim covers only repetitions that all go through this binding.
+**Idempotency.** `idempotent: true` is the consuming OBI author's claim ([§5](#5-document-model)) that repeating the operation through this binding produces no additional intended operation-level effects after the first application. The repetitions the claim covers use the same input: the same number of input values, in the same order, with corresponding values equal as JSON (JSON Schema Core §4.2.2: objects compared member by member in any order, arrays item by item in order). One array value and its items supplied as separate values are different inputs. Whatever else the realization is given, such as a credential or a deadline, differs only in ways that do not affect the operation's intended effects. `idempotent: false` claims that some such repetition through it can produce additional intended effects, and absence claims neither. Bindings of one operation may differ: a binding whose realization deduplicates retried requests can claim `true` beside one that does not. The claim does not imply that authorization, billing, or audit effects repeat without consequence. The claim covers only repetitions that all go through this binding.
 
 **Note.** The claim concerns intended operation-level effects, not returned values, timing, or other per-attempt observations. A read of changing state can be idempotent while returning different values, and so can a deletion whose later attempts report absence. The claim does not imply that the operation, through this binding or any other, is safe, read-only, deterministic, cacheable, or harmless.
 
@@ -471,6 +471,8 @@ The operation's tags, deprecation, and examples are not part of the claim. Each 
 ### 5.4. Dependencies
 
 A dependency's map key identifies its consumption point ([§3](#3-terminology)). The dependency names no realization to serve it, not even one of this document's own bindings.
+
+A dependency declares what the described software consumes. Its presence does not imply that the software exposes a mechanism for supplying, selecting, inspecting or replacing a realization, or that any particular participant has authority to do so. The circumstances in which the software consumes a realization may remain internal to that software.
 
 A dependency object has these fields ([OBI-02](#10-conformance)):
 
@@ -532,7 +534,7 @@ Where `input` or `output` is absent, no corresponding schema is stated ([§5.1](
 
 - **Dialect.** It is read as 2020-12. OpenAPI 3.0's `nullable: true` is an unknown keyword there, so `{"type": "string", "nullable": true}` admits no `null`. Draft-07's array form of `items` violates OBI-10, and its `dependencies` is not evaluated.
 - **References.** Its same-document references are read from the OBI root unless it or an enclosing schema declares `$id`. `#/components/schemas/User` identifies nothing in an OBI, and `#/schemas/Owner` identifies this document's `Owner`.
-- **Declarations.** Its `$id`s and anchors are declared where it sits, whether or not anything references it. A `schemas` entry whose `$id` names a schema published elsewhere is the document's schema for that URI. The same schema at two positions makes its declarations at both. It violates OBI-13 where an `$id` it declares resolves to the same compared URI at both, as an absolute `$id` does, or where both put one of its anchors in the document resource. A relative `$id` under two different enclosing bases resolves to two URIs, which do not collide.
+- **Declarations.** Its `$id`s and anchors are declared where it sits, whether or not anything references it. A `schemas` entry whose `$id` names a schema published elsewhere is the document's schema for that URI. The same schema at two positions makes its declarations at both. It violates OBI-13 where an `$id` it declares resolves to the same compared URI at both, as an absolute `$id` does, or where both put one of its anchors in the document resource. A relative `$id` under two different enclosing bases collides only where both resolve it to the same URI.
 
 ---
 
@@ -730,7 +732,7 @@ each reference below, written in the document resource (as the `$ref` of an oper
 
 The `{"$ref": "#"}` inside `Tree` resolves against Tree's `$id` and names `Tree` itself, which meets OBI-12.
 
-A schema written as a standalone file often recurses with `{"$ref": "#"}` or points into its own `$defs` with `#/$defs/Node`. In the OBI environment shown here, both are read from the OBI root: the first identifies the OBI document and the second nothing, so both violate OBI-12. From the document resource, such a schema's parts are named by their place in the document, as in `#/schemas/Tree/$defs/Node`. A schema that declares an absolute `$id` resolves its own references against that `$id`, as it did standalone, with pointers per RFC 6901 §6; a pointer inside it that reaches nothing still violates OBI-12 ([§7.4](#74-other-references)). In this document, `Tree` declares one:
+A schema written as a standalone file often recurses with `{"$ref": "#"}` or points into its own `$defs` with `#/$defs/Node`. In the OBI environment shown here, both are read from the OBI root: the first identifies the OBI document and the second nothing, so both violate OBI-12. From the document resource, such a schema's parts are named by their place in the document, as in `#/schemas/List/$defs/Node` where the schema's key is `List`. A schema that declares an absolute `$id` resolves its own references against that `$id`, as it did standalone, with pointers per RFC 6901 §6; a pointer inside it that reaches nothing still violates OBI-12 ([§7.4](#74-other-references)). In this document, `Tree` declares one:
 
 ```json
 {
@@ -807,7 +809,7 @@ From 1.0.0 onward, a document that conforms to one minor would conform to the ne
 
 That value is the version it declares. A repeated member name elsewhere does not stop a declaration; the declared line's rules govern a text that has one. Any other text declares no version, and violates OBI-01 or OBI-03 ([§10](#10-conformance)).
 
-**Native references.** The consumer's declaration determines which rules govern its entries, however supplied. A target needs no version declaration. For [§7](#7-reference-resolution), two declarations name the same model exactly when both name the same line without a prerelease, or both name the same prerelease as defined above. A carrier's declaration serves only that embedding test. Selecting a value neither assesses the carrier as an OBI nor adopts its version.
+**Native references.** The consumer's declaration determines which rules govern its entries, however supplied. A target needs no version declaration. For [§7](#7-reference-resolution), two declarations name the same model exactly when both name the same line without a prerelease, or both name the same prerelease as defined above. The **carrier** of a value selected from another document is that value's defining document ([§3](#3-terminology)). Its declaration serves only the test in item 2 of [§7](#7-reference-resolution). Selecting a value neither assesses the carrier as an OBI nor adopts its version.
 
 **Note.** Changing just the carrier's declared line or prerelease can remove the shared schema environment on which a consuming operation relies. A patch number or build metadata change within the same stable line cannot do so. The version requirements for a text with no declaration apply when assessing that text as an OBI.
 
@@ -867,7 +869,7 @@ The rules below govern these texts:
 - a text that declares a version of the 0.2 line, or, where this text is a prerelease, one that declares that prerelease;
 - a text that declares no version ([§8.1](#81-openbindings-field-specification-version)).
 
-A text declaring another line or prerelease is governed by the text of that line or prerelease; one declaring a version that no published text governs is not assessed by this specification. This applicability test precedes assessment. Being outside the governing model is distinct from an undetermined assessment.
+A text declaring another line or prerelease is governed by the text of that line or prerelease where one is published, and is otherwise not assessed by this specification. This applicability test precedes assessment. Being outside the governing model is distinct from an undetermined assessment.
 
 **Validity and evidence.** For fixed representations of the resources its native references address, a governed OBI either meets every rule below (conforms) or violates at least one (does not conform). The same OBI can change validity with different representations. An OBI without external native references can be assessed from its text and the fixed normative materials alone. No acquisition, storage, pinning or bundling method is specified.
 
