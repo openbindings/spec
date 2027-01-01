@@ -1,5 +1,11 @@
 # Binding specifications
 
+Use the [index](#index) to find a kind, then read its document alongside
+[the OBI specification](../openbindings.md). For example, the
+[OpenAPI 3.1 candidate](openapi-3.1/openbindings.openapi-3.1.md)
+defines what the source and binding data mean for that kind. Its
+[conformance cases](openapi-3.1/conformance/README.md) illustrate the rules.
+
 The project's [binding kind design principles](DESIGN-PRINCIPLES.md) guide the
 design and review of binding kinds that the OpenBindings project develops and
 maintains. They place no obligation on third-party kinds or implementations.
@@ -399,7 +405,7 @@ section describes.
 to the governing authority genuinely conflict, adherence wins. This is not
 a trade to be weighed case by case, and a measured coverage cost is not an
 argument against it. The project's product is a truth claim about what it
-supports; a number inflated by artifacts we serve unfaithfully is worth
+supports; a number inflated by unfaithful implementations is worth
 less than a smaller number that holds. Supporting an artifact its own
 authority does not support is not support, it is a guess wearing the
 authority's name.
@@ -428,7 +434,7 @@ and its gaps.
 
 This is publisher policy for **this project's own binding specifications only**.
 It carries no independent conformance weight, says nothing about the OpenBindings
-specification, and says nothing about the artifacts we incorporate.
+specification, and says nothing about the incorporated artifacts.
 
 **It is subordinate to fidelity, and the subordination is not close.** The
 families are genuinely different — a CLI descriptor and an event-driven
@@ -442,9 +448,9 @@ not a mould to press them into.
 **Do not confuse this with the independent-interfaces principle.** That
 principle governs the SURFACES an artifact describes: a CLI must feel like a
 native CLI, an HTTP API like a native HTTP API, never "designed for the OBI."
-This one governs OUR OWN documents about those surfaces. Making our
-specifications predictable siblings does not make the interfaces they describe
-any less independent.
+This policy governs the project's own documents about those surfaces.
+A consistent structure across binding specifications leaves the interfaces
+they describe independent.
 
 **The operative test when authoring:** before answering a structural question
 in one family, ask whether another family has already answered it. If so,
