@@ -2383,14 +2383,16 @@
       "retrievedAt": "2026-11-22T20:58:46Z",
       "citedBy": [
         "binding-specs/openapi-3.1/openbindings.openapi-3.1.md",
-        "binding-specs/usage-7.7/openbindings.usage-7.7.md"
+        "binding-specs/usage-7.7/openbindings.usage-7.7.md",
+        "binding-specs/jsonata/openbindings.jsonata.md"
       ],
       "matchTokens": [
         "6c7e95fdbf4405a1e741852a7cd8cd985b4305bb"
       ],
       "families": [
         "openapi-3.1",
-        "usage-7.7"
+        "usage-7.7",
+        "jsonata"
       ]
     },
     {

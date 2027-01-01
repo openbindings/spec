@@ -1,0 +1,6 @@
+{
+  "openbindings": "0.2.0",
+  "operations": {"hours": {}},
+  "sources": {"schedule": {"kind": "local.json-literal.r1"}},
+  "bindings": {"missing": {"operation": "hours", "source": "schedule"}}
+}
