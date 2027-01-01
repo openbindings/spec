@@ -8,9 +8,9 @@ the document governs, and the difference is a defect in one of them.
 | --- | --- |
 | [`source.json`](source.json) | 59 cases. The source data, the checks on the whole file, and words the edition does not have |
 | [`binding.json`](binding.json) | 61 cases. The binding data, the command, what is left out of it, context, and the order of refusals |
-| [`values.json`](values.json) | 118 cases. The native input, the three forms of `input`, names, and what each value sends |
+| [`values.json`](values.json) | 122 cases. The native input, the three forms of `input`, names, and what each value sends |
 | [`words.json`](words.json) | 117 cases. The words: their order, how a value is written, `--`, and where each value lands |
-| [`streams.json`](streams.json) | 59 cases. Standard input, reading `text` and `json`, and which output is read |
+| [`streams.json`](streams.json) | 65 cases. Standard input, reading `text` and `json`, and which output is read |
 | [`outcomes.json`](outcomes.json) | 23 cases. Exit statuses, `output`, `failure` and the outcomes |
 | [`lines.json`](lines.json) | 47 cases. Outputs in JSON Lines |
 | [`tools.json`](tools.json) | 10 cases. Shortened descriptions of tools |
@@ -78,7 +78,7 @@ members of a case (US77-071).
 | US77-024 | convention | unknown-in-config-output, format-variable, format-other-default, format-same-default, format-variable-off, format-variable-stuck, format-as-flag, format-as-flag-false |
 | US77-025 | incorporated | json-value, format-default, format-shared, format-media-type, format-middle-refines, lines-named |
 | US77-026 | convention | json-value, format-without-outputs, framing-with-outputs, lines-by-binding, lines-framing-wrong |
-| US77-027 | convention | second-value, map-empty-second |
+| US77-027 | convention | second-value, map-empty-second, inputs-repeat-equal, inputs-singleton-equal, inputs-off-on, inputs-omit-on, stdin-join, stdin-empty-pair, stdin-fixed, stdin-per-value, stdin-late-invalid, stdin-json-pair |
 | US77-028 | convention | None |
 | US77-029 | convention | None |
 | US77-030 | convention | lines |
@@ -117,8 +117,8 @@ members of a case (US77-071).
 | US77-063 | pin | separator-dash-alone, separator-other-command-off, separator-automatic, git-checkout, preserve, protected-scalar-preserve |
 | US77-064 | convention | delimiter-whole, restart-token, separator-required-only, separator-taken, separator-taken-not-given, flag-blocks-command, flag-blocks-command-global, separator-automatic-later, separator-automatic-and-required, separator-second-required, short-means-other, delimiter-flag, delimiter-argument, terminator, terminator-inside, argument-skipped, argument-after-greedy, var-max-full, var-max-not-full, var-max-over, restart-token-text, restart-token-flag-above, terminator-before-next, terminator-full, terminator-next-value, terminator-no-limit, terminator-two-lists, terminator-after-separator, terminator-automatic, terminator-option, terminator-restart, separator-kept, separator-kept-after-first, separator-past-kept, negate-same-spelling, label-twice, label-twice-one-given, negate-other-spelling, negate-other-spelling-off, separator-second-required-after-first, separator-sigil, sigil-not-given, automatic-then-preserve, protected-scalar-preserve |
 | US77-065 | convention | separator-after-automatic |
-| US77-066 | convention | member-stdinFraming-wrong, map-constant-argv-stdin, map-constant-none, stdin-text, stdin-text-object, stdin-text-null, stdin-surrogate, stdin-json-object, stdin-json-text, stdin-json-null, papers-check, papers-tidy |
-| US77-067 | convention | stdin-none, stdin-empty |
+| US77-066 | convention | member-stdinFraming-wrong, map-constant-argv-stdin, map-constant-none, stdin-text, stdin-text-object, stdin-text-null, stdin-surrogate, stdin-json-object, stdin-json-text, stdin-json-null, stdin-join, stdin-empty-pair, stdin-fixed, stdin-per-value, stdin-late-invalid, stdin-json-pair, papers-check, papers-tidy |
+| US77-067 | convention | stdin-none, stdin-empty, stdin-empty-pair |
 | US77-068 | convention | stdin-not-read |
 | US77-069 | convention | output-held-open, lines-open |
 | US77-070 | pin | text-exact, text-empty, text-bom, text-not-utf8, json-value, json-names-twice, json-bom, json-null, json-bad, json-two, json-nan, json-half-pair, json-empty, papers-check, papers-tidy |

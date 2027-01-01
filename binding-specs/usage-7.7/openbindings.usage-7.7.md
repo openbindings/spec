@@ -414,8 +414,27 @@ unusable, because it could contradict them.
 
 ## 7. Interaction
 
-**US77-027 [convention]** An invocation takes at most one input value, and a second cannot be sent.
-The run does not start before the caller has completed its input.
+**US77-027 [convention]** Apply the input mapping to each delivered value. When the
+caller gives no value, use the existing absent-input construction once.
+Form one command from the supplied places. A constant place of a member map
+is fixed by the binding. Omitted places supply nothing. For a variadic
+argument or repeated text flag, join its word lists in delivery order.
+For a counted flag, add the supplied counts. A zero count contributes no
+occurrence. Check the combined count, including self-override (US77-050).
+Preserve equal words and empty texts. A flag or argument taking a single
+setting cannot receive two settings, even equal ones. Count supplied
+settings before forming words. For example, `false` sets a switch off even
+when it sends no word (US77-047). An omitted member sets nothing.
+
+Do not concatenate complete command lines. Apply §9 to the command as a whole,
+including word order, counts and separators. Leave the checks in US77-048 to
+the tool. Join text stdin as in US77-066. Two JSON texts cannot supply the
+single JSON text of US77-066. No contribution implies a further launch.
+
+Complete command formation and check the command before starting the
+tool. For a command whose formation requires the complete input, wait
+for clean input completion. A failed or interrupted input cannot authorize
+that launch.
 
 **US77-028 [convention]** An invocation makes at most one run, whatever happens in it.
 OpenBindings' `idempotent` does not allow a second. If anything in this document refuses the
@@ -516,7 +535,7 @@ the supplied value here, never the operation's input schema.
 A binding uses no input exactly when its `input` is a map in which every place holds a constant,
 including an empty map. Such a map ignores any otherwise admissible value, including `false`,
 `null` and arrays. The same constants apply with or without a value. The checks on the native
-input and the limit of one input value (US77-027) still apply. An absent `input` and an expression
+input apply to every value (US77-027). An absent `input` and an expression
 take the whole input value.
 
 **US77-039 [convention]** A place for a flag or argument that the command does not have makes the
@@ -885,6 +904,13 @@ If they would not, the invocation cannot be sent. For example:
 | `text`, or absent | Text | Its UTF-8 bytes and nothing more |
 | `json` | Any JSON value, `null` included | One JSON text in UTF-8, numbers exact, and nothing after it |
 
+For text framing, write the UTF-8 bytes of the supplied texts in
+delivery order with no separator or added newline. Empty texts still count
+as supplied input (US77-067). A constant stdin place in a member map
+supplies its value once for the command. An expression contributes its
+result on each evaluation. Check every contribution before launch.
+For JSON framing a second supplied value cannot be sent.
+
 Any other value cannot be sent. The binding decides this and the value never does. Otherwise the
 text `abc` and the JSON string `"abc"` could not be told apart, and a tool that reads JSON would
 sometimes get bad input. In the JSON text, white space, the order of members and the spelling of a
@@ -1103,7 +1129,7 @@ These calls cannot be sent, and stand under the same condition:
 | A text equal to the `value_terminator` of its list, though Usage takes it as a value where it comes first | US77-064 |
 
 These have no form in binding data, so nothing can ask for them: a flag given without its optional
-value (`value_optional`, `default_missing`), several input values, several
+value (`value_optional`, `default_missing`), several
 invocations in one command line (`restart_token`), the name and words of an external command
 (`external_subcommand`), how to ask for an output when the file does not say (US77-023), input and
 output that are not text, reading an output with another framing than the one the file states, and
