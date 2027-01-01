@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="icon-dark.svg">
-    <img alt="OpenBindings" src="icon.svg" width="80">
+    <img alt="" src="icon.svg" width="80" height="80">
   </picture>
 </p>
 
